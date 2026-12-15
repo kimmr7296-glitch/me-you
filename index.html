@@ -844,15 +844,28 @@
   html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg:not(.cont) > .avatar { grid-column: 1; grid-row: 1; margin: 0; }
   html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg.me:not(.cont) > .avatar { grid-column: 2; }
   html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg:not(.cont) > .bubble-wrap { grid-column: 1 / -1; grid-row: 2; }
-  /* name sits beside the header avatar, whichever name position is picked;
-     it anchors to the bubble-wrap (grid row 2), so top reaches up into
-     the 40px header row plus the 5px row gap */
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg:not(.cont) .sender {
-    position: absolute; top: -34px; margin: 0; transform: none;
-    font-size: 12px; font-weight: 500; color: var(--ink-soft);
+  /* name position still decides here — the two picks must not collapse
+     into the same header row (they used to: both sat beside the avatar,
+     so switching 气泡上方/头像上方 changed nothing on screen).
+     气泡上方: the name drops back into the bubble-wrap flow, tight above
+     the bubble and aligned to the bubble's side, header avatar alone on
+     its row. 头像上方: a 23px name line is reserved over the header and
+     the name centres over the avatar in it, clear of bubble and tail.
+     The sender anchors to the bubble-wrap (grid row 2): its top edge sits
+     23 (reserved line) + 40 (avatar) + 5 (row gap) below the row top, so
+     top:-65px lands the name at the reserved line's top. */
+  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"][data-name-pos="bubble"] :is(.messages, .preview) .msg:not(.cont) .sender {
+    position: static; transform: none;
   }
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg.ai:not(.cont) .sender { left: 47px; right: auto; }
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg.me:not(.cont) .sender { right: 47px; left: auto; }
+  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"][data-name-pos="above"]:not([data-name-show="off"]) :is(.messages, .preview) .msg:not(.cont):has(> .bubble-wrap > .sender) {
+    padding-top: 23px;
+  }
+  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"][data-name-pos="above"] :is(.messages, .preview) .msg:not(.cont) .sender {
+    position: absolute; top: -65px; margin: 0; z-index: 2;
+    font-size: 12px; line-height: 1.35; font-weight: 600; color: var(--ink-soft);
+  }
+  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"][data-name-pos="above"] :is(.messages, .preview) .msg.ai:not(.cont) .sender { left: 20px; right: auto; transform: translateX(-50%); }
+  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"][data-name-pos="above"] :is(.messages, .preview) .msg.me:not(.cont) .sender { right: 20px; left: auto; transform: translateX(50%); }
   /* avatars hidden: no column reserved, bubbles take the full width */
   html[data-layout="meyou"][data-avatar-show="off"] :is(.messages, .preview) .msg > .avatar { display: none; }
   html[data-layout="meyou"]:is([data-avatar-show="off"], [data-avatar-show="on"][data-avatar-pos="top"]) .messages .msg { max-width: 78%; }
@@ -3384,8 +3397,10 @@
     --rim: rgba(255,255,255,.72); --rim-low: rgba(110,118,128,.34); --rim-line: rgba(255,255,255,.55);
     --rim-ai: rgba(255,255,255,.58); --rim-me: rgba(255,255,255,.34);
     /* foot stop: soft white under the .55 wall line, same reason
-       as liquid light — gray rim-low vanishes on the gray web */
-    --rim-foot: rgba(255,255,255,.38);
+       as liquid light — gray rim-low vanishes on the gray web;
+       kept near liquid's weight so the tail tip's line stays at
+       fill weight instead of drawing the tip out longer */
+    --rim-foot: rgba(255,255,255,.30);
     --edge: rgba(255, 255, 255, .78); --edge-low: rgba(255, 255, 255, .34);
     --bubble-ai: rgba(252, 252, 250, .23);
     --bubble-me: rgba(43, 46, 52, .52);
@@ -3576,20 +3591,32 @@
   .rim-stop-low { stop-color: var(--rim-foot, var(--rim-low)); }
   [data-material="frosted"] .bubble-rim { opacity: .8; }
   [data-material="matte"] .bubble-rim { display: none; }
+  /* The tail is the same clipped silhouette in every material, but the
+     glass tiers read longer and darker at the tip than matte: matte has
+     no rim and no inner glow, so its tip melts into the fill, while a
+     bright stroked outline plus the rectangular inset glows stacking in
+     the tail corner (bottom glow + side glow + foot rim, all landing on
+     the one small wedge) drew a hard bright edge out to the tip and a
+     darker wedge above it. The geometry never differed — wall and tip
+     sit on the same pixels in her matte/refract screenshots — so the
+     fix is only in the stacking: foot glow halved and narrowed, rim a
+     step quieter in the two brightest tiers. The stroked highlight still
+     runs unbroken around root, scoop and tip, just at fill weight. */
+  [data-material="clear"] .bubble-rim { opacity: .85; }
   html:not([data-material="matte"]) .msg.ai .bubble {
     box-shadow:
       inset 0 8px 14px -10px var(--spec),
-      inset 0 -8px 12px -10px var(--rim-low);
+      inset 0 -6px 10px -8px color-mix(in srgb, var(--rim-low) 55%, transparent);
   }
   html:not([data-material="matte"]) .msg.me .bubble {
     box-shadow:
       inset 0 6px 10px -8px var(--spec),
-      inset 0 -8px 12px -10px var(--rim-low);
+      inset 0 -6px 10px -8px color-mix(in srgb, var(--rim-low) 55%, transparent);
   }
   html[data-material="clear"] .msg .bubble {
     box-shadow:
       inset 0 10px 16px -10px var(--spec),
-      inset 0 -8px 12px -10px var(--rim-low);
+      inset 0 -6px 10px -8px color-mix(in srgb, var(--rim-low) 55%, transparent);
   }
   /* no clip-path support: no stroked rim either, so the plain
      rounded fallback keeps its rectangle inset rim */
@@ -3644,8 +3671,10 @@
     --rim: rgba(255,255,255,.78); --rim-low: rgba(110,118,128,.34); --rim-line: rgba(255,255,255,.58);
     --rim-ai: rgba(255,255,255,.62); --rim-me: rgba(255,255,255,.38);
     /* foot stop: soft white under the wall line, same reason as
-       liquid/clear light — gray rim-low vanishes on the gray web */
-    --rim-foot: rgba(255,255,255,.42);
+       liquid/clear light — gray rim-low vanishes on the gray web;
+       at .42 the bottom line outshone the fill and the tail read
+       longer than matte's, so it sits at clear's weight now */
+    --rim-foot: rgba(255,255,255,.30);
     --edge: rgba(255, 255, 255, .82); --edge-low: rgba(255, 255, 255, .36);
     --bubble-ai: rgba(252, 252, 250, .26);
     --bubble-me: rgba(43, 46, 52, .56);
@@ -3706,10 +3735,17 @@
     -webkit-mask: none; mask: none;
     /* centre scrim over a diagonal sheen over the ripple field:
        calmest under the words, dissolving toward the wall where
-       the crests run strongest */
+       the crests run strongest. The scrim holds its edge alpha into
+       the corners instead of fading to transparent: the tail wedge
+       sits in the corner past the ellipse, and with no scrim there
+       it was thin fill over the dark web — a blacker wedge than the
+       body beside it. Holding the edge alpha keeps tail and body
+       corner one continuous fill. The sheen's foot stop is halved
+       for the same reason: full rim-low pooled along the bottom
+       edge and drew a bright line out to the tip. */
     background-image:
-      radial-gradient(ellipse 78% 78% at 50% 50%, var(--lens-scrim) 0%, var(--lens-scrim-edge) 72%, transparent 100%),
-      linear-gradient(168deg, var(--spec-soft), transparent 34%, transparent 72%, var(--rim-low)),
+      radial-gradient(ellipse 78% 78% at 50% 50%, var(--lens-scrim) 0%, var(--lens-scrim-edge) 72%, var(--lens-scrim-edge) 100%),
+      linear-gradient(168deg, var(--spec-soft), transparent 34%, transparent 72%, color-mix(in srgb, var(--rim-low) 45%, transparent)),
       var(--ripple-field);
     background-size: 100% 100%, 100% 100%, 380px 250px, 500px 330px;
     background-position: center, center, 190px 125px, 0 0;
@@ -3763,14 +3799,20 @@
       inset 18px 0 28px -16px var(--spec-soft), inset -18px 0 28px -16px var(--spec-soft),
       var(--shadow);
   }
+  /* caustics pulled in from the walls: at 14px the side and bottom
+     glows stacked in the tail corner, brightening the tip's edge
+     while the wedge above it stayed dark — the tail read longer
+     and blacker than matte's identical geometry. Narrower, weaker
+     foot/side glows keep the thick-glass gather without pooling
+     on the wedge; the rim likewise drops to frosted's weight. */
   html[data-material="refract"] .msg .bubble {
     box-shadow:
-      inset 0 16px 22px -10px var(--spec),
-      inset 0 -14px 20px -12px var(--rim-low),
-      inset 14px 0 22px -12px var(--spec-soft),
-      inset -14px 0 22px -12px var(--spec-soft);
+      inset 0 12px 18px -10px var(--spec),
+      inset 0 -8px 14px -10px color-mix(in srgb, var(--rim-low) 50%, transparent),
+      inset 9px 0 16px -10px var(--spec-soft),
+      inset -9px 0 16px -10px var(--spec-soft);
   }
-  [data-material="refract"] .bubble-rim { opacity: 1; }
+  [data-material="refract"] .bubble-rim { opacity: .78; }
   /* hard-coded blur components follow, same as 清透: drawers and
      menus keep a breath of blur, sticky bars likewise, backdrops
      go fully clear */
