@@ -6056,7 +6056,7 @@
      it; kb-open hides the bottom nav and drops the composer's nav /
      safe-area reserve.
 
-     Two iOS facts drive this code:
+     iOS facts that drive this code:
      1. visualViewport.height does NOT include the form-accessory
         toolbar (the ^ / v / 完成 bar, 44px on iPhone) — it ends at the
         top of the keys, and the toolbar overlays whatever is under it.
@@ -6070,29 +6070,28 @@
         resize. Feeding those into --app-h made the composer pop up and
         settle back on every character typed or deleted. So the height
         is decided ONCE when the keyboard opens and ONCE when it closes,
-        then frozen: resize/scroll events during the session are ignored
+        then frozen: resize events during the session are ignored
         unless the keyboard itself changes size by a lot (emoji panel,
-        keyboard switch, rotation), which re-settles once after the new
-        height is stable. Input events never touch height or scroll.
-     3. Open/close must land in ONE frame with no intermediate state
-        exposed — she saw a flash plus the last message trembling.
-        The tremble was three separate movements: iOS panning the
-        page up to reveal the field while we waited for the settle,
-        then the height snap + scrollTo(0,0), then a rAF scroll of
-        the messages a frame later. So: the background layer is
-        pinned to the full screen height (--bg-h, never follows the
-        keyboard), the height switch, pan undo and the single
-        message-anchor scroll all happen synchronously in the same
-        frame, and the keyboard height is applied at focusin —
-        before iOS starts panning — so the composer is already in
-        place and the keyboard simply slides up over the static
-        background. That height comes from the last measured open,
-        persisted across cold starts; with no record yet, a preset
-        estimated from the screen height stands in, and the settle
-        afterwards only corrects it if it was off by more than a
-        few px — a small difference never rewrites the height, so
-        even the very first open of a session does not flash or
-        tremble. */
+        keyboard switch, rotation). Input events never touch height.
+     3. NEVER shrink the app at focusin, before the keyboard exists.
+        The previous build predicted the keyboard height (stored /
+        estimated) and applied it in the focus frame to avoid a flash.
+        iOS then panned the whole page up by roughly the keyboard
+        height to "reveal" the field — computed against the layout it
+        saw at focus — and nothing undid that pan, because the undo
+        had already run before the pan happened. Result (her 22:10
+        screenshot): composer stranded under the status bar, messages
+        off-screen, a screenful of bare background above the keyboard.
+        So the height switch waits for the first visualViewport resize
+        that actually reports the keyboard, and lands in that same
+        frame — height, kb-open chrome, pan undo and the single
+        message-anchor scroll together, no rAF follow-up (that second
+        movement a frame later was the last message trembling). The
+        background layer is pinned to the full screen height (--bg-h,
+        never follows the keyboard), so it cannot flash or re-crop
+        while the keyboard slides over it. A short pan guard after
+        the open transition undoes any late iOS pan; it runs only
+        during opening, never per keystroke. */
   var vv = window.visualViewport;
   var kbFocus = false;
   var standalone = window.navigator.standalone === true ||
@@ -6103,76 +6102,17 @@
   var lastAppH = -1;
   var kbState = 'closed'; /* closed | opening | open */
   var kbLockedH = null;
-  /* Keyboard occlusion (full height minus app height with the
-     keyboard up, accessory toolbar included) from the last measured
-     open, persisted so a cold start already knows it: the first
-     focusin of a session lands the height switch in one frame
-     instead of exposing the settle wait as a flash/tremble. Stored
-     as occlusion + width + standalone flag, not a raw app height,
-     so a different full height (Safari chrome vs home-screen PWA)
-     or a rotation never replays a stale pixel value. With no
-     record, estimateKbOcc() presets one from the screen height.
-     kbKnownH is the predicted app height for a text field, ready
-     before the first focus. */
-  var KB_OCC_KEY = 'meyou.kb-occ.v1';
-  var kbKnownOcc = null;
-  var kbKnownOccW = 0;
-  (function loadKbOcc() {
-    try {
-      var rec = JSON.parse(window.localStorage.getItem(KB_OCC_KEY) || 'null');
-      if (rec && rec.w === window.innerWidth &&
-          !!rec.sa === standalone &&
-          rec.occ > 160 && rec.occ < window.screen.height * .7) {
-        kbKnownOcc = Math.round(rec.occ);
-        kbKnownOccW = rec.w;
-      }
-    } catch (e) { /* no record: the estimate stands in */ }
-  })();
-  var kbKnownH = predictedKbH();
-  /* Preset occlusion when nothing is measured yet. iPhone: .474 of
-     the full height — anchored on her XS Max (896pt screen, the
-     keyboard + 完成 toolbar top edge sits at 471pt in her
-     screenshot, occlusion 425 = .474 x 896) and scaling with the
-     taller/shorter models. Android keyboards run shorter and carry
-     no accessory bar: .40. Phone-width portrait touch only; a
-     desktop or landscape window keeps the settle path. */
-  function estimateKbOcc(full) {
-    if (window.innerWidth > 640 || window.innerHeight < window.innerWidth) return null;
-    if (!isIPhone && !/Android/.test(window.navigator.userAgent || '')) return null;
-    var occ = Math.round(full * (isIPhone ? .474 : .40));
-    return Math.max(260, Math.min(480, occ));
-  }
-  function predictedKbH() {
-    var full = baseFullH || fullHeight(vv ? vv.height : window.innerHeight);
-    var occ = (kbKnownOcc && kbKnownOccW === window.innerWidth)
-      ? kbKnownOcc : estimateKbOcc(full);
-    if (!occ || occ <= 160 || occ >= full - 160) return null;
-    var h = Math.round(full - occ);
-    return h >= 200 ? h : null;
-  }
-  /* Persist a measured (or confirmed) open. Normalised to a text
-     field: a select picker's height has no accessory bar in it, so
-     the missing 44px is added back before storing. */
-  function saveKbOcc(h) {
-    var full = baseFullH || fullHeight(vv ? vv.height : window.innerHeight);
-    var occ = Math.round(full - h + (ACCESSORY_H - accessoryH));
-    if (occ <= 160 || occ >= full - 160) return;
-    kbKnownOcc = occ;
-    kbKnownOccW = window.innerWidth;
-    kbKnownH = Math.round(full - occ);
-    try {
-      window.localStorage.setItem(KB_OCC_KEY, JSON.stringify({
-        occ: occ, w: window.innerWidth, sa: standalone ? 1 : 0
-      }));
-    } catch (e) { /* in-memory copy still serves this session */ }
-  }
-  var kbEarly = false; /* height already applied at focusin, awaiting vv confirmation */
-  var kbOpeningUntil = 0;
+  var kbOpenedAt = 0;
   var lastBgH = -1;
   var kbPendingH = null;
   var kbSettleTimer = null;
   var kbSettleDeadline = 0;
   var kbCloseTimer = null;
+  /* The predicted-height build persisted a measured occlusion and
+     replayed it at focusin; that replay is what sent the composer to
+     the top of the screen. Clear the record so no stale value can
+     ever be picked up again. */
+  try { window.localStorage.removeItem('meyou.kb-occ.v1'); } catch (e) { /* ignore */ }
   /* Layout heights captured while the keyboard is closed. Shortfall is
      measured against these, not live innerHeight: Android shrinks
      innerHeight with the keyboard, and iOS standalone reports it short
@@ -6247,7 +6187,28 @@
     if (!el || !view || !view.classList.contains('active')) return null;
     return (el.scrollHeight - el.scrollTop - el.clientHeight < 90) ? el : null;
   }
-  function applyKbOpen(h, early) {
+  /* Undo an iOS pan that lands after our height switch. Opening-only:
+     a few checks across the keyboard animation, each a no-op unless
+     the page actually got pushed up. Never runs while typing, so it
+     cannot yank the page per keystroke. */
+  function undoPan() {
+    if (window.scrollY) window.scrollTo(0, 0);
+  }
+  function guardPan() {
+    undoPan();
+    setTimeout(undoPan, 120);
+    setTimeout(undoPan, 320);
+  }
+  function applyKbOpen(h) {
+    /* Sanity clamp: a keyboard-open app box is never a sliver. If a
+       measurement ever came back absurdly short (mid-animation vv
+       glitch, stale baseline), landing on it would strand the
+       composer at the top of the screen — clamp to a floor that
+       keeps header + last messages + composer visible, and let the
+       settle correction refine it once the keyboard is stable. */
+    var full = baseFullH || fullHeight(vv ? vv.height : window.innerHeight);
+    var floor = Math.max(200, Math.round(full * .35));
+    h = Math.max(floor, Math.min(Math.round(h), Math.round(full - 140)));
     clearTimeout(kbSettleTimer); kbSettleTimer = null;
     kbSettleDeadline = 0; kbPendingH = null;
     /* Capture pinned BEFORE the height changes, then do everything
@@ -6256,23 +6217,11 @@
        second movement a frame later was the last message trembling,
        and no smooth-scroll glide, which exposes the in-between. */
     var pinned = chatNearBottom();
-    var wasOpen = kbState === 'open';
-    kbState = early ? 'opening' : 'open';
-    kbEarly = !!early;
-    kbOpeningUntil = early ? Date.now() + 700 : 0;
-    kbLockedH = Math.round(h);
-    /* kbKnownH is the text-field height; a select picker's lock
-       sits one accessory bar taller. */
-    kbKnownH = kbLockedH - (ACCESSORY_H - accessoryH);
-    /* A measured open that started from closed is the record the
-       next cold start replays. An early (predicted) apply is not
-       measured yet, and a re-settle from open is a different
-       keyboard (emoji panel) — neither overwrites the record. */
-    if (!early && !wasOpen) saveKbOcc(kbLockedH);
+    if (kbState !== 'open') kbOpenedAt = Date.now();
+    kbState = 'open';
+    kbLockedH = h;
     applyAppH(h, true);
-    /* Undo any pan iOS applied to reveal the field — once, here at the
-       open transition, never again while typing. */
-    if (window.scrollY) window.scrollTo(0, 0);
+    guardPan();
     if (pinned) pinned.scrollTop = pinned.scrollHeight;
   }
   function applyKbClosed(full) {
@@ -6281,18 +6230,17 @@
     kbSettleDeadline = 0; kbPendingH = null;
     var pinned = chatNearBottom();
     kbState = 'closed';
-    kbEarly = false;
     kbLockedH = null;
     setBgH(full);
     applyAppH(full, false);
-    if (window.scrollY) window.scrollTo(0, 0);
-    /* Same one-frame anchor on close: expanding the box without it
-       left the last message jumping as the browser clamped scroll. */
+    guardPan();
     if (pinned) pinned.scrollTop = pinned.scrollHeight;
   }
-  /* Opening animation and candidate strip can fire a burst of resizes;
-     wait for a quiet beat, then lock once. The deadline caps the wait
-     so a chatty keyboard cannot postpone the lock indefinitely. */
+  /* Re-settle after a genuine keyboard size change (emoji panel,
+     keyboard switch, rotation, or a first reading taken mid-animation
+     that turns out off by more than a few px): wait for a quiet beat,
+     then lock once. The deadline caps the wait so a chatty keyboard
+     cannot postpone the lock indefinitely. */
   function scheduleKbSettle(h, delay) {
     kbPendingH = h;
     if (!kbSettleDeadline) kbSettleDeadline = Date.now() + 420;
@@ -6311,57 +6259,36 @@
     if (window.innerWidth !== lastWidth) {
       /* Rotation / window resize: baselines and any lock are stale. */
       lastWidth = window.innerWidth;
-      baseInnerH = 0; baseFullH = 0; kbLockedH = null;
-      /* The stored occlusion only replays at its recorded width;
-         predictedKbH falls back to the estimate (or null in
-         landscape) until the phone is portrait again. */
-      kbKnownH = predictedKbH(); kbEarly = false; lastBgH = -1;
+      baseInnerH = 0; baseFullH = 0; kbLockedH = null; lastBgH = -1;
       m = measureViewport();
       if (m.kbPresent) { kbState = 'opening'; scheduleKbSettle(m.h, 90); }
       else applyKbClosed(m.full);
       return;
     }
-    if (kbState === 'opening' && kbEarly) {
-      /* Height was already applied at focusin from the stored or
-         estimated keyboard height. Confirm it when the keyboard
-         actually arrives — without touching height or scroll again.
-         A difference of a few px is not worth a second movement, so
-         it is never written; only a genuinely different keyboard
-         re-settles, once, after it is stable. Mid-animation
-         readings far from the lock just update the pending settle;
-         as the keyboard lands within a few px of the lock, the
-         confirm below cancels that settle so nothing moves. */
-      if (m.kbPresent) {
-        if (Math.abs(m.h - kbLockedH) <= 16) {
-          clearTimeout(kbSettleTimer); kbSettleTimer = null;
-          kbSettleDeadline = 0; kbPendingH = null;
-          kbState = 'open'; kbEarly = false;
-          /* Persist the measured height for the next cold start
-             without rewriting this one: a few px of difference is
-             absorbed silently now, and the next first-open lands
-             that much closer. */
-          saveKbOcc(m.h);
-        } else {
-          scheduleKbSettle(m.h, 140);
-        }
-        return;
-      }
-      if (Date.now() < kbOpeningUntil) return; /* keyboard still on its way up */
-      /* Grace expired and no keyboard came (hardware keyboard, picker
-         dismissed): fall through to the closed path and restore. */
-    }
     if (kbState === 'open') {
       if (!m.kbPresent) { applyKbClosed(m.full); return; }
       /* Frozen while typing: candidate-bar and accessory wobble are
-         ignored outright. Only a genuinely different keyboard (emoji
-         panel, switching keyboards) re-settles, once, after it is
-         stable — never per keystroke. */
-      if (Math.abs(m.h - kbLockedH) > 72) scheduleKbSettle(m.h, 140);
+         ignored outright. Two exceptions, each re-settling once after
+         the new height is stable — never per keystroke: a first
+         reading taken mid-animation that is off by more than a few
+         px (only inside the opening window, before typing starts),
+         and a genuinely different keyboard (emoji panel, switching
+         keyboards) at any time. */
+      var diff = Math.abs(m.h - kbLockedH);
+      if (diff > 72 || (diff > 16 && Date.now() - kbOpenedAt < 700)) {
+        scheduleKbSettle(m.h, 140);
+      }
       return;
     }
     if (m.kbPresent) {
-      kbState = 'opening';
-      scheduleKbSettle(m.h, 90);
+      /* First resize that reports the keyboard: land NOW, in this
+         frame, at the measured height. Waiting out a settle exposed
+         iOS's pan plus the height snap as a flash/tremble; shrinking
+         earlier, at focusin, made iOS pan the shrunken page to the
+         top of the screen. This frame is the one safe moment: the
+         keyboard is real, its height is measured, and the pan undo
+         runs after iOS has shown its hand. */
+      applyKbOpen(m.h);
       return;
     }
     /* Keyboard closed: keep baselines fresh (Safari chrome collapsing
@@ -6376,8 +6303,8 @@
     vv.addEventListener('resize', syncViewport);
     /* visualViewport scroll is a pan/offset change, not a height
        change. It is deliberately not listened to: correcting it while
-       typing yanked the page on every character. The one pan undo
-       happens in applyKbOpen / applyKbClosed. */
+       typing yanked the page on every character. Pan undo happens at
+       the open/close transitions plus the short opening guard. */
   }
   window.addEventListener('resize', syncViewport);
   window.addEventListener('orientationchange', function () {
@@ -6396,32 +6323,17 @@
     /* A select's picker carries its own toolbar inside the viewport;
        text fields get the overlaying accessory bar. */
     accessoryH = e.target.tagName === 'SELECT' ? 0 : ACCESSORY_H;
-    /* Apply the keyboard height right now, in the focus frame,
-       before iOS pans the page to reveal the field: the stored
-       measurement from an earlier session, or the screen-height
-       preset when nothing is stored yet — so even the first open
-       after a cold start lands in one frame instead of exposing
-       the settle wait. The composer is in its final place, the
-       background (pinned full-screen) does not move, and the
-       keyboard slides up over it. syncViewport then only confirms,
-       correcting once only if the real keyboard differs by more
-       than a few px. */
-    if (kbState === 'closed' && e.target.tagName !== 'SELECT') {
-      var predicted = predictedKbH();
-      if (predicted) {
-        kbKnownH = predicted;
-        applyKbOpen(predicted, true);
-      }
-    }
+    /* Do NOT shrink the app here. Applying a predicted keyboard
+       height in the focus frame is what stranded the composer under
+       the status bar: iOS panned the already-shrunken page up by the
+       keyboard height to reveal the field, and the pan outlived our
+       one-time undo. The height switch happens in syncViewport on
+       the first resize that reports the real keyboard. */
     syncViewport();
     /* One check after the opening animation, in case the resize event
        was missed — a focus-transition check, not a per-keystroke one.
-       If the keyboard is already locked open this is a no-op. The
-       second check covers an early-applied height whose keyboard
-       never arrived and fired no resize: past the grace window,
-       syncViewport restores the full height. */
+       If the keyboard is already locked open this is a no-op. */
     setTimeout(function () { if (kbFocus && kbState === 'closed') syncViewport(); }, 350);
-    setTimeout(function () { if (kbEarly) syncViewport(); }, 760);
   });
   document.addEventListener('focusout', function (e) {
     if (!isField(e.target)) return;
