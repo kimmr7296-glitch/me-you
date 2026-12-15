@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last">
+<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -4076,6 +4076,111 @@
   .token-line, .preview .token-line { margin-left: 53px; }
   html[data-layout="meyou"]:is([data-avatar-show="off"], [data-avatar-show="on"][data-avatar-pos="top"]) :is(.messages, .preview) .token-line { margin-left: 6px; }
   .messages.ios .thinking-block, .preview.ios .thinking-block { margin-left: 0; }
+
+  /* ===== 他的正文气泡 off (美化 > 气泡, Kelivo-style switch, Aru
+     layout): her messages keep their right-hand bubbles untouched;
+     his lose the bubble entirely — avatar + name form a header row,
+     then the body sits bare on the background, left-aligned and
+     wider, segments reading as paragraphs with air between them,
+     the stamp small under the body. No fill, no tail, no material,
+     no text halo: readability is ink contrast alone, so the body
+     takes --ink (not the bubble ink, which a chosen bubble colour
+     may have flipped). Thinking, token line, actions, voice bars,
+     quotes and images keep working, aligned to the body column. ===== */
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai {
+    width: 100%; max-width: 94%; padding-top: 0;
+  }
+  html[data-ai-bubble-show="off"] .preview .msg.ai { max-width: 100%; }
+  /* header row: avatar left, name beside it, body full-width below.
+     The sender lives inside the bubble-wrap (grid row 2), so it is
+     lifted back up beside the avatar: wrap top sits 48px below the
+     row top (40 avatar + 8 row gap), name centre on the avatar's. */
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai:not(.cont) {
+    display: grid; grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 9px; row-gap: 8px; align-items: center;
+  }
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai:not(.cont) > .avatar {
+    display: grid; grid-column: 1; grid-row: 1; margin: 0; visibility: visible;
+  }
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai:not(.cont) > .bubble-wrap {
+    grid-column: 1 / -1; grid-row: 2; width: 100%; max-width: 100%;
+  }
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai:not(.cont) .sender {
+    display: block; position: absolute; top: -37px; left: 49px; right: auto;
+    transform: none; margin: 0; z-index: 2;
+    font-size: 13px; line-height: 1.35; font-weight: 600;
+    letter-spacing: .02em; color: var(--ink);
+  }
+  /* continuation segments: no avatar column, just the next paragraph */
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai.cont {
+    display: block; margin-top: 9px;
+  }
+  html[data-ai-bubble-show="off"] .preview .msg.ai.cont { margin-top: 7px; }
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai.cont > .avatar { display: none; }
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble-wrap {
+    align-items: stretch; width: 100%; min-width: 0;
+  }
+  /* the body itself: bare text on the background */
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble {
+    --has-tail: 0 !important;
+    width: 100%; max-width: 100%;
+    padding: 0 !important;
+    background: none !important;
+    color: var(--ink);
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    clip-path: none !important;
+    font-size: 15px; line-height: 1.62;
+    text-shadow: none;
+  }
+  html[data-ai-bubble-show="off"] .preview .msg.ai .bubble { font-size: 14.5px; line-height: 1.58; }
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble::before,
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble::after,
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble-rim { display: none !important; }
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble.speaking { box-shadow: none !important; }
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble.waiting {
+    width: fit-content; padding: 3px 0 !important;
+  }
+  /* stamp: small, under the body, whatever the stamp position says —
+     there is no bubble for inside/side to tuck into */
+  html[data-ai-bubble-show="off"][data-stamp-pos] :is(.messages, .preview) .msg.ai .stamp {
+    display: block; position: static; margin: 7px 0 0;
+    font-size: 10.5px; letter-spacing: .04em; color: var(--muted);
+  }
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .meta-inline { display: none !important; }
+  html[data-ai-bubble-show="off"][data-stamp-ai-show="off"] :is(.messages, .preview) .msg.ai .stamp { display: none !important; }
+  /* companions line up with the body column, not the old bubble column */
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .thinking-block { margin-left: 2px; }
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .token-line { margin-left: 2px; }
+  html[data-ai-bubble-show="off"] .messages .msg-actions:not(.me) { margin-left: 2px; }
+  html[data-ai-bubble-show="off"] .messages .memory-chip:not(.me) { margin-left: 2px; }
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .swipe-reply { left: 2px; }
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .like-badge { left: -2px; }
+  /* voice: the pill stays a pill; the transcript reads as body text */
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .voice-line,
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .voice-transcript { margin-left: 0; }
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .voice-attach { margin-top: 10px; }
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .voice-transcript {
+    width: 100%; padding: 0; background: none; color: var(--ink);
+    border-radius: 0; box-shadow: none; filter: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    font-size: 15px; line-height: 1.62;
+  }
+  /* quote + image keep their own shape inside the bare body */
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .quote-block {
+    max-width: min(92%, 520px); margin-bottom: 10px;
+  }
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .attach-img {
+    max-width: min(260px, 72vw); border-radius: 16px;
+  }
+  /* avatars hidden by her own switch: no header row to build, the
+     name (if shown) sits plain above the body instead */
+  html[data-ai-bubble-show="off"][data-avatar-show="off"] :is(.messages, .preview) .msg.ai:not(.cont) { display: block; }
+  html[data-ai-bubble-show="off"][data-avatar-show="off"] :is(.messages, .preview) .msg.ai:not(.cont) > .avatar { display: none; }
+  html[data-ai-bubble-show="off"][data-avatar-show="off"] :is(.messages, .preview) .msg.ai:not(.cont) .sender {
+    position: static; margin: 0 0 7px; font-size: 12.5px; color: var(--ink-soft);
+  }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -4809,6 +4914,14 @@
       <!-- ===== 气泡 ===== -->
       <div class="cat-panel" data-cat-panel="bubble">
         <div class="studio glass">
+          <h3>正文气泡</h3>
+          <div class="switch-row">
+            <div class="s-main"><div class="s-name"><span data-id-name="ai">爸爸</span>的正文气泡</div><div class="s-desc">关闭后，<span data-id-name="ai">爸爸</span>的正文直接显示在背景上：头像和名字在上，正文左对齐铺开；你的气泡不变。</div></div>
+            <button class="switch" data-show-toggle="ai-bubble" role="switch" aria-checked="true" aria-label="爸爸的正文气泡"><i></i></button>
+          </div>
+        </div>
+
+        <div class="studio glass">
           <h3>气泡尾巴</h3>
           <p class="sub">尾巴只有一条，和气泡连成一整块：尖尾是角上向外横探出去的尾巴、尾尖与底边（上边时与顶边）齐平，凹弧从侧壁平滑收向尾尖；圆润尾同形状但尾尖钝圆、探出略短，圆润度滑杆从 0 到 100 让尾巴连续变短变钝。位置在上边贴着头像，在下边像短信那样收在脚边；频率可以每条都带，也可以只给一组里的最后一句（上边时是第一句）。上面预览里他那组三句就是演示。聊天里点一下气泡，下方会升起一排圆玻璃按钮：重新生成、喜欢、播放语音、复制、更多；右滑任意一句就能引用回复；点「播放语音」会把选中的那句生成语音条、贴在那句气泡正下方（不带头像名字）；点语音条条身能收回，点播放圆钮播放或暂停，长按转文字。</p>
           <div class="seg" role="group" aria-label="气泡尾巴样式">
@@ -5135,7 +5248,7 @@
           <button data-reply-mode-pick="short" aria-pressed="true">短气泡 · 逐句</button>
           <button data-reply-mode-pick="long" aria-pressed="false">长文 · 整段</button>
         </div>
-        <p class="hint">短气泡按句号、感叹号、问号切开，一句一个气泡；长文是一个气泡打字机式流出来。发一句试试。</p>
+        <p class="hint">短气泡日常按句号、感叹号、问号逐句发；带小标题、列表的长回复按段落拆，标题和下面一段同条、列表整组同条。长文是一个气泡整段流出来。发一句试试。</p>
         <div class="row-sep" aria-hidden="true"></div>
         <div class="switch-row">
           <div class="s-main">
@@ -5733,6 +5846,9 @@
     });
     document.querySelectorAll('[data-show-toggle="stamp-me"]').forEach(function (sw) {
       sw.setAttribute('aria-label', identity.userName + ' 的时间戳');
+    });
+    document.querySelectorAll('[data-show-toggle="ai-bubble"]').forEach(function (sw) {
+      sw.setAttribute('aria-label', identity.aiName + '的正文气泡');
     });
     syncIdentityEditor();
     if (typeof updateGreeting === 'function') updateGreeting();
@@ -6675,6 +6791,13 @@
     requestAnimationFrame(function () {
       clipQueued = false;
       document.querySelectorAll('#messages .bubble, #preview .bubble').forEach(function (b) {
+        /* 正文气泡 off: his body is bare text — no clip outline at
+           all, or the tail strip would slice its first pixels */
+        if (root.getAttribute('data-ai-bubble-show') === 'off' &&
+            b.closest('.msg.ai')) {
+          if (b.style.clipPath) b.style.clipPath = '';
+          return;
+        }
         var o = bubbleOutline(b);
         if (!o) return;
         var outline = 'path("' + o.clip + '")';
@@ -6697,7 +6820,7 @@
   }
   /* any appearance/layout/tail attribute change can move the tail */
   new MutationObserver(function () { refreshBubbleClips(); })
-    .observe(root, { attributes: true, attributeFilter: ['data-tail', 'data-tail-pos', 'data-tail-freq', 'data-layout', 'data-mode', 'data-material', 'data-avatar-show', 'data-avatar-pos', 'data-name-show', 'data-name-pos', 'data-stamp-pos', 'data-stamp-ai-show', 'data-stamp-me-show', 'data-receipt'] });
+    .observe(root, { attributes: true, attributeFilter: ['data-tail', 'data-tail-pos', 'data-tail-freq', 'data-layout', 'data-mode', 'data-material', 'data-avatar-show', 'data-avatar-pos', 'data-name-show', 'data-name-pos', 'data-stamp-pos', 'data-stamp-ai-show', 'data-stamp-me-show', 'data-receipt', 'data-ai-bubble-show'] });
   window.addEventListener('resize', refreshBubbleClips);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshBubbleClips);
 
@@ -6849,6 +6972,7 @@
     toast(receiptLabels[v]);
   });
   function showLabel(key) {
+    if (key === 'ai-bubble') return aiName() + '的正文气泡';
     if (key === 'stamp-ai') return aiName() + ' 的时间戳';
     if (key === 'stamp-me') return userName() + ' 的时间戳';
     return { name: '名字', token: 'Token 用量', avatar: '头像', 'avatar-edge': '头像边边', model: '顶栏模型' }[key];
@@ -6863,7 +6987,9 @@
       if (key === 'stamp-ai' || key === 'stamp-me') syncStampPosDim();
       if (key === 'avatar') document.getElementById('avatarPosGrid').classList.toggle('dim', !on);
       refreshBubbleClips();
-      toast(showLabel(key) + (on ? ' · 显示。' : ' · 已隐藏。'));
+      toast(key === 'ai-bubble'
+        ? (on ? aiName() + '的正文气泡 · 显示。' : aiName() + '的正文直接显示在背景上。')
+        : showLabel(key) + (on ? ' · 显示。' : ' · 已隐藏。'));
     });
   });
 
@@ -7554,18 +7680,16 @@
     }
     return html;
   }
-  /* Block structures must not be sentence-split in short-reply mode —
-     a list or code block shredded across bubbles cannot render. */
-  function hasBlockMarkdown(text) {
-    return /(^|\n)\s*(```|~~~|#{1,6}(\s|[\u3400-\u9fff])|>\s|[-*+]\s|\d{1,9}[.)]\s)/.test(text || '') ||
-      /(^|\n)\s*([-*_])(\s*\2){2,}\s*($|\n)/.test(text || '');
-  }
+  /* Short-reply segmentation lives with splitSentences below:
+     daily chat sentence by sentence, structured replies by
+     paragraph — never one whole block, never shredded structure. */
   function addBubble(side, text, withToken, cont, quote, refNode, opts) {
     var row = document.createElement('div');
     row.className = 'msg ' + side + (cont ? ' cont' : ' group-start');
     if (opts && opts.msgId) row.dataset.msgId = opts.msgId;
     if (opts && opts.segIndex != null) row.dataset.segIndex = String(opts.segIndex);
     if (opts && opts.liked) row.dataset.liked = '1';
+    row._segText = text;
     var av = document.createElement('div');
     av.className = 'avatar sm' + (side === 'me' ? ' me' : '') + (cont ? ' ghost' : '');
     paintAvatar(av, side);
@@ -8719,6 +8843,161 @@
     var parts = text.match(/[^。！？…]+(?:[。！？…]+|$)/g) || [text];
     return parts.map(function (s) { return s.trim(); }).filter(Boolean);
   }
+
+  /* Short-bubble segmentation, prefix-stable by construction so a
+     streaming reply only ever grows its last bubble and appends new
+     ones below — shown bubbles never merge, split, or reflow:
+       - a heading (# line, or a short bold-only line like
+         **创业/科技**) stays with the block under it, one bubble;
+       - a list is one bubble whole, a code block one, a quote one,
+         a table one; a --- divider is just the gap between bubbles;
+       - once any structure has appeared, plain paragraphs after it
+         are one bubble each (按段落拆);
+       - before any structure, plain text is daily chat: sentence
+         by sentence, exactly as before. Deciding from the prefix
+         only is what keeps early bubbles frozen when a list or a
+         heading shows up later in the same reply.
+     Long mode never calls this: one bubble, whole reply. */
+  function mdBoldHeading(line) {
+    var m = String(line).match(/^\s*(?:\*\*|__)([^*_]+?)(?:\*\*|__)\s*[:：]?\s*$/);
+    if (!m) return false;
+    var inner = m[1].trim();
+    return !!inner && inner.length <= 32 && !/[。！？…]/.test(inner);
+  }
+  function mdHeadingLine(line) {
+    return /^\s*#{1,6}(\s|[\u3400-\u9fff])/.test(line) || mdBoldHeading(line);
+  }
+  function mdTableStart(lines, i) {
+    return /^\s*\|.*\|\s*$/.test(lines[i]) && i + 1 < lines.length &&
+      /^\s*\|?[\s:|-]*-[\s:|-]*\|[\s:|-]*$/.test(lines[i + 1]);
+  }
+  /* A line that could still grow into a block start (half-typed
+     **标题, #标题, -条目, 1.条目…) ends the paragraph before it now,
+     so that paragraph's bubble never shrinks when the marker lands. */
+  function mdPotentialBlockStart(lines, i) {
+    var line = lines[i];
+    return /^\s*(#{1,6}|\*\*|__|>)/.test(line) ||
+      /^\s*[-*+](\s|$|[\u3400-\u9fff])/.test(line) ||
+      /^\s*\d{1,9}[.)](\s|$|[\u3400-\u9fff])/.test(line) ||
+      /^\s*(`{3,}|~{3,}|`{1,2}\s*$|~{1,2}\s*$)/.test(line) ||
+      mdIsHr(line) || mdTableStart(lines, i) || /^\s*\|/.test(line);
+  }
+  function splitReplySegments(text, streaming) {
+    var src = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+    var lines = src.split('\n');
+    if (streaming) {
+      /* a trailing half-typed marker (-, --, #, >, 1., **) would
+         flash as its own bubble, then vanish into the block it
+         starts; hold it back until it grows into something. Only
+         when earlier content remains, so a reply that is just a
+         marker still shows. */
+      var last = lines.length - 1;
+      while (last >= 0 && !lines[last].trim()) last--;
+      if (last > 0 &&
+          /^\s*(#{1,6}|-{1,2}|[-*+]|>|\*{1,2}|_{1,2}|`{1,2}|~{1,2}|\d{1,9}[.)]|\d{1,2})\s*$/.test(lines[last]) &&
+          lines.slice(0, last).join('\n').trim()) {
+        lines = lines.slice(0, last);
+      }
+    }
+    var units = [];
+    var i = 0;
+    while (i < lines.length) {
+      var line = lines[i];
+      if (!line.trim()) { i++; continue; }
+      var fence = line.match(/^\s*(```+|~~~+)/);
+      if (fence) {
+        var closeRe = fence[1].charAt(0) === '`' ? /^\s*```+\s*$/ : /^\s*~~~+\s*$/;
+        var buf = [line];
+        i++;
+        while (i < lines.length) {
+          buf.push(lines[i]);
+          var closed = closeRe.test(lines[i]);
+          i++;
+          if (closed) break;
+        }
+        units.push({ kind: 'code', text: buf.join('\n') });
+        continue;
+      }
+      if (mdIsHr(line)) { units.push({ kind: 'hr', text: line }); i++; continue; }
+      if (mdHeadingLine(line)) { units.push({ kind: 'heading', text: line.trim() }); i++; continue; }
+      if (mdTableStart(lines, i)) {
+        var tbuf = [];
+        while (i < lines.length && /^\s*\|/.test(lines[i])) { tbuf.push(lines[i]); i++; }
+        units.push({ kind: 'table', text: tbuf.join('\n') });
+        continue;
+      }
+      if (/^\s*>/.test(line)) {
+        var qbuf = [];
+        while (i < lines.length && /^\s*>/.test(lines[i])) { qbuf.push(lines[i]); i++; }
+        units.push({ kind: 'quote', text: qbuf.join('\n') });
+        continue;
+      }
+      if (mdMatchList(line)) {
+        var lbuf = [];
+        while (i < lines.length && lines[i].trim() &&
+               (mdMatchList(lines[i]) || !mdPotentialBlockStart(lines, i))) {
+          lbuf.push(lines[i]);
+          i++;
+        }
+        units.push({ kind: 'list', text: lbuf.join('\n') });
+        continue;
+      }
+      var pbuf = [line];
+      i++;
+      while (i < lines.length && lines[i].trim() && !mdPotentialBlockStart(lines, i)) {
+        pbuf.push(lines[i]);
+        i++;
+      }
+      units.push({ kind: 'para', text: pbuf.join('\n') });
+    }
+    var segments = [];
+    var structured = false;
+    var pendingHeading = [];
+    units.forEach(function (unit) {
+      if (unit.kind === 'hr') {
+        structured = true;
+        if (pendingHeading.length) {
+          segments.push(pendingHeading.join('\n'));
+          pendingHeading = [];
+        }
+        return; /* the divider is the gap between bubbles */
+      }
+      if (unit.kind === 'heading') {
+        structured = true;
+        pendingHeading.push(unit.text);
+        return;
+      }
+      if (pendingHeading.length) {
+        segments.push(pendingHeading.join('\n') + '\n\n' + unit.text.trim());
+        pendingHeading = [];
+        structured = true;
+        return;
+      }
+      if (unit.kind !== 'para') {
+        structured = true;
+        segments.push(unit.text.trim());
+        return;
+      }
+      if (structured) {
+        segments.push(unit.text.trim());
+      } else {
+        splitSentences(unit.text).forEach(function (seg) { segments.push(seg); });
+      }
+    });
+    if (pendingHeading.length) segments.push(pendingHeading.join('\n'));
+    segments = segments.filter(function (seg) { return seg && seg.trim(); });
+    if (!segments.length && src.trim()) segments = [src.trim()];
+    return segments;
+  }
+  /* voice-attach restore matches a segment by its words, markdown
+     markers stripped, so a heading+paragraph bubble still matches
+     the plain text the pill was picked from */
+  function segmentTextKey(text) {
+    return String(text || '')
+      .replace(/```[^\n]*/g, ' ')
+      .replace(/[\s*_`#>|~-]+/g, '')
+      .replace(/^\d+[.)]/gm, '');
+  }
   /* Reveal units: latin words whole, CJK in short phrases, punctuation
      rides with the phrase before it so a line never starts with 。 */
   function streamTokens(text) {
@@ -8758,7 +9037,7 @@
       replyMode = b.getAttribute('data-reply-mode-pick');
       syncSeg('data-reply-mode-pick', replyMode);
       if (typeof realSettingsChanged === 'function') realSettingsChanged('replyMode');
-      toast(replyMode === 'short' ? '回复模式 · 短气泡，按标点逐句发。' : '回复模式 · 长文，一个气泡整段显示。');
+      toast(replyMode === 'short' ? '回复模式 · 短气泡，日常逐句、长文按段落拆。' : '回复模式 · 长文，一个气泡整段显示。');
     });
   });
   document.getElementById('hapticsSwitch').addEventListener('click', function () {
@@ -10511,6 +10790,7 @@
       receipt: root.getAttribute('data-receipt'),
       tokenShow: root.getAttribute('data-token-show'),
       modelShow: root.getAttribute('data-model-show'),
+      aiBubbleShow: root.getAttribute('data-ai-bubble-show'),
       tail: tailMode,
       tailPos: tailPos,
       tailFreq: tailFreq,
@@ -10589,6 +10869,11 @@
         sw.setAttribute('aria-checked', t[pair[0]] === 'on' ? 'true' : 'false');
       });
     });
+    var aiBubble = t.aiBubbleShow === 'off' ? 'off' : 'on';
+    root.setAttribute('data-ai-bubble-show', aiBubble);
+    document.querySelectorAll('[data-show-toggle="ai-bubble"]').forEach(function (sw) {
+      sw.setAttribute('aria-checked', aiBubble === 'on' ? 'true' : 'false');
+    });
     document.getElementById('avatarPosGrid').classList.toggle('dim', root.getAttribute('data-avatar-show') === 'off');
     document.getElementById('namePosSeg').classList.toggle('dim', root.getAttribute('data-name-show') === 'off');
     syncStampPosDim();
@@ -10614,9 +10899,9 @@
     return true;
   }
   var schemes = {
-    damp:  { label: '阴湿蛛网', appearance: 'system', material: 'liquid', layout: 'meyou', avatarShape: 'round', avatarShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', tail: 'round', tailPos: 'top', tailFreq: 'last', tailRoundness: 70, bubbleAi: '', bubbleMe: '' },
-    pearl: { label: '珍珠灰', appearance: 'light', material: 'frosted', layout: 'meyou', avatarShape: 'square', avatarShow: 'on', avatarEdgeShow: 'off', avatarPos: 'top', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 85, bubbleAi: '', bubbleMe: '' },
-    mist:  { label: '雾紫短信', appearance: 'dark', material: 'liquid', layout: 'ios', avatarShape: 'round', avatarShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 70, bubbleAi: '#7a7288', bubbleMe: '#9a7378' }
+    damp:  { label: '阴湿蛛网', appearance: 'system', material: 'liquid', layout: 'meyou', avatarShape: 'round', avatarShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'top', tailFreq: 'last', tailRoundness: 70, bubbleAi: '', bubbleMe: '' },
+    pearl: { label: '珍珠灰', appearance: 'light', material: 'frosted', layout: 'meyou', avatarShape: 'square', avatarShow: 'on', avatarEdgeShow: 'off', avatarPos: 'top', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 85, bubbleAi: '', bubbleMe: '' },
+    mist:  { label: '雾紫短信', appearance: 'dark', material: 'liquid', layout: 'ios', avatarShape: 'round', avatarShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 70, bubbleAi: '#7a7288', bubbleMe: '#9a7378' }
   };
   document.querySelectorAll('[data-scheme-pick]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -11330,9 +11615,11 @@
         var side = msg.role === 'user' ? 'me' : 'ai';
         var streaming = ['sending', 'thinking', 'streaming'].indexOf(msg.status) !== -1;
         var segments;
-        if (msg.role === 'assistant' && !streaming && replyMode === 'short' && msg.text &&
-            !hasBlockMarkdown(msg.text)) {
-          segments = splitSentences(msg.text);
+        if (msg.role === 'assistant' && replyMode === 'short' && msg.text) {
+          /* short mode segments even mid-stream, so the bubbles she
+             watches arrive are the bubbles that stay; long mode is
+             one whole bubble either way */
+          segments = splitReplySegments(msg.text, streaming);
           if (!segments.length) segments = [msg.text];
         } else {
           segments = [msg.text || ''];
@@ -11357,7 +11644,11 @@
                 msgId: msg.id,
                 segIndex: i,
                 time: fmtTime(msg.ts),
-                stamp: isLast,
+                /* no stamp while short-mode segments are still
+                   arriving: it lands on the last bubble at the end
+                   instead of hopping down segment by segment */
+                stamp: isLast && !(streaming && msg.role === 'assistant' &&
+                  replyMode === 'short'),
                 liked: !!msg.liked,
                 streaming: streaming,
                 images: i === 0 ? msg.images : null
@@ -11373,8 +11664,11 @@
         var va = conv.voiceAttach;
         if (va && va.msgId === msg.id && !streaming && rows.length) {
           var vaIdx = va.segIndex;
-          if (!segments[vaIdx] || segments[vaIdx].trim() !== va.text) {
-            vaIdx = segments.findIndex(function (seg) { return seg.trim() === va.text; });
+          var vaKey = segmentTextKey(va.text);
+          if (!segments[vaIdx] || segmentTextKey(segments[vaIdx]) !== vaKey) {
+            vaIdx = segments.findIndex(function (seg) {
+              return segmentTextKey(seg) === vaKey;
+            });
           }
           if (vaIdx < 0 && segments.length === 1) vaIdx = 0;
           if (vaIdx >= 0 && rows[vaIdx]) {
@@ -11986,7 +12280,53 @@
             : (msg.startedAt ? ((Date.now() - msg.startedAt) / 1000).toFixed(1) + 's' : '');
         }
       }
-      if (msg.text) {
+      if (msg.text && replyMode === 'short') {
+        /* reconcile segment bubbles in place: segmentation is
+           prefix-stable, so existing rows keep their text (untouched
+           DOM, no flicker, no reflow), only the growing last bubble
+           repaints, and new segments append below it. Anything
+           unexpected falls back to a full render. */
+        var segments = splitReplySegments(msg.text, true);
+        if (segments.length < rows.length) {
+          renderConversation({ scroll: wasNear ? 'bottom' : 'keep' });
+          if (!wasNear) { unseen = 1; syncLatest(); }
+          return;
+        }
+        var refNode = rows[rows.length - 1].nextSibling;
+        var allRows = Array.prototype.slice.call(rows);
+        segments.forEach(function (seg, idx) {
+          if (idx < allRows.length) {
+            var row = allRows[idx];
+            if (row._segText === seg) return;
+            row._segText = seg;
+            var bubble = row.querySelector('.bubble');
+            if (!bubble) return;
+            bubble.classList.add('md');
+            var mdBody = bubble.querySelector('.md-body');
+            if (!mdBody) {
+              mdBody = document.createElement('div');
+              mdBody.className = 'md-body';
+              bubble.insertBefore(mdBody, bubble.querySelector('.meta-inline'));
+            }
+            if (mdBody._mdText !== seg) {
+              mdBody._mdText = seg;
+              mdBody.innerHTML = mdBodyHTML(seg, true);
+            }
+          } else {
+            if (typeof closeActions === 'function') closeActions();
+            allRows.push(addBubble('ai', seg, false, idx > 0, null,
+              refNode && refNode.isConnected ? refNode : null, {
+                msgId: msg.id,
+                segIndex: idx,
+                time: fmtTime(msg.ts),
+                stamp: false,
+                liked: !!msg.liked,
+                streaming: true
+              }));
+          }
+        });
+        if (msg.liked) syncLikeBadge(allRows, true);
+      } else if (msg.text) {
         var bubble = rows[rows.length - 1].querySelector('.bubble');
         if (bubble) {
           bubble.classList.add('md');
@@ -12465,7 +12805,7 @@
       'data-avatar-show', 'data-avatar-edge-show', 'data-avatar-pos', 'data-header-avatar',
       'data-composer-placeholder', 'data-name-show', 'data-name-pos',
       'data-stamp-ai-show', 'data-stamp-me-show', 'data-stamp-pos', 'data-receipt', 'data-token-show', 'data-model-show',
-      'data-tail', 'data-tail-pos', 'data-tail-freq'
+      'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show'
     ] });
   window.addEventListener('beforeunload', function () { saveState(); });
   window.addEventListener('offline', function () {
