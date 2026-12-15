@@ -21,7 +21,14 @@
      script under the splash markup) overrides the system scheme. -->
 <style>
   html { background: #060708; }
-  #splash { position: fixed; inset: 0; z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: #060708; color: #e8eaed; transition: opacity .5s ease; }
+  /* Height is the explicit full-screen value, not inset: 0 — iOS
+     standalone reports the layout viewport short by the status-bar
+     inset (852 vs the XS Max's 896), so an inset: 0 splash ended
+     44px above the physical bottom and the bottom nav peeked out
+     under it, sliced in half. --bg-h is set by the head script
+     below before the body parses; max() keeps desktop windows
+     (where dvh is the taller truth) covered too. */
+  #splash { position: fixed; top: 0; left: 0; right: 0; height: max(100dvh, var(--bg-h, 0px)); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: #060708; color: #e8eaed; transition: opacity .5s ease; }
   #splash img { width: 84px; height: 84px; border-radius: 22%; box-shadow: 0 18px 44px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.14); animation: splashBreath 2.2s ease-in-out infinite; }
   #splash .sp-word { font-family: "Cormorant Garamond", Georgia, "Songti SC", serif; font-size: 21px; font-weight: 600; letter-spacing: .34em; text-indent: .34em; opacity: .92; }
   #splash.done { opacity: 0; pointer-events: none; }
@@ -3123,6 +3130,42 @@
      the foot can rise above the keyboard; content does not move. */
   html.kb-open .scroll { padding-bottom: calc(var(--kb-occ, 0px) + 28px); }
   html.kb-open .to-latest { bottom: calc(var(--kb-occ, 0px) + 78px); }
+  /* The document itself must never scroll on a phone. The app box
+     is the full screen height (896) while iOS standalone reports
+     innerHeight short by the status bar (852), so the document was
+     scrollable — and iOS used that scroll to pan the whole page up
+     to reveal the focused composer, header sliding off the top,
+     then our late lift + scrollTo(0,0) snapped it back: her
+     recording shows the page ghosting old/new layouts and whole
+     frames with only the background painted. A fixed body at the
+     explicit full height leaves iOS nothing to pan; the composer
+     pre-lift (see focusin) keeps the field visible so it does not
+     try. Desktop keeps the normal flow (centered app card). */
+  @media (max-width: 639px) {
+    body {
+      position: fixed; top: 0; left: 0; right: 0;
+      height: var(--app-h, 100dvh);
+      overflow: hidden; overscroll-behavior: none;
+    }
+  }
+  /* Keyboard open/close window (html.kb-anim, ~0.5s from focusin /
+     focusout / the measured lift): every backdrop-filter in the app
+     switches off and every transition freezes. The lifted elements
+     are .glass, whose spring transform transition (.45s) animated
+     the plus button / quote bar / attach panel through the keyboard
+     slide, re-sampling their backdrop every frame — the doubled
+     + and composer ghost in her recording — and dozens of glass
+     bubbles re-sampled theirs in the same frames iOS was sliding
+     the keyboard, so tiles landed stale or blank. Flat fills for
+     half a second, restored once everything is still: the blur is
+     1-2px, its absence mid-slide is invisible, its cost was not. */
+  html.kb-anim .app *,
+  html.kb-anim .app *::before,
+  html.kb-anim .app *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transition: none !important;
+  }
   /* Composer growth may only push the message area: header and composer
      zone never shrink, messages take whatever height is left. */
   .chat-top, .composer-zone { flex: none; }
@@ -6117,15 +6160,30 @@
         events during the session are ignored unless the keyboard
         itself changes size by a lot (emoji panel, keyboard switch,
         rotation). Input events never touch it.
-     3. NEVER lift at focusin on a predicted height. An earlier
-        build shrank the app at focusin from a stored prediction;
-        iOS then panned the page up by roughly the keyboard height
-        to "reveal" the field and the composer stranded under the
-        status bar. The lift waits for the first visualViewport
-        resize that actually reports the keyboard, and lands in
-        that frame. A short pan guard after the transition undoes
-        any late iOS pan; it runs only during opening/closing,
-        never per keystroke. */
+     3. iOS pans the page to reveal a focused field the keyboard
+        would cover, and the visualViewport resize that reports the
+        keyboard lands only as the slide finishes. Waiting for that
+        resize (the previous design) meant the pan did the lifting
+        first — header off the top, whole page shifted — and our
+        measured lift plus scrollTo(0,0) then snapped everything
+        back in one frame: old/new layouts ghosting, blank tiles,
+        the flash she recorded frame by frame. So the composer
+        pre-lifts at focusin by the last MEASURED occlusion (stored
+        from the previous real open, clamped, transform-only — the
+        app box never shrinks): the field is already above where
+        the keyboard will land, iOS has nothing to reveal and does
+        not pan, and the measured resize then confirms or corrects
+        the lift by a few px. If no keyboard ever reports (hardware
+        keyboard), a timeout drops the pre-lift. An earlier build
+        replayed a stored height by SHRINKING the app at focusin
+        and stranded the composer under the status bar; that record
+        (v1) stays deleted — v2 only ever moves the composer row.
+     4. During the open/close window every backdrop-filter and
+        transition in the app is frozen (html.kb-anim): the lifted
+        .glass elements carry a spring transform transition that
+        animated them through the slide re-sampling their backdrop
+        each frame, and the glass bubbles did the same in bulk.
+        Flat fills for ~0.5s, restored once still. */
   var vv = window.visualViewport;
   var kbFocus = false;
   var standalone = window.navigator.standalone === true ||
@@ -6142,11 +6200,30 @@
   var kbSettleTimer = null;
   var kbSettleDeadline = 0;
   var kbCloseTimer = null;
-  /* A predicted-height build persisted a measured occlusion and
-     replayed it at focusin; that replay stranded the composer at
-     the top of the screen. Clear the record so no stale value can
-     ever be picked up again. */
-  try { window.localStorage.removeItem('meyou.kb-occ.v1'); } catch (e) { /* ignore */ }
+  var kbAnimTimer = null;
+  var kbOpeningTimer = null;
+  var kbFieldIsComposer = false;
+  /* Last measured composer occlusion, for the focusin pre-lift.
+     Written only from a real measured open (never from the
+     prediction itself, never from a mid-session settle), read
+     clamped; the v1 record from the app-shrinking build stays
+     deleted so its stale value can never be replayed. */
+  var kbKnownOcc = null;
+  try {
+    window.localStorage.removeItem('meyou.kb-occ.v1');
+    var storedOcc = parseFloat(window.localStorage.getItem('meyou.kb-occ.v2'));
+    if (storedOcc >= 140 && storedOcc <= 640) kbKnownOcc = Math.round(storedOcc);
+  } catch (e) { /* ignore */ }
+  /* Freeze glass + transitions for the keyboard slide, then restore
+     once still (see html.kb-anim in the stylesheet). */
+  function startKbAnim(ms) {
+    root.classList.add('kb-anim');
+    clearTimeout(kbAnimTimer);
+    kbAnimTimer = setTimeout(function () {
+      kbAnimTimer = null;
+      root.classList.remove('kb-anim');
+    }, ms || 560);
+  }
   /* Layout heights captured while the keyboard is closed. Shortfall
      is measured against these, not live innerHeight: Android
      shrinks innerHeight with the keyboard, and iOS standalone
@@ -6237,7 +6314,7 @@
     setTimeout(undoPan, 120);
     setTimeout(undoPan, 320);
   }
-  function applyKbOpen(occ) {
+  function applyKbOpen(occ, predicted) {
     /* Sanity clamp: a keyboard occlusion is never a sliver and
        never most of the screen. A measurement outside that band
        (mid-animation vv glitch, stale baseline) would strand the
@@ -6247,18 +6324,25 @@
     occ = Math.max(140, Math.min(Math.round(occ), Math.round(full * .7)));
     clearTimeout(kbSettleTimer); kbSettleTimer = null;
     kbSettleDeadline = 0; kbPendingOcc = null;
+    if (!predicted) { clearTimeout(kbOpeningTimer); kbOpeningTimer = null; }
+    /* A measured open that began this session (not a mid-typing
+       settle) is the height the next focusin pre-lifts by. */
+    if (!predicted && kbState !== 'open' && kbFieldIsComposer) {
+      kbKnownOcc = occ;
+      try { window.localStorage.setItem('meyou.kb-occ.v2', String(occ)); } catch (e) { /* ignore */ }
+    }
+    startKbAnim(620);
     /* Capture pinned BEFORE the spacer grows, then do everything
        in this one synchronous frame: lift vars, kb-open chrome,
        pan undo, and the single anchor scroll. No rAF follow-up —
        that second movement a frame later was the last message
-       trembling, and no smooth-scroll glide. The composer lift
-       has no CSS transition either: one frame, one repaint of
-       two small glass elements, then the page is still while the
-       keyboard slides — animating it re-sampled the backdrop
-       every frame and ghosted in her screen recording. */
+       trembling, and no smooth-scroll glide. kb-anim freezes the
+       .glass spring transition and every backdrop-filter for the
+       slide, so the lift lands in one flat repaint and then the
+       page is still while the keyboard moves. */
     var pinned = chatNearBottom();
-    if (kbState !== 'open') kbOpenedAt = Date.now();
-    kbState = 'open';
+    if (kbState !== 'open' && kbState !== 'opening') kbOpenedAt = Date.now();
+    kbState = predicted ? 'opening' : 'open';
     kbLockedOcc = occ;
     /* Lift = occlusion + 10px breathing gap, minus the nav /
        safe-area reserve already sitting under the composer
@@ -6276,7 +6360,12 @@
   function applyKbClosed(full) {
     clearTimeout(kbSettleTimer); kbSettleTimer = null;
     clearTimeout(kbCloseTimer); kbCloseTimer = null;
+    clearTimeout(kbOpeningTimer); kbOpeningTimer = null;
     kbSettleDeadline = 0; kbPendingOcc = null;
+    /* Glass stays flat while the keyboard descends and reveals the
+       restored composer/nav — re-sampling backdrops through that
+       reveal was the close-side ghost. */
+    startKbAnim(620);
     var pinned = chatNearBottom();
     kbState = 'closed';
     kbLockedOcc = null;
@@ -6332,14 +6421,18 @@
       }
       return;
     }
+    if (kbState === 'opening' && !m.kbPresent) {
+      /* Pre-lifted at focusin, keyboard not reported yet: hold the
+         lift and leave the baselines alone. The resize that
+         reports the keyboard confirms it below; the opening
+         timeout drops it if no keyboard ever comes. */
+      return;
+    }
     if (m.kbPresent) {
-      /* First resize that reports the keyboard: lift NOW, in this
-         frame, by the measured occlusion. Waiting out a settle
-         exposed iOS's pan as a flash; lifting earlier, at
-         focusin on a prediction, made iOS pan the page to the
-         top of the screen. This frame is the one safe moment:
-         the keyboard is real, its height is measured, and the
-         pan undo runs after iOS has shown its hand. */
+      /* First resize that reports the keyboard: confirm the
+         pre-lift at the measured occlusion (usually identical, so
+         nothing visibly moves), or lift now if there was no
+         pre-lift (first open ever, non-composer field). */
       applyKbOpen(m.occ);
       return;
     }
@@ -6377,12 +6470,26 @@
     /* A select's picker carries its own toolbar inside the
        viewport; text fields get the overlaying accessory bar. */
     accessoryH = e.target.tagName === 'SELECT' ? 0 : ACCESSORY_H;
-    /* Do NOT lift here. Lifting at focusin on a predicted height
-       is what stranded the composer under the status bar in an
-       earlier build: iOS panned the page up by the keyboard
-       height to reveal the field, and the pan outlived the
-       one-time undo. The lift happens in syncViewport on the
-       first resize that reports the real keyboard. */
+    kbFieldIsComposer = !!(e.target.closest && e.target.closest('.composer'));
+    /* Freeze glass before anything moves, then pre-lift the
+       composer by the last measured occlusion so iOS sees the
+       field already clear of the incoming keyboard and does not
+       pan the page to reveal it (fact 3 above). Transform-only
+       and clamped in applyKbOpen; the measured resize confirms
+       or corrects it, and the timeout drops it if no keyboard
+       reports (hardware keyboard, focus without a tap). */
+    if (kbState !== 'open') startKbAnim(760);
+    if (isIPhone && kbFieldIsComposer && kbState === 'closed' && kbKnownOcc) {
+      applyKbOpen(kbKnownOcc, true);
+      clearTimeout(kbOpeningTimer);
+      kbOpeningTimer = setTimeout(function () {
+        kbOpeningTimer = null;
+        if (kbState !== 'opening') return;
+        var m = measureViewport();
+        if (m.kbPresent) applyKbOpen(m.occ);
+        else applyKbClosed(m.baseFull);
+      }, 900);
+    }
     syncViewport();
     /* One check after the opening animation, in case the resize
        event was missed — a focus-transition check, not a
@@ -6396,6 +6503,11 @@
     if (isField(e.relatedTarget)) return;
     kbFocus = false;
     if (kbState === 'closed') return;
+    /* Freeze glass now, at the start of the descent, not when the
+       resize finally reports the keyboard gone. A pre-lift that
+       never confirmed drops immediately. */
+    startKbAnim(760);
+    if (kbState === 'opening') { applyKbClosed(measureViewport().baseFull); return; }
     /* The vv resize that reports the keyboard gone normally
        closes us; this fallback only fires if that event never
        arrives. */
