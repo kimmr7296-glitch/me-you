@@ -3045,11 +3045,15 @@
   .scroll { padding-bottom: 102px; }
   .to-latest { bottom: calc(134px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
 
-  /* ===== Keyboard open: the app box already ends at the keyboard's top
-     edge (visualViewport), so the composer just needs a small breathing
-     gap there — no nav reserve, no safe-area reserve — and the bottom
-     nav steps aside entirely until blur, instead of floating between
-     the composer and the keyboard. ===== */
+  /* ===== Keyboard open: the app box ends at the top edge of the iOS
+     form-accessory toolbar (the ^ / v / 完成 bar), which visualViewport
+     does NOT include — syncViewport subtracts its 44px on iPhone, so
+     the composer sits a small breathing gap above the toolbar instead
+     of being buried under it. No nav reserve, no safe-area reserve;
+     the bottom nav steps aside until the keyboard closes. The height
+     is locked once per open/close (see syncViewport): typing, deleting
+     and candidate-bar height changes never resize the app box, so the
+     composer bottom offset below is frozen for the whole session. ===== */
   .bottom-nav { transition: transform .38s var(--spring), opacity .25s ease; }
   html.kb-open .bottom-nav {
     opacity: 0; pointer-events: none;
@@ -3058,6 +3062,24 @@
   html.kb-open .composer-zone { padding-bottom: 10px; }
   html.kb-open .scroll { padding-bottom: 28px; }
   html.kb-open .to-latest { bottom: 78px; }
+  /* Composer growth may only push the message area: header and composer
+     zone never shrink, messages take whatever height is left. */
+  .chat-top, .composer-zone { flex: none; }
+  .messages { min-height: 0; }
+  /* Textarea height is measured on a hidden mirror (never by collapsing
+     the textarea to height:auto, which popped the composer on every
+     keystroke) and only rewritten when the line count actually changes;
+     the transition makes that one change smooth. */
+  .composer textarea { overflow-y: hidden; }
+  .composer.height-anim textarea { transition: height .18s ease; }
+  .composer.capped textarea { overflow-y: auto; }
+  .composer-mirror {
+    position: absolute; left: 14px; top: 0; z-index: -1;
+    visibility: hidden; pointer-events: none;
+    box-sizing: border-box; padding: 5px 2px;
+    font-size: 16px; font-weight: 400; line-height: 1.4; letter-spacing: 0;
+    white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -3320,6 +3342,54 @@
   /* ===== Real chat layer (first segment): provider glance, message
      status, prompt presets, window list, data backup ===== */
   .bubble { white-space: pre-wrap; }
+  /* AI bubbles render basic Markdown (renderMarkdown); user bubbles stay
+     plain pre-wrap text. Block spacing is tight so a rendered reply
+     still reads as one bubble, not a document. */
+  .bubble.md { white-space: normal; }
+  .md-body { min-width: 0; overflow-wrap: break-word; }
+  .md-body p { margin: 0; }
+  .md-body p + p, .md-body p + ul, .md-body p + ol,
+  .md-body ul + p, .md-body ol + p { margin-top: .55em; }
+  .md-body strong { font-weight: 700; }
+  .md-body em { font-style: italic; }
+  .md-body del { opacity: .72; }
+  .md-body a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .md-h { font-weight: 650; line-height: 1.35; margin: .6em 0 .3em; }
+  .md-h:first-child { margin-top: 0; }
+  .md-h1 { font-size: 1.18em; }
+  .md-h2 { font-size: 1.12em; }
+  .md-h3, .md-h4, .md-h5, .md-h6 { font-size: 1.05em; }
+  .md-body hr {
+    border: 0; border-top: 1px solid var(--line);
+    margin: .7em 0;
+  }
+  .md-body hr:first-child { margin-top: .15em; }
+  .md-body hr:last-child { margin-bottom: .15em; }
+  .md-body ul, .md-body ol { margin: .35em 0; padding-left: 1.3em; }
+  .md-body li { margin: .18em 0; }
+  .md-body li > ul, .md-body li > ol { margin: .18em 0; }
+  .md-body li::marker { color: var(--faint); }
+  .md-body blockquote {
+    margin: .45em 0; padding: .1em 0 .1em .75em;
+    border-left: 2px solid var(--line); color: var(--ink-soft);
+  }
+  .md-body code {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: .92em; padding: .08em .34em; border-radius: 6px;
+    background: rgba(128, 128, 128, .18);
+    background: color-mix(in srgb, currentColor 13%, transparent);
+    overflow-wrap: anywhere;
+  }
+  .md-body pre {
+    margin: .5em 0; padding: 10px 12px; border-radius: 12px;
+    background: rgba(128, 128, 128, .16);
+    background: color-mix(in srgb, currentColor 11%, transparent);
+    border: 1px solid var(--line-soft);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12.5px; line-height: 1.55;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .md-body pre code { padding: 0; border-radius: 0; background: none; font-size: inherit; }
   .chat-peer .who { min-width: 0; }
   .chat-peer .sub {
     max-width: 60vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -5772,7 +5842,7 @@
     document.querySelectorAll('[data-nav]').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-nav') === name);
     });
-    if (name === 'chat') scrollMessages();
+    if (name === 'chat') { scrollMessages(); if (typeof syncComposerHeight === 'function') syncComposerHeight(); }
     if (name === 'home') updateGreeting();
   }
   document.querySelectorAll('[data-nav]').forEach(function (b) {
@@ -5843,87 +5913,189 @@
     syncSeg('data-tail-pos-pick', v);
   }
 
-  /* Keyboard / visual viewport: keep the app box exactly as tall as the
-     visible area. When the iOS keyboard opens, visualViewport.height
-     shrinks by the keyboard's height while 100dvh does not, so without
-     this the composer floated mid-screen over an empty gap. Shrinking
-     the box pins the composer (last row of the chat flex column) just
-     above the keyboard; kb-open hides the bottom nav and drops the
-     composer's nav/safe-area reserve. Focus opens, blur restores. */
+  /* ===== Keyboard / visual viewport =====
+     The app box is exactly as tall as the area above the keyboard, so
+     the composer (last row of the chat flex column) rests just above
+     it; kb-open hides the bottom nav and drops the composer's nav /
+     safe-area reserve.
+
+     Two iOS facts drive this code:
+     1. visualViewport.height does NOT include the form-accessory
+        toolbar (the ^ / v / 完成 bar, 44px on iPhone) — it ends at the
+        top of the keys, and the toolbar overlays whatever is under it.
+        Sizing the app to vv.height therefore buried the whole composer
+        under the toolbar, only its top edge showing (her 21:10
+        screenshot: toolbar 471–515pt, composer top at 464pt). On
+        iPhone the toolbar height is subtracted so the composer clears
+        it; Android / desktop have no such bar and subtract nothing.
+     2. While typing, the candidate strip grows and shrinks with every
+        keystroke and iOS reports each change as a visualViewport
+        resize. Feeding those into --app-h made the composer pop up and
+        settle back on every character typed or deleted. So the height
+        is decided ONCE when the keyboard opens and ONCE when it closes,
+        then frozen: resize/scroll events during the session are ignored
+        unless the keyboard itself changes size by a lot (emoji panel,
+        keyboard switch, rotation), which re-settles once after the new
+        height is stable. Input events never touch height or scroll. */
   var vv = window.visualViewport;
   var kbFocus = false;
   var standalone = window.navigator.standalone === true ||
     (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  var isIPhone = /iPhone|iPod/.test(window.navigator.userAgent || '');
+  var ACCESSORY_H = isIPhone ? 44 : 0;
+  var accessoryH = ACCESSORY_H;
   var lastAppH = -1;
-  var lastKbOpen = null;
-  function syncViewport() {
-    var vvH = vv ? vv.height : window.innerHeight;
+  var kbState = 'closed'; /* closed | opening | open */
+  var kbLockedH = null;
+  var kbPendingH = null;
+  var kbSettleTimer = null;
+  var kbSettleDeadline = 0;
+  var kbCloseTimer = null;
+  /* Layout heights captured while the keyboard is closed. Shortfall is
+     measured against these, not live innerHeight: Android shrinks
+     innerHeight with the keyboard, and iOS standalone reports it short
+     by the status-bar inset (852 vs the XS Max's real 896). */
+  var baseInnerH = 0;
+  var baseFullH = 0;
+  var lastWidth = window.innerWidth;
+
+  function fullHeight(vvH) {
     /* Full height with no keyboard. iOS standalone (home-screen PWA,
        black-translucent + viewport-fit=cover) reports innerHeight /
-       visualViewport.height short by the status-bar inset — on her
-       XS Max 852 instead of 896 — so the app box ended 44px above
-       the screen bottom: background stopped there, a pure-black band
-       showed below it, and the composer + nav floated a safe-area
-       too high. screen.height is the real portrait height there
-       (the head script already set it for the first frame; this
-       keeps it). Phone-width + portrait only, so a desktop PWA
-       window (screen taller than the window) and landscape keep the
-       layout height. Safari / Muse embed are not standalone:
-       full = innerHeight, exactly as before. */
+       visualViewport.height short by the status-bar inset, so the app
+       box ended 44px above the screen bottom: background stopped
+       there, a pure-black band showed below it, and the composer + nav
+       floated a safe-area too high. screen.height is the real portrait
+       height there (the head script already set it for the first
+       frame). Phone-width + portrait only, so a desktop PWA window and
+       landscape keep the layout height. Safari / Muse embed are not
+       standalone: full = innerHeight. */
     var full = Math.max(window.innerHeight, vvH);
     if (standalone && window.innerWidth <= 640 && window.innerHeight >= window.innerWidth) {
       full = Math.max(full, window.screen.height);
     }
-    /* Keyboard height is the visualViewport shortfall vs the layout
-       height; subtracting it from the corrected full height keeps
-       the composer on the keyboard's top edge in standalone too
-       (vvH alone would leave it a status-bar height above it).
-       Outside standalone this is just vvH, unchanged. A pinch zoom
-       also shrinks vvH — that is not a keyboard, keep full height.
-       A small shortfall (<=120px) is not a keyboard either: iOS
-       standalone wobbles vv.height by a few px while she scrolls,
-       and subtracting every wobble made the nav jitter for a beat
-       after it settled. Only a real keyboard (>120px; hers is
-       ~300px) shrinks the box. */
-    var zoomed = vv && vv.scale >= 1.05;
-    var shortfall = zoomed ? 0 : Math.max(0, window.innerHeight - vvH);
-    var kbH = shortfall > 120 ? shortfall : 0;
-    /* Round + dedupe: fractional vv heights during a scroll/resize
-       burst must not rewrite --app-h (and repaint the whole app
-       box) when the settled height hasn't actually changed. */
-    var h = Math.round(full - kbH);
+    return full;
+  }
+  function measureViewport() {
+    var vvH = vv ? vv.height : window.innerHeight;
+    var zoomed = !!(vv && vv.scale >= 1.05);
+    var full = fullHeight(vvH);
+    var baseInner = baseInnerH || window.innerHeight;
+    var baseFull = baseFullH || full;
+    /* A pinch zoom also shrinks vvH — that is not a keyboard. A small
+       shortfall (<=120px) is not one either: candidate strips, Safari
+       chrome and scroll wobble all live under it. Only a real keyboard
+       (hers is ~300px) counts. */
+    var shortfall = zoomed ? 0 : Math.max(0, baseInner - vvH);
+    var kbPresent = shortfall > 120;
+    return {
+      zoomed: zoomed,
+      full: full,
+      baseFull: baseFull,
+      kbPresent: kbPresent,
+      /* Subtracting the shortfall (and the accessory toolbar) from the
+         corrected full height lands the app box's bottom edge on the
+         toolbar's top edge, in standalone and Safari alike. */
+      h: kbPresent ? Math.round(baseFull - shortfall - accessoryH) : Math.round(full)
+    };
+  }
+  function applyAppH(h, kbOpen) {
+    h = Math.round(h);
     if (h !== lastAppH) {
       lastAppH = h;
       root.style.setProperty('--app-h', h + 'px');
     }
-    /* a big shortfall vs the layout height means a software keyboard,
-       even if focus tracking missed it */
-    var kbOpen = kbFocus || kbH > 0;
-    if (kbOpen !== lastKbOpen) {
-      lastKbOpen = kbOpen;
-      root.classList.toggle('kb-open', kbOpen);
+    root.classList.toggle('kb-open', !!kbOpen);
+  }
+  function chatNearBottom() {
+    var el = document.getElementById('messages');
+    var view = document.getElementById('view-chat');
+    if (!el || !view || !view.classList.contains('active')) return null;
+    return (el.scrollHeight - el.scrollTop - el.clientHeight < 90) ? el : null;
+  }
+  function applyKbOpen(h) {
+    clearTimeout(kbSettleTimer); kbSettleTimer = null;
+    kbSettleDeadline = 0; kbPendingH = null;
+    var pinned = chatNearBottom();
+    kbState = 'open';
+    kbLockedH = Math.round(h);
+    applyAppH(h, true);
+    /* Undo any pan iOS applied to reveal the field — once, here at the
+       open transition, never again while typing. */
+    if (window.scrollY) window.scrollTo(0, 0);
+    if (pinned) {
+      requestAnimationFrame(function () { pinned.scrollTop = pinned.scrollHeight; });
     }
-    if (kbOpen) {
-      /* undo any pan iOS applied to reveal the field; the shrunken box
-         already puts the composer above the keyboard */
-      if (window.scrollY) window.scrollTo(0, 0);
-      if (document.getElementById('view-chat').classList.contains('active')) {
-        requestAnimationFrame(function () { if (messages) messages.scrollTop = messages.scrollHeight; });
-      }
+  }
+  function applyKbClosed(full) {
+    clearTimeout(kbSettleTimer); kbSettleTimer = null;
+    clearTimeout(kbCloseTimer); kbCloseTimer = null;
+    kbSettleDeadline = 0; kbPendingH = null;
+    kbState = 'closed';
+    kbLockedH = null;
+    applyAppH(full, false);
+    if (window.scrollY) window.scrollTo(0, 0);
+  }
+  /* Opening animation and candidate strip can fire a burst of resizes;
+     wait for a quiet beat, then lock once. The deadline caps the wait
+     so a chatty keyboard cannot postpone the lock indefinitely. */
+  function scheduleKbSettle(h, delay) {
+    kbPendingH = h;
+    if (!kbSettleDeadline) kbSettleDeadline = Date.now() + 420;
+    clearTimeout(kbSettleTimer);
+    var wait = Math.min(delay, Math.max(0, kbSettleDeadline - Date.now()));
+    kbSettleTimer = setTimeout(function () {
+      kbSettleTimer = null; kbSettleDeadline = 0;
+      var m = measureViewport();
+      if (m.kbPresent) applyKbOpen(kbPendingH != null ? kbPendingH : m.h);
+      else applyKbClosed(m.full);
+    }, wait);
+  }
+  function syncViewport() {
+    var m = measureViewport();
+    if (m.zoomed) return;
+    if (window.innerWidth !== lastWidth) {
+      /* Rotation / window resize: baselines and any lock are stale. */
+      lastWidth = window.innerWidth;
+      baseInnerH = 0; baseFullH = 0; kbLockedH = null;
+      m = measureViewport();
+      if (m.kbPresent) { kbState = 'opening'; scheduleKbSettle(m.h, 90); }
+      else applyKbClosed(m.full);
+      return;
     }
+    if (kbState === 'open') {
+      if (!m.kbPresent) { applyKbClosed(m.full); return; }
+      /* Frozen while typing: candidate-bar and accessory wobble are
+         ignored outright. Only a genuinely different keyboard (emoji
+         panel, switching keyboards) re-settles, once, after it is
+         stable — never per keystroke. */
+      if (Math.abs(m.h - kbLockedH) > 72) scheduleKbSettle(m.h, 140);
+      return;
+    }
+    if (m.kbPresent) {
+      kbState = 'opening';
+      scheduleKbSettle(m.h, 90);
+      return;
+    }
+    /* Keyboard closed: keep baselines fresh (Safari chrome collapsing
+       changes innerHeight) and follow the full height, deduped. */
+    baseInnerH = window.innerHeight;
+    baseFullH = m.full;
+    if (kbState !== 'closed') { applyKbClosed(m.full); return; }
+    applyAppH(m.full, false);
   }
   if (vv) {
     vv.addEventListener('resize', syncViewport);
     /* visualViewport scroll is a pan/offset change, not a height
-       change — feeding it into syncViewport rewrote --app-h all
-       through her scroll and the nav shook. It only ever needs to
-       undo an iOS keyboard pan, and only while the keyboard is up. */
-    vv.addEventListener('scroll', function () {
-      if (lastKbOpen && window.scrollY) window.scrollTo(0, 0);
-    });
+       change. It is deliberately not listened to: correcting it while
+       typing yanked the page on every character. The one pan undo
+       happens in applyKbOpen / applyKbClosed. */
   }
   window.addEventListener('resize', syncViewport);
-  window.addEventListener('orientationchange', function () { setTimeout(syncViewport, 60); });
+  window.addEventListener('orientationchange', function () {
+    lastWidth = 0; /* force the width-change path in syncViewport */
+    setTimeout(syncViewport, 80);
+  });
   function isField(el) {
     return el && (el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' ||
       (el.tagName === 'INPUT' && !/^(button|submit|checkbox|radio|file|range|color)$/.test(el.type)) ||
@@ -5932,18 +6104,29 @@
   document.addEventListener('focusin', function (e) {
     if (!isField(e.target)) return;
     kbFocus = true;
+    clearTimeout(kbCloseTimer); kbCloseTimer = null;
+    /* A select's picker carries its own toolbar inside the viewport;
+       text fields get the overlaying accessory bar. */
+    accessoryH = e.target.tagName === 'SELECT' ? 0 : ACCESSORY_H;
     syncViewport();
-    /* iOS reports the shrunken viewport a beat after focus */
-    setTimeout(syncViewport, 80);
-    setTimeout(syncViewport, 320);
+    /* One check after the opening animation, in case the resize event
+       was missed — a focus-transition check, not a per-keystroke one.
+       If the keyboard is already locked open this is a no-op. */
+    setTimeout(function () { if (kbFocus && kbState === 'closed') syncViewport(); }, 350);
   });
   document.addEventListener('focusout', function (e) {
     if (!isField(e.target)) return;
     /* moving straight to another field keeps the keyboard up */
     if (isField(e.relatedTarget)) return;
     kbFocus = false;
-    setTimeout(syncViewport, 60);
-    setTimeout(syncViewport, 320);
+    if (kbState === 'closed') return;
+    /* The vv resize that reports the keyboard gone normally closes us;
+       this fallback only fires if that event never arrives. */
+    clearTimeout(kbCloseTimer);
+    kbCloseTimer = setTimeout(function () {
+      kbCloseTimer = null;
+      if (!kbFocus && kbState !== 'closed') applyKbClosed(measureViewport().baseFull);
+    }, 480);
   });
   syncViewport();
 
@@ -7017,6 +7200,173 @@
     el.innerHTML = RECEIPT_ICON_SVG;
     return el;
   }
+  /* ===== Basic Markdown, AI bubbles only =====
+     Bold / italic / strikethrough, headings, hr, ul / ol (nested),
+     blockquote, inline code, fenced code blocks and safe http(s)
+     links. Everything is escaped first — raw HTML in a reply stays
+     literal text, never markup. User bubbles never come through here;
+     they stay plain pre-wrap text exactly as typed. While streaming,
+     unclosed inline markers are auto-closed for rendering so "**继"
+     already shows bold instead of flashing asterisks, then reflowing
+     when the closing marker lands. */
+  function mdInline(text) {
+    var held = [];
+    function hold(html) {
+      held.push(html);
+      return '\u0001' + (held.length - 1) + '\u0002';
+    }
+    var s = String(text == null ? '' : text)
+      .replace(/\\([\\`*_{}\[\]()#+\-.!|~>])/g, function (m, c) { return hold(escHtml(c)); })
+      .replace(/`([^`\n]+)`/g, function (m, c) { return hold('<code>' + escHtml(c) + '</code>'); });
+    s = escHtml(s);
+    s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    s = s.replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/__([^_\n]+)__/g, '<strong>$1</strong>');
+    s = s.replace(/~~([^~\n]+)~~/g, '<del>$1</del>');
+    s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+    s = s.replace(/(^|[^\w])_([^_\n]+)_(?![\w])/g, '$1<em>$2</em>');
+    s = s.replace(/\u0001(\d+)\u0002/g, function (m, n) { return held[Number(n)] || ''; });
+    return s;
+  }
+  function mdMatchList(line) {
+    var m = String(line).replace(/\t/g, '  ')
+      .match(/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/);
+    if (!m) return null;
+    return {
+      indent: m[1].length,
+      ordered: /\d/.test(m[2].charAt(0)),
+      num: parseInt(m[2], 10) || 1,
+      text: m[3]
+    };
+  }
+  function mdIsHr(line) {
+    return /^\s*([-*_])(\s*\1){2,}\s*$/.test(line);
+  }
+  function mdIsBlockStart(line) {
+    return /^\s*(```+|~~~+)/.test(line) ||
+      /^\s*#{1,6}(\s|[\u3400-\u9fff])/.test(line) ||
+      mdIsHr(line) || /^\s*>\s?/.test(line) || !!mdMatchList(line);
+  }
+  function mdParseList(lines, start, baseIndent) {
+    var first = mdMatchList(lines[start]);
+    var type = first.ordered ? 'ol' : 'ul';
+    var items = [];
+    var i = start;
+    while (i < lines.length) {
+      if (!lines[i].trim() || mdIsHr(lines[i])) break;
+      var m = mdMatchList(lines[i]);
+      if (!m || m.indent < baseIndent) break;
+      if (m.indent > baseIndent) {
+        if (!items.length) break;
+        var sub = mdParseList(lines, i, m.indent);
+        items[items.length - 1].children += sub.html;
+        i = sub.next;
+        continue;
+      }
+      if ((m.ordered ? 'ol' : 'ul') !== type) break;
+      items.push({ text: m.text, children: '' });
+      i++;
+      /* lazy continuation: a wrapped line under an item belongs to it */
+      while (i < lines.length && lines[i].trim() && !mdIsBlockStart(lines[i])) {
+        items[items.length - 1].text += '\n' + lines[i].trim();
+        i++;
+      }
+    }
+    var html = '<' + type +
+      (type === 'ol' && first.num !== 1 ? ' start="' + first.num + '"' : '') + '>' +
+      items.map(function (it) {
+        var text = it.text.replace(/^\[( |x|X)\]\s+/, function (mm, c) {
+          return (c === ' ' ? '☐ ' : '☑ ');
+        });
+        return '<li>' + mdInline(text).replace(/\n/g, '<br>') + it.children + '</li>';
+      }).join('') + '</' + type + '>';
+    return { html: html, next: i };
+  }
+  function mdStreamClose(src) {
+    /* A trailing half-typed marker would flash literal, then vanish;
+       drop it and let the auto-close below render the open span. */
+    var s = src.replace(/(\*\*|__|`{1,2}|~~)$/, '')
+      .replace(/(^|[^\*])\*$/, '$1');
+    var fences = (s.match(/^\s*(```|~~~)/gm) || []).length;
+    if (fences % 2 === 1) return s; /* unclosed fence: parser closes it */
+    var probe = s.replace(/`[^`\n]*`/g, '');
+    if ((probe.match(/\*\*/g) || []).length % 2) s += '**';
+    else if ((probe.replace(/\*\*/g, '').match(/\*/g) || []).length % 2) s += '*';
+    if ((probe.match(/__/g) || []).length % 2) s += '__';
+    if ((probe.match(/~~/g) || []).length % 2) s += '~~';
+    if ((probe.replace(/``/g, '').match(/`/g) || []).length % 2) s += '`';
+    return s;
+  }
+  function renderMarkdown(text, streaming) {
+    var src = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+    if (streaming) src = mdStreamClose(src);
+    var lines = src.split('\n');
+    var html = [];
+    var i = 0;
+    while (i < lines.length) {
+      var line = lines[i];
+      if (!line.trim()) { i++; continue; }
+      var fence = line.match(/^\s*(```+|~~~+)\s*[\w-]*\s*$/);
+      if (fence) {
+        var closeRe = fence[1].charAt(0) === '`' ? /^\s*```+\s*$/ : /^\s*~~~+\s*$/;
+        var buf = [];
+        i++;
+        while (i < lines.length && !closeRe.test(lines[i])) { buf.push(lines[i]); i++; }
+        if (i < lines.length) i++;
+        html.push('<pre><code>' + escHtml(buf.join('\n')) + '</code></pre>');
+        continue;
+      }
+      var head = line.match(/^\s*(#{1,6})(?:\s+|(?=[\u3400-\u9fff]))(.+?)\s*#*\s*$/);
+      if (head) {
+        html.push('<div class="md-h md-h' + head[1].length + '">' +
+          mdInline(head[2]) + '</div>');
+        i++;
+        continue;
+      }
+      if (mdIsHr(line)) { html.push('<hr>'); i++; continue; }
+      if (/^\s*>\s?/.test(line)) {
+        var quote = [];
+        while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+          quote.push(lines[i].replace(/^\s*>\s?/, ''));
+          i++;
+        }
+        html.push('<blockquote>' + renderMarkdown(quote.join('\n')) + '</blockquote>');
+        continue;
+      }
+      var item = mdMatchList(line);
+      if (item) {
+        var list = mdParseList(lines, i, item.indent);
+        html.push(list.html);
+        i = list.next;
+        continue;
+      }
+      var para = [line.trim()];
+      i++;
+      while (i < lines.length && lines[i].trim() && !mdIsBlockStart(lines[i])) {
+        para.push(lines[i].trim());
+        i++;
+      }
+      html.push('<p>' + mdInline(para.join('\n')).replace(/\n/g, '<br>') + '</p>');
+    }
+    return html.join('');
+  }
+  /* A lone paragraph renders unwrapped so the inside-stamp float still
+     tucks into its last line, exactly like a plain bubble. */
+  function mdBodyHTML(text, streaming) {
+    var html = renderMarkdown(text, streaming);
+    if (html.indexOf('<p>') === 0 && html.lastIndexOf('</p>') === html.length - 4 &&
+        html.indexOf('</p>') === html.length - 4) {
+      return html.slice(3, -4);
+    }
+    return html;
+  }
+  /* Block structures must not be sentence-split in short-reply mode —
+     a list or code block shredded across bubbles cannot render. */
+  function hasBlockMarkdown(text) {
+    return /(^|\n)\s*(```|~~~|#{1,6}(\s|[\u3400-\u9fff])|>\s|[-*+]\s|\d{1,9}[.)]\s)/.test(text || '') ||
+      /(^|\n)\s*([-*_])(\s*\2){2,}\s*($|\n)/.test(text || '');
+  }
   function addBubble(side, text, withToken, cont, quote, refNode, opts) {
     var row = document.createElement('div');
     row.className = 'msg ' + side + (cont ? ' cont' : ' group-start');
@@ -7053,7 +7403,13 @@
         bubble.appendChild(img);
       });
     }
-    if (opts && opts.reveal && text && !reduceMotion.matches) {
+    if (side === 'ai' && text) {
+      bubble.classList.add('md');
+      var mdBody = document.createElement('div');
+      mdBody.className = 'md-body';
+      mdBody.innerHTML = mdBodyHTML(text, !!(opts && opts.streaming));
+      bubble.appendChild(mdBody);
+    } else if (opts && opts.reveal && text && !reduceMotion.matches) {
       var streamText = document.createElement('span');
       streamText.className = 'stream-text';
       appendStreamText(streamText, text, true);
@@ -7102,8 +7458,12 @@
     if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + ' KB';
     return (bytes / 1024 / 1024).toFixed(1) + ' MB';
   }
+  var composerHasText = null;
   function syncComposerState() {
-    composer.classList.toggle('has-text', !!input.value.trim() || pendingAttachments.length > 0);
+    var has = !!input.value.trim() || pendingAttachments.length > 0;
+    if (has === composerHasText) return;
+    composerHasText = has;
+    composer.classList.toggle('has-text', has);
   }
   function renderAttachPreview() {
     attachPreview.innerHTML = '';
@@ -7167,10 +7527,55 @@
       ? '已选 ' + files.length + ' 个附件，照片发送时会发给当前供应商。'
       : '已选好，发送时会随消息发给当前供应商。');
   }
+  /* Composer height, measured on a hidden mirror with the textarea's
+     exact width/font/padding. The old height:auto -> scrollHeight ->
+     px dance collapsed the composer to one line on every keystroke
+     (and read layout mid-collapse); combined with candidate-bar
+     viewport resizes that was the per-character pop. Now: input events
+     only ever change the composer's own height, only when the line
+     count actually changes, and the app height / scroll position are
+     never touched here. Growing or shrinking pushes only the message
+     area (flex), and if she was reading the latest message it stays
+     pinned above the composer through the height transition; if she
+     scrolled up into history, nothing moves at all. */
+  var composerMirror = document.createElement('div');
+  composerMirror.className = 'composer-mirror';
+  composerMirror.setAttribute('aria-hidden', 'true');
+  composer.appendChild(composerMirror);
+  var composerH = -1;
+  var composerPinUntil = 0;
+  function syncComposerHeight() {
+    if (!composerMirror || !input.clientWidth) return;
+    composerMirror.style.width = input.clientWidth + 'px';
+    composerMirror.textContent = input.value
+      ? input.value + (/\n$/.test(input.value) ? ' ' : '')
+      : ' ';
+    var measured = composerMirror.offsetHeight;
+    composer.classList.toggle('capped', measured > 104);
+    var target = Math.min(Math.max(measured, 32), 104);
+    if (target === composerH) return;
+    var pinned = nearBottom();
+    composerH = target;
+    input.style.height = target + 'px';
+    if (pinned) {
+      composerPinUntil = Date.now() + 280;
+      messages.scrollTop = messages.scrollHeight;
+    }
+  }
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () {
+      syncComposerHeight();
+      if (Date.now() < composerPinUntil) {
+        messages.scrollTop = messages.scrollHeight;
+      }
+    }).observe(composer);
+  }
+  window.addEventListener('resize', syncComposerHeight);
+  syncComposerHeight();
+  requestAnimationFrame(function () { composer.classList.add('height-anim'); });
   input.addEventListener('input', function () {
     syncComposerState();
-    input.style.height = 'auto';
-    input.style.height = Math.min(input.scrollHeight, 104) + 'px';
+    syncComposerHeight();
   });
   composer.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -7695,7 +8100,9 @@
     if (!bubble) return '';
     var clone = bubble.cloneNode(true);
     clone.querySelectorAll('.meta-inline, .quote-block').forEach(function (n) { n.remove(); });
-    return clone.textContent.trim();
+    clone.querySelectorAll('.md-body p, .md-body li, .md-body .md-h, .md-body pre, .md-body hr')
+      .forEach(function (n) { n.appendChild(document.createTextNode('\n')); });
+    return clone.textContent.replace(/\n{3,}/g, '\n\n').trim();
   }
   function senderName(side) { return side === 'me' ? userName() : aiName(); }
   function groupOf(row) {
@@ -10730,7 +11137,8 @@
         var side = msg.role === 'user' ? 'me' : 'ai';
         var streaming = ['sending', 'thinking', 'streaming'].indexOf(msg.status) !== -1;
         var segments;
-        if (msg.role === 'assistant' && !streaming && replyMode === 'short' && msg.text) {
+        if (msg.role === 'assistant' && !streaming && replyMode === 'short' && msg.text &&
+            !hasBlockMarkdown(msg.text)) {
           segments = splitSentences(msg.text);
           if (!segments.length) segments = [msg.text];
         } else {
@@ -10758,6 +11166,7 @@
                 time: fmtTime(msg.ts),
                 stamp: isLast,
                 liked: !!msg.liked,
+                streaming: streaming,
                 images: i === 0 ? msg.images : null
               });
           }
@@ -10807,7 +11216,18 @@
   function lastPreview(conv) {
     for (var i = conv.messages.length - 1; i >= 0; i--) {
       var m = conv.messages[i];
-      if (m.text) return m.text.replace(/\s+/g, ' ').slice(0, 60);
+      if (m.text) {
+        var previewText = m.text;
+        if (m.role === 'assistant') {
+          /* bubbles render Markdown; the home preview shows the words */
+          previewText = previewText
+            .replace(/```[\w-]*\n?/g, ' ')
+            .replace(/^\s*(#{1,6}\s+|>\s|[-*+]\s+|\d{1,9}[.)]\s+)/gm, '')
+            .replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/g, '$1')
+            .replace(/(\*\*|__|~~|`)/g, '');
+        }
+        return previewText.replace(/\s+/g, ' ').trim().slice(0, 60);
+      }
       if (m.images && m.images.length) return '[照片]';
       if (m.status === 'failed') return '发送失败，点进去重试';
     }
@@ -11376,11 +11796,24 @@
       if (msg.text) {
         var bubble = rows[rows.length - 1].querySelector('.bubble');
         if (bubble) {
-          var metaInline = bubble.querySelector('.meta-inline');
-          Array.prototype.slice.call(bubble.childNodes).forEach(function (node) {
-            if (node !== metaInline) node.remove();
-          });
-          bubble.insertBefore(document.createTextNode(msg.text), metaInline);
+          bubble.classList.add('md');
+          var mdBody = bubble.querySelector('.md-body');
+          if (!mdBody) {
+            var metaInline = bubble.querySelector('.meta-inline');
+            Array.prototype.slice.call(bubble.childNodes).forEach(function (node) {
+              if (node !== metaInline) node.remove();
+            });
+            mdBody = document.createElement('div');
+            mdBody.className = 'md-body';
+            bubble.insertBefore(mdBody, metaInline);
+          }
+          /* Same node, same classes, no animation on md elements:
+             swapping innerHTML for the grown text does not flicker,
+             and mdStreamClose keeps half-typed markers from flashing. */
+          if (mdBody._mdText !== msg.text) {
+            mdBody._mdText = msg.text;
+            mdBody.innerHTML = mdBodyHTML(msg.text, true);
+          }
         }
       }
       refreshBubbleClips();
@@ -11546,7 +11979,7 @@
       pendingAttachments = [];
       renderAttachPreview();
       input.value = '';
-      input.style.height = 'auto';
+      syncComposerHeight();
       syncComposerState();
       haptic(6);
       renderAll('bottom');
