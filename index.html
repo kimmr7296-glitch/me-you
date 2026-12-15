@@ -4428,7 +4428,7 @@
         </button>
         <button type="button" class="setting-row" data-set-open="chat">
           <svg class="lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/></svg>
-          <span class="s-main"><span class="s-name">聊天</span><div class="s-desc">消息加载 · 回复模式 · 触感反馈</div></span>
+          <span class="s-main"><span class="s-name">聊天</span><div class="s-desc">消息加载 · 回复模式 · 时间感知 · 触感反馈</div></span>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
         </button>
         <button type="button" class="setting-row" data-set-open="model">
@@ -5052,6 +5052,14 @@
             <div class="s-desc">右滑引用、拍一拍、发送时震一下。支持的设备才有；iPhone 网页不支持时自动跳过</div>
           </div>
           <button class="switch" id="hapticsSwitch" role="switch" aria-checked="true" aria-label="触感反馈"><i></i></button>
+        </div>
+        <div class="row-sep" aria-hidden="true"></div>
+        <div class="switch-row">
+          <div class="s-main">
+            <div class="s-name">让 AI 知道时间</div>
+            <div class="s-desc">开着时，系统提示词末尾会带一行内部系统（今天几号、星期几、你的时区），每条消息发给模型时正文前也会带发送时间，像 [12月15日 20:14]。只进请求，气泡上不显示；他能分清早晚、隔了多久。关掉就完全不带。</div>
+          </div>
+          <button type="button" class="switch" id="timeAwarenessSwitch" role="switch" aria-checked="true" aria-label="让 AI 知道时间"><i></i></button>
         </div>
       </div>
 
@@ -8318,6 +8326,7 @@
       runLogs: [],
       settings: {
         thinkingLevel: 'auto', maxTokens: 4096, expensiveReminder: true,
+        timeAwareness: true,
         showThinking: true, theme: null, voice: null,
         identity: { aiName: DEFAULT_IDENTITY.aiName, userName: DEFAULT_IDENTITY.userName,
           aiAvatar: '', userAvatar: '' }
@@ -8373,6 +8382,7 @@
         ? raw.settings.thinkingLevel : 'auto';
       st.settings.maxTokens = Math.max(256, Math.min(128000, Number(raw.settings.maxTokens) || 4096));
       st.settings.expensiveReminder = raw.settings.expensiveReminder !== false;
+      st.settings.timeAwareness = raw.settings.timeAwareness !== false;
       st.settings.showThinking = raw.settings.showThinking !== false;
       st.settings.theme = raw.settings.theme || null;
       st.settings.voice = raw.settings.voice || null;
@@ -8904,6 +8914,34 @@
   }
 
   /* ===== Prompt presets: global + per-window, disabled never sent ===== */
+  /* Time awareness: an internal-system line at date granularity only
+     (a live clock in system would break the prompt cache every minute),
+     plus a stable [月日 时:分] stamp on each history message in
+     buildContext. History stamps never change, so the cached prefix
+     survives; only the newest message carries the current moment. */
+  function timeAwarenessOn() {
+    return !S.settings || S.settings.timeAwareness !== false;
+  }
+  function internalSystemLine() {
+    var now = new Date();
+    var week = ['日', '一', '二', '三', '四', '五', '六'][now.getDay()];
+    var line = '【内部系统】今天是' + now.getFullYear() + '年' + (now.getMonth() + 1) +
+      '月' + now.getDate() + '日，星期' + week + '。';
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (tz) line += '她所在时区为 ' + tz + '。';
+    line += '消息前的[月日 时:分]是该条发送时间，这是内部标记，不要在回复中复述或模仿这个时间前缀。';
+    return line;
+  }
+  function msgTimePrefix(ts) {
+    var t = Number(ts);
+    if (!t || !isFinite(t)) return '';
+    var d = new Date(t);
+    if (isNaN(d.getTime())) return '';
+    return '[' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' +
+      String(d.getHours()).padStart(2, '0') + ':' +
+      String(d.getMinutes()).padStart(2, '0') + '] ';
+  }
   function buildSystemPrompt(conv) {
     var parts = [];
     (S.globalPrompts || []).forEach(function (p) {
@@ -8912,6 +8950,7 @@
     ((conv && conv.prompts) || []).forEach(function (p) {
       if (p && p.enabled !== false && p.text && p.text.trim()) parts.push(p.text.trim());
     });
+    if (timeAwarenessOn()) parts.push(internalSystemLine());
     return parts.join('\n\n');
   }
   function renderPromptList(el, list, scope) {
@@ -9773,6 +9812,8 @@
     document.getElementById('maxTokensInput').value = S.settings.maxTokens;
     document.getElementById('expensiveSwitch')
       .setAttribute('aria-checked', S.settings.expensiveReminder ? 'true' : 'false');
+    document.getElementById('timeAwarenessSwitch')
+      .setAttribute('aria-checked', timeAwarenessOn() ? 'true' : 'false');
   }
   document.querySelectorAll('[data-thinking-level]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -9795,6 +9836,14 @@
     this.setAttribute('aria-checked', S.settings.expensiveReminder ? 'true' : 'false');
     saveState();
     toast(S.settings.expensiveReminder ? '贵模型发送前会先确认一次。' : '贵模型提醒关了，直接发。');
+  });
+  document.getElementById('timeAwarenessSwitch').addEventListener('click', function () {
+    S.settings.timeAwareness = !timeAwarenessOn();
+    this.setAttribute('aria-checked', S.settings.timeAwareness ? 'true' : 'false');
+    saveState();
+    toast(S.settings.timeAwareness
+      ? '时间感知开着，他知道今天几号、每条几点发的。'
+      : '时间感知关了，请求里不带任何时间。');
   });
 
   renderProviderList();
@@ -11269,13 +11318,17 @@
     toast('停下了。已经收到的部分留着。');
   });
   function buildContext(conv, uptoMsgId) {
+    var stamp = timeAwarenessOn();
     var list = [];
     for (var i = 0; i < conv.messages.length; i++) {
       var m = conv.messages[i];
       if (m.id === uptoMsgId) break;
       if (m.role === 'assistant' && !m.text) continue;
       if (m.role === 'user' && !m.text && !(m.images && m.images.length)) continue;
-      list.push({ role: m.role, text: m.text || '', quote: m.quote || null,
+      /* request-only time prefix; bubbles keep showing the raw text.
+         Image-only messages get the bare stamp as their text part. */
+      var text = (stamp ? msgTimePrefix(m.ts) : '') + (m.text || '');
+      list.push({ role: m.role, text: text.trim() ? text : '', quote: m.quote || null,
         images: m.images || [] });
     }
     while (list.length && list[0].role === 'assistant') list.shift();
