@@ -53,6 +53,11 @@
       __fullH = Math.max(__fullH, window.screen.height);
     }
     document.documentElement.style.setProperty('--app-h', Math.round(__fullH) + 'px');
+    /* Background layer gets the same full-screen height and keeps it:
+       it must never follow --app-h / visualViewport, or the photo
+       re-crops (background-size: cover) every time the keyboard
+       opens or closes — she saw the background move and flash. */
+    document.documentElement.style.setProperty('--bg-h', Math.round(__fullH) + 'px');
   } catch (e) { /* 100dvh fallback stands */ }
 </script>
 <!-- Preload only the tiny splash mark (3.8K): it must be decoded for
@@ -309,9 +314,20 @@
      box, so the photo always reaches the physical bottom edge even if
      a host reports a short viewport height (iOS standalone did — the
      strip below the app box showed as a pure-black band). Desktop
-     keeps the layer inside the centered app card. */
+     keeps the layer inside the centered app card.
+     The height is an explicit full-screen pixel value (--bg-h, set
+     from screen.height / the no-keyboard baseline and only ever
+     updated while the keyboard is closed), NOT inset: 0 — a fixed
+     layer stretched between top and bottom edges of the visual
+     viewport shrinks when the iOS keyboard rises, and cover sizing
+     then re-crops the photo: the background visibly moved, the glass
+     over it flashed, and the strip exposed under the shrunken app
+     box showed page colour for a frame. Pinned to the screen, the
+     photo does not move, re-crop or repaint across keyboard
+     open/close, and it already fills the area the keyboard slides
+     over, so no flash band can appear. */
   @media (max-width: 639px) {
-    .bg-layer { position: fixed; inset: 0; }
+    .bg-layer { position: fixed; top: 0; left: 0; right: 0; height: var(--bg-h, 100lvh); }
   }
   .bg-photo {
     /* overscan past the edges so a heavy slider blur never fringes.
@@ -3056,6 +3072,11 @@
      composer bottom offset below is frozen for the whole session. ===== */
   .bottom-nav { transition: transform .38s var(--spring), opacity .25s ease; }
   html.kb-open .bottom-nav {
+    /* Hide in the same frame as the height switch, no fade/slide:
+       animating it while the keyboard rises exposed an intermediate
+       state she read as a flash. Closing still animates back in via
+       the base transition above. */
+    transition: none;
     opacity: 0; pointer-events: none;
     transform: translate(-50%, 18px);
   }
@@ -5936,7 +5957,26 @@
         then frozen: resize/scroll events during the session are ignored
         unless the keyboard itself changes size by a lot (emoji panel,
         keyboard switch, rotation), which re-settles once after the new
-        height is stable. Input events never touch height or scroll. */
+        height is stable. Input events never touch height or scroll.
+     3. Open/close must land in ONE frame with no intermediate state
+        exposed — she saw a flash plus the last message trembling.
+        The tremble was three separate movements: iOS panning the
+        page up to reveal the field while we waited for the settle,
+        then the height snap + scrollTo(0,0), then a rAF scroll of
+        the messages a frame later. So: the background layer is
+        pinned to the full screen height (--bg-h, never follows the
+        keyboard), the height switch, pan undo and the single
+        message-anchor scroll all happen synchronously in the same
+        frame, and the keyboard height is applied at focusin —
+        before iOS starts panning — so the composer is already in
+        place and the keyboard simply slides up over the static
+        background. That height comes from the last measured open,
+        persisted across cold starts; with no record yet, a preset
+        estimated from the screen height stands in, and the settle
+        afterwards only corrects it if it was off by more than a
+        few px — a small difference never rewrites the height, so
+        even the very first open of a session does not flash or
+        tremble. */
   var vv = window.visualViewport;
   var kbFocus = false;
   var standalone = window.navigator.standalone === true ||
@@ -5947,6 +5987,72 @@
   var lastAppH = -1;
   var kbState = 'closed'; /* closed | opening | open */
   var kbLockedH = null;
+  /* Keyboard occlusion (full height minus app height with the
+     keyboard up, accessory toolbar included) from the last measured
+     open, persisted so a cold start already knows it: the first
+     focusin of a session lands the height switch in one frame
+     instead of exposing the settle wait as a flash/tremble. Stored
+     as occlusion + width + standalone flag, not a raw app height,
+     so a different full height (Safari chrome vs home-screen PWA)
+     or a rotation never replays a stale pixel value. With no
+     record, estimateKbOcc() presets one from the screen height.
+     kbKnownH is the predicted app height for a text field, ready
+     before the first focus. */
+  var KB_OCC_KEY = 'meyou.kb-occ.v1';
+  var kbKnownOcc = null;
+  var kbKnownOccW = 0;
+  (function loadKbOcc() {
+    try {
+      var rec = JSON.parse(window.localStorage.getItem(KB_OCC_KEY) || 'null');
+      if (rec && rec.w === window.innerWidth &&
+          !!rec.sa === standalone &&
+          rec.occ > 160 && rec.occ < window.screen.height * .7) {
+        kbKnownOcc = Math.round(rec.occ);
+        kbKnownOccW = rec.w;
+      }
+    } catch (e) { /* no record: the estimate stands in */ }
+  })();
+  var kbKnownH = predictedKbH();
+  /* Preset occlusion when nothing is measured yet. iPhone: .474 of
+     the full height — anchored on her XS Max (896pt screen, the
+     keyboard + 完成 toolbar top edge sits at 471pt in her
+     screenshot, occlusion 425 = .474 x 896) and scaling with the
+     taller/shorter models. Android keyboards run shorter and carry
+     no accessory bar: .40. Phone-width portrait touch only; a
+     desktop or landscape window keeps the settle path. */
+  function estimateKbOcc(full) {
+    if (window.innerWidth > 640 || window.innerHeight < window.innerWidth) return null;
+    if (!isIPhone && !/Android/.test(window.navigator.userAgent || '')) return null;
+    var occ = Math.round(full * (isIPhone ? .474 : .40));
+    return Math.max(260, Math.min(480, occ));
+  }
+  function predictedKbH() {
+    var full = baseFullH || fullHeight(vv ? vv.height : window.innerHeight);
+    var occ = (kbKnownOcc && kbKnownOccW === window.innerWidth)
+      ? kbKnownOcc : estimateKbOcc(full);
+    if (!occ || occ <= 160 || occ >= full - 160) return null;
+    var h = Math.round(full - occ);
+    return h >= 200 ? h : null;
+  }
+  /* Persist a measured (or confirmed) open. Normalised to a text
+     field: a select picker's height has no accessory bar in it, so
+     the missing 44px is added back before storing. */
+  function saveKbOcc(h) {
+    var full = baseFullH || fullHeight(vv ? vv.height : window.innerHeight);
+    var occ = Math.round(full - h + (ACCESSORY_H - accessoryH));
+    if (occ <= 160 || occ >= full - 160) return;
+    kbKnownOcc = occ;
+    kbKnownOccW = window.innerWidth;
+    kbKnownH = Math.round(full - occ);
+    try {
+      window.localStorage.setItem(KB_OCC_KEY, JSON.stringify({
+        occ: occ, w: window.innerWidth, sa: standalone ? 1 : 0
+      }));
+    } catch (e) { /* in-memory copy still serves this session */ }
+  }
+  var kbEarly = false; /* height already applied at focusin, awaiting vv confirmation */
+  var kbOpeningUntil = 0;
+  var lastBgH = -1;
   var kbPendingH = null;
   var kbSettleTimer = null;
   var kbSettleDeadline = 0;
@@ -6007,34 +6113,66 @@
     }
     root.classList.toggle('kb-open', !!kbOpen);
   }
+  /* Background height: full-screen, updated only while the keyboard
+     is closed, and grow-only between rotations (Safari chrome
+     collapsing/expanding changes innerHeight; shrinking the layer
+     for that would re-crop the photo on scroll). Never touched
+     while the keyboard is opening or open. */
+  function setBgH(full) {
+    full = Math.round(full);
+    if (full > lastBgH) {
+      lastBgH = full;
+      root.style.setProperty('--bg-h', full + 'px');
+    }
+  }
   function chatNearBottom() {
     var el = document.getElementById('messages');
     var view = document.getElementById('view-chat');
     if (!el || !view || !view.classList.contains('active')) return null;
     return (el.scrollHeight - el.scrollTop - el.clientHeight < 90) ? el : null;
   }
-  function applyKbOpen(h) {
+  function applyKbOpen(h, early) {
     clearTimeout(kbSettleTimer); kbSettleTimer = null;
     kbSettleDeadline = 0; kbPendingH = null;
+    /* Capture pinned BEFORE the height changes, then do everything
+       in this one synchronous frame: height, kb-open chrome, pan
+       undo, and the single anchor scroll. No rAF follow-up — that
+       second movement a frame later was the last message trembling,
+       and no smooth-scroll glide, which exposes the in-between. */
     var pinned = chatNearBottom();
-    kbState = 'open';
+    var wasOpen = kbState === 'open';
+    kbState = early ? 'opening' : 'open';
+    kbEarly = !!early;
+    kbOpeningUntil = early ? Date.now() + 700 : 0;
     kbLockedH = Math.round(h);
+    /* kbKnownH is the text-field height; a select picker's lock
+       sits one accessory bar taller. */
+    kbKnownH = kbLockedH - (ACCESSORY_H - accessoryH);
+    /* A measured open that started from closed is the record the
+       next cold start replays. An early (predicted) apply is not
+       measured yet, and a re-settle from open is a different
+       keyboard (emoji panel) — neither overwrites the record. */
+    if (!early && !wasOpen) saveKbOcc(kbLockedH);
     applyAppH(h, true);
     /* Undo any pan iOS applied to reveal the field — once, here at the
        open transition, never again while typing. */
     if (window.scrollY) window.scrollTo(0, 0);
-    if (pinned) {
-      requestAnimationFrame(function () { pinned.scrollTop = pinned.scrollHeight; });
-    }
+    if (pinned) pinned.scrollTop = pinned.scrollHeight;
   }
   function applyKbClosed(full) {
     clearTimeout(kbSettleTimer); kbSettleTimer = null;
     clearTimeout(kbCloseTimer); kbCloseTimer = null;
     kbSettleDeadline = 0; kbPendingH = null;
+    var pinned = chatNearBottom();
     kbState = 'closed';
+    kbEarly = false;
     kbLockedH = null;
+    setBgH(full);
     applyAppH(full, false);
     if (window.scrollY) window.scrollTo(0, 0);
+    /* Same one-frame anchor on close: expanding the box without it
+       left the last message jumping as the browser clamped scroll. */
+    if (pinned) pinned.scrollTop = pinned.scrollHeight;
   }
   /* Opening animation and candidate strip can fire a burst of resizes;
      wait for a quiet beat, then lock once. The deadline caps the wait
@@ -6058,10 +6196,43 @@
       /* Rotation / window resize: baselines and any lock are stale. */
       lastWidth = window.innerWidth;
       baseInnerH = 0; baseFullH = 0; kbLockedH = null;
+      /* The stored occlusion only replays at its recorded width;
+         predictedKbH falls back to the estimate (or null in
+         landscape) until the phone is portrait again. */
+      kbKnownH = predictedKbH(); kbEarly = false; lastBgH = -1;
       m = measureViewport();
       if (m.kbPresent) { kbState = 'opening'; scheduleKbSettle(m.h, 90); }
       else applyKbClosed(m.full);
       return;
+    }
+    if (kbState === 'opening' && kbEarly) {
+      /* Height was already applied at focusin from the stored or
+         estimated keyboard height. Confirm it when the keyboard
+         actually arrives — without touching height or scroll again.
+         A difference of a few px is not worth a second movement, so
+         it is never written; only a genuinely different keyboard
+         re-settles, once, after it is stable. Mid-animation
+         readings far from the lock just update the pending settle;
+         as the keyboard lands within a few px of the lock, the
+         confirm below cancels that settle so nothing moves. */
+      if (m.kbPresent) {
+        if (Math.abs(m.h - kbLockedH) <= 16) {
+          clearTimeout(kbSettleTimer); kbSettleTimer = null;
+          kbSettleDeadline = 0; kbPendingH = null;
+          kbState = 'open'; kbEarly = false;
+          /* Persist the measured height for the next cold start
+             without rewriting this one: a few px of difference is
+             absorbed silently now, and the next first-open lands
+             that much closer. */
+          saveKbOcc(m.h);
+        } else {
+          scheduleKbSettle(m.h, 140);
+        }
+        return;
+      }
+      if (Date.now() < kbOpeningUntil) return; /* keyboard still on its way up */
+      /* Grace expired and no keyboard came (hardware keyboard, picker
+         dismissed): fall through to the closed path and restore. */
     }
     if (kbState === 'open') {
       if (!m.kbPresent) { applyKbClosed(m.full); return; }
@@ -6082,6 +6253,7 @@
     baseInnerH = window.innerHeight;
     baseFullH = m.full;
     if (kbState !== 'closed') { applyKbClosed(m.full); return; }
+    setBgH(m.full);
     applyAppH(m.full, false);
   }
   if (vv) {
@@ -6108,11 +6280,32 @@
     /* A select's picker carries its own toolbar inside the viewport;
        text fields get the overlaying accessory bar. */
     accessoryH = e.target.tagName === 'SELECT' ? 0 : ACCESSORY_H;
+    /* Apply the keyboard height right now, in the focus frame,
+       before iOS pans the page to reveal the field: the stored
+       measurement from an earlier session, or the screen-height
+       preset when nothing is stored yet — so even the first open
+       after a cold start lands in one frame instead of exposing
+       the settle wait. The composer is in its final place, the
+       background (pinned full-screen) does not move, and the
+       keyboard slides up over it. syncViewport then only confirms,
+       correcting once only if the real keyboard differs by more
+       than a few px. */
+    if (kbState === 'closed' && e.target.tagName !== 'SELECT') {
+      var predicted = predictedKbH();
+      if (predicted) {
+        kbKnownH = predicted;
+        applyKbOpen(predicted, true);
+      }
+    }
     syncViewport();
     /* One check after the opening animation, in case the resize event
        was missed — a focus-transition check, not a per-keystroke one.
-       If the keyboard is already locked open this is a no-op. */
+       If the keyboard is already locked open this is a no-op. The
+       second check covers an early-applied height whose keyboard
+       never arrived and fired no resize: past the grace window,
+       syncViewport restores the full height. */
     setTimeout(function () { if (kbFocus && kbState === 'closed') syncViewport(); }, 350);
+    setTimeout(function () { if (kbEarly) syncViewport(); }, 760);
   });
   document.addEventListener('focusout', function (e) {
     if (!isField(e.target)) return;
