@@ -92,9 +92,16 @@
     --bg-gray: .96; --bg-bright: .74; --bg-contrast: .88;
     --pv-gray: .96; --pv-bright: .74; --pv-contrast: .88;
     --spring: cubic-bezier(.34,1.45,.5,1);
-    /* tail-corner is only the no-clip fallback radius now; the clip
+    /* tail-corner is only the no-clip fallback radius; the clip
        outline replaces that corner with the tail itself. Kept round
-       so a fallback bubble never shows a square butt. */
+       so a fallback bubble never shows a square butt. With clip
+       support it must be 0: border-radius also clips the background
+       painting area (and the backdrop-filter region), so a 12px arc
+       at the tail corner left the wedge tip outside the arc with no
+       fill at all — bare background photo showing through as a grey
+       triangle in light mode, black in dark, in every material.
+       Square corner + clip outline = the body's own fill layers
+       paint the whole wedge, tip included. */
     --tail-corner: 12px;
     /* bubble corner radius, traced from her Aru reference: ~18-20px
        on every corner, butt included, so the tail sweeps out of a
@@ -701,6 +708,11 @@
   /* if clip-path: path() is unavailable, drop the strip and show a plain
      rounded bubble rather than a broken shape */
   .no-clip { --tail-strip: 0px; }
+  /* clip available: the tail corner's border-radius goes square so
+     it stops clipping the fill out of the wedge tip (see the
+     --tail-corner token comment); the clip outline alone shapes
+     that corner, and JS reads the plain corners' radii unchanged */
+  html:not(.no-clip) { --tail-corner: 0px; }
   .msg.ai .bubble {
     background: radial-gradient(110% 60% at 12% -16%, var(--spec-soft), transparent 50%), var(--bubble-ai);
     color: var(--bubble-ai-ink);
@@ -3610,49 +3622,33 @@
   .rim-stop-low { stop-color: var(--rim-foot, var(--rim-low)); }
   [data-material="frosted"] .bubble-rim { opacity: .72; }
   [data-material="matte"] .bubble-rim { display: none; }
-  /* One silhouette, every material: fill clip, rim stroke and this
-     tail-corner fill all derive from the same outline — wall, scoop
-     root, tip reach and tip shape sit on identical pixels in liquid,
-     frosted, clear, refract and matte, light and dark, left and
-     right, top and bottom tail. Matte is the reference read: solid
-     fill, no rim, so its tail is a short blunt point melting into
-     the body. The glass tiers used to read as a longer, sharper hook
-     (her matte-vs-refract screenshots, same bubble, same spot): the
-     fill there is translucent, so the wedge nearly vanished and only
-     the bright rim line drew the scoop out to the tip. The fix is
-     treatment, never geometry — matte keeps its short tail and the
-     glass tiers align to it: a second layer of the bubble's own fill
-     colour gathers in the tail corner (thick-glass density, fading
-     into the body with no seam, so the wedge reads solid like
-     matte's). Quieting the rim was not enough — on her phone the
-     bright scoop line still hooked out past the translucent fill
-     while matte, rimless, stopped at its short blunt point. So the
-     rim now stops at the scoop root and never enters the wedge at
-     all (see bubbleOutline: the rim is an open path, wall to edge
+  /* One silhouette, every material: fill clip and rim stroke derive
+     from the same outline — wall, scoop root, tip reach and tip
+     shape sit on identical pixels in liquid, frosted, clear,
+     refract and matte, light and dark, left and right, top and
+     bottom tail. Matte is the reference read: solid fill, no rim,
+     so its tail is a short blunt point melting into the body. The
+     glass tiers used to read as a longer, sharper hook (her
+     matte-vs-refract screenshots, same bubble, same spot): the
+     fill there is translucent, so the wedge nearly vanished and
+     only the bright rim line drew the scoop out to the tip. So the
+     rim stops at the scoop root and never enters the wedge at all
+     (see bubbleOutline: the rim is an open path, wall to edge
      line, scoop excluded); the wedge's edge is fill alone in every
-     material, exactly as matte reads. Material still only changes
-     fill, translucency and highlight strength. */
+     material, exactly as matte reads.
+     No tail-corner patch layer of any kind: a density gradient
+     gathered in the corner (the previous pass) rendered on her
+     phone as a separate grey triangle in light mode and a black
+     one in dark, in every material — the body carries specular,
+     scrim and ripple, the patch was one flat colour, so it always
+     showed its edge. The wedge is now painted by the body's own
+     fill layers in the body's own gradient coordinates, extending
+     into the tail untouched; if the wedge ever reads faint, the
+     only lever is thickening its geometry (see bubbleOutline),
+     never another colour layer. Material still only changes fill,
+     translucency and highlight strength. */
   .bubble-rim { opacity: .88; }
   [data-material="clear"] .bubble-rim { opacity: .76; }
-  html:not([data-material="matte"]) .msg.ai .bubble {
-    --tail-c: var(--bubble-ai); --tail-x: 7px; --spec-x: 12%;
-  }
-  html:not([data-material="matte"]) .msg.me .bubble {
-    --tail-c: var(--bubble-me); --tail-x: calc(100% - 7px); --spec-x: 88%;
-  }
-  html[data-tail-pos="top"] .msg .bubble { --tail-y: -3px; }
-  html:not([data-material="matte"]) .msg .bubble.has-tail {
-    background-image:
-      radial-gradient(54px 42px at var(--tail-x) var(--tail-y, calc(100% + 3px)),
-        color-mix(in srgb, var(--tail-c) 92%, transparent), transparent 72%),
-      radial-gradient(110% 60% at var(--spec-x) -16%, var(--spec-soft), transparent 50%);
-  }
-  html[data-mode="light"]:not([data-material="matte"]) .msg .bubble.has-tail {
-    background-image:
-      radial-gradient(54px 42px at var(--tail-x) var(--tail-y, calc(100% + 3px)),
-        color-mix(in srgb, var(--tail-c) 92%, transparent), transparent 72%),
-      radial-gradient(90% 26% at var(--spec-x) -12%, var(--spec-soft), transparent 72%);
-  }
   /* top specular only. The old bottom inner glow was rim-low grey
      in light mode, and the tail wedge — all bottom edge, no body —
      collected it as a grey film over the tip while the body beside
@@ -3863,16 +3859,11 @@
     box-shadow: inset 0 12px 18px -10px var(--spec);
   }
   [data-material="refract"] .bubble-rim { opacity: .68; }
-  /* the ripple/scrim layer stands down in the tail corner: a trough
-     band crossing the thin wedge, or the scrim thinning past its
-     ellipse, filmed the tip grey against the body (her fig.2) while
-     matte's wedge is plain fill. Masked out around the corner, the
-     wedge is fill + tail density only — the same read as the body
-     corner beside it, no separate grey triangle. */
-  [data-material="refract"] .msg .bubble.has-tail::before {
-    -webkit-mask-image: radial-gradient(circle 30px at var(--tail-x) var(--tail-y, calc(100% + 3px)), transparent 0 52%, #000 100%);
-    mask-image: radial-gradient(circle 30px at var(--tail-x) var(--tail-y, calc(100% + 3px)), transparent 0 52%, #000 100%);
-  }
+  /* no tail-corner mask on the ripple/scrim layer either: masking
+     the texture out around the corner was another patch edge (the
+     wedge went flat while the body beside it kept its water), so
+     scrim, sheen and ripple now run into the wedge in the same
+     coordinates as the body, like every other material's fill. */
   /* hard-coded blur components follow, same as 清透: drawers and
      menus keep a breath of blur, sticky bars likewise, backdrops
      go fully clear */
@@ -6129,9 +6120,6 @@
     var side = row.classList.contains('me') ? 'me' : 'ai';
     var cs = getComputedStyle(bubble);
     var hasTail = tailMode !== 'none' && cs.getPropertyValue('--has-tail').trim() === '1';
-    /* the tail-corner fill layer keys off this, so only the bubble
-       actually carrying the tail gathers density in that corner */
-    bubble.classList.toggle('has-tail', hasTail);
     var bottom = tailPos === 'bottom';
     /* strip comes from CSS so the 气泡-tab preview can widen it and
        scale the whole tail up for legibility */
