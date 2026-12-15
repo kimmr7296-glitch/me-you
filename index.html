@@ -377,9 +377,14 @@
   /* ===== Views ===== */
   .view { position: absolute; inset: 0; z-index: 1; display: none; flex-direction: column; }
   .view.active { display: flex; animation: viewIn .34s cubic-bezier(.22,.8,.3,1); }
-  @keyframes viewIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  /* Fade only, never translate: a transform on an ancestor of
+     backdrop-filter glass makes iOS Safari composite the backdrop
+     tile at an offset — the card's text sits correctly while its
+     glass fill shifts and a black block shows at the corner
+     (her 美化 > 头像 screenshot). Same for panelIn below. */
+  @keyframes viewIn { from { opacity: 0; } to { opacity: 1; } }
   .scroll {
-    flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+    flex: 1; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none;
     padding: calc(env(safe-area-inset-top, 0px) + 22px) 18px 118px;
   }
   .scroll::-webkit-scrollbar { display: none; }
@@ -422,7 +427,7 @@
   .identity-head { display: flex; align-items: center; gap: 14px; }
   .identity-head .field { flex: 1; min-width: 0; margin-top: 0; }
   .identity-actions { display: flex; gap: 10px; margin-top: 12px; }
-  .identity-actions .btn { min-height: 42px; font-size: 13.5px; cursor: pointer; }
+  .identity-actions .btn { min-width: 0; min-height: 42px; font-size: 13.5px; cursor: pointer; }
   .identity-actions .btn:disabled { opacity: .38; cursor: default; }
 
   /* ===== Home ===== */
@@ -1208,7 +1213,7 @@
     box-shadow: inset 0 1px 3px rgba(0,0,0,.10);
   }
   .seg button {
-    flex: 1; min-height: 40px; border-radius: 999px; padding: 0 8px;
+    flex: 1; min-width: 0; min-height: 40px; border-radius: 999px; padding: 0 8px;
     font-size: 13.5px; font-weight: 500; letter-spacing: .04em; color: var(--ink-soft);
     transition: background .3s ease, color .3s ease, box-shadow .3s ease;
     white-space: nowrap;
@@ -1378,7 +1383,7 @@
   }
   .bg-actions { display: flex; gap: 10px; margin-top: 14px; }
   .btn {
-    flex: 1; min-height: 46px; border-radius: 999px;
+    flex: 1; min-width: 0; min-height: 46px; border-radius: 999px;
     font-size: 14px; font-weight: 600; letter-spacing: .05em;
     display: grid; place-items: center; padding: 0 16px;
   }
@@ -1444,9 +1449,15 @@
   }
   .cat-tabs button[aria-selected="true"] { color: var(--solid-ink); font-weight: 600; }
   .cat-tabs button:active { transform: scale(.95); }
-  .cat-panel { display: none; }
+  /* width/min-width/overflow-x clip: a panel can never be wider
+     than the scroll column or scroll sideways, whichever tab
+     （外观/布局/气泡/头像/信息） is showing. clip (not hidden)
+     creates no scroll container, so the sticky head + cat bar
+     above the panel keep sticking. */
+  .cat-panel { display: none; width: 100%; min-width: 0; overflow-x: clip; }
   .cat-panel.active { display: block; animation: panelIn .38s cubic-bezier(.22,.8,.3,1); }
-  @keyframes panelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes panelIn { from { opacity: 0; } to { opacity: 1; } }
+  .cat-panel .studio, .cat-panel .settings-list { max-width: 100%; min-width: 0; }
   .cat-panel .studio { margin-top: 14px; }
   .cat-panel .settings-list { margin-top: 14px; }
 
@@ -1461,7 +1472,15 @@
      it where scrolled text showed through, her fig.1); with the padding
      on the page, top: safe + 10px is where the pill actually sticks. */
   #view-settings .scroll { padding-top: 0; }
-  #view-settings .set-page { padding-top: calc(env(safe-area-inset-top, 0px) + 22px); }
+  #view-settings .set-page {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 22px);
+    padding-bottom: 16px;
+    width: 100%; min-width: 0; overflow-x: clip;
+  }
+  [data-set-page="beauty"] .preview,
+  [data-set-page="beauty"] .cat-tabs,
+  [data-set-page="beauty"] .set-head { max-width: 100%; min-width: 0; }
+  .cat-tabs button { min-width: 0; }
   .set-index { margin-top: 22px; }
   .set-index .setting-row { padding: 16px 12px; }
   .set-index .setting-row:active { background: var(--glass-strong); }
@@ -1491,7 +1510,7 @@
   .row-sep { height: 1px; background: var(--line-soft); margin: 18px 2px; }
 
   /* Choice cards: material / layout / avatar shape */
-  .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   /* 2x2: four materials all on screen at phone width — the old
      4-across row squeezed the fourth card out on her device.
      minmax(0,1fr) + min-width:0 keep min-content from overflowing. */
@@ -1503,8 +1522,8 @@
   /* five materials: 2 + 2 + 1 — 折射玻璃 takes the full last row so
      all five cards stay on screen at phone width, no sideways scroll */
   .choice-grid.material-grid .choice-card[data-material-pick="refract"] { grid-column: span 2; }
-  .choice-grid.layout-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .choice-grid.header-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .choice-grid.layout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .choice-grid.header-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .choice-grid.header-grid .choice-card { padding: 10px 8px 12px; }
   .choice-grid.header-grid .choice-name { font-size: 12.5px; letter-spacing: 0; white-space: nowrap; }
   .choice-grid.header-grid .choice-desc { font-size: 10px; letter-spacing: 0; }
@@ -1513,7 +1532,7 @@
   .choice-card[data-header-avatar-pick="single"] .shape-spec.header-spec { flex-direction: row; gap: 8px; }
   .mini-date { align-self: center; width: 34px; height: 4px; border-radius: 999px; background: var(--muted); opacity: .5; }
   .choice-card {
-    position: relative; text-align: left; border-radius: 24px; padding: 12px 12px 14px;
+    position: relative; min-width: 0; text-align: left; border-radius: 24px; padding: 12px 12px 14px;
     background: linear-gradient(165deg, var(--spec-soft), transparent 45%), var(--seg-track);
     border: 1px solid var(--line-soft);
     box-shadow: inset 0 1px 0 var(--spec-soft);
@@ -1648,7 +1667,7 @@
   .choice-card[data-avatar-pick="round"] .avatar { border-radius: 50%; }
 
   /* Avatar position diagrams: four across, like the reference, in glass */
-  .choice-grid.avatar-pos-grid { grid-template-columns: repeat(4, 1fr); gap: 9px; transition: opacity .3s ease; }
+  .choice-grid.avatar-pos-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; transition: opacity .3s ease; }
   .choice-grid.avatar-pos-grid.dim { opacity: .38; pointer-events: none; }
   .choice-grid.avatar-pos-grid .choice-card { padding: 9px 7px 11px; align-items: center; }
   .choice-grid.avatar-pos-grid .choice-name { margin-top: 9px; font-size: 12.5px; letter-spacing: .02em; white-space: nowrap; }
@@ -2541,7 +2560,7 @@
   }
   .field textarea::placeholder { color: var(--faint); }
   .field textarea:focus { border-color: var(--ink-soft); }
-  .choice-grid.scheme-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .choice-grid.scheme-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .choice-grid.scheme-grid .choice-card { padding: 10px 8px 12px; }
   .choice-grid.scheme-grid .choice-name { font-size: 12.5px; letter-spacing: 0; white-space: nowrap; }
   .choice-grid.scheme-grid .choice-desc { font-size: 10px; letter-spacing: 0; }
@@ -3049,8 +3068,8 @@
      rim on journal cards is turned down and the scroll reserve now
      clears the bottom nav plus the safe area on every page. ===== */
   .scroll {
-    padding-bottom: calc(114px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    scroll-padding-bottom: calc(102px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    padding-bottom: calc(124px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    scroll-padding-bottom: calc(112px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
   }
   .toast { z-index: 50; }
 
@@ -6021,6 +6040,7 @@
       });
       /* 气泡 tab: preview bubbles grow so tail shapes are legible */
       preview.classList.toggle('tail-zoom', tab.getAttribute('data-cat-pick') === 'bubble');
+      if (settingsScroll) settingsScroll.scrollLeft = 0;
       refreshBubbleClips();
     });
   });
@@ -6034,7 +6054,7 @@
     document.querySelectorAll('[data-set-page]').forEach(function (page) {
       page.classList.toggle('active', page.getAttribute('data-set-page') === name);
     });
-    if (settingsScroll) settingsScroll.scrollTop = 0;
+    if (settingsScroll) { settingsScroll.scrollTop = 0; settingsScroll.scrollLeft = 0; }
     /* the preview bubbles were display:none until 美化 opened */
     if (name === 'beauty') refreshBubbleClips();
   }
