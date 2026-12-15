@@ -1948,6 +1948,25 @@
   .voice-transcript[hidden] { display: none; }
   .more-menu button .menu-state { margin-left: auto; font-size: 11.5px; color: var(--muted); letter-spacing: .04em; }
 
+  /* Manual 转语音: the pill is an attachment of the one bubble she
+     picked, living inside that bubble's own wrap directly under it —
+     no avatar, no name, no new stamp, and the rest of the group
+     simply flows below it. (A voice message the AI sends itself is
+     still a full .voice-msg row with avatar + name, fig.3.) The
+     side stamp and like badge anchor to the wrap's foot, so they
+     lift by the attachment's height and stay at the bubble's foot;
+     JS keeps --voice-attach-h current, transcript included. */
+  .voice-attach { margin-top: 6px; max-width: 100%; }
+  .msg.ai .voice-attach { align-self: flex-start; }
+  .msg.me .voice-attach { align-self: flex-end; }
+  html[data-stamp-pos="side"] :is(.messages, .preview) .msg.has-voice-attach .stamp {
+    bottom: calc(3px + var(--voice-attach-h, 54px));
+  }
+  html[data-receipt="icon"][data-stamp-pos="side"] .msg.me.has-voice-attach .stamp {
+    bottom: calc(23px + var(--voice-attach-h, 54px));
+  }
+  .msg.has-voice-attach .like-badge { bottom: calc(14px + var(--voice-attach-h, 54px)); }
+
   /* ===== Memory / pat / load-earlier (prototype features) ===== */
   .msg > .avatar, .chat-peer .avatar { cursor: pointer; }
   .sys-pill {
@@ -3578,7 +3597,7 @@
     pointer-events: none; overflow: hidden;
   }
   .bubble-rim path {
-    fill: none; stroke-width: 1.7; stroke-linejoin: round;
+    fill: none; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round;
   }
   .msg.ai .bubble-rim path { stroke: url(#bubbleRimAi); }
   .msg.me .bubble-rim path { stroke: url(#bubbleRimMe); }
@@ -3605,10 +3624,14 @@
      glass tiers align to it: a second layer of the bubble's own fill
      colour gathers in the tail corner (thick-glass density, fading
      into the body with no seam, so the wedge reads solid like
-     matte's), and the rim runs a step quieter in every glass tier
-     with its foot stop fading in before the tip (gradient stops
-     below), so no bright line hooks past the fill. Material still
-     only changes fill, translucency and highlight strength. */
+     matte's). Quieting the rim was not enough — on her phone the
+     bright scoop line still hooked out past the translucent fill
+     while matte, rimless, stopped at its short blunt point. So the
+     rim now stops at the scoop root and never enters the wedge at
+     all (see bubbleOutline: the rim is an open path, wall to edge
+     line, scoop excluded); the wedge's edge is fill alone in every
+     material, exactly as matte reads. Material still only changes
+     fill, translucency and highlight strength. */
   .bubble-rim { opacity: .88; }
   [data-material="clear"] .bubble-rim { opacity: .76; }
   html:not([data-material="matte"]) .msg.ai .bubble {
@@ -3621,13 +3644,13 @@
   html:not([data-material="matte"]) .msg .bubble.has-tail {
     background-image:
       radial-gradient(54px 42px at var(--tail-x) var(--tail-y, calc(100% + 3px)),
-        color-mix(in srgb, var(--tail-c) 75%, transparent), transparent 72%),
+        color-mix(in srgb, var(--tail-c) 92%, transparent), transparent 72%),
       radial-gradient(110% 60% at var(--spec-x) -16%, var(--spec-soft), transparent 50%);
   }
   html[data-mode="light"]:not([data-material="matte"]) .msg .bubble.has-tail {
     background-image:
       radial-gradient(54px 42px at var(--tail-x) var(--tail-y, calc(100% + 3px)),
-        color-mix(in srgb, var(--tail-c) 75%, transparent), transparent 72%),
+        color-mix(in srgb, var(--tail-c) 92%, transparent), transparent 72%),
       radial-gradient(90% 26% at var(--spec-x) -12%, var(--spec-soft), transparent 72%);
   }
   /* top specular only. The old bottom inner glow was rim-low grey
@@ -3840,6 +3863,16 @@
     box-shadow: inset 0 12px 18px -10px var(--spec);
   }
   [data-material="refract"] .bubble-rim { opacity: .68; }
+  /* the ripple/scrim layer stands down in the tail corner: a trough
+     band crossing the thin wedge, or the scrim thinning past its
+     ellipse, filmed the tip grey against the body (her fig.2) while
+     matte's wedge is plain fill. Masked out around the corner, the
+     wedge is fill + tail density only — the same read as the body
+     corner beside it, no separate grey triangle. */
+  [data-material="refract"] .msg .bubble.has-tail::before {
+    -webkit-mask-image: radial-gradient(circle 30px at var(--tail-x) var(--tail-y, calc(100% + 3px)), transparent 0 52%, #000 100%);
+    mask-image: radial-gradient(circle 30px at var(--tail-x) var(--tail-y, calc(100% + 3px)), transparent 0 52%, #000 100%);
+  }
   /* hard-coded blur components follow, same as 清透: drawers and
      menus keep a breath of blur, sticky bars likewise, backdrops
      go fully clear */
@@ -4676,7 +4709,7 @@
       <div class="cat-panel" data-cat-panel="bubble">
         <div class="studio glass">
           <h3>气泡尾巴</h3>
-          <p class="sub">尾巴只有一条，和气泡连成一整块：尖尾是角上向外横探出去的尾巴、尾尖与底边（上边时与顶边）齐平，凹弧从侧壁平滑收向尾尖；圆润尾同形状但尾尖钝圆、探出略短，圆润度滑杆从 0 到 100 让尾巴连续变短变钝。位置在上边贴着头像，在下边像短信那样收在脚边；频率可以每条都带，也可以只给一组里的最后一句（上边时是第一句）。上面预览里他那组三句就是演示。聊天里点一下气泡，下方会升起一排圆玻璃按钮：重新生成、喜欢、播放语音、复制、更多；右滑任意一句就能引用回复；点「播放语音」会把那句生成语音条，长按语音条能转文字。</p>
+          <p class="sub">尾巴只有一条，和气泡连成一整块：尖尾是角上向外横探出去的尾巴、尾尖与底边（上边时与顶边）齐平，凹弧从侧壁平滑收向尾尖；圆润尾同形状但尾尖钝圆、探出略短，圆润度滑杆从 0 到 100 让尾巴连续变短变钝。位置在上边贴着头像，在下边像短信那样收在脚边；频率可以每条都带，也可以只给一组里的最后一句（上边时是第一句）。上面预览里他那组三句就是演示。聊天里点一下气泡，下方会升起一排圆玻璃按钮：重新生成、喜欢、播放语音、复制、更多；右滑任意一句就能引用回复；点「播放语音」会把选中的那句生成语音条、贴在那句气泡正下方（不带头像名字），长按语音条能转文字或收起。</p>
           <div class="seg" role="group" aria-label="气泡尾巴样式">
             <button data-tail-pick="none" aria-pressed="false">无尾巴</button>
             <button data-tail-pick="sharp" aria-pressed="false">尖尾</button>
@@ -5232,7 +5265,7 @@
           <button class="btn primary" id="voicePreviewBtn">试听一句</button>
           <div class="voice-wave" id="voiceWave" aria-hidden="true"><i style="--h:10px;--d:0.00s"></i><i style="--h:18px;--d:0.07s"></i><i style="--h:26px;--d:0.14s"></i><i style="--h:15px;--d:0.21s"></i><i style="--h:30px;--d:0.28s"></i><i style="--h:20px;--d:0.35s"></i><i style="--h:12px;--d:0.42s"></i><i style="--h:24px;--d:0.49s"></i><i style="--h:32px;--d:0.56s"></i><i style="--h:17px;--d:0.63s"></i><i style="--h:27px;--d:0.70s"></i><i style="--h:13px;--d:0.77s"></i><i style="--h:21px;--d:0.84s"></i><i style="--h:29px;--d:0.91s"></i><i style="--h:16px;--d:0.98s"></i><i style="--h:11px;--d:1.05s"></i></div>
         </div>
-        <p class="hint">点气泡选「播放语音」，那句会生成一条语音条，读的就是这套音色、语速和音调；长按语音条可以转文字、复制文字。</p>
+        <p class="hint">点气泡选「播放语音」，选中的那句下面会贴一条语音条，读的就是这套音色、语速和音调；长按语音条可以转文字、复制文字或收起。</p>
       </div>
       </div>
 
@@ -5394,6 +5427,10 @@
     <button type="button" data-voice-action="play" role="menuitem">
       <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5.5v13l11-6.5Z"/></svg>
       <span class="menu-play-label">播放</span>
+    </button>
+    <button type="button" data-voice-action="detach" role="menuitem" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      收起语音条
     </button>
   </div>
 
@@ -6180,14 +6217,50 @@
     /* left edge -> TL */
     if (tailCorner === 'TL') { d += 'L' + pt(B) + tailSeg(); }
     else d += 'L' + f(x0) + ' ' + f(y0 + ryTL) + ' C' + f(x0) + ' ' + f(y0 + ryTL - K * ryTL) + ' ' + f(x0 + rTL - K * rTL) + ' ' + f(y0) + ' ' + f(x0 + rTL) + ' ' + f(y0) + ' ';
-    return d + 'Z';
+
+    /* The rim is NOT the clip outline stroked whole. Matte has no
+       rim, so its tail reads as the short blunt fill point; in the
+       glass tiers the bright line tracing the concave scoop hooked
+       out past the translucent wedge and read as a longer, sharper
+       tail on the identical geometry (her matte-vs-refract pair,
+       twice). Structural fix: the rim is an OPEN path that starts
+       at the scoop root B, runs the long way around the body, and
+       ends at the tip T along the straight edge line — the scoop
+       itself carries no line in any material, so the wedge's edge
+       is fill alone everywhere, matte's read. Plain corners are
+       arcs of the same radii the clip uses; sweep follows the
+       traversal direction of each corner case. No-tail bubbles
+       keep the closed outline. */
+    var rimD = d + 'Z';
+    if (tailCorner) {
+      var sw = aFirst ? 1 : 0;
+      function arc(r, q) { return 'A' + f(r) + ' ' + f(r) + ' 0 0 ' + sw + ' ' + pt(q); }
+      if (tailCorner === 'TL') {
+        rimD = 'M' + pt(B) + 'L' + f(x0) + ' ' + f(y1 - rBL) + ' ' + arc(rBL, [x0 + rBL, y1]) +
+          'L' + f(x1 - rBR) + ' ' + f(y1) + ' ' + arc(rBR, [x1, y1 - rBR]) +
+          'L' + f(x1) + ' ' + f(y0 + rTR) + ' ' + arc(rTR, [x1 - rTR, y0]) + 'L' + pt(T);
+      } else if (tailCorner === 'BL') {
+        rimD = 'M' + pt(B) + 'L' + f(x0) + ' ' + f(y0 + rTL) + ' ' + arc(rTL, [x0 + rTL, y0]) +
+          'L' + f(x1 - rTR) + ' ' + f(y0) + ' ' + arc(rTR, [x1, y0 + rTR]) +
+          'L' + f(x1) + ' ' + f(y1 - rBR) + ' ' + arc(rBR, [x1 - rBR, y1]) + 'L' + pt(T);
+      } else if (tailCorner === 'TR') {
+        rimD = 'M' + pt(B) + 'L' + f(x1) + ' ' + f(y1 - rBR) + ' ' + arc(rBR, [x1 - rBR, y1]) +
+          'L' + f(x0 + rBL) + ' ' + f(y1) + ' ' + arc(rBL, [x0, y1 - rBL]) +
+          'L' + f(x0) + ' ' + f(y0 + rTL) + ' ' + arc(rTL, [x0 + rTL, y0]) + 'L' + pt(T);
+      } else { /* BR */
+        rimD = 'M' + pt(B) + 'L' + f(x1) + ' ' + f(y0 + rTR) + ' ' + arc(rTR, [x1 - rTR, y0]) +
+          'L' + f(x0 + rTL) + ' ' + f(y0) + ' ' + arc(rTL, [x0, y0 + rTL]) +
+          'L' + f(x0) + ' ' + f(y1 - rBL) + ' ' + arc(rBL, [x0 + rBL, y1]) + 'L' + pt(T);
+      }
+    }
+    return { clip: d + 'Z', rim: rimD };
   }
-  /* The rim highlight is this same outline, stroked: an inset
-     box-shadow traces the rectangular border box, and the clip
-     cuts its speaker-side line away where the body sits a
-     tail-strip in from the box — that was the missing stretch of
-     highlight above the tail root. Stroking the clip path itself
-     keeps the rim continuous around wall, butt, scoop and tip,
+  /* The rim highlight strokes the body outline (open at the scoop,
+     see above): an inset box-shadow traces the rectangular border
+     box, and the clip cuts its speaker-side line away where the
+     body sits a tail-strip in from the box — that was the missing
+     stretch of highlight above the tail root. Stroking the real
+     contour keeps the rim continuous around wall and butt,
      mirrored for side and tail position by construction. */
   function paintBubbleRim(bubble, d) {
     var rim = bubble.querySelector(':scope > .bubble-rim');
@@ -6210,12 +6283,17 @@
     requestAnimationFrame(function () {
       clipQueued = false;
       document.querySelectorAll('#messages .bubble, #preview .bubble').forEach(function (b) {
-        var d = bubbleOutline(b);
-        if (!d) return;
-        var outline = 'path("' + d + '")';
+        var o = bubbleOutline(b);
+        if (!o) return;
+        var outline = 'path("' + o.clip + '")';
         if (b.style.clipPath !== outline) b.style.clipPath = outline;
-        paintBubbleRim(b, d);
+        paintBubbleRim(b, o.rim);
       });
+      /* side stamp / like badge lift by the voice attachment's
+         height; keep it current across layout and material flips */
+      if (typeof syncVoiceAttachHeight === 'function') {
+        document.querySelectorAll('#messages .msg.has-voice-attach').forEach(syncVoiceAttachHeight);
+      }
     });
   }
   if (window.ResizeObserver) {
@@ -6927,6 +7005,7 @@
     var row = document.createElement('div');
     row.className = 'msg ' + side + (cont ? ' cont' : ' group-start');
     if (opts && opts.msgId) row.dataset.msgId = opts.msgId;
+    if (opts && opts.segIndex != null) row.dataset.segIndex = String(opts.segIndex);
     if (opts && opts.liked) row.dataset.liked = '1';
     var av = document.createElement('div');
     av.className = 'avatar sm' + (side === 'me' ? ' me' : '') + (cont ? ' ghost' : '');
@@ -7227,21 +7306,15 @@
     var rate = Math.max(0.4, preset.rate * voiceState.rate);
     return Math.max(2, Math.min(60, Math.round(clean.length / 4.4 / rate)));
   }
-  function buildVoiceRow(side, text, seconds) {
-    seconds = seconds || estimateVoiceSeconds(text);
-    var row = document.createElement('div');
-    row.className = 'msg ' + side + ' group-start voice-msg';
-    row.id = 'voice-' + (++voiceSeq);
-    row.dataset.text = text;
-    row.dataset.seconds = String(seconds);
-    var av = document.createElement('div');
-    av.className = 'avatar sm' + (side === 'me' ? ' me' : '');
-    paintAvatar(av, side);
-    var wrap = document.createElement('div');
-    wrap.className = 'bubble-wrap';
-    var sender = document.createElement('div');
-    sender.className = 'sender';
-    sender.textContent = side === 'me' ? userName() : aiName();
+  /* One pill, two homes. A voice message the AI sends itself is a
+     full message row — avatar, name, stamp (her fig.3). A manual
+     转语音 on an existing bubble is only an attachment under that
+     one bubble (her fig.4): no avatar, no name, no new stamp, and
+     it never jumps to the end of the conversation. Both share the
+     pill + hidden transcript; the host element (.voice-msg row or
+     .voice-attach) carries dataset.text / dataset.seconds and is
+     what playback and the long-press menu key off. */
+  function buildVoiceParts(text, seconds) {
     var line = document.createElement('div');
     line.className = 'voice-line';
     var pill = document.createElement('div');
@@ -7282,23 +7355,121 @@
     transcript.className = 'voice-transcript';
     transcript.hidden = true;
     transcript.textContent = text;
+    return { line: line, transcript: transcript };
+  }
+  function buildVoiceRow(side, text, seconds) {
+    seconds = seconds || estimateVoiceSeconds(text);
+    var row = document.createElement('div');
+    row.className = 'msg ' + side + ' group-start voice-msg';
+    row.id = 'voice-' + (++voiceSeq);
+    row.dataset.text = text;
+    row.dataset.seconds = String(seconds);
+    var av = document.createElement('div');
+    av.className = 'avatar sm' + (side === 'me' ? ' me' : '');
+    paintAvatar(av, side);
+    var wrap = document.createElement('div');
+    wrap.className = 'bubble-wrap';
+    var sender = document.createElement('div');
+    sender.className = 'sender';
+    sender.textContent = side === 'me' ? userName() : aiName();
+    var parts = buildVoiceParts(text, seconds);
     var stamp = document.createElement('div');
     stamp.className = 'stamp';
     stamp.innerHTML = stampHTML(side, nowStamp());
     wrap.appendChild(sender);
-    wrap.appendChild(line);
-    wrap.appendChild(transcript);
+    wrap.appendChild(parts.line);
+    wrap.appendChild(parts.transcript);
     wrap.appendChild(stamp);
     if (side === 'me') wrap.appendChild(receiptIconEl());
     row.appendChild(av);
     row.appendChild(wrap);
     return row;
   }
+  function buildVoiceAttach(side, text, seconds, transcriptShown) {
+    seconds = seconds || estimateVoiceSeconds(text);
+    var attach = document.createElement('div');
+    attach.className = 'voice-attach ' + side;
+    attach.id = 'voice-' + (++voiceSeq);
+    attach.dataset.text = text;
+    attach.dataset.seconds = String(seconds);
+    var parts = buildVoiceParts(text, seconds);
+    if (transcriptShown) parts.transcript.hidden = false;
+    attach.appendChild(parts.line);
+    attach.appendChild(parts.transcript);
+    return attach;
+  }
+  /* the host a pill belongs to: its attachment, or its voice row */
+  function voiceHostOf(el) {
+    return el ? (el.closest('.voice-attach') || el.closest('.msg.voice-msg')) : null;
+  }
+  function syncVoiceAttachHeight(row) {
+    var attach = row ? row.querySelector(':scope > .bubble-wrap > .voice-attach') : null;
+    if (!attach) return;
+    row.style.setProperty('--voice-attach-h', (attach.offsetHeight + 6) + 'px');
+  }
+  /* mount inside the picked bubble's own wrap, right under the
+     bubble: group adjacency (tail, avatar, stamp rules keyed on
+     .msg siblings) is untouched, later segments flow below */
+  function mountVoiceAttach(row, attach) {
+    var wrap = row.querySelector('.bubble-wrap');
+    var bubble = wrap ? wrap.querySelector(':scope > .bubble') : null;
+    if (!wrap || !bubble) return false;
+    bubble.after(attach);
+    row.classList.add('has-voice-attach');
+    syncVoiceAttachHeight(row);
+    return true;
+  }
+  function unmountVoiceAttach(attach) {
+    if (!attach) return;
+    if (voicePlayback && voicePlayback.row === attach) stopVoicePlayback(true);
+    var row = attach.closest('.msg');
+    attach.remove();
+    if (row && !row.querySelector('.voice-attach')) {
+      row.classList.remove('has-voice-attach');
+      row.style.removeProperty('--voice-attach-h');
+    }
+  }
+  /* one manual voice bar per conversation: picking another bubble
+     moves it, picking the same one toggles play / pause. The pick
+     persists on the conversation (msgId + segment + text), so a
+     refresh restores it under the same bubble, never at the end. */
+  function persistVoiceAttach(row, text, seconds) {
+    if (typeof currentConv !== 'function' || typeof S === 'undefined' || !S) return;
+    var conv = currentConv();
+    if (!conv) return;
+    var msgId = row && row.dataset ? row.dataset.msgId : '';
+    conv.voiceAttach = msgId ? {
+      msgId: msgId,
+      segIndex: Number(row.dataset.segIndex || 0),
+      text: text,
+      seconds: seconds,
+      transcriptShown: false
+    } : null;
+    if (typeof saveState === 'function') saveState();
+  }
+  function clearPersistedVoiceAttach() {
+    if (typeof currentConv !== 'function' || typeof S === 'undefined' || !S) return;
+    var conv = currentConv();
+    if (conv && conv.voiceAttach) {
+      conv.voiceAttach = null;
+      if (typeof saveState === 'function') saveState();
+    }
+  }
   function toggleTranscript(row, force) {
     var transcript = row.querySelector('.voice-transcript');
     if (!transcript) return;
     var show = typeof force === 'boolean' ? force : transcript.hidden;
     transcript.hidden = !show;
+    if (row.classList.contains('voice-attach')) {
+      syncVoiceAttachHeight(row.closest('.msg'));
+      if (typeof currentConv === 'function' && typeof S !== 'undefined' && S) {
+        var conv = currentConv();
+        if (conv && conv.voiceAttach && conv.voiceAttach.text === row.dataset.text) {
+          conv.voiceAttach.transcriptShown = show;
+          if (typeof saveState === 'function') saveState();
+        }
+      }
+    }
     if (voiceMenuRow === row) syncVoiceMenu();
     refreshBubbleClips();
   }
@@ -7414,6 +7585,10 @@
     item.querySelector('.menu-state').textContent = shown ? '已显示' : '已隐藏';
     var playing = voicePlayback && voicePlayback.row === voiceMenuRow && voicePlayback.playing;
     voiceMenu.querySelector('.menu-play-label').textContent = playing ? '暂停' : '播放';
+    /* only a manual attachment can be folded away; an AI voice
+       message is a message, it stays */
+    voiceMenu.querySelector('[data-voice-action="detach"]').hidden =
+      !voiceMenuRow.classList.contains('voice-attach');
   }
   function closeVoiceMenu() {
     voiceMenu.classList.remove('open');
@@ -7455,6 +7630,11 @@
       } else if (action === 'play') {
         closeVoiceMenu();
         toggleVoice(row);
+      } else if (action === 'detach') {
+        closeVoiceMenu();
+        unmountVoiceAttach(row);
+        clearPersistedVoiceAttach();
+        syncSpeakLabel();
       }
     });
   });
@@ -7511,11 +7691,10 @@
     if (!actionsRow || !actionTarget) return;
     var btn = actionsRow.querySelector('[data-action="speak"]');
     if (!btn) return;
-    var on = (speakingBubble && actionTarget.group.some(function (r) {
-      return r.querySelector('.bubble') === speakingBubble;
-    })) || (voicePlayback && voicePlayback.playing && actionTarget.group.some(function (r) {
-      return r.dataset.voiceId && r.dataset.voiceId === voicePlayback.row.id;
-    }));
+    var on = (speakingBubble && actionTarget.bubble === speakingBubble) ||
+      (voicePlayback && voicePlayback.playing &&
+        voicePlayback.row.classList.contains('voice-attach') &&
+        voicePlayback.row.closest('.msg') === actionTarget.row);
     btn.classList.toggle('is-on', !!on);
     btn.setAttribute('aria-label', on ? '停止播放' : '播放语音');
   }
@@ -7687,30 +7866,36 @@
       toggleLike(target, btn);
     } else if (action === 'speak') {
       closeMoreMenu();
-      var voiceId = target.group[0].dataset.voiceId;
-      var existing = voiceId ? document.getElementById(voiceId) : null;
-      if (existing) {
+      /* manual 转语音 reads only the bubble she picked and the pill
+         attaches directly under that bubble — not the whole group,
+         not a new message at the end, no avatar/name/stamp. One
+         attachment per conversation: same bubble toggles play /
+         pause, another bubble moves it there. */
+      var pickedText = bubbleText(target.bubble);
+      var existing = target.row.querySelector(':scope > .bubble-wrap > .voice-attach');
+      if (existing && existing.dataset.text === pickedText) {
         toggleVoice(existing);
-      } else if (!target.text) {
+      } else if (!pickedText) {
         toast('这句没有文字，生成不了语音。');
       } else {
-        var group = target.group, side = target.side;
-        var row = buildVoiceRow(side, target.text);
-        group.forEach(function (r) { r.dataset.voiceId = row.id; });
+        var old = messages.querySelector('.voice-attach');
+        if (old) unmountVoiceAttach(old);
+        var seconds = estimateVoiceSeconds(pickedText);
+        var attach = buildVoiceAttach(target.side, pickedText, seconds);
         closeActions();
-        arrival(function () {
-          var last = group[group.length - 1];
-          last.parentNode.insertBefore(row, last.nextSibling);
-        }, side);
-        toggleVoice(row);
-        toast('语音条生成了。点一下暂停，长按能转文字。');
-        requestAnimationFrame(function () {
-          var r = row.getBoundingClientRect();
-          var mr = messages.getBoundingClientRect();
-          if (r.bottom > mr.bottom - 8) {
-            messages.scrollBy({ top: r.bottom - mr.bottom + 16, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-          }
-        });
+        if (mountVoiceAttach(target.row, attach)) {
+          persistVoiceAttach(target.row, pickedText, seconds);
+          toggleVoice(attach);
+          toast('语音条贴在这句下面了。点一下暂停，长按能转文字或收起。');
+          requestAnimationFrame(function () {
+            syncVoiceAttachHeight(target.row);
+            var r = attach.getBoundingClientRect();
+            var mr = messages.getBoundingClientRect();
+            if (r.bottom > mr.bottom - 8) {
+              messages.scrollBy({ top: r.bottom - mr.bottom + 16, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+            }
+          });
+        }
       }
       syncSpeakLabel();
     } else if (action === 'copy') {
@@ -7785,14 +7970,15 @@
     var g = {
       id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0,
       row: row, bubble: bubble, mode: 'pending', crossed: false, t: Date.now(),
-      voice: bubble.classList.contains('voice-pill')
+      voice: bubble.classList.contains('voice-pill'),
+      voiceHost: bubble.classList.contains('voice-pill') ? voiceHostOf(bubble) : null
     };
     gesture = g;
     g.timer = setTimeout(function () {
       if (gesture === g && g.mode === 'pending') {
         g.mode = 'long';
         haptic(10);
-        if (g.voice) openVoiceMenu(g.row);
+        if (g.voice) openVoiceMenu(g.voiceHost || g.row);
         else openActions(g.row, g.bubble);
       }
     }, 480);
@@ -7838,13 +8024,13 @@
       resetSwipe(g);
       if (shouldQuote) {
         var side = g.row.classList.contains('me') ? 'me' : 'ai';
-        setQuote(side, g.voice ? (g.row.dataset.text || '') : bubbleText(g.bubble));
+        setQuote(side, g.voice ? ((g.voiceHost && g.voiceHost.dataset.text) || '') : bubbleText(g.bubble));
       }
       return;
     }
     if (cancelled || g.mode !== 'pending') return;
     if (Date.now() - g.t < 450) {
-      if (g.voice) toggleVoice(g.row);
+      if (g.voice) toggleVoice(g.voiceHost || g.row);
       else toggleActions(g.row, g.bubble);
     }
   }
@@ -7865,7 +8051,7 @@
     if (!bubble || bubble.classList.contains('waiting')) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      if (bubble.classList.contains('voice-pill')) toggleVoice(bubble.closest('.msg'));
+      if (bubble.classList.contains('voice-pill')) toggleVoice(voiceHostOf(bubble));
       else toggleActions(bubble.closest('.msg'), bubble);
     } else if (e.key === 'Escape') { closeActions(); closeVoiceMenu(); }
   });
@@ -8122,6 +8308,14 @@
         messages: Array.isArray(c.messages) ? c.messages.filter(function (m) {
           return m && m.id && (m.role === 'user' || m.role === 'assistant');
         }) : [],
+        /* manual 转语音 attachment: which bubble it hangs under */
+        voiceAttach: (c.voiceAttach && c.voiceAttach.msgId && c.voiceAttach.text) ? {
+          msgId: String(c.voiceAttach.msgId),
+          segIndex: Math.max(0, Number(c.voiceAttach.segIndex) || 0),
+          text: String(c.voiceAttach.text),
+          seconds: Math.max(1, Math.min(120, Number(c.voiceAttach.seconds) || 4)),
+          transcriptShown: !!c.voiceAttach.transcriptShown
+        } : null,
         prompts: Array.isArray(c.prompts) ? c.prompts : []
       };
     });
@@ -10397,6 +10591,8 @@
     var beforeH = messages.scrollHeight;
     var beforeTop = messages.scrollTop;
     closeActions();
+    /* rows are rebuilt below; a playing pill would be detached */
+    if (typeof voicePlayback !== 'undefined' && voicePlayback) stopVoicePlayback(true);
     Array.prototype.slice.call(messages.children).forEach(function (el) {
       if (el !== loadEarlierBtn) el.remove();
     });
@@ -10467,6 +10663,7 @@
             row = addBubble(side, seg, false, i > 0,
               i === 0 ? msg.quote : null, null, {
                 msgId: msg.id,
+                segIndex: i,
                 time: fmtTime(msg.ts),
                 stamp: isLast,
                 liked: !!msg.liked,
@@ -10475,6 +10672,23 @@
           }
           rows.push(row);
         });
+        /* restore the manual voice attachment under its own bubble
+           (never autoplay, never at the conversation's end). The
+           segment is matched by text first, so a reply-mode switch
+           still lands it on the same sentence; in long mode the
+           single bubble carries it. */
+        var va = conv.voiceAttach;
+        if (va && va.msgId === msg.id && !streaming && rows.length) {
+          var vaIdx = va.segIndex;
+          if (!segments[vaIdx] || segments[vaIdx].trim() !== va.text) {
+            vaIdx = segments.findIndex(function (seg) { return seg.trim() === va.text; });
+          }
+          if (vaIdx < 0 && segments.length === 1) vaIdx = 0;
+          if (vaIdx >= 0 && rows[vaIdx]) {
+            mountVoiceAttach(rows[vaIdx],
+              buildVoiceAttach(side, va.text, va.seconds, va.transcriptShown));
+          }
+        }
         if (msg.liked) syncLikeBadge(rows, true);
         var status = statusLineFor(msg);
         if (status) messages.appendChild(status);
@@ -11313,6 +11527,7 @@
       gotoModelSettings(false);
       return;
     }
+    if (conv.voiceAttach && conv.voiceAttach.msgId === msgId) conv.voiceAttach = null;
     msg.text = '';
     msg.thinking = '';
     msg.thinkingZh = '';
@@ -11341,6 +11556,7 @@
       return;
     }
     var conv = currentConv();
+    if (conv.voiceAttach && conv.voiceAttach.msgId === msgId) conv.voiceAttach = null;
     conv.messages = conv.messages.filter(function (m) { return m.id !== msgId; });
     conv.updatedAt = Date.now();
     renderAll('keep');
