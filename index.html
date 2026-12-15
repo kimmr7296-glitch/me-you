@@ -4700,7 +4700,7 @@
       <div class="cat-panel" data-cat-panel="bubble">
         <div class="studio glass">
           <h3>气泡尾巴</h3>
-          <p class="sub">尾巴只有一条，和气泡连成一整块：尖尾是角上向外横探出去的尾巴、尾尖与底边（上边时与顶边）齐平，凹弧从侧壁平滑收向尾尖；圆润尾同形状但尾尖钝圆、探出略短，圆润度滑杆从 0 到 100 让尾巴连续变短变钝。位置在上边贴着头像，在下边像短信那样收在脚边；频率可以每条都带，也可以只给一组里的最后一句（上边时是第一句）。上面预览里他那组三句就是演示。聊天里点一下气泡，下方会升起一排圆玻璃按钮：重新生成、喜欢、播放语音、复制、更多；右滑任意一句就能引用回复；点「播放语音」会把选中的那句生成语音条、贴在那句气泡正下方（不带头像名字），长按语音条能转文字或收起。</p>
+          <p class="sub">尾巴只有一条，和气泡连成一整块：尖尾是角上向外横探出去的尾巴、尾尖与底边（上边时与顶边）齐平，凹弧从侧壁平滑收向尾尖；圆润尾同形状但尾尖钝圆、探出略短，圆润度滑杆从 0 到 100 让尾巴连续变短变钝。位置在上边贴着头像，在下边像短信那样收在脚边；频率可以每条都带，也可以只给一组里的最后一句（上边时是第一句）。上面预览里他那组三句就是演示。聊天里点一下气泡，下方会升起一排圆玻璃按钮：重新生成、喜欢、播放语音、复制、更多；右滑任意一句就能引用回复；点「播放语音」会把选中的那句生成语音条、贴在那句气泡正下方（不带头像名字）；点语音条条身能收回，点播放圆钮播放或暂停，长按转文字。</p>
           <div class="seg" role="group" aria-label="气泡尾巴样式">
             <button data-tail-pick="none" aria-pressed="false">无尾巴</button>
             <button data-tail-pick="sharp" aria-pressed="false">尖尾</button>
@@ -5256,7 +5256,7 @@
           <button class="btn primary" id="voicePreviewBtn">试听一句</button>
           <div class="voice-wave" id="voiceWave" aria-hidden="true"><i style="--h:10px;--d:0.00s"></i><i style="--h:18px;--d:0.07s"></i><i style="--h:26px;--d:0.14s"></i><i style="--h:15px;--d:0.21s"></i><i style="--h:30px;--d:0.28s"></i><i style="--h:20px;--d:0.35s"></i><i style="--h:12px;--d:0.42s"></i><i style="--h:24px;--d:0.49s"></i><i style="--h:32px;--d:0.56s"></i><i style="--h:17px;--d:0.63s"></i><i style="--h:27px;--d:0.70s"></i><i style="--h:13px;--d:0.77s"></i><i style="--h:21px;--d:0.84s"></i><i style="--h:29px;--d:0.91s"></i><i style="--h:16px;--d:0.98s"></i><i style="--h:11px;--d:1.05s"></i></div>
         </div>
-        <p class="hint">点气泡选「播放语音」，选中的那句下面会贴一条语音条，读的就是这套音色、语速和音调；长按语音条可以转文字、复制文字或收起。</p>
+        <p class="hint">点气泡选「播放语音」，选中的那句下面会贴一条语音条，读的就是这套音色、语速和音调；点条身收回，点播放圆钮播放或暂停，长按转文字。</p>
       </div>
       </div>
 
@@ -7280,9 +7280,13 @@
 
   /* ===== Voice message module: capsule pill (play circle, waveform,
      duration) with the transcript in a selectable bubble below, like
-     her reference. Tap the pill to play / pause; long-press opens
-     转文字 / 复制文字 / 播放·暂停. Playback speaks through the system
-     voice with the chosen preset while the bars fill as progress. */
+     her reference. On a manual 转语音 attachment the play circle
+     plays / pauses and tapping the pill body (waveform / duration)
+     retracts it; an AI voice message's whole pill plays / pauses
+     and can never be tapped away. Long-press opens 转文字 / 复制文字 /
+     播放·暂停 (and 收起 on an attachment) and never retracts.
+     Playback speaks through the system voice with the chosen preset
+     while the bars fill as progress. */
   var voiceSeq = 0;
   var voicePlayback = null; /* { row, pill, bars, durationMs, elapsed, startedAt, timer, playing, cancelled } */
   var voiceMenu = document.getElementById('voiceMenu');
@@ -7302,7 +7306,7 @@
      pill + hidden transcript; the host element (.voice-msg row or
      .voice-attach) carries dataset.text / dataset.seconds and is
      what playback and the long-press menu key off. */
-  function buildVoiceParts(text, seconds) {
+  function buildVoiceParts(text, seconds, isAttach) {
     var line = document.createElement('div');
     line.className = 'voice-line';
     var pill = document.createElement('div');
@@ -7310,7 +7314,9 @@
     pill.setAttribute('tabindex', '0');
     pill.setAttribute('role', 'button');
     pill.setAttribute('aria-pressed', 'false');
-    pill.setAttribute('aria-label', '语音消息，' + seconds + '秒。点按播放，长按更多操作');
+    pill.setAttribute('aria-label', isAttach
+      ? '语音条，' + seconds + '秒。点播放圆钮播放，点条身收回，长按转文字'
+      : '语音消息，' + seconds + '秒。点按播放，长按更多操作');
     var play = document.createElement('span');
     play.className = 'voice-play';
     play.setAttribute('aria-hidden', 'true');
@@ -7380,7 +7386,7 @@
     attach.id = 'voice-' + (++voiceSeq);
     attach.dataset.text = text;
     attach.dataset.seconds = String(seconds);
-    var parts = buildVoiceParts(text, seconds);
+    var parts = buildVoiceParts(text, seconds, true);
     if (transcriptShown) parts.transcript.hidden = false;
     attach.appendChild(parts.line);
     attach.appendChild(parts.transcript);
@@ -7443,6 +7449,20 @@
       if (typeof saveState === 'function') saveState();
     }
   }
+  /* fold a manual attachment away for good: stop its playback (if
+     it is the one speaking / paused), unmount it, and clear the
+     persisted pick so a refresh does not bring it back. Guarded to
+     .voice-attach only — an AI voice message is a message and is
+     never retracted. Afterwards 播放语音 on the same bubble finds
+     no existing attachment and generates a fresh one. */
+  function retractVoiceAttach(attach) {
+    if (!attach || !attach.classList.contains('voice-attach')) return false;
+    if (voiceMenuRow === attach) closeVoiceMenu();
+    unmountVoiceAttach(attach);
+    clearPersistedVoiceAttach();
+    if (typeof syncSpeakLabel === 'function') syncSpeakLabel();
+    return true;
+  }
   function toggleTranscript(row, force) {
     var transcript = row.querySelector('.voice-transcript');
     if (!transcript) return;
@@ -7468,8 +7488,9 @@
   function setVoicePlayingUI(pb, playing) {
     pb.pill.classList.toggle('playing', playing);
     pb.pill.setAttribute('aria-pressed', playing ? 'true' : 'false');
-    pb.pill.setAttribute('aria-label',
-      '语音消息，' + pb.row.dataset.seconds + '秒。点按' + (playing ? '暂停' : '播放') + '，长按更多操作');
+    pb.pill.setAttribute('aria-label', pb.row.classList.contains('voice-attach')
+      ? '语音条，' + pb.row.dataset.seconds + '秒。点播放圆钮' + (playing ? '暂停' : '播放') + '，点条身收回，长按转文字'
+      : '语音消息，' + pb.row.dataset.seconds + '秒。点按' + (playing ? '暂停' : '播放') + '，长按更多操作');
     if (voiceMenuRow === pb.row) syncVoiceMenu();
     if (typeof syncSpeakLabel === 'function') syncSpeakLabel();
   }
@@ -7620,9 +7641,7 @@
         toggleVoice(row);
       } else if (action === 'detach') {
         closeVoiceMenu();
-        unmountVoiceAttach(row);
-        clearPersistedVoiceAttach();
-        syncSpeakLabel();
+        retractVoiceAttach(row);
       }
     });
   });
@@ -7874,7 +7893,7 @@
         if (mountVoiceAttach(target.row, attach)) {
           persistVoiceAttach(target.row, pickedText, seconds);
           toggleVoice(attach);
-          toast('语音条贴在这句下面了。点一下暂停，长按能转文字或收起。');
+          toast('语音条贴在这句下面了。点圆钮暂停，点条身收回，长按转文字。');
           requestAnimationFrame(function () {
             syncVoiceAttachHeight(target.row);
             var r = attach.getBoundingClientRect();
@@ -7959,7 +7978,11 @@
       id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0,
       row: row, bubble: bubble, mode: 'pending', crossed: false, t: Date.now(),
       voice: bubble.classList.contains('voice-pill'),
-      voiceHost: bubble.classList.contains('voice-pill') ? voiceHostOf(bubble) : null
+      voiceHost: bubble.classList.contains('voice-pill') ? voiceHostOf(bubble) : null,
+      /* where on the pill the tap started: the play circle keeps
+         play / pause, the body (waveform / duration) retracts a
+         manual attachment — see endGesture */
+      voicePlayBtn: !!(e.target.closest && e.target.closest('.voice-play'))
     };
     gesture = g;
     g.timer = setTimeout(function () {
@@ -8016,10 +8039,21 @@
       }
       return;
     }
+    /* long-press already opened its menu (mode 'long'), swipe /
+       scroll are not taps: none of them retract or toggle */
     if (cancelled || g.mode !== 'pending') return;
     if (Date.now() - g.t < 450) {
-      if (g.voice) toggleVoice(g.voiceHost || g.row);
-      else toggleActions(g.row, g.bubble);
+      if (g.voice) {
+        var host = g.voiceHost || g.row;
+        /* manual attachment: tap the body to fold it away, tap the
+           play circle to play / pause. An AI voice message always
+           plays / pauses — it cannot be tapped away. */
+        if (host && host.classList.contains('voice-attach') && !g.voicePlayBtn) {
+          retractVoiceAttach(host);
+        } else {
+          toggleVoice(host);
+        }
+      } else toggleActions(g.row, g.bubble);
     }
   }
   messages.addEventListener('pointerup', function (e) { endGesture(e, false); });
