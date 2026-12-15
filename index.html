@@ -3683,7 +3683,7 @@
        so its white ink keeps contrast. */
     --lens-opacity: .55;
     --lens-scrim: rgba(250, 248, 244, .48);
-    --lens-scrim-edge: rgba(250, 248, 244, .14);
+    --lens-scrim-edge: rgba(250, 248, 244, .26);
     --shadow: 0 12px 30px rgba(96, 94, 90, .10), 0 2px 8px rgba(96, 94, 90, .05);
     --blur-bubble: 0px; --blur-ai: 0px; --blur-me: 0px; --blur-input: 0px; --blur-bar: 0px;
   }
@@ -3713,7 +3713,7 @@
     --lens-opacity: .8;
     /* centre scrim: obsidian under white ink, gone by the wall */
     --lens-scrim: rgba(7, 9, 12, .40);
-    --lens-scrim-edge: rgba(7, 9, 12, .08);
+    --lens-scrim-edge: rgba(7, 9, 12, .16);
     --shadow: 0 12px 30px rgba(0, 0, 0, .22), 0 2px 8px rgba(0, 0, 0, .14);
     --blur-bubble: 0px; --blur-ai: 0px; --blur-me: 0px; --blur-input: 0px; --blur-bar: 0px;
   }
@@ -3732,17 +3732,21 @@
     -webkit-mask: none; mask: none;
     /* centre scrim over a diagonal sheen over the ripple field:
        calmest under the words, dissolving toward the wall where
-       the crests run strongest. The scrim holds its edge alpha into
-       the corners instead of fading to transparent: the tail wedge
-       sits in the corner past the ellipse, and with no scrim there
-       it was thin fill over the dark web — a blacker wedge than the
-       body beside it. Holding the edge alpha keeps tail and body
-       corner one continuous fill. The sheen's foot stop is halved
-       for the same reason: full rim-low pooled along the bottom
-       edge and drew a bright line out to the tip. */
+       the crests run strongest. The ellipse now overshoots the
+       box (115%) and the edge alpha sits closer to the centre's:
+       at 78% the tail wedge fell past the ellipse onto the faint
+       edge stop while the body centre carried the full pearl/
+       obsidian scrim, so the tip read as a separate grey
+       triangle, darker than the fill beside it (her circled
+       light-refract crop). Overshot, the corner and the wedge
+       sit mid-gradient at near the body corner's alpha — one
+       continuous fill, no triangle. The sheen's foot stop is
+       cut to a fifth for the same reason: grey rim-low pooled
+       along the bottom edge and filmed the wedge, which is all
+       bottom edge. */
     background-image:
-      radial-gradient(ellipse 78% 78% at 50% 50%, var(--lens-scrim) 0%, var(--lens-scrim-edge) 72%, var(--lens-scrim-edge) 100%),
-      linear-gradient(168deg, var(--spec-soft), transparent 34%, transparent 72%, color-mix(in srgb, var(--rim-low) 45%, transparent)),
+      radial-gradient(ellipse 115% 115% at 50% 50%, var(--lens-scrim) 0%, var(--lens-scrim-edge) 78%, var(--lens-scrim-edge) 100%),
+      linear-gradient(168deg, var(--spec-soft), transparent 34%, transparent 72%, color-mix(in srgb, var(--rim-low) 20%, transparent)),
       var(--ripple-field);
     background-size: 100% 100%, 100% 100%, 380px 250px, 500px 330px;
     background-position: center, center, 190px 125px, 0 0;
@@ -3759,7 +3763,7 @@
      scrim flips dark so bright crests can't wash it out */
   [data-mode="light"][data-material="refract"] .msg.me .bubble {
     --lens-scrim: rgba(38, 41, 47, .44);
-    --lens-scrim-edge: rgba(38, 41, 47, .18);
+    --lens-scrim-edge: rgba(38, 41, 47, .30);
   }
   /* big surfaces: same texture, turned down, so headings and
      rows never fight the crests */
@@ -6100,13 +6104,23 @@
        of a rounding arc, which would lift the tip off the line. */
     var T = [cx + sx * p, cy];
     var B = [cx, cy - sy * ret];              /* scoop meets the side wall */
-    /* shallow concave sweep T -> B: the first control sits low and
-       well out, so the curve leaves the tip at a shallow angle
-       (~10° sharp, ~18° round at presets); the second hugs the
-       wall, so the sweep stays near it and bends out late, then
-       merges into the wall almost vertically — no kink, no hook */
-    var fc1 = [cx + sx * p * 0.62, cy - sy * (0.35 + tipR * 0.18)];
-    var fc2 = [cx + sx * p * 0.08, cy - sy * ret * 0.52];
+    /* shallow concave sweep T -> B, but the wedge must thicken
+       fast: pixel forensics on a solid ground (fill only — no
+       rim, no backdrop, no glow) showed the old sweep left the
+       outer ~2px under 0.8px tall, so the tip rendered as a
+       coverage ramp (bg 126 -> 129/145/161/169/174 -> body 177
+       across five columns) — a separate grey triangle in every
+       material, deepest in refract where the centre scrim never
+       reached the corner. The first control now sits higher and
+       a step inboard (landing ~19° sharp, ~33° round at
+       presets), the second stands slightly off the wall, so
+       the wedge passes 1px tall within ~1.2px of the tip and
+       reaches full fill colour almost at once; the reach p and
+       the tip-on-edge-line are unchanged, so the hook is the
+       same length, just solid. The sweep still merges into the
+       wall almost vertically — no kink, no hook. */
+    var fc1 = [cx + sx * p * 0.58, cy - sy * (0.55 * scale + tipR * 0.5)];
+    var fc2 = [cx + sx * p * 0.13, cy - sy * ret * 0.5];
     function pt(q) { return f(q[0]) + ' ' + f(q[1]) + ' '; }
     /* traversal: BL/TR go T->B, BR/TL go B->T; either way the
        straight edge segment adjoining T is drawn by the caller */
