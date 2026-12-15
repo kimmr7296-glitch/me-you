@@ -287,10 +287,12 @@
   .app {
     position: relative;
     max-width: 430px;
-    /* --app-h is set from visualViewport.height in JS: 100dvh alone does
-       not shrink for the iOS keyboard, so the layout stayed full-height,
-       iOS panned the page up to reveal the input, and the composer + nav
-       floated mid-screen with an empty gap above the keyboard */
+    /* --app-h is the FULL screen height and never follows the keyboard:
+       shrinking the app box on keyboard open forced a whole-page reflow
+       (background glass, header, messages) in the same frame iOS was
+       sliding the keyboard up — the flash-and-tremble she kept seeing.
+       The composer lifts over the keyboard instead (see kb-open below);
+       this box, the background and the header never move. */
     height: var(--app-h, 100dvh);
     margin: 0 auto;
     overflow: hidden;
@@ -3061,28 +3063,66 @@
   .scroll { padding-bottom: 102px; }
   .to-latest { bottom: calc(134px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
 
-  /* ===== Keyboard open: the app box ends at the top edge of the iOS
-     form-accessory toolbar (the ^ / v / 完成 bar), which visualViewport
-     does NOT include — syncViewport subtracts its 44px on iPhone, so
-     the composer sits a small breathing gap above the toolbar instead
-     of being buried under it. No nav reserve, no safe-area reserve;
-     the bottom nav steps aside until the keyboard closes. The height
-     is locked once per open/close (see syncViewport): typing, deleting
-     and candidate-bar height changes never resize the app box, so the
-     composer bottom offset below is frozen for the whole session. ===== */
-  .bottom-nav { transition: transform .38s var(--spring), opacity .25s ease; }
+  /* ===== Keyboard open: the app box stays full-height, untouched.
+     Only the composer row (and the quote / attachment bars stacked
+     above it) lift by --kb-lift, the measured keyboard occlusion
+     minus the nav reserve already under the composer, so the
+     composer rests 10px above the iOS form-accessory toolbar
+     (the ^ / v / 完成 bar, which visualViewport does not include;
+     syncViewport adds its 44px on iPhone). Transform goes on the
+     glass elements themselves, never on an ancestor — an ancestor
+     transform offsets iOS backdrop-filter compositing (see viewIn).
+     The lift lands in ONE frame, no transition: her screen
+     recording showed the old and new layouts ghosting over each
+     other for a frame when the height switch forced every glass
+     layer to re-sample its backdrop mid-animation. Animating the
+     composer would re-sample its backdrop on every frame of the
+     slide; landing instantly repaints two small elements once,
+     in the same frame the spacer and anchor settle, and then
+     nothing on the page moves or repaints while the keyboard
+     slides. --kb-lift is set once per open/close, so typing
+     never moves anything. The bottom nav steps aside until the
+     keyboard closes. ===== */
+  html.kb-open .composer-zone > *,
+  html.kb-open .quote-bar,
+  html.kb-open .attach-panel,
+  html.kb-open .attach-preview {
+    transform: translateY(calc(-1 * var(--kb-lift, 0px)));
+  }
+  /* Message area keeps its full height; a spacer flex item at its
+     foot grows by the lift so the last message can scroll clear of
+     the lifted composer. A pseudo-element, not padding-bottom:
+     Safari drops end padding from flex-column scroll containers,
+     and a real child would end up above newly appended messages.
+     margin-top cancels the column gap while closed (height 0). */
+  .messages::after {
+    content: ""; flex: none; margin-top: -6px;
+    height: var(--kb-lift, 0px);
+  }
+  /* Quote bar / attachment chips sit between messages and composer:
+     when one is showing, the spacer grows by its height too. */
+  html.kb-open #view-chat:has(.quote-bar.show) .messages::after {
+    height: calc(var(--kb-lift, 0px) + 54px);
+  }
+  html.kb-open #view-chat:has(.attach-preview.show) .messages::after {
+    height: calc(var(--kb-lift, 0px) + 66px);
+  }
+  html.kb-open #view-chat:has(.quote-bar.show):has(.attach-preview.show) .messages::after {
+    height: calc(var(--kb-lift, 0px) + 120px);
+  }
+  /* No transition either way: hiding animates nothing while the
+     keyboard rises, and on close the descending keyboard reveals
+     the already-restored nav — a fade/slide would only re-sample
+     its glass backdrop through the keyboard animation. */
+  .bottom-nav { transition: none; }
   html.kb-open .bottom-nav {
-    /* Hide in the same frame as the height switch, no fade/slide:
-       animating it while the keyboard rises exposed an intermediate
-       state she read as a flash. Closing still animates back in via
-       the base transition above. */
-    transition: none;
     opacity: 0; pointer-events: none;
     transform: translate(-50%, 18px);
   }
-  html.kb-open .composer-zone { padding-bottom: 10px; }
-  html.kb-open .scroll { padding-bottom: 28px; }
-  html.kb-open .to-latest { bottom: 78px; }
+  /* Other pages: scroll room grows by the occlusion so fields near
+     the foot can rise above the keyboard; content does not move. */
+  html.kb-open .scroll { padding-bottom: calc(var(--kb-occ, 0px) + 28px); }
+  html.kb-open .to-latest { bottom: calc(var(--kb-occ, 0px) + 78px); }
   /* Composer growth may only push the message area: header and composer
      zone never shrink, messages take whatever height is left. */
   .chat-top, .composer-zone { flex: none; }
@@ -6051,47 +6091,41 @@
   }
 
   /* ===== Keyboard / visual viewport =====
-     The app box is exactly as tall as the area above the keyboard, so
-     the composer (last row of the chat flex column) rests just above
-     it; kb-open hides the bottom nav and drops the composer's nav /
-     safe-area reserve.
+     Architecture: the app box NEVER resizes for the keyboard. It
+     stays at the full screen height (--app-h), the background and
+     header never move, and the message list keeps its height. When
+     the keyboard opens, only the composer row lifts (transform,
+     --kb-lift) by the measured occlusion, a spacer at the foot of
+     the message list grows by the same amount, and a pinned list
+     anchors to its last message once, in the same frame. Resizing
+     the whole app per keyboard open/close — the previous design —
+     reflowed every glass layer while iOS slid the keyboard up, and
+     she saw it as a flash plus the last message trembling, build
+     after build. Nothing here can flash: one transform, one spacer,
+     one scroll assignment.
 
      iOS facts that drive this code:
      1. visualViewport.height does NOT include the form-accessory
-        toolbar (the ^ / v / 完成 bar, 44px on iPhone) — it ends at the
-        top of the keys, and the toolbar overlays whatever is under it.
-        Sizing the app to vv.height therefore buried the whole composer
-        under the toolbar, only its top edge showing (her 21:10
-        screenshot: toolbar 471–515pt, composer top at 464pt). On
-        iPhone the toolbar height is subtracted so the composer clears
-        it; Android / desktop have no such bar and subtract nothing.
-     2. While typing, the candidate strip grows and shrinks with every
-        keystroke and iOS reports each change as a visualViewport
-        resize. Feeding those into --app-h made the composer pop up and
-        settle back on every character typed or deleted. So the height
-        is decided ONCE when the keyboard opens and ONCE when it closes,
-        then frozen: resize events during the session are ignored
-        unless the keyboard itself changes size by a lot (emoji panel,
-        keyboard switch, rotation). Input events never touch height.
-     3. NEVER shrink the app at focusin, before the keyboard exists.
-        The previous build predicted the keyboard height (stored /
-        estimated) and applied it in the focus frame to avoid a flash.
-        iOS then panned the whole page up by roughly the keyboard
-        height to "reveal" the field — computed against the layout it
-        saw at focus — and nothing undid that pan, because the undo
-        had already run before the pan happened. Result (her 22:10
-        screenshot): composer stranded under the status bar, messages
-        off-screen, a screenful of bare background above the keyboard.
-        So the height switch waits for the first visualViewport resize
-        that actually reports the keyboard, and lands in that same
-        frame — height, kb-open chrome, pan undo and the single
-        message-anchor scroll together, no rAF follow-up (that second
-        movement a frame later was the last message trembling). The
-        background layer is pinned to the full screen height (--bg-h,
-        never follows the keyboard), so it cannot flash or re-crop
-        while the keyboard slides over it. A short pan guard after
-        the open transition undoes any late iOS pan; it runs only
-        during opening, never per keystroke. */
+        toolbar (the ^ / v / 完成 bar, 44px on iPhone) — it ends at
+        the top of the keys, and the toolbar overlays whatever is
+        under it. The occlusion therefore adds the toolbar height,
+        so the lifted composer clears it by 10px.
+     2. While typing, the candidate strip grows and shrinks with
+        every keystroke and iOS reports each change as a
+        visualViewport resize. The lift is decided ONCE when the
+        keyboard opens and ONCE when it closes, then frozen: resize
+        events during the session are ignored unless the keyboard
+        itself changes size by a lot (emoji panel, keyboard switch,
+        rotation). Input events never touch it.
+     3. NEVER lift at focusin on a predicted height. An earlier
+        build shrank the app at focusin from a stored prediction;
+        iOS then panned the page up by roughly the keyboard height
+        to "reveal" the field and the composer stranded under the
+        status bar. The lift waits for the first visualViewport
+        resize that actually reports the keyboard, and lands in
+        that frame. A short pan guard after the transition undoes
+        any late iOS pan; it runs only during opening/closing,
+        never per keystroke. */
   var vv = window.visualViewport;
   var kbFocus = false;
   var standalone = window.navigator.standalone === true ||
@@ -6101,37 +6135,40 @@
   var accessoryH = ACCESSORY_H;
   var lastAppH = -1;
   var kbState = 'closed'; /* closed | opening | open */
-  var kbLockedH = null;
+  var kbLockedOcc = null;
   var kbOpenedAt = 0;
   var lastBgH = -1;
-  var kbPendingH = null;
+  var kbPendingOcc = null;
   var kbSettleTimer = null;
   var kbSettleDeadline = 0;
   var kbCloseTimer = null;
-  /* The predicted-height build persisted a measured occlusion and
-     replayed it at focusin; that replay is what sent the composer to
+  /* A predicted-height build persisted a measured occlusion and
+     replayed it at focusin; that replay stranded the composer at
      the top of the screen. Clear the record so no stale value can
      ever be picked up again. */
   try { window.localStorage.removeItem('meyou.kb-occ.v1'); } catch (e) { /* ignore */ }
-  /* Layout heights captured while the keyboard is closed. Shortfall is
-     measured against these, not live innerHeight: Android shrinks
-     innerHeight with the keyboard, and iOS standalone reports it short
-     by the status-bar inset (852 vs the XS Max's real 896). */
+  /* Layout heights captured while the keyboard is closed. Shortfall
+     is measured against these, not live innerHeight: Android
+     shrinks innerHeight with the keyboard, and iOS standalone
+     reports it short by the status-bar inset (852 vs the XS Max's
+     real 896). */
   var baseInnerH = 0;
   var baseFullH = 0;
   var lastWidth = window.innerWidth;
+  var composerZone = document.querySelector('.composer-zone');
 
   function fullHeight(vvH) {
-    /* Full height with no keyboard. iOS standalone (home-screen PWA,
-       black-translucent + viewport-fit=cover) reports innerHeight /
-       visualViewport.height short by the status-bar inset, so the app
-       box ended 44px above the screen bottom: background stopped
-       there, a pure-black band showed below it, and the composer + nav
-       floated a safe-area too high. screen.height is the real portrait
-       height there (the head script already set it for the first
-       frame). Phone-width + portrait only, so a desktop PWA window and
-       landscape keep the layout height. Safari / Muse embed are not
-       standalone: full = innerHeight. */
+    /* Full height with no keyboard. iOS standalone (home-screen
+       PWA, black-translucent + viewport-fit=cover) reports
+       innerHeight / visualViewport.height short by the status-bar
+       inset, so the app box ended 44px above the screen bottom:
+       background stopped there, a pure-black band showed below
+       it, and the composer + nav floated a safe-area too high.
+       screen.height is the real portrait height there (the head
+       script already set it for the first frame). Phone-width +
+       portrait only, so a desktop PWA window and landscape keep
+       the layout height. Safari / Muse embed are not standalone:
+       full = innerHeight. */
     var full = Math.max(window.innerHeight, vvH);
     if (standalone && window.innerWidth <= 640 && window.innerHeight >= window.innerWidth) {
       full = Math.max(full, window.screen.height);
@@ -6143,37 +6180,38 @@
     var zoomed = !!(vv && vv.scale >= 1.05);
     var full = fullHeight(vvH);
     var baseInner = baseInnerH || window.innerHeight;
-    var baseFull = baseFullH || full;
-    /* A pinch zoom also shrinks vvH — that is not a keyboard. A small
-       shortfall (<=120px) is not one either: candidate strips, Safari
-       chrome and scroll wobble all live under it. Only a real keyboard
-       (hers is ~300px) counts. */
+    /* A pinch zoom also shrinks vvH — that is not a keyboard. A
+       small shortfall (<=120px) is not one either: candidate
+       strips, Safari chrome and scroll wobble all live under it.
+       Only a real keyboard (hers is ~300px) counts. */
     var shortfall = zoomed ? 0 : Math.max(0, baseInner - vvH);
     var kbPresent = shortfall > 120;
     return {
       zoomed: zoomed,
       full: full,
-      baseFull: baseFull,
+      baseFull: baseFullH || full,
       kbPresent: kbPresent,
-      /* Subtracting the shortfall (and the accessory toolbar) from the
-         corrected full height lands the app box's bottom edge on the
-         toolbar's top edge, in standalone and Safari alike. */
-      h: kbPresent ? Math.round(baseFull - shortfall - accessoryH) : Math.round(full)
+      /* Occlusion from the screen's bottom edge to the top of the
+         accessory toolbar: keys (shortfall) + toolbar. */
+      occ: kbPresent ? Math.round(shortfall + accessoryH) : 0
     };
   }
-  function applyAppH(h, kbOpen) {
-    h = Math.round(h);
-    if (h !== lastAppH) {
-      lastAppH = h;
-      root.style.setProperty('--app-h', h + 'px');
+  /* --app-h is the full height only; it is never set to a
+     keyboard-shrunken value, so opening the keyboard cannot
+     reflow the page. Deduped: Safari chrome wobble while closed
+     rewrites it only when the value actually changes. */
+  function applyFullH(full) {
+    full = Math.round(full);
+    if (full !== lastAppH) {
+      lastAppH = full;
+      root.style.setProperty('--app-h', full + 'px');
     }
-    root.classList.toggle('kb-open', !!kbOpen);
   }
-  /* Background height: full-screen, updated only while the keyboard
-     is closed, and grow-only between rotations (Safari chrome
-     collapsing/expanding changes innerHeight; shrinking the layer
-     for that would re-crop the photo on scroll). Never touched
-     while the keyboard is opening or open. */
+  /* Background height: full-screen, updated only while the
+     keyboard is closed, and grow-only between rotations (Safari
+     chrome collapsing/expanding changes innerHeight; shrinking
+     the layer for that would re-crop the photo on scroll). Never
+     touched while the keyboard is opening or open. */
   function setBgH(full) {
     full = Math.round(full);
     if (full > lastBgH) {
@@ -6187,10 +6225,10 @@
     if (!el || !view || !view.classList.contains('active')) return null;
     return (el.scrollHeight - el.scrollTop - el.clientHeight < 90) ? el : null;
   }
-  /* Undo an iOS pan that lands after our height switch. Opening-only:
-     a few checks across the keyboard animation, each a no-op unless
-     the page actually got pushed up. Never runs while typing, so it
-     cannot yank the page per keystroke. */
+  /* Undo an iOS pan that lands after the lift. Transition-only: a
+     few checks across the keyboard animation, each a no-op unless
+     the page actually got pushed up. Never runs while typing, so
+     it cannot yank the page per keystroke. */
   function undoPan() {
     if (window.scrollY) window.scrollTo(0, 0);
   }
@@ -6199,57 +6237,71 @@
     setTimeout(undoPan, 120);
     setTimeout(undoPan, 320);
   }
-  function applyKbOpen(h) {
-    /* Sanity clamp: a keyboard-open app box is never a sliver. If a
-       measurement ever came back absurdly short (mid-animation vv
-       glitch, stale baseline), landing on it would strand the
-       composer at the top of the screen — clamp to a floor that
-       keeps header + last messages + composer visible, and let the
-       settle correction refine it once the keyboard is stable. */
+  function applyKbOpen(occ) {
+    /* Sanity clamp: a keyboard occlusion is never a sliver and
+       never most of the screen. A measurement outside that band
+       (mid-animation vv glitch, stale baseline) would strand the
+       composer at the top of the screen or bury it; clamp, and
+       let the settle correction refine it once stable. */
     var full = baseFullH || fullHeight(vv ? vv.height : window.innerHeight);
-    var floor = Math.max(200, Math.round(full * .35));
-    h = Math.max(floor, Math.min(Math.round(h), Math.round(full - 140)));
+    occ = Math.max(140, Math.min(Math.round(occ), Math.round(full * .7)));
     clearTimeout(kbSettleTimer); kbSettleTimer = null;
-    kbSettleDeadline = 0; kbPendingH = null;
-    /* Capture pinned BEFORE the height changes, then do everything
-       in this one synchronous frame: height, kb-open chrome, pan
-       undo, and the single anchor scroll. No rAF follow-up — that
-       second movement a frame later was the last message trembling,
-       and no smooth-scroll glide, which exposes the in-between. */
+    kbSettleDeadline = 0; kbPendingOcc = null;
+    /* Capture pinned BEFORE the spacer grows, then do everything
+       in this one synchronous frame: lift vars, kb-open chrome,
+       pan undo, and the single anchor scroll. No rAF follow-up —
+       that second movement a frame later was the last message
+       trembling, and no smooth-scroll glide. The composer lift
+       has no CSS transition either: one frame, one repaint of
+       two small glass elements, then the page is still while the
+       keyboard slides — animating it re-sampled the backdrop
+       every frame and ghosted in her screen recording. */
     var pinned = chatNearBottom();
     if (kbState !== 'open') kbOpenedAt = Date.now();
     kbState = 'open';
-    kbLockedH = h;
-    applyAppH(h, true);
+    kbLockedOcc = occ;
+    /* Lift = occlusion + 10px breathing gap, minus the nav /
+       safe-area reserve already sitting under the composer
+       (the zone's bottom padding, unaffected by the transform). */
+    var reserve = composerZone
+      ? parseFloat(window.getComputedStyle(composerZone).paddingBottom) || 0
+      : 0;
+    var lift = Math.max(0, Math.round(occ + 10 - reserve));
+    root.style.setProperty('--kb-occ', occ + 'px');
+    root.style.setProperty('--kb-lift', lift + 'px');
+    root.classList.add('kb-open');
     guardPan();
     if (pinned) pinned.scrollTop = pinned.scrollHeight;
   }
   function applyKbClosed(full) {
     clearTimeout(kbSettleTimer); kbSettleTimer = null;
     clearTimeout(kbCloseTimer); kbCloseTimer = null;
-    kbSettleDeadline = 0; kbPendingH = null;
+    kbSettleDeadline = 0; kbPendingOcc = null;
     var pinned = chatNearBottom();
     kbState = 'closed';
-    kbLockedH = null;
+    kbLockedOcc = null;
     setBgH(full);
-    applyAppH(full, false);
+    applyFullH(full);
+    root.style.setProperty('--kb-occ', '0px');
+    root.style.setProperty('--kb-lift', '0px');
+    root.classList.remove('kb-open');
     guardPan();
     if (pinned) pinned.scrollTop = pinned.scrollHeight;
   }
   /* Re-settle after a genuine keyboard size change (emoji panel,
-     keyboard switch, rotation, or a first reading taken mid-animation
-     that turns out off by more than a few px): wait for a quiet beat,
-     then lock once. The deadline caps the wait so a chatty keyboard
-     cannot postpone the lock indefinitely. */
-  function scheduleKbSettle(h, delay) {
-    kbPendingH = h;
+     keyboard switch, rotation, or a first reading taken
+     mid-animation that turns out off by more than a few px): wait
+     for a quiet beat, then lock once. The deadline caps the wait
+     so a chatty keyboard cannot postpone the lock indefinitely. */
+  function scheduleKbSettle(occ, delay) {
+    kbPendingOcc = occ;
     if (!kbSettleDeadline) kbSettleDeadline = Date.now() + 420;
     clearTimeout(kbSettleTimer);
     var wait = Math.min(delay, Math.max(0, kbSettleDeadline - Date.now()));
     kbSettleTimer = setTimeout(function () {
       kbSettleTimer = null; kbSettleDeadline = 0;
       var m = measureViewport();
-      if (m.kbPresent) applyKbOpen(kbPendingH != null ? kbPendingH : m.h);
+      if (m.kbPresent) applyKbOpen(kbPendingOcc != null ? kbPendingOcc : m.occ);
       else applyKbClosed(m.full);
     }, wait);
   }
@@ -6259,52 +6311,54 @@
     if (window.innerWidth !== lastWidth) {
       /* Rotation / window resize: baselines and any lock are stale. */
       lastWidth = window.innerWidth;
-      baseInnerH = 0; baseFullH = 0; kbLockedH = null; lastBgH = -1;
+      baseInnerH = 0; baseFullH = 0; kbLockedOcc = null; lastBgH = -1;
       m = measureViewport();
-      if (m.kbPresent) { kbState = 'opening'; scheduleKbSettle(m.h, 90); }
+      if (m.kbPresent) { kbState = 'opening'; scheduleKbSettle(m.occ, 90); }
       else applyKbClosed(m.full);
       return;
     }
     if (kbState === 'open') {
       if (!m.kbPresent) { applyKbClosed(m.full); return; }
-      /* Frozen while typing: candidate-bar and accessory wobble are
-         ignored outright. Two exceptions, each re-settling once after
-         the new height is stable — never per keystroke: a first
-         reading taken mid-animation that is off by more than a few
-         px (only inside the opening window, before typing starts),
-         and a genuinely different keyboard (emoji panel, switching
-         keyboards) at any time. */
-      var diff = Math.abs(m.h - kbLockedH);
+      /* Frozen while typing: candidate-bar and accessory wobble
+         are ignored outright. Two exceptions, each re-settling
+         once after the new height is stable — never per
+         keystroke: a first reading taken mid-animation that is
+         off by more than a few px (only inside the opening
+         window, before typing starts), and a genuinely different
+         keyboard (emoji panel, switching keyboards) at any time. */
+      var diff = Math.abs(m.occ - kbLockedOcc);
       if (diff > 72 || (diff > 16 && Date.now() - kbOpenedAt < 700)) {
-        scheduleKbSettle(m.h, 140);
+        scheduleKbSettle(m.occ, 140);
       }
       return;
     }
     if (m.kbPresent) {
-      /* First resize that reports the keyboard: land NOW, in this
-         frame, at the measured height. Waiting out a settle exposed
-         iOS's pan plus the height snap as a flash/tremble; shrinking
-         earlier, at focusin, made iOS pan the shrunken page to the
-         top of the screen. This frame is the one safe moment: the
-         keyboard is real, its height is measured, and the pan undo
-         runs after iOS has shown its hand. */
-      applyKbOpen(m.h);
+      /* First resize that reports the keyboard: lift NOW, in this
+         frame, by the measured occlusion. Waiting out a settle
+         exposed iOS's pan as a flash; lifting earlier, at
+         focusin on a prediction, made iOS pan the page to the
+         top of the screen. This frame is the one safe moment:
+         the keyboard is real, its height is measured, and the
+         pan undo runs after iOS has shown its hand. */
+      applyKbOpen(m.occ);
       return;
     }
-    /* Keyboard closed: keep baselines fresh (Safari chrome collapsing
-       changes innerHeight) and follow the full height, deduped. */
+    /* Keyboard closed: keep baselines fresh (Safari chrome
+       collapsing changes innerHeight) and follow the full
+       height, deduped. */
     baseInnerH = window.innerHeight;
     baseFullH = m.full;
     if (kbState !== 'closed') { applyKbClosed(m.full); return; }
     setBgH(m.full);
-    applyAppH(m.full, false);
+    applyFullH(m.full);
   }
   if (vv) {
     vv.addEventListener('resize', syncViewport);
     /* visualViewport scroll is a pan/offset change, not a height
-       change. It is deliberately not listened to: correcting it while
-       typing yanked the page on every character. Pan undo happens at
-       the open/close transitions plus the short opening guard. */
+       change. It is deliberately not listened to: correcting it
+       while typing yanked the page on every character. Pan undo
+       happens at the open/close transitions plus the short
+       guard. */
   }
   window.addEventListener('resize', syncViewport);
   window.addEventListener('orientationchange', function () {
@@ -6320,19 +6374,20 @@
     if (!isField(e.target)) return;
     kbFocus = true;
     clearTimeout(kbCloseTimer); kbCloseTimer = null;
-    /* A select's picker carries its own toolbar inside the viewport;
-       text fields get the overlaying accessory bar. */
+    /* A select's picker carries its own toolbar inside the
+       viewport; text fields get the overlaying accessory bar. */
     accessoryH = e.target.tagName === 'SELECT' ? 0 : ACCESSORY_H;
-    /* Do NOT shrink the app here. Applying a predicted keyboard
-       height in the focus frame is what stranded the composer under
-       the status bar: iOS panned the already-shrunken page up by the
-       keyboard height to reveal the field, and the pan outlived our
-       one-time undo. The height switch happens in syncViewport on
-       the first resize that reports the real keyboard. */
+    /* Do NOT lift here. Lifting at focusin on a predicted height
+       is what stranded the composer under the status bar in an
+       earlier build: iOS panned the page up by the keyboard
+       height to reveal the field, and the pan outlived the
+       one-time undo. The lift happens in syncViewport on the
+       first resize that reports the real keyboard. */
     syncViewport();
-    /* One check after the opening animation, in case the resize event
-       was missed — a focus-transition check, not a per-keystroke one.
-       If the keyboard is already locked open this is a no-op. */
+    /* One check after the opening animation, in case the resize
+       event was missed — a focus-transition check, not a
+       per-keystroke one. If the keyboard is already locked open
+       this is a no-op. */
     setTimeout(function () { if (kbFocus && kbState === 'closed') syncViewport(); }, 350);
   });
   document.addEventListener('focusout', function (e) {
@@ -6341,8 +6396,9 @@
     if (isField(e.relatedTarget)) return;
     kbFocus = false;
     if (kbState === 'closed') return;
-    /* The vv resize that reports the keyboard gone normally closes us;
-       this fallback only fires if that event never arrives. */
+    /* The vv resize that reports the keyboard gone normally
+       closes us; this fallback only fires if that event never
+       arrives. */
     clearTimeout(kbCloseTimer);
     kbCloseTimer = setTimeout(function () {
       kbCloseTimer = null;
