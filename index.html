@@ -3578,7 +3578,7 @@
     pointer-events: none; overflow: hidden;
   }
   .bubble-rim path {
-    fill: none; stroke-width: 2; stroke-linejoin: round;
+    fill: none; stroke-width: 1.7; stroke-linejoin: round;
   }
   .msg.ai .bubble-rim path { stroke: url(#bubbleRimAi); }
   .msg.me .bubble-rim path { stroke: url(#bubbleRimMe); }
@@ -3589,20 +3589,47 @@
      token comments); dark keeps its white rim-low unchanged, so
      the bottom tail's scoop/tip line stays continuous in both */
   .rim-stop-low { stop-color: var(--rim-foot, var(--rim-low)); }
-  [data-material="frosted"] .bubble-rim { opacity: .8; }
+  [data-material="frosted"] .bubble-rim { opacity: .72; }
   [data-material="matte"] .bubble-rim { display: none; }
-  /* The tail is the same clipped silhouette in every material, but the
-     glass tiers read longer and darker at the tip than matte: matte has
-     no rim and no inner glow, so its tip melts into the fill, while a
-     bright stroked outline plus the rectangular inset glows stacking in
-     the tail corner (bottom glow + side glow + foot rim, all landing on
-     the one small wedge) drew a hard bright edge out to the tip and a
-     darker wedge above it. The geometry never differed — wall and tip
-     sit on the same pixels in her matte/refract screenshots — so the
-     fix is only in the stacking: foot glow halved and narrowed, rim a
-     step quieter in the two brightest tiers. The stroked highlight still
-     runs unbroken around root, scoop and tip, just at fill weight. */
-  [data-material="clear"] .bubble-rim { opacity: .85; }
+  /* One silhouette, every material: fill clip, rim stroke and this
+     tail-corner fill all derive from the same outline — wall, scoop
+     root, tip reach and tip shape sit on identical pixels in liquid,
+     frosted, clear, refract and matte, light and dark, left and
+     right, top and bottom tail. Matte is the reference read: solid
+     fill, no rim, so its tail is a short blunt point melting into
+     the body. The glass tiers used to read as a longer, sharper hook
+     (her matte-vs-refract screenshots, same bubble, same spot): the
+     fill there is translucent, so the wedge nearly vanished and only
+     the bright rim line drew the scoop out to the tip. The fix is
+     treatment, never geometry — matte keeps its short tail and the
+     glass tiers align to it: a second layer of the bubble's own fill
+     colour gathers in the tail corner (thick-glass density, fading
+     into the body with no seam, so the wedge reads solid like
+     matte's), and the rim runs a step quieter in every glass tier
+     with its foot stop fading in before the tip (gradient stops
+     below), so no bright line hooks past the fill. Material still
+     only changes fill, translucency and highlight strength. */
+  .bubble-rim { opacity: .88; }
+  [data-material="clear"] .bubble-rim { opacity: .76; }
+  html:not([data-material="matte"]) .msg.ai .bubble {
+    --tail-c: var(--bubble-ai); --tail-x: 7px; --spec-x: 12%;
+  }
+  html:not([data-material="matte"]) .msg.me .bubble {
+    --tail-c: var(--bubble-me); --tail-x: calc(100% - 7px); --spec-x: 88%;
+  }
+  html[data-tail-pos="top"] .msg .bubble { --tail-y: -3px; }
+  html:not([data-material="matte"]) .msg .bubble.has-tail {
+    background-image:
+      radial-gradient(54px 42px at var(--tail-x) var(--tail-y, calc(100% + 3px)),
+        color-mix(in srgb, var(--tail-c) 75%, transparent), transparent 72%),
+      radial-gradient(110% 60% at var(--spec-x) -16%, var(--spec-soft), transparent 50%);
+  }
+  html[data-mode="light"]:not([data-material="matte"]) .msg .bubble.has-tail {
+    background-image:
+      radial-gradient(54px 42px at var(--tail-x) var(--tail-y, calc(100% + 3px)),
+        color-mix(in srgb, var(--tail-c) 75%, transparent), transparent 72%),
+      radial-gradient(90% 26% at var(--spec-x) -12%, var(--spec-soft), transparent 72%);
+  }
   /* top specular only. The old bottom inner glow was rim-low grey
      in light mode, and the tail wedge — all bottom edge, no body —
      collected it as a grey film over the tip while the body beside
@@ -3812,7 +3839,7 @@
        other glass tiers above; texture + rim carry the thickness */
     box-shadow: inset 0 12px 18px -10px var(--spec);
   }
-  [data-material="refract"] .bubble-rim { opacity: .78; }
+  [data-material="refract"] .bubble-rim { opacity: .68; }
   /* hard-coded blur components follow, same as 清透: drawers and
      menus keep a breath of blur, sticky bars likewise, backdrops
      go fully clear */
@@ -4009,13 +4036,15 @@
     <linearGradient id="bubbleRimAi" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" class="rim-stop-top-ai" stop-color="rgba(255,255,255,.3)" />
       <stop offset=".22" class="rim-stop-line" stop-color="rgba(255,255,255,.16)" />
-      <stop offset=".8" class="rim-stop-line" stop-color="rgba(255,255,255,.16)" />
+      <stop offset=".66" class="rim-stop-line" stop-color="rgba(255,255,255,.16)" />
+      <stop offset=".88" class="rim-stop-low" stop-color="rgba(255,255,255,.1)" />
       <stop offset="1" class="rim-stop-low" stop-color="rgba(255,255,255,.1)" />
     </linearGradient>
     <linearGradient id="bubbleRimMe" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" class="rim-stop-top-me" stop-color="rgba(255,255,255,.2)" />
       <stop offset=".22" class="rim-stop-line" stop-color="rgba(255,255,255,.16)" />
-      <stop offset=".8" class="rim-stop-line" stop-color="rgba(255,255,255,.16)" />
+      <stop offset=".66" class="rim-stop-line" stop-color="rgba(255,255,255,.16)" />
+      <stop offset=".88" class="rim-stop-low" stop-color="rgba(255,255,255,.1)" />
       <stop offset="1" class="rim-stop-low" stop-color="rgba(255,255,255,.1)" />
     </linearGradient>
   </defs>
@@ -6063,6 +6092,9 @@
     var side = row.classList.contains('me') ? 'me' : 'ai';
     var cs = getComputedStyle(bubble);
     var hasTail = tailMode !== 'none' && cs.getPropertyValue('--has-tail').trim() === '1';
+    /* the tail-corner fill layer keys off this, so only the bubble
+       actually carrying the tail gathers density in that corner */
+    bubble.classList.toggle('has-tail', hasTail);
     var bottom = tailPos === 'bottom';
     /* strip comes from CSS so the 气泡-tab preview can widen it and
        scale the whole tail up for legibility */
