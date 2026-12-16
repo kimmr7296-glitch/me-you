@@ -3094,10 +3094,19 @@
         height; with no transform on .app it is no longer
         clipped or carried by the container, so the photo
         never moves or re-crops across the slide. ===== */
-  /* fitKb writes height/top inline; .app must never transition
-     them or the container would lag the keyboard it follows.
-     (Base rule transitions color only; restated for the
-     contract.) */
+  /* fitKb writes height/top inline. Outside the keyboard
+     window .app never transitions them (base rule: color
+     only). Round twenty-one: INSIDE the kb-anim window the
+     height write DOES transition (.25s, below) — iOS reports
+     the keyboard's final height in the first frame while the
+     keys are still sliding up over ~.25s, so an instant
+     container shrink pops the composer ahead of the keys.
+     The CSS transition is now the ONLY smoothing layer: the
+     round-nineteen/twenty JS glide interpolation is retired
+     (fitKb writes the target once, CSS animates it), so the
+     two never stack into a trailing double-ease. top is
+     never transitioned; it still follows offsetTop (held
+     through the opening pan, round twenty). */
   .app { transition: color .5s ease; }
   /* Temporary keyboard diagnostic (设置 > 键盘调试, default off,
      delete after she screenshots the readings): small, dim,
@@ -3190,6 +3199,29 @@
        the ghost in rounds five to eight. Restored at poll end. */
   }
   html.kb-anim .bg-grain { visibility: hidden; }
+  /* Round twenty-one (Claude's scheme, single-layer version):
+     only inside the kb-anim window, the container height and
+     the composer-zone bottom padding transition over .25s on
+     the keyboard's own slide curve, so the composer rides
+     with the keys instead of popping ahead of them. The pad
+     swap (nav reserve -> accessory clearance) lands in the
+     same frame as the shrink; transitioning both keeps that
+     second displacement from stacking as a jump. !important
+     is required: the freeze rule above is
+     transition:none !important, which specificity alone
+     cannot override. Height only — top stays instant.
+     Typing-time candidate-strip changes happen after kb-anim
+     is gone, so they never transition. */
+  html.kb-anim .app {
+    transition: height .25s cubic-bezier(.2, .8, .2, 1) !important;
+  }
+  html.kb-anim .composer-zone {
+    transition: padding-bottom .25s cubic-bezier(.2, .8, .2, 1) !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html.kb-anim .app,
+    html.kb-anim .composer-zone { transition: none !important; }
+  }
   /* Composer growth may only push the message area: header and composer
      zone never shrink, messages take whatever height is left. */
   .chat-top, .composer-zone { flex: none; }
@@ -6637,6 +6669,18 @@
      the kb-fit padding-swap reversal. kbGlide = {fromH, toH,
      fromTop, toTop, start, dur, predictive}. */
   var kbGlide = null;
+  /* Round twenty-one: the JS glide above no longer
+     interpolates height per frame — fitKb writes the target
+     once and the kb-anim CSS transition (.25s) animates it,
+     one smoothing layer only. kbGlide survives purely as
+     the predictive-opening state (target written at focusin,
+     held until vv reports). kbTransUntil marks when the CSS
+     transition from the last height write lands: session
+     teardown (nav back, pinned list released, pad cleared)
+     waits for it, exactly as it used to wait for the glide,
+     and the poll is extended past it so kb-anim (and with it
+     the transition rule) cannot be dropped mid-flight. */
+  var kbTransUntil = 0;
   /* Round twenty, keyboard-open bounce, root cause from her
      recording frame by frame: round nineteen held the displayed
      top only while kbState === 'opening', but fitKb flips the
@@ -6776,29 +6820,13 @@
      a pinned message list in the same frame. Called from the
      focus poll (per frame), vv resize/scroll, window resize
      and init — cheap, and writes only on change. */
-  function kbEase(p) { return 1 - Math.pow(1 - p, 3); }
-  /* Predictive glide rides with the keys, whose rise is
-     ease-in-out; a jump glide (keys already landed) settles
-     ease-out. Matching curves keeps the composer glued to the
-     keyboard top instead of floating ahead of it. */
-  function kbEaseInOut(p) {
-    return p < 0.5 ? 4 * p * p * p
-      : 1 - Math.pow(-2 * p + 2, 3) / 2;
-  }
-  function kbGlidePos(now) {
-    if (!kbGlide) return null;
-    var p = (now - kbGlide.start) / kbGlide.dur;
-    if (p >= 1) return { h: kbGlide.toH, top: kbGlide.toTop, done: true, p: 1 };
-    var e = (kbGlide.easeInOut ? kbEaseInOut : kbEase)(Math.max(0, p));
-    return {
-      h: Math.round(kbGlide.fromH + (kbGlide.toH - kbGlide.fromH) * e),
-      top: Math.round(kbGlide.fromTop + (kbGlide.toTop - kbGlide.fromTop) * e),
-      done: false, p: p
-    };
-  }
-  /* Start (or restart from the displayed size) a container glide.
-     Returns false when there is nothing to animate. The poll is
-     ensured so fitKb runs per frame until the glide lands. */
+  /* Record a predictive / release target. Round twenty-one:
+     this no longer starts a JS interpolation — fitKb writes
+     the target height once and the kb-anim CSS transition
+     animates it. kbGlide only carries the predictive-opening
+     hold (and keeps the poll alive); non-predictive targets
+     are written by fitKb in the same call stack. Returns
+     false when there is nothing to animate. */
   function startKbGlide(toH, toTop, dur, predictive) {
     var fromH = kbAppH === null
       ? Math.round(baseFullH || window.innerHeight) : kbAppH;
@@ -6809,35 +6837,11 @@
       return false;
     }
     kbGlide = {
-      fromH: fromH, toH: toH, fromTop: fromTop, toTop: toTop,
-      start: Date.now(), dur: dur, predictive: !!predictive,
-      /* Opening glides ride the keys (ease-in-out); closing and
-         fallback-release glides keep round nineteen's ease-out. */
-      easeInOut: !!predictive || kbState === 'opening' || kbState === 'open'
+      toH: toH, toTop: toTop,
+      start: Date.now(), dur: dur, predictive: !!predictive
     };
     ensureKbPoll(dur + 160);
     return true;
-  }
-  /* Re-aim a live opening glide at a corrected target without
-     restarting it: re-base fromH/fromTop so the size displayed
-     this frame does not move, and stretch the remaining time
-     to at least 150ms so a late correction settles instead of
-     snapping. Velocity stays continuous; no stall, no surge. */
-  function retargetKbGlide(toH, toTop, now, pos) {
-    var p = Math.max(0, Math.min(1, pos.p));
-    var e = (kbGlide.easeInOut ? kbEaseInOut : kbEase)(p);
-    if (e > 0.02 && e < 0.98) {
-      kbGlide.fromH = (pos.h - toH * e) / (1 - e);
-      kbGlide.fromTop = (pos.top - toTop * e) / (1 - e);
-    }
-    kbGlide.toH = toH;
-    kbGlide.toTop = toTop;
-    var remain = kbGlide.dur * (1 - p);
-    if (remain < 150) {
-      var nd = kbGlide.dur + (150 - remain);
-      kbGlide.start = now - p * nd;
-      kbGlide.dur = nd;
-    }
   }
   function clearKbPad() {
     kbPadSmooth = false;
@@ -6854,12 +6858,14 @@
     }
   }
   /* The one geometry writer (see header). Reads vv, writes
-     .app height/top inline (gliding the displayed size toward
-     the vv target on a jump, round nineteen), drives the
-     composer padding from the displayed shrink, toggles
-     kb-fit/kb-open, re-anchors a pinned message list in the
-     same frame. Called from the focus poll (per frame), vv
-     resize/scroll, window resize and init. */
+     .app height/top inline — the TARGET size, once; inside
+     kb-anim the CSS transition animates height to it (round
+     twenty-one, JS glide retired so nothing double-eases) —
+     drives the composer padding from the target shrink
+     (padding-bottom transitions on the same curve), toggles
+     kb-fit/kb-open, re-anchors a pinned message list.
+     Called from the focus poll (per frame), vv resize/scroll,
+     window resize and init. */
   function fitKb() {
     if (window.innerWidth > 639) {
       kbGlide = null;
@@ -6918,83 +6924,30 @@
       kbAppH !== null && (full - kbAppH) > 1;
     var disp = null;
     if (kbGlide && kbGlide.predictive && home && kbState === 'opening') {
-      disp = kbGlidePos(now);
-      if (disp.done) kbGlide = null;
-    } else if (kbGlide) {
-      if (kbGlide.predictive) kbGlide.predictive = false;
-      var pos = kbGlidePos(now);
-      if (kbState === 'closing') {
-        /* Close path exactly as round nineteen — it lands well;
-           do not touch it while fixing the open. */
-        var retarget = Math.abs(targetH - kbGlide.toH) > 60 ||
-          Math.abs(targetTop - kbGlide.toTop) > 60;
-        var lateFix = !pos.done && pos.p > 0.75 &&
-          (Math.abs(targetH - kbGlide.toH) > 24 ||
-           Math.abs(targetTop - kbGlide.toTop) > 24);
-        if ((retarget || lateFix) && !pos.done) {
-          startKbGlide(targetH, targetTop, 240, false);
-          disp = kbGlidePos(now);
-        } else {
-          kbGlide.toH = targetH;
-          kbGlide.toTop = targetTop;
-          disp = kbGlidePos(now);
-          if (disp.done) {
-            kbGlide = null;
-            disp = { h: targetH, top: targetTop };
-          }
-        }
-      } else if (pos.done) {
-        /* Glide landed, then vv reported a staged second jump:
-           correct with a fresh ease-in-out glide sized to the
-           distance, never a snap. Small residue just lands. */
-        var dist = Math.max(Math.abs(targetH - pos.h),
-          Math.abs(targetTop - pos.top));
-        if (dist > 20 && startKbGlide(targetH, targetTop,
-            Math.min(300, Math.max(180, Math.round(dist * 0.9))), false)) {
-          disp = kbGlidePos(now);
-        } else {
-          kbGlide = null;
-          disp = { h: targetH, top: targetTop };
-        }
-      } else {
-        /* vv landing mid-glide (prediction correction, staged
-           skin-keyboard reports): re-aim in place, displayed
-           size continuous — see retargetKbGlide. */
-        if (Math.abs(targetH - kbGlide.toH) > 3 ||
-            Math.abs(targetTop - kbGlide.toTop) > 3) {
-          retargetKbGlide(targetH, targetTop, now, pos);
-        }
-        disp = kbGlidePos(now);
-        if (disp.done) {
-          kbGlide = null;
-          disp = { h: targetH, top: targetTop };
-        }
-      }
+      /* Predictive opening: write the predicted target at
+         focusin; the CSS transition rides it up with the
+         keys. Hold that target until vv reports (holdOpening
+         below takes over once the prediction window lapses);
+         the vv landing then writes the real target and the
+         transition corrects from wherever it has reached. */
+      disp = { h: kbGlide.toH, top: kbGlide.toTop };
+      if (now - kbGlide.start >= kbGlide.dur) kbGlide = null;
     } else if (holdOpening) {
       disp = { h: kbAppH, top: kbAppTop };
     } else {
+      /* Any live glide state is superseded by the real
+         target: write it once, CSS animates. Staged vv
+         reports (her skin keyboard) simply retarget the
+         transition from its current displayed height. */
+      kbGlide = null;
       /* Typing jitter guard: candidate-strip wobble after the
          poll must not move the composer (see header). */
       var jitter = fitted && kbTyped &&
         !root.classList.contains('kb-anim') && kbAppH !== null &&
         Math.abs(targetH - kbAppH) <= 24 &&
         Math.abs(targetTop - kbAppTop) <= 24;
-      if (jitter) {
-        disp = { h: kbAppH, top: kbAppTop };
-      } else if (session && kbAppH !== null &&
-          (Math.abs(targetH - kbAppH) > 60 ||
-           Math.abs(targetTop - kbAppTop) > 60)) {
-        /* The vv snap: glide the displayed size to it instead
-           of jumping in one frame. */
-        if (startKbGlide(targetH, targetTop,
-            kbState === 'closing' ? 240 : 300, false)) {
-          disp = kbGlidePos(now);
-        } else {
-          disp = { h: targetH, top: targetTop };
-        }
-      } else {
-        disp = { h: targetH, top: targetTop };
-      }
+      disp = jitter ? { h: kbAppH, top: kbAppTop }
+        : { h: targetH, top: targetTop };
     }
     if (kbGlide) fitted = fitted || (full - disp.h > 40);
     var sizeChanged = false;
@@ -7005,17 +6958,35 @@
       if (!kbPinnedEl && (fitted || full - disp.h > 40)) {
         kbPinnedEl = chatNearBottom();
       }
+      /* A height write inside a session is animated by the
+         kb-anim CSS transition: make sure the window (and
+         the per-frame anchor tick) outlives the .25s flight,
+         even when this write came from a vv event outside a
+         focus poll (emoji-panel switch) or vv landed late in
+         the window. kb-anim must be present for the write or
+         there is no transition at all. Outside a session
+         (init, rotation) writes stay instant, and sub-8px
+         corrections do not extend the window (candidate-strip
+         wobble must not keep kb-anim alive while typing; a
+         cut-short transition there snaps by <8px). */
+      if (kbAppH !== null && Math.abs(disp.h - kbAppH) > 8 &&
+          !kbReduceMotion &&
+          (session || root.classList.contains('kb-anim'))) {
+        kbTransUntil = now + 260;
+        ensureKbPoll(340);
+      }
       app.style.height = disp.h + 'px';
       app.style.top = disp.top + 'px';
       kbAppH = disp.h;
       kbAppTop = disp.top;
       sizeChanged = true;
     }
-    /* Composer padding absorbs the displayed shrink 1:1 until
-       only accessory clearance remains (round-nineteen CSS):
-       the composer rests while the keyboard covers the nav
-       reserve, then rides the keys. No padding-swap reversal,
-       and the message area height is continuous throughout. */
+    /* Composer padding absorbs the target shrink 1:1 until
+       only accessory clearance remains (round-nineteen CSS),
+       written once with the height target; inside kb-anim
+       padding-bottom transitions on the same .25s curve as
+       the height, so the pad swap cannot stack as a second
+       jump on top of the shrink (round twenty-one). */
     var shrinkDisp = full - disp.h;
     var padChanged = false;
     if (session || kbGlide || shrinkDisp > 0) {
@@ -7065,7 +7036,7 @@
     if (m.kbPresent && kbFocus) {
       kbState = 'open';
       root.classList.add('kb-open');
-    } else if (home && kbState === 'open' && !kbGlide) {
+    } else if (home && kbState === 'open' && !kbGlide && now >= kbTransUntil) {
       /* Keyboard gone while the field kept focus (swipe-dismiss)
          or reported home after a close: session over, nav back.
          Final anchor first: the last message sits fully above
@@ -7075,7 +7046,7 @@
       root.classList.remove('kb-open');
       kbPinnedEl = null;
       clearKbPad();
-    } else if (home && !kbFocus && kbState === 'closing' && !kbGlide) {
+    } else if (home && !kbFocus && kbState === 'closing' && !kbGlide && now >= kbTransUntil) {
       if (kbPinnedEl) anchorNow(kbPinnedEl);
       kbState = 'closed';
       root.classList.remove('kb-open');
@@ -7105,6 +7076,11 @@
       kbPollRaf = null;
       if (!vv || vv.scale < 1.05) window.scrollTo(0, 0);
       fitKb();
+      /* Round twenty-one: the container height now animates
+         in CSS between JS writes, so a pinned list must
+         re-anchor every frame of the flight, not only on
+         write frames, or it lags behind the composer. */
+      if (kbPinnedEl) anchorNow(kbPinnedEl);
       paintKbVisibleClips(ts);
       if (Date.now() < kbPollUntil || kbGlide) {
         kbPollRaf = requestAnimationFrame(tick);
@@ -7197,12 +7173,21 @@
     root.style.setProperty('--kb-pad', (accessoryH + 10) + 'px');
     kbFieldIsComposer = !!(e.target.closest && e.target.closest('.composer'));
     kbPinnedEl = chatNearBottom();
-    if (kbState === 'closing' && kbGlide) {
-      /* Rapid refocus mid-close-glide: cancel the expansion and
+    if (kbState === 'closing' && (kbGlide || Date.now() < kbTransUntil)) {
+      /* Rapid refocus mid-close: cancel the expansion and
          hold the displayed size (fitKb holdOpening) until vv
          reports the returning keyboard — expanding home first
-         and gliding back up would be its own bounce. */
+         and shrinking back would be its own bounce. Round
+         twenty-one: kbAppH holds the close TARGET (full), so
+         freeze the height the CSS transition has actually
+         reached and record that as the held size. */
       kbGlide = null;
+      kbTransUntil = 0;
+      var curH = parseFloat(window.getComputedStyle(app).height);
+      if (curH > 0 && window.innerWidth <= 639) {
+        app.style.height = Math.round(curH) + 'px';
+        kbAppH = Math.round(curH);
+      }
     }
     if (kbState === 'closed' || kbState === 'closing') {
       kbState = 'opening';
@@ -7342,7 +7327,8 @@
       'kb-debug ' + kbState + (kbFocus ? ' focus' : '') +
         (root.classList.contains('kb-anim') ? ' anim' : '') +
         (kbGlide ? ' glide>' + Math.round(kbGlide.toH) + '/' +
-          Math.round(kbGlide.toTop) : '') + '\n' +
+          Math.round(kbGlide.toTop) : '') +
+        (Date.now() < kbTransUntil ? ' trans' : '') + '\n' +
       'innerH ' + window.innerHeight +
         ' vvH ' + kbDebugNum(vv ? vv.height : NaN, 1) + '\n' +
       'offTop ' + kbDebugNum(vv ? vv.offsetTop : NaN, 1) +
