@@ -4501,10 +4501,96 @@
   }
   .bubble :is(img, video), .bubble .attach-img { max-width: 100%; }
   .bubble .quote-block { max-width: 100%; }
-  /* 末尾追加，测切页 */
+  /* ===== Keyboard round eighteen: rim light without the SVG.
+     Round seventeen's verdict (her device): hiding .bubble-rim
+     stopped the keyboard swell — the per-bubble SVG gradient
+     stroke layer was the ghost. It stays hidden and JS no
+     longer creates it. The highlight itself comes back as pure
+     CSS painted on the bubble's own layer, so it can never
+     repaint a frame behind the fill: top/foot hairlines are
+     inset shadows, the two walls are 1px background gradients
+     (the speaker wall sits one tail-strip in, where the body
+     wall actually is — an inset shadow there lands in the
+     strip and the clip cuts it away, which is why the SVG
+     existed). Colours and strength are the old stroke's:
+     --rim-ai/--rim-me on top, --rim-line down the walls,
+     --rim-foot/--rim-low at the foot, scaled by --rim-a to
+     the opacity each material gave the stroke (liquid .88,
+     frosted .72, clear .76, refract .68; matte keeps no rim).
+     The speaker-wall gradient stops ~10px short of the tail
+     edge on the tail-carrying bubble, so no line runs through
+     the butt into the scoop — the wedge stays fill alone,
+     matte's read, exactly as the open rim path drew it.
+     Chat and preview share every rule. ===== */
   .view.active { animation: none !important; }
-  /* 第十七轮实验：藏描边层，测收键盘鼓包（高光暂时没了） */
   .bubble-rim { display: none !important; }
+  html { --rim-a: 88%; }
+  html[data-material="frosted"] { --rim-a: 72%; }
+  html[data-material="clear"] { --rim-a: 76%; }
+  html[data-material="refract"] { --rim-a: 68%; }
+  :is(.messages, .preview) .msg .bubble {
+    --rim-wall: color-mix(in srgb, var(--rim-line) var(--rim-a), transparent);
+    --rim-foot-c: color-mix(in srgb, var(--rim-foot, var(--rim-low)) var(--rim-a), transparent);
+    --wall-grad: linear-gradient(180deg, var(--rim-top), var(--rim-wall) 22%, var(--rim-wall) 66%, var(--rim-foot-c) 88%);
+    --wall-y: 0px; --wall-h: 100%;
+  }
+  :is(.messages, .preview) .msg.ai .bubble {
+    --rim-top: color-mix(in srgb, var(--rim-ai) var(--rim-a), transparent);
+    --spec-grad: radial-gradient(110% 60% at 12% -16%, var(--spec-soft), transparent 50%);
+    --glow: inset 0 8px 14px -10px var(--spec);
+  }
+  :is(.messages, .preview) .msg.me .bubble {
+    --rim-top: color-mix(in srgb, var(--rim-me) var(--rim-a), transparent);
+    --spec-grad: radial-gradient(110% 60% at 88% -16%, var(--spec-soft), transparent 50%);
+    --glow: inset 0 6px 10px -8px var(--spec);
+  }
+  [data-mode="light"] :is(.messages, .preview) .msg.ai .bubble {
+    --spec-grad: radial-gradient(90% 26% at 12% -12%, var(--spec-soft), transparent 72%);
+  }
+  [data-mode="light"] :is(.messages, .preview) .msg.me .bubble {
+    --spec-grad: radial-gradient(90% 26% at 88% -12%, var(--spec-soft), transparent 72%);
+  }
+  html[data-material="clear"] :is(.messages, .preview) .msg .bubble {
+    --glow: inset 0 10px 16px -10px var(--spec);
+  }
+  html[data-material="refract"] :is(.messages, .preview) .msg .bubble {
+    --glow: inset 0 12px 18px -10px var(--spec);
+  }
+  /* speaker wall stops short of the scoop on the tail carrier:
+     bottom tail = group's last bubble, top tail = group's
+     first, every = all of them (same picks --has-tail makes) */
+  html[data-tail-pos="bottom"]:not([data-tail="none"]):not([data-tail-freq="every"])
+    :is(.messages, .preview) .msg:not(:has(+ .msg.cont)) .bubble:not(.waiting),
+  html[data-tail-pos="bottom"][data-tail-freq="every"]:not([data-tail="none"])
+    :is(.messages, .preview) .msg .bubble:not(.waiting) {
+    --wall-h: calc(100% - 10px);
+  }
+  html[data-tail-pos="top"]:not([data-tail="none"]):not([data-tail-freq="every"])
+    :is(.messages, .preview) .msg:not(.cont) .bubble:not(.waiting),
+  html[data-tail-pos="top"][data-tail-freq="every"]:not([data-tail="none"])
+    :is(.messages, .preview) .msg .bubble:not(.waiting) {
+    --wall-y: 10px; --wall-h: calc(100% - 10px);
+  }
+  html:not([data-material="matte"]) :is(.messages, .preview) .msg.ai .bubble {
+    background-color: var(--bubble-ai);
+    background-image: var(--wall-grad), var(--wall-grad), var(--spec-grad);
+    background-size: 1px var(--wall-h), 1px 100%, auto;
+    background-position: var(--tail-strip) var(--wall-y), 100% 0, 0 0;
+    background-repeat: no-repeat;
+    box-shadow:
+      inset 0 1px 0 var(--rim-top), inset 0 -1px 0 var(--rim-foot-c),
+      var(--glow);
+  }
+  html:not([data-material="matte"]) :is(.messages, .preview) .msg.me .bubble {
+    background-color: var(--bubble-me);
+    background-image: var(--wall-grad), var(--wall-grad), var(--spec-grad);
+    background-size: 1px 100%, 1px var(--wall-h), auto;
+    background-position: 0 0, calc(100% - var(--tail-strip)) var(--wall-y), 0 0;
+    background-repeat: no-repeat;
+    box-shadow:
+      inset 0 1px 0 var(--rim-top), inset 0 -1px 0 var(--rim-foot-c),
+      var(--glow);
+  }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -4592,26 +4678,6 @@
     setTimeout(fadeOut, 6500);
   })();
 </script>
-<!-- shared rim gradients for the stroked bubble outline; stop
-     colours come from the mode/material tokens via CSS -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="bubbleRimAi" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" class="rim-stop-top-ai" stop-color="rgba(255,255,255,.3)" />
-      <stop offset=".22" class="rim-stop-line" stop-color="rgba(255,255,255,.16)" />
-      <stop offset=".66" class="rim-stop-line" stop-color="rgba(255,255,255,.16)" />
-      <stop offset=".88" class="rim-stop-low" stop-color="rgba(255,255,255,.1)" />
-      <stop offset="1" class="rim-stop-low" stop-color="rgba(255,255,255,.1)" />
-    </linearGradient>
-    <linearGradient id="bubbleRimMe" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" class="rim-stop-top-me" stop-color="rgba(255,255,255,.2)" />
-      <stop offset=".22" class="rim-stop-line" stop-color="rgba(255,255,255,.16)" />
-      <stop offset=".66" class="rim-stop-line" stop-color="rgba(255,255,255,.16)" />
-      <stop offset=".88" class="rim-stop-low" stop-color="rgba(255,255,255,.1)" />
-      <stop offset="1" class="rim-stop-low" stop-color="rgba(255,255,255,.1)" />
-    </linearGradient>
-  </defs>
-</svg>
 <div class="app" id="app">
   <div class="bg-layer" aria-hidden="true">
     <div class="bg-photo" id="bgPhoto"></div>
@@ -6328,7 +6394,31 @@
     document.querySelectorAll('[data-nav]').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-nav') === name);
     });
-    if (name === 'chat') { scrollMessages(); if (typeof syncComposerHeight === 'function') syncComposerHeight(); }
+    if (name === 'chat') {
+      if (typeof syncComposerHeight === 'function') syncComposerHeight();
+      /* Round eighteen, switch-in swell: the chat view starts
+         display:none, so at first render every bubble measures
+         0x0 and bubbleOutline returns nothing — no clip-path
+         at all. The old goto only queued scrollMessages on
+         rAF and left the clip to ResizeObserver ->
+         refreshBubbleClips -> rAF, so the first painted frame
+         after switching in showed unclipped rectangles (tail
+         strip filled, square speaker corner) at the bottom,
+         and the outline snapped on a frame later: her
+         "刚打开切聊天页鼓一下". No entrance animation is
+         involved (viewIn is off, arrival only runs for new
+         messages). Paint the outlines and anchor the scroll
+         synchronously, inside the click, before first paint;
+         the __clipKey cache makes repeat switches measure-only
+         no-ops. */
+      if (typeof paintBubbleClips === 'function' &&
+          typeof clipOK !== 'undefined' && clipOK) {
+        paintBubbleClips(Array.prototype.slice.call(
+          document.querySelectorAll('#messages .bubble')));
+      }
+      var msgEl = document.getElementById('messages');
+      if (msgEl) msgEl.scrollTop = msgEl.scrollHeight;
+    }
     if (name === 'home') updateGreeting();
   }
   document.querySelectorAll('[data-nav]').forEach(function (b) {
@@ -7006,8 +7096,18 @@
       page.classList.toggle('active', page.getAttribute('data-set-page') === name);
     });
     if (settingsScroll) { settingsScroll.scrollTop = 0; settingsScroll.scrollLeft = 0; }
-    /* the preview bubbles were display:none until 美化 opened */
-    if (name === 'beauty') refreshBubbleClips();
+    /* the preview bubbles were display:none until 美化 opened:
+       same first-frame clip as goto('chat') — paint outlines
+       synchronously so they never show unclipped for a frame,
+       then the usual refresh for the settle pass */
+    if (name === 'beauty') {
+      if (typeof paintBubbleClips === 'function' &&
+          typeof clipOK !== 'undefined' && clipOK) {
+        paintBubbleClips(Array.prototype.slice.call(
+          document.querySelectorAll('#preview .bubble')));
+      }
+      refreshBubbleClips();
+    }
   }
   document.querySelectorAll('[data-set-open]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -7181,63 +7281,13 @@
     if (tailCorner === 'TL') { d += 'L' + pt(B) + tailSeg(); }
     else d += 'L' + f(x0) + ' ' + f(y0 + ryTL) + ' C' + f(x0) + ' ' + f(y0 + ryTL - K * ryTL) + ' ' + f(x0 + rTL - K * rTL) + ' ' + f(y0) + ' ' + f(x0 + rTL) + ' ' + f(y0) + ' ';
 
-    /* The rim is NOT the clip outline stroked whole. Matte has no
-       rim, so its tail reads as the short blunt fill point; in the
-       glass tiers the bright line tracing the concave scoop hooked
-       out past the translucent wedge and read as a longer, sharper
-       tail on the identical geometry (her matte-vs-refract pair,
-       twice). Structural fix: the rim is an OPEN path that starts
-       at the scoop root B, runs the long way around the body, and
-       ends at the tip T along the straight edge line — the scoop
-       itself carries no line in any material, so the wedge's edge
-       is fill alone everywhere, matte's read. Plain corners are
-       arcs of the same radii the clip uses; sweep follows the
-       traversal direction of each corner case. No-tail bubbles
-       keep the closed outline. */
-    var rimD = d + 'Z';
-    if (tailCorner) {
-      var sw = aFirst ? 1 : 0;
-      function arc(r, q) { return 'A' + f(r) + ' ' + f(r) + ' 0 0 ' + sw + ' ' + pt(q); }
-      if (tailCorner === 'TL') {
-        rimD = 'M' + pt(B) + 'L' + f(x0) + ' ' + f(y1 - rBL) + ' ' + arc(rBL, [x0 + rBL, y1]) +
-          'L' + f(x1 - rBR) + ' ' + f(y1) + ' ' + arc(rBR, [x1, y1 - rBR]) +
-          'L' + f(x1) + ' ' + f(y0 + rTR) + ' ' + arc(rTR, [x1 - rTR, y0]) + 'L' + pt(T);
-      } else if (tailCorner === 'BL') {
-        rimD = 'M' + pt(B) + 'L' + f(x0) + ' ' + f(y0 + rTL) + ' ' + arc(rTL, [x0 + rTL, y0]) +
-          'L' + f(x1 - rTR) + ' ' + f(y0) + ' ' + arc(rTR, [x1, y0 + rTR]) +
-          'L' + f(x1) + ' ' + f(y1 - rBR) + ' ' + arc(rBR, [x1 - rBR, y1]) + 'L' + pt(T);
-      } else if (tailCorner === 'TR') {
-        rimD = 'M' + pt(B) + 'L' + f(x1) + ' ' + f(y1 - rBR) + ' ' + arc(rBR, [x1 - rBR, y1]) +
-          'L' + f(x0 + rBL) + ' ' + f(y1) + ' ' + arc(rBL, [x0, y1 - rBL]) +
-          'L' + f(x0) + ' ' + f(y0 + rTL) + ' ' + arc(rTL, [x0 + rTL, y0]) + 'L' + pt(T);
-      } else { /* BR */
-        rimD = 'M' + pt(B) + 'L' + f(x1) + ' ' + f(y0 + rTR) + ' ' + arc(rTR, [x1 - rTR, y0]) +
-          'L' + f(x0 + rTL) + ' ' + f(y0) + ' ' + arc(rTL, [x0, y0 + rTL]) +
-          'L' + f(x0) + ' ' + f(y1 - rBL) + ' ' + arc(rBL, [x0 + rBL, y1]) + 'L' + pt(T);
-      }
-    }
-    return { clip: d + 'Z', rim: rimD };
-  }
-  /* The rim highlight strokes the body outline (open at the scoop,
-     see above): an inset box-shadow traces the rectangular border
-     box, and the clip cuts its speaker-side line away where the
-     body sits a tail-strip in from the box — that was the missing
-     stretch of highlight above the tail root. Stroking the real
-     contour keeps the rim continuous around wall and butt,
-     mirrored for side and tail position by construction. */
-  function paintBubbleRim(bubble, d) {
-    var rim = bubble.querySelector(':scope > .bubble-rim');
-    if (!rim) {
-      rim = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      rim.setAttribute('class', 'bubble-rim');
-      rim.setAttribute('aria-hidden', 'true');
-      rim.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
-      bubble.appendChild(rim);
-    }
-    var viewBox = '0 0 ' + bubble.offsetWidth + ' ' + bubble.offsetHeight;
-    if (rim.getAttribute('viewBox') !== viewBox) rim.setAttribute('viewBox', viewBox);
-    var path = rim.firstChild;
-    if (path.getAttribute('d') !== d) path.setAttribute('d', d);
+    /* Round eighteen: no rim path. The SVG gradient stroke
+       that used to trace this outline was the keyboard swell
+       (round seventeen: hiding it stopped the ghost), so the
+       outline now only clips; the rim light is pure CSS on
+       the bubble's own layer (see the round-eighteen CSS
+       block) and no per-bubble path is computed for it. */
+    return { clip: d + 'Z' };
   }
   var clipQueued = false;
   var clipSettleTimer = null;
@@ -7339,7 +7389,6 @@
       b.__clipKey = o.clip;
       b.style.clipPath = 'path("' + o.clip + '")';
       window.__clipWrites = (window.__clipWrites || 0) + 1;
-      paintBubbleRim(b, o.rim);
     });
     /* side stamp / like badge lift by the voice attachment's
        height; keep it current across layout and material flips */
