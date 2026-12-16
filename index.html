@@ -728,7 +728,16 @@
     word-break: break-word;
     cursor: pointer; touch-action: pan-y;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-    transition: background .5s ease, border-radius .35s ease, padding .3s ease;
+    /* No border-radius / padding transition, ever: the clip outline
+       is computed in JS from the computed corner radii, and a radius
+       transition meant the outline was read mid-flight — switching
+       the tail top<->bottom froze the preview bubbles with the old
+       corner's square radius baked into the clip (straight side,
+       square corner) until a page switch forced a recompute. The
+       radius is only the no-clip fallback shape under the outline,
+       so it must land instantly; padding likewise, or the tail
+       strip animates the bubble's width under a stale outline. */
+    transition: background .5s ease;
   }
   /* every bubble reserves the tail strip on its outer side so the visible
      bodies of a group stay aligned whether or not they carry the tail */
@@ -3169,6 +3178,18 @@
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     transition: none !important;
+  }
+  /* Animations freeze too, not just transitions: the refract sheen
+     sweep on the bubbles (and any arrive/waiting motion) kept
+     running through the keyboard slide, so the glass re-sampled
+     and shimmered while iOS was compositing the keyboard — read
+     on her recording as the bubbles swelling and settling. Paused
+     for the same window, resumed once still; the message area may
+     only translate as one piece, never breathe per bubble. */
+  html.kb-anim :is(.messages, .preview, .composer-zone) *,
+  html.kb-anim :is(.messages, .preview, .composer-zone) *::before,
+  html.kb-anim :is(.messages, .preview, .composer-zone) *::after {
+    animation-play-state: paused !important;
   }
   /* Composer growth may only push the message area: header and composer
      zone never shrink, messages take whatever height is left. */
@@ -6229,11 +6250,16 @@
         so the lifted composer clears it by 10px.
      2. While typing, the candidate strip grows and shrinks with
         every keystroke and iOS reports each change as a
-        visualViewport resize. The lift is decided ONCE when the
-        keyboard opens and ONCE when it closes, then frozen: resize
-        events during the session are ignored unless the keyboard
+        visualViewport resize. So the lift corrects freely only
+        inside the opening window — from focusin until the first
+        keystroke (max ~1.6s) every measured reading re-settles it,
+        because a third-party skin keyboard is taller than the
+        system one and arrives in stages; the cached height buys
+        the first frame only and is then replaced by the measured
+        occlusion, accessory bar included. Once she types, the lift
+        freezes: resize events are ignored unless the keyboard
         itself changes size by a lot (emoji panel, keyboard switch,
-        rotation). Input events never touch it.
+        rotation). Input events never move it.
      3. iOS pans the page to reveal a focused field the keyboard
         would cover, and the visualViewport resize that reports the
         keyboard lands only as the slide finishes. Waiting for that
@@ -6277,6 +6303,16 @@
   var kbAnimTimer = null;
   var kbOpeningTimer = null;
   var kbFieldIsComposer = false;
+  /* kbTyped ends the opening-correction window: until she actually
+     types, every visualViewport reading is the keyboard still
+     arriving (her third-party skin keyboard is taller than the
+     system one and reports in stages), so the lift keeps
+     correcting to the measured occlusion; once she types, the
+     candidate strip's per-keystroke wobble must never move the
+     composer, so small diffs freeze again. */
+  var kbTyped = false;
+  var kbClosedAt = 0;
+  var kbVerifyTimers = [];
   /* Last measured composer occlusion, for the focusin pre-lift.
      Written only from a real measured open (never from the
      prediction itself, never from a mid-session settle), read
@@ -6399,9 +6435,17 @@
     clearTimeout(kbSettleTimer); kbSettleTimer = null;
     kbSettleDeadline = 0; kbPendingOcc = null;
     if (!predicted) { clearTimeout(kbOpeningTimer); kbOpeningTimer = null; }
-    /* A measured open that began this session (not a mid-typing
-       settle) is the height the next focusin pre-lifts by. */
-    if (!predicted && kbState !== 'open' && kbFieldIsComposer) {
+    var prevKbState = kbState;
+    /* The height the next focusin pre-lifts by is the last MEASURED
+       occlusion — including an opening-window correction. The old
+       rule only cached the first reading of a session, so when
+       that reading was taken mid-slide (or from the shorter system
+       keyboard) the cache stayed wrong forever and every open
+       pre-lifted short, leaving the composer under the 完成 bar.
+       Mid-typing settles (emoji panel, candidate strip) still
+       never overwrite it. */
+    if (!predicted && kbFieldIsComposer &&
+        (prevKbState !== 'open' || (!kbTyped && Date.now() - kbOpenedAt < 1600))) {
       kbKnownOcc = occ;
       try { window.localStorage.setItem('meyou.kb-occ.v2', String(occ)); } catch (e) { /* ignore */ }
     }
@@ -6430,16 +6474,38 @@
     root.classList.add('kb-open');
     guardPan();
     if (pinned) pinned.scrollTop = pinned.scrollHeight;
+    /* Post-open verification: a third-party keyboard can finish
+       arriving after its last resize event, or report a partial
+       height first and then go quiet — either way the composer
+       ended up under the accessory bar with nothing left to
+       correct it. Re-measure twice inside the opening window and
+       settle to the real occlusion if it moved; typing cancels
+       the checks, so they can never jitter a session in progress. */
+    if (!predicted && prevKbState !== 'open') {
+      kbVerifyTimers.forEach(clearTimeout);
+      kbVerifyTimers = [700, 1400].map(function (ms) {
+        return setTimeout(function () {
+          if (kbState !== 'open' || kbTyped || !kbFocus) return;
+          var m = measureViewport();
+          if (m.kbPresent && Math.abs(m.occ - kbLockedOcc) > 2) {
+            scheduleKbSettle(m.occ, 80);
+          }
+        }, ms);
+      });
+    }
   }
   function applyKbClosed(full) {
     clearTimeout(kbSettleTimer); kbSettleTimer = null;
     clearTimeout(kbCloseTimer); kbCloseTimer = null;
     clearTimeout(kbOpeningTimer); kbOpeningTimer = null;
+    kbVerifyTimers.forEach(clearTimeout); kbVerifyTimers = [];
     kbSettleDeadline = 0; kbPendingOcc = null;
+    kbTyped = false;
+    kbClosedAt = Date.now();
     /* Glass stays flat while the keyboard descends and reveals the
        restored composer/nav — re-sampling backdrops through that
        reveal was the close-side ghost. */
-    startKbAnim(620);
+    startKbAnim(700);
     var pinned = chatNearBottom();
     kbState = 'closed';
     kbLockedOcc = null;
@@ -6464,7 +6530,11 @@
     kbSettleTimer = setTimeout(function () {
       kbSettleTimer = null; kbSettleDeadline = 0;
       var m = measureViewport();
-      if (m.kbPresent) applyKbOpen(kbPendingOcc != null ? kbPendingOcc : m.occ);
+      /* Fresh measurement wins over the queued one: the queued
+         value is whatever the last resize happened to report,
+         which for a staged third-party keyboard can already be
+         stale by the time the quiet beat ends. */
+      if (m.kbPresent) applyKbOpen(m.occ);
       else applyKbClosed(m.full);
     }, wait);
   }
@@ -6482,16 +6552,29 @@
     }
     if (kbState === 'open') {
       if (!m.kbPresent) { applyKbClosed(m.full); return; }
-      /* Frozen while typing: candidate-bar and accessory wobble
-         are ignored outright. Two exceptions, each re-settling
-         once after the new height is stable — never per
-         keystroke: a first reading taken mid-animation that is
-         off by more than a few px (only inside the opening
-         window, before typing starts), and a genuinely different
-         keyboard (emoji panel, switching keyboards) at any time. */
+      /* Closing: focus is gone and the keyboard is descending.
+         Intermediate readings are the descent itself — never
+         settle-correct against them (that re-lifted the composer
+         mid-descent, one half of the old/new ghost frame); just
+         keep the glass frozen until the close reports. */
+      if (!kbFocus) { startKbAnim(560); return; }
+      /* Opening window (keyboard still arriving, nothing typed
+         yet): the cache only bought the first frame, so ANY
+         measured difference re-settles to the real occlusion —
+         her third-party keyboard is taller than the system one,
+         and the old >16px-inside-700ms rule let a 40px shortfall
+         (exactly the 完成 bar) stand forever once the window
+         lapsed. The freeze extends with each reading so backdrop
+         and transitions stay off until the height is stable.
+         Once she types, candidate-bar wobble is ignored outright
+         and only a genuinely different keyboard (emoji panel,
+         switching keyboards, >72px) re-settles — never per
+         keystroke, so the composer cannot jitter while typing. */
       var diff = Math.abs(m.occ - kbLockedOcc);
-      if (diff > 72 || (diff > 16 && Date.now() - kbOpenedAt < 700)) {
-        scheduleKbSettle(m.occ, 140);
+      var openingWindow = !kbTyped && Date.now() - kbOpenedAt < 1600;
+      if (openingWindow) startKbAnim(520);
+      if (diff > 72 || (diff > 2 && openingWindow)) {
+        scheduleKbSettle(m.occ, 130);
       }
       return;
     }
@@ -6499,7 +6582,10 @@
       /* Pre-lifted at focusin, keyboard not reported yet: hold the
          lift and leave the baselines alone. The resize that
          reports the keyboard confirms it below; the opening
-         timeout drops it if no keyboard ever comes. */
+         timeout drops it if no keyboard ever comes. The glass
+         freeze extends while we wait, so a slow third-party
+         keyboard cannot outlast it and slide over live backdrop. */
+      startKbAnim(520);
       return;
     }
     if (m.kbPresent) {
@@ -6516,6 +6602,10 @@
     baseInnerH = window.innerHeight;
     baseFullH = m.full;
     if (kbState !== 'closed') { applyKbClosed(m.full); return; }
+    /* Trailing viewport events just after a close are the descent
+       still settling; keep the glass frozen through them instead
+       of restoring backdrop mid-slide. */
+    if (Date.now() - kbClosedAt < 700) startKbAnim(420);
     setBgH(m.full);
     applyFullH(m.full);
   }
@@ -6552,7 +6642,7 @@
        and clamped in applyKbOpen; the measured resize confirms
        or corrects it, and the timeout drops it if no keyboard
        reports (hardware keyboard, focus without a tap). */
-    if (kbState !== 'open') startKbAnim(760);
+    if (kbState !== 'open') { kbTyped = false; startKbAnim(900); }
     if (isIPhone && kbFieldIsComposer && kbState === 'closed' && kbKnownOcc) {
       applyKbOpen(kbKnownOcc, true);
       clearTimeout(kbOpeningTimer);
@@ -6576,11 +6666,12 @@
     /* moving straight to another field keeps the keyboard up */
     if (isField(e.relatedTarget)) return;
     kbFocus = false;
+    kbVerifyTimers.forEach(clearTimeout); kbVerifyTimers = [];
     if (kbState === 'closed') return;
     /* Freeze glass now, at the start of the descent, not when the
        resize finally reports the keyboard gone. A pre-lift that
        never confirmed drops immediately. */
-    startKbAnim(760);
+    startKbAnim(900);
     if (kbState === 'opening') { applyKbClosed(measureViewport().baseFull); return; }
     /* The vv resize that reports the keyboard gone normally
        closes us; this fallback only fires if that event never
@@ -6591,6 +6682,12 @@
       if (!kbFocus && kbState !== 'closed') applyKbClosed(measureViewport().baseFull);
     }, 480);
   });
+  /* First keystroke ends the opening-correction window (see
+     kbTyped): from here the lift is frozen against candidate-bar
+     wobble, so typing and deleting never move the composer. */
+  document.addEventListener('input', function (e) {
+    if (isField(e.target)) kbTyped = true;
+  }, true);
   syncViewport();
 
   /* Layout: ME&YOU / 仿 iOS 短信. Anything else (an old theme file
@@ -6937,31 +7034,57 @@
     if (path.getAttribute('d') !== d) path.setAttribute('d', d);
   }
   var clipQueued = false;
-  function refreshBubbleClips() {
-    if (!clipOK || clipQueued) return;
-    clipQueued = true;
-    requestAnimationFrame(function () {
-      clipQueued = false;
-      document.querySelectorAll('#messages .bubble, #preview .bubble').forEach(function (b) {
-        /* 正文气泡 off: his body is bare text — no clip outline at
-           all, or the tail strip would slice its first pixels */
-        if (root.getAttribute('data-ai-bubble-show') === 'off' &&
-            b.closest('.msg.ai')) {
-          if (b.style.clipPath) b.style.clipPath = '';
-          return;
-        }
-        var o = bubbleOutline(b);
-        if (!o) return;
-        var outline = 'path("' + o.clip + '")';
-        if (b.style.clipPath !== outline) b.style.clipPath = outline;
-        paintBubbleRim(b, o.rim);
-      });
-      /* side stamp / like badge lift by the voice attachment's
-         height; keep it current across layout and material flips */
-      if (typeof syncVoiceAttachHeight === 'function') {
-        document.querySelectorAll('#messages .msg.has-voice-attach').forEach(syncVoiceAttachHeight);
+  var clipSettleTimer = null;
+  function paintBubbleClips() {
+    document.querySelectorAll('#messages .bubble, #preview .bubble').forEach(function (b) {
+      /* 正文气泡 off: his body is bare text — no clip outline at
+         all, or the tail strip would slice its first pixels */
+      if (root.getAttribute('data-ai-bubble-show') === 'off' &&
+          b.closest('.msg.ai')) {
+        if (b.style.clipPath) b.style.clipPath = '';
+        return;
       }
+      var o = bubbleOutline(b);
+      if (!o) return;
+      var outline = 'path("' + o.clip + '")';
+      if (b.style.clipPath !== outline) b.style.clipPath = outline;
+      paintBubbleRim(b, o.rim);
     });
+    /* side stamp / like badge lift by the voice attachment's
+       height; keep it current across layout and material flips */
+    if (typeof syncVoiceAttachHeight === 'function') {
+      document.querySelectorAll('#messages .msg.has-voice-attach').forEach(syncVoiceAttachHeight);
+    }
+  }
+  /* Every shape-affecting change recomputes the outlines twice:
+     once on the next frame (so the roundness slider and the tail
+     switches track in real time), and once more after the layout
+     has settled (~0.5s, past the longest chrome transition). The
+     settle pass is the guarantee her square-corner preview was
+     missing: the first pass can land while a panel/view/avatar
+     transition is still moving bubble boxes, and nothing used to
+     recompute after it finished — the stale outline stayed until
+     she left the page and came back. Debounced, so a slider drag
+     or a streaming reply only ever queues one trailing pass, and
+     deferred while the keyboard slide freezes the glass. */
+  function refreshBubbleClips() {
+    if (!clipOK) return;
+    if (!clipQueued) {
+      clipQueued = true;
+      requestAnimationFrame(function () {
+        clipQueued = false;
+        paintBubbleClips();
+      });
+    }
+    clearTimeout(clipSettleTimer);
+    clipSettleTimer = setTimeout(function settleClips() {
+      clipSettleTimer = null;
+      if (root.classList.contains('kb-anim')) {
+        clipSettleTimer = setTimeout(settleClips, 300);
+        return;
+      }
+      paintBubbleClips();
+    }, 500);
   }
   if (window.ResizeObserver) {
     var bubbleRO = new ResizeObserver(function () { refreshBubbleClips(); });
@@ -6972,7 +7095,16 @@
   }
   /* any appearance/layout/tail attribute change can move the tail */
   new MutationObserver(function () { refreshBubbleClips(); })
-    .observe(root, { attributes: true, attributeFilter: ['data-tail', 'data-tail-pos', 'data-tail-freq', 'data-layout', 'data-mode', 'data-material', 'data-avatar-ai-show', 'data-avatar-me-show', 'data-avatar-pos', 'data-name-show', 'data-name-pos', 'data-stamp-pos', 'data-stamp-ai-show', 'data-stamp-me-show', 'data-receipt', 'data-ai-bubble-show'] });
+    .observe(root, { attributes: true, attributeFilter: ['data-tail', 'data-tail-pos', 'data-tail-freq', 'data-layout', 'data-mode', 'data-material', 'data-avatar-shape', 'data-avatar-ai-show', 'data-avatar-me-show', 'data-avatar-pos', 'data-name-show', 'data-name-pos', 'data-stamp-pos', 'data-stamp-ai-show', 'data-stamp-me-show', 'data-receipt', 'data-ai-bubble-show'] });
+  /* Belt and braces: if any future material rule puts a geometry
+     transition back on a bubble, its end recomputes the outline
+     from the final radii instead of leaving a mid-flight shape. */
+  document.addEventListener('transitionend', function (e) {
+    if ((e.propertyName === 'border-radius' || e.propertyName === 'padding') &&
+        e.target.classList && e.target.classList.contains('bubble')) {
+      refreshBubbleClips();
+    }
+  });
   window.addEventListener('resize', refreshBubbleClips);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshBubbleClips);
 
