@@ -6738,6 +6738,9 @@
   }
   document.addEventListener('focusin', function (e) {
     if (!isField(e.target)) return;
+    /* Diagnostic: panel clipWrites reads as rewrites during
+       this one keyboard open/close cycle. */
+    window.__clipWrites = 0;
     kbFocus = true;
     clearTimeout(kbCloseFallbackTimer); kbCloseFallbackTimer = null;
     /* A select's picker carries its own toolbar inside the
@@ -6843,7 +6846,8 @@
       'bodyST ' + document.body.scrollTop +
         ' winY ' + window.scrollY +
         ' docST ' + document.documentElement.scrollTop + '\n' +
-      'clipWrites ' + (window.__clipWrites || 0);
+      'clipWrites ' + (window.__clipWrites || 0) + '\n' +
+      'roLast ' + (window.__roLast || '-');
     if (text !== kbDebugLastText) {
       kbDebugLastText = text;
       kbDebugEl.textContent = text;
@@ -7398,7 +7402,16 @@
     }, 500);
   }
   if (window.ResizeObserver) {
-    var bubbleRO = new ResizeObserver(function () { refreshBubbleClips(); });
+    var bubbleRO = new ResizeObserver(function (entries) {
+      /* Diagnostic: last RO batch size + first bubble's box,
+         shown as roLast on the kb-debug panel. */
+      if (entries.length) {
+        window.__roLast = entries.length + ' ' +
+          Math.round(entries[0].contentRect.width) + 'x' +
+          Math.round(entries[0].contentRect.height);
+      }
+      refreshBubbleClips();
+    });
   }
   function watchBubble(bubble) {
     if (window.ResizeObserver && bubbleRO) bubbleRO.observe(bubble);
