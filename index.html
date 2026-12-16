@@ -54,17 +54,26 @@
   try {
     var __standalone = window.navigator.standalone === true ||
       (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    /* Round eleven: the container aligns to innerHeight (852 on
+       her phone), NOT screen.height (896). The extra 44px pushed
+       the bottom nav past the visible bottom — Settings sliced
+       in half in her screenshot. The status-bar inset is already
+       accounted for in innerHeight; adding it again via
+       screen.height double-counted it. Only the background /
+       splash layer keeps the physical height (below), so the
+       photo still reaches the physical bottom edge. */
     var __fullH = window.innerHeight;
+    var __bgH = __fullH;
     if (__standalone && window.innerWidth <= 640 &&
         window.innerHeight >= window.innerWidth) {
-      __fullH = Math.max(__fullH, window.screen.height);
+      __bgH = Math.max(__bgH, window.screen.height);
     }
     document.documentElement.style.setProperty('--app-h', Math.round(__fullH) + 'px');
     /* Background layer gets the same full-screen height and keeps it:
        it must never follow --app-h / visualViewport, or the photo
        re-crops (background-size: cover) every time the keyboard
        opens or closes — she saw the background move and flash. */
-    document.documentElement.style.setProperty('--bg-h', Math.round(__fullH) + 'px');
+    document.documentElement.style.setProperty('--bg-h', Math.round(__bgH) + 'px');
   } catch (e) { /* 100lvh fallback stands */ }
 </script>
 <!-- Preload only the tiny splash mark (3.8K): it must be decoded for
@@ -1448,9 +1457,8 @@
     inset: -64px -20px -16px;
     background: linear-gradient(180deg, var(--head-scrim) 0%, var(--head-scrim) 58%, transparent 100%);
     /* soft top edge at rest; once stuck, the visible strip above the
-       pill starts below that fade, so it stays fully covered
-       (round-ten experiment: the mask fade is re-expressed as
-       gradient alpha in the experiment block at the end) */
+       pill starts below that fade, so it stays fully covered.
+       The mask fade itself is in the round-eleven block. */
   }
   .cat-ind {
     position: absolute; top: 4px; left: 4px;
@@ -3049,10 +3057,9 @@
         above the keys; iOS pans the page, top follows
         offsetTop and the container holds its screen spot.
         Keyboard down and vv home, the container restores to
-        the pinned full height (--app-h, 896 on her phone —
-        vv.height closed reads 852, short by the status bar,
-        so restoring to vv.height would leave the black band
-        and floating nav from the standalone rounds).
+        --app-h = innerHeight (852 on her phone; round eleven —
+        screen.height's 896 double-counted the status bar and
+        pushed the bottom nav off the visible bottom).
      2. Accessory bar: vv.height ends at the top of the keys
         and the ^ / v / 完成 toolbar (44px) overlays the
         container's bottom edge, so while fitted (html.kb-fit)
@@ -3109,14 +3116,17 @@
     padding: 5px 8px; border-radius: 8px;
   }
   html.kb-debug-on:has(#view-chat.active) .kb-debug { display: block; }
-  /* Message rows and bubbles never flex-shrink (a shrinking
-     column could squash a row instead of scrolling while the
-     container contracts), the message area keeps min-height: 0
-     + overscroll contain, and the document itself never
-     rubber-bands. */
-  .messages > *, .messages .bubble-wrap, .messages .bubble {
-    flex-shrink: 0;
-  }
+  /* Width lock (round eleven): rows never shrink VERTICALLY —
+     flex: none on the column items, so a contracting container
+     scrolls instead of squashing a row — but the bubble and its
+     wrap MUST shrink horizontally (flex-shrink: 1, min-width: 0).
+     Round nine set flex-shrink: 0 on wrap + bubble too, so a
+     long bubble's max-content width could not shrink into the
+     row's 72% cap and it burst past the phone's right edge
+     while the keyboard animated. Full lock in the round-eleven
+     block at the end. */
+  .messages > * { flex: none; min-width: 0; }
+  .messages .bubble-wrap, .messages .bubble { flex-shrink: 1; min-width: 0; }
   .messages { min-height: 0; overscroll-behavior: contain; }
   html, body { overscroll-behavior: none; }
   /* No transform anywhere in the keyboard path — the composer
@@ -3163,16 +3173,23 @@
   }
   /* Slide window (html.kb-anim, the 700ms focusin/focusout rAF
      poll): every transition frozen, every animation paused,
-     will-change cleared, grain layer hidden — see (4). Round ten
-     deleted every backdrop-filter in the document outright (see
-     the experiment block at the end), so none is left to switch
-     off here. No exemptions: the veil is deleted. */
+     will-change cleared, grain layer hidden, every
+     backdrop-filter off — see (4). Round ten deleted the glass
+     outright as an experiment; it still swelled, glass was
+     cleared, and round eleven restored it (block at the end),
+     so the kb-anim switch-off matters again. */
   html.kb-anim *,
   html.kb-anim *::before,
   html.kb-anim *::after {
     transition: none !important;
     animation-play-state: paused !important;
     will-change: auto !important;
+    /* round eleven: glass is back (round-ten experiment cleared
+       it), so the slide window switches every backdrop-filter
+       off again — repainting glass through the descent was half
+       the ghost in rounds five to eight. Restored at poll end. */
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
   html.kb-anim .bg-grain { visibility: hidden; }
   /* Composer growth may only push the message area: header and composer
@@ -4302,162 +4319,190 @@
     font-size: 12px; line-height: 1.35; font-weight: 600; color: var(--ink-soft);
   }
 
-  /* ===== Keyboard, round ten — EXPERIMENT: no glass readback at all.
-     Round nine (container follows visualViewport, no lift/pan/veil)
-     still swelled on her phone, and this time the long bubbles
-     stretched sideways to the phone's frame (debug: appH 471,
-     appTop 0, offTop 0 — the pan is dead, the bubble fill itself
-     repaints wide). Claude's one-variable test, adopted whole:
-     every backdrop-filter, mask and filter declaration on every
-     glass surface (all five materials, header, composer, nav,
-     drawers, menus, toast) is DELETED from the stylesheet above,
-     and the fills below are plain translucent solids, denser than
-     the glass tokens they replace so text keeps its contrast over
-     the sharp spiderweb, hierarchy preserved per material
-     (clear thinnest, liquid mid, refract clear-weight under its
-     ripple/scrim gradients, frosted densest; matte was already
-     near-opaque and is untouched). The only filter left in the
-     document is the fixed background layer's own tone/blur (the
-     photo never moves with the keyboard; her 背景 sliders drive
-     it). Clip-path tails, rim stroke, shine gradients and the
-     whole round-nine keyboard path are unchanged. This block is
-     the experiment's compensation layer: if she judges no swell,
-     the blur moves onto the fixed background layer next round and
-     this density can relax; if it still swells, glass is cleared
-     and the container width is next. Delete/adjust this block as
-     one piece. ===== */
-  /* the rim hairline was a masked 1px ring; unmasked it would paint
-     its gradient over the whole surface, so it stands down — border
-     + inset shadow stack carry the edge. Refract's ::before is the
-     ripple texture (plain gradients, no mask/filter) and stays. */
-  .glass::before { display: none; }
-  [data-material="refract"] :is(.glass, .bubble, .thought-sheet, .picker-sheet, .journal-sheet)::before { display: block; }
-  [data-material="refract"] .toast::before,
-  [data-material="refract"] .chat-top .glass::before { display: none; }
-  /* sticky-head scrim: the mask's fade-in/out, as gradient alpha */
+  /* ===== Keyboard, round eleven — glass restored, width locked.
+     Round ten's experiment verdict (her recording): deleting
+     every backdrop-filter/mask/filter still swelled, long
+     bubbles burst past the right edge, and closing the keyboard
+     left the last message covered. Glass is cleared; the width
+     being recomputed mid-animation is the suspect. This block:
+     1. Restores the glass readback round ten deleted, tiered by
+        the surviving tokens — generic glass --blur, bubbles
+        --blur-ai/--blur-me, composer --blur-input, bars
+        --blur-bar, drawers/menus a breath (max(--blur-bar, 6px)
+        so clear/refract, whose bar token is 0, still get one),
+        sticky heads --blur-bar, backdrops 6px (clear/refract:
+        fully clear, per their material notes; matte: a breath).
+        Refract glass/bubbles keep NO readback (its ripple
+        texture carries the look; drawers/menus/sticky excepted),
+        bare surfaces (header peer, iOS plus/back, his bubble-off
+        body) get none either — a blurred rectangle behind bare
+        text is not glass. The rim hairline mask and the sticky
+        scrim mask are back; refract's texture layer un-masks.
+        The experiment's denser compensation fills are gone with
+        the block they lived in — the original translucent tokens
+        above stand again. kb-anim still switches all of it off
+        during the 700ms slide.
+     2. Locks bubble width: message area overflow-x hidden, rows
+        flex: none (vertical only) + min-width: 0, wrap and
+        bubble flex-shrink: 1 + min-width: 0 + max-width: 100%
+        of the wrap, overflow-wrap: anywhere. The row cap stays
+        her approved 72% (66-68% with side stamps) instead of
+        Claude's 78% on the bubble itself — 78% of the wrap
+        would shrink every long bubble below the density she
+        tuned; the cap that matters is the row's, and the bubble
+        now always fits inside it, both sides, avatar
+        beside/above, bubble on or off, chat and preview.
+     3. appH alignment and the close-anchor live in the JS
+        (fullHeight/lockAppH/fitKb): closed container =
+        innerHeight, and a bottom-pinned list re-anchors AFTER
+        the kb-fit padding swap, not before it. ===== */
+  .glass {
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat)) brightness(var(--glass-bright));
+    backdrop-filter: blur(var(--blur)) saturate(var(--sat)) brightness(var(--glass-bright));
+  }
+  /* rim hairline: masked 1px ring (padding-box excluded) */
+  .glass::before {
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+  .bubble {
+    -webkit-backdrop-filter: blur(var(--blur-bubble)) saturate(var(--sat)) brightness(var(--glass-bright));
+    backdrop-filter: blur(var(--blur-bubble)) saturate(var(--sat)) brightness(var(--glass-bright));
+  }
+  .msg.ai .bubble {
+    -webkit-backdrop-filter: blur(var(--blur-ai)) saturate(var(--sat)) brightness(var(--glass-bright));
+    backdrop-filter: blur(var(--blur-ai)) saturate(var(--sat)) brightness(var(--glass-bright));
+  }
+  .msg.me .bubble {
+    -webkit-backdrop-filter: blur(var(--blur-me)) saturate(var(--sat)) brightness(var(--glass-bright));
+    backdrop-filter: blur(var(--blur-me)) saturate(var(--sat)) brightness(var(--glass-bright));
+  }
+  .composer, .preview .pv-input {
+    -webkit-backdrop-filter: blur(var(--blur-input)) saturate(var(--sat)) brightness(var(--glass-bright));
+    backdrop-filter: blur(var(--blur-input)) saturate(var(--sat)) brightness(var(--glass-bright));
+  }
+  .bottom-nav, .cat-tabs, .set-head,
+  .chat-top .icon-btn.glass, .composer-plus {
+    -webkit-backdrop-filter: blur(var(--blur-bar)) saturate(var(--sat)) brightness(var(--glass-bright));
+    backdrop-filter: blur(var(--blur-bar)) saturate(var(--sat)) brightness(var(--glass-bright));
+  }
+  /* drawers, menus, dialog, toast: a breath of blur so words
+     underneath stop stacking, in every material */
+  .sheet, .thought-sheet, .picker-sheet, .journal-sheet,
+  .more-menu, .conv-dialog, .toast {
+    -webkit-backdrop-filter: blur(max(var(--blur-bar), 6px)) saturate(var(--sat));
+    backdrop-filter: blur(max(var(--blur-bar), 6px)) saturate(var(--sat));
+  }
+  .sheet-backdrop, .conv-dialog-backdrop, .picker-backdrop, .journal-backdrop {
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  /* sticky scrim: soft top/bottom fade via mask over the scrim
+     gradient (round ten re-expressed it as gradient alpha) */
   .set-head::after, .cat-tabs::after {
-    background: linear-gradient(180deg, transparent 0, var(--head-scrim) 14px, var(--head-scrim) 58%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 58%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 58%, transparent 100%);
   }
-  /* caption chip over the background preview: denser without blur */
-  .bg-preview .cap { background: rgba(10, 12, 14, .62); }
+  /* clear / matte / refract sticky bars + backdrops follow their
+     material notes: breath of blur on the bars; backdrops fully
+     clear in clear/refract, a breath in matte */
+  [data-material="clear"] :is(.set-head, .cat-tabs).glass,
+  [data-material="refract"] :is(.set-head, .cat-tabs).glass {
+    -webkit-backdrop-filter: blur(6px) saturate(var(--sat));
+    backdrop-filter: blur(6px) saturate(var(--sat));
+  }
+  [data-material="matte"] :is(.set-head, .cat-tabs).glass {
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  [data-material="clear"] :is(.sheet-backdrop, .conv-dialog-backdrop),
+  [data-material="refract"] :is(.sheet-backdrop, .conv-dialog-backdrop) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  [data-material="matte"] :is(.sheet-backdrop, .conv-dialog-backdrop) {
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+  /* refract: no readback on glass/bubbles (ripple texture only),
+     drawers/menus/sticky above excepted; texture layer un-masked
+     so it is not clipped to the rim hairline's 1px ring */
+  [data-material="refract"] :is(.glass, .bubble):not(.sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .toast, .conv-dialog, .error-card, .set-head, .cat-tabs) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  [data-material="refract"] :is(.glass, .bubble, .thought-sheet, .picker-sheet, .journal-sheet)::before {
+    -webkit-mask: none;
+    mask: none;
+  }
+  /* bare surfaces carry no glass rectangle: header peer (every
+     layout), iOS bare back/plus, his bubble-off body */
+  .chat-top .chat-peer.glass,
+  [data-layout="ios"] .chat-top .icon-btn.glass,
+  [data-layout="ios"] .composer-zone .composer-plus.glass,
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  /* material specimen pills: the comparison on show */
+  .mat-spec.liquid .mat-pill {
+    -webkit-backdrop-filter: blur(3px) saturate(1.35);
+    backdrop-filter: blur(3px) saturate(1.35);
+  }
+  .mat-spec.frosted .mat-pill {
+    -webkit-backdrop-filter: blur(16px) saturate(1.08);
+    backdrop-filter: blur(16px) saturate(1.08);
+  }
+  .mat-spec.clear .mat-pill {
+    -webkit-backdrop-filter: saturate(1.12) brightness(1.04);
+    backdrop-filter: saturate(1.12) brightness(1.04);
+  }
+  .mat-spec.matte .mat-pill {
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+  [data-mode="light"] .mat-spec::before {
+    filter: grayscale(.92) brightness(1.3) contrast(.8) blur(.5px);
+  }
+  /* couple pair: one soft shadow from the combined silhouette;
+     refract's header drops it (perf, see its block) */
+  .couple-avatars, .shape-spec.header-spec .pair {
+    filter: drop-shadow(0 6px 14px var(--couple-shadow));
+  }
+  [data-material="refract"] .couple-avatars { filter: none; }
+  /* caption chip over the background preview: glass again, the
+     experiment's denser fill stands down */
+  .bg-preview .cap {
+    -webkit-backdrop-filter: blur(8px) saturate(1.2);
+    backdrop-filter: blur(8px) saturate(1.2);
+  }
 
-  /* liquid (base mode tokens; material blocks below outrank these,
-     matte's own tokens outrank them too) */
-  [data-mode="dark"] {
-    --glass: rgba(38, 40, 46, .66);
-    --glass-strong: rgba(44, 47, 54, .76);
-    --glass-bar: rgba(30, 32, 38, .78);
-    --glass-input: rgba(34, 36, 42, .74);
-    --glass-input-focus: rgba(42, 45, 52, .82);
-    --sheet: rgba(26, 28, 34, .88);
-    --menu-bg: rgba(30, 32, 38, .96);
-    --head-bg: rgba(24, 26, 31, .86);
-    --head-scrim: rgba(16, 18, 22, .90);
-    --bubble-ai: rgba(58, 61, 68, .70);
-    --bubble-me: rgba(34, 36, 41, .80);
-    --pill-liquid: rgba(52, 55, 62, .66);
-    --pill-frosted: rgba(34, 37, 44, .88);
-    --pill-clear: rgba(50, 53, 60, .52);
-    --pill-refract: rgba(48, 51, 58, .50);
+  /* ===== Width lock (see header (2)) ===== */
+  .messages { overflow-x: hidden; }
+  :is(.messages, .preview) > * { flex: none; min-width: 0; }
+  :is(.messages, .preview) .msg { min-width: 0; }
+  :is(.messages, .preview) .bubble-wrap {
+    flex: 0 1 auto; min-width: 0; max-width: 100%;
   }
-  [data-mode="light"] {
-    --glass: rgba(255, 255, 255, .62);
-    --glass-strong: rgba(255, 255, 255, .74);
-    --glass-bar: rgba(255, 255, 255, .70);
-    --glass-input: rgba(255, 255, 255, .72);
-    --glass-input-focus: rgba(255, 255, 255, .84);
-    --sheet: rgba(252, 252, 253, .90);
-    --menu-bg: rgba(250, 250, 251, .97);
-    --head-bg: rgba(250, 250, 251, .92);
-    --head-scrim: rgba(246, 246, 247, .94);
-    --bubble-ai: rgba(252, 252, 250, .72);
-    --bubble-me: rgba(43, 46, 52, .78);
-    --pill-liquid: rgba(255, 255, 255, .66);
-    --pill-frosted: rgba(255, 255, 255, .88);
-    --pill-clear: rgba(255, 255, 255, .54);
-    --pill-refract: rgba(255, 255, 255, .52);
+  :is(.messages, .preview) .bubble {
+    flex-shrink: 1; min-width: 0; max-width: 100%;
+    overflow-wrap: anywhere; word-break: break-word;
   }
-  /* frosted: densest of the translucent four */
-  [data-mode="dark"][data-material="frosted"] {
-    --glass: rgba(30, 33, 39, .80);
-    --glass-strong: rgba(36, 39, 46, .88);
-    --glass-bar: rgba(28, 30, 36, .86);
-    --glass-input: rgba(32, 35, 41, .86);
-    --glass-input-focus: rgba(40, 43, 50, .90);
-    --sheet: rgba(28, 30, 36, .94);
-    --menu-bg: rgba(30, 32, 38, .97);
-    --head-bg: rgba(26, 28, 33, .92);
-    --head-scrim: rgba(18, 20, 24, .94);
-    --bubble-ai: rgba(52, 56, 63, .82);
-    --bubble-me: rgba(24, 26, 31, .88);
+  /* companions and in-bubble media obey the same edge */
+  :is(.messages, .preview) .sender {
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis;
   }
-  [data-mode="light"][data-material="frosted"] {
-    --glass: rgba(255, 255, 255, .78);
-    --glass-strong: rgba(255, 255, 255, .86);
-    --glass-bar: rgba(255, 255, 255, .84);
-    --glass-input: rgba(255, 255, 255, .86);
-    --glass-input-focus: rgba(255, 255, 255, .92);
-    --sheet: rgba(252, 252, 253, .96);
-    --menu-bg: rgba(250, 250, 251, .98);
-    --head-bg: rgba(250, 250, 251, .95);
-    --head-scrim: rgba(246, 246, 247, .96);
-    --bubble-ai: rgba(252, 252, 250, .84);
-    --bubble-me: rgba(43, 46, 52, .86);
+  :is(.messages, .preview) .thinking-block {
+    max-width: min(84%, calc(100% - 51px));
   }
-  /* clear: thinnest, edge light still carries the shape */
-  [data-mode="dark"][data-material="clear"] {
-    --glass: rgba(36, 38, 44, .52);
-    --glass-strong: rgba(42, 45, 51, .62);
-    --glass-bar: rgba(28, 30, 36, .64);
-    --glass-input: rgba(32, 34, 40, .60);
-    --glass-input-focus: rgba(40, 42, 48, .70);
-    --sheet: rgba(24, 26, 32, .78);
-    --menu-bg: rgba(28, 30, 36, .90);
-    --head-bg: rgba(22, 24, 29, .72);
-    --head-scrim: rgba(15, 17, 20, .78);
-    --bubble-ai: rgba(54, 57, 64, .58);
-    --bubble-me: rgba(36, 38, 43, .68);
+  :is(.messages, .preview) .token-line {
+    max-width: calc(100% - 57px);
+    overflow: hidden; text-overflow: ellipsis;
   }
-  [data-mode="light"][data-material="clear"] {
-    --glass: rgba(255, 255, 255, .50);
-    --glass-strong: rgba(255, 255, 255, .62);
-    --glass-bar: rgba(255, 255, 255, .58);
-    --glass-input: rgba(255, 255, 255, .60);
-    --glass-input-focus: rgba(255, 255, 255, .72);
-    --sheet: rgba(252, 252, 253, .82);
-    --menu-bg: rgba(250, 250, 251, .92);
-    --head-bg: rgba(250, 250, 251, .78);
-    --head-scrim: rgba(246, 246, 247, .84);
-    --bubble-ai: rgba(252, 252, 250, .58);
-    --bubble-me: rgba(43, 46, 52, .70);
-  }
-  /* refract: clear-weight; ripple + centre scrim add the rest */
-  [data-mode="dark"][data-material="refract"] {
-    --glass: rgba(36, 38, 44, .50);
-    --glass-strong: rgba(42, 45, 51, .60);
-    --glass-bar: rgba(28, 30, 36, .62);
-    --glass-input: rgba(32, 34, 40, .58);
-    --glass-input-focus: rgba(40, 42, 48, .68);
-    --sheet: rgba(24, 26, 32, .76);
-    --menu-bg: rgba(28, 30, 36, .90);
-    --head-bg: rgba(22, 24, 29, .70);
-    --head-scrim: rgba(15, 17, 20, .76);
-    --bubble-ai: rgba(52, 55, 62, .56);
-    --bubble-me: rgba(34, 36, 41, .66);
-  }
-  [data-mode="light"][data-material="refract"] {
-    --glass: rgba(255, 255, 255, .48);
-    --glass-strong: rgba(255, 255, 255, .60);
-    --glass-bar: rgba(255, 255, 255, .56);
-    --glass-input: rgba(255, 255, 255, .58);
-    --glass-input-focus: rgba(255, 255, 255, .70);
-    --sheet: rgba(252, 252, 253, .80);
-    --menu-bg: rgba(250, 250, 251, .92);
-    --head-bg: rgba(250, 250, 251, .76);
-    --head-scrim: rgba(246, 246, 247, .82);
-    --bubble-ai: rgba(252, 252, 250, .56);
-    --bubble-me: rgba(43, 46, 52, .68);
-  }
+  .bubble :is(img, video), .bubble .attach-img { max-width: 100%; }
+  .bubble .quote-block { max-width: 100%; }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -6368,10 +6413,9 @@
      - fitKb() is the only keyboard geometry writer. Phone
        widths, keyboard session live and vv not home:
        .app height = vv.height, top = vv.offsetTop. Otherwise
-       (closed, or vv home) .app restores to the pinned full
-       height (--app-h via lockAppH; 896 on her phone, since
-       vv.height closed reads 852 short by the status bar) and
-       top 0. The composer is never moved: it sits at the
+       (closed, or vv home) .app restores to --app-h via
+       lockAppH (= innerHeight, 852 on her phone, round eleven)
+       and top 0. The composer is never moved: it sits at the
        container's natural bottom, and html.kb-fit swaps its
        zone padding to accessory + 10px in the same frame the
        container first shrinks (vv.height ends at the top of
@@ -6438,37 +6482,39 @@
   var kbDebugEl = document.getElementById('kbDebug');
   var kbDebugRaf = null;
   var kbDebugLastText = '';
-  /* --app-h/--bg-h are pinned constants (init + rotation only,
-     lockAppH): the full-screen height the container restores
-     to and the background/sheets size from. fitKb's inline
-     height is the only thing that ever departs from it, and
-     only while a keyboard session is fitted to vv. */
+  /* --app-h = innerHeight (the height the container restores
+     to); --bg-h = physical height for the background/splash.
+     lockAppH writes both, closed-and-quiet only. fitKb's
+     inline height is the only departure, and only while a
+     keyboard session is fitted to vv. */
   var appHLocked = false;
   /* Layout heights captured while the keyboard is closed and
-     quiet. Shortfall is measured against these, not live
-     innerHeight: iOS standalone reports it short by the
-     status-bar inset (852 vs the XS Max's real 896). */
+     quiet (852 on her phone). Shortfall is measured against
+     these, not live innerHeight, which iOS mutates mid-slide. */
   var baseInnerH = 0;
   var baseFullH = 0;
   var lastWidth = window.innerWidth;
 
   function fullHeight(vvH) {
-    /* Full height with no keyboard. iOS standalone (home-screen
-       PWA, black-translucent + viewport-fit=cover) reports
-       innerHeight / visualViewport.height short by the status-bar
-       inset, so the app box ended 44px above the screen bottom:
-       background stopped there, a pure-black band showed below
-       it, and the composer + nav floated a safe-area too high.
-       screen.height is the real portrait height there (the head
-       script already set it for the first frame). Phone-width +
-       portrait only, so a desktop PWA window and landscape keep
-       the layout height. Safari / Muse embed are not standalone:
-       full = innerHeight. */
-    var full = Math.max(window.innerHeight, vvH);
+    /* Full height with no keyboard = innerHeight, full stop
+       (round eleven). Rounds before took screen.height in
+       standalone (896 vs innerHeight 852 on her phone) on the
+       theory that innerHeight was short by the status-bar
+       inset; her round-ten screenshot settled it — the extra
+       44px pushed the bottom nav past the visible bottom and
+       sliced Settings in half. The inset is already inside
+       innerHeight's accounting; screen.height double-counts
+       it. Only the background/splash layer (--bg-h, bgHeight
+       below) keeps the physical height so the photo reaches
+       the physical bottom edge. */
+    return Math.max(window.innerHeight, vvH);
+  }
+  function bgHeight() {
+    var h = window.innerHeight;
     if (standalone && window.innerWidth <= 640 && window.innerHeight >= window.innerWidth) {
-      full = Math.max(full, window.screen.height);
+      h = Math.max(h, window.screen.height);
     }
-    return full;
+    return Math.round(h);
   }
   function measureViewport() {
     var vvH = vv ? vv.height : window.innerHeight;
@@ -6495,15 +6541,18 @@
       occ: kbPresent ? Math.round(shortfall + accessoryH + layoutGap) : 0
     };
   }
-  /* The ONLY writer of --app-h / --bg-h: once at init (first
-     quiet sync, matching the head script's first-frame value)
-     and once after a rotation unlocks it. */
+  /* The ONLY writer of --app-h / --bg-h. Called only while
+     closed and quiet (fitKb's home branch, rotation): --app-h
+     re-aligns to the current innerHeight every quiet close, so
+     a transient first-frame reading can never strand the
+     container 44px tall; --bg-h keeps the physical height.
+     Keyboard sessions never call this — fitKb's inline height
+     is the only departure, and it restores to --app-h. */
   function lockAppH(full) {
-    if (appHLocked) return;
     full = Math.round(full);
     if (!(full > 0)) return;
     root.style.setProperty('--app-h', full + 'px');
-    root.style.setProperty('--bg-h', full + 'px');
+    root.style.setProperty('--bg-h', bgHeight() + 'px');
     appHLocked = true;
   }
   function chatNearBottom() {
@@ -6561,6 +6610,7 @@
       !root.classList.contains('kb-anim') && kbAppH !== null &&
       Math.abs(targetH - kbAppH) <= 24 &&
       Math.abs(targetTop - kbAppTop) <= 24;
+    var sizeChanged = false;
     if (!jitter && (targetH !== kbAppH || targetTop !== kbAppTop)) {
       /* Capture pinned against the pre-write layout if the
          session handlers have not already (late vv resize
@@ -6570,19 +6620,33 @@
       app.style.top = targetTop + 'px';
       kbAppH = targetH;
       kbAppTop = targetTop;
-      if (kbPinnedEl) anchorNow(kbPinnedEl);
+      sizeChanged = true;
     }
+    /* Anchor AFTER the kb-fit toggle, never before it (round
+       eleven): the toggle swaps the composer zone's bottom
+       padding (54px accessory clearance <-> 66px + safe-area
+       nav reserve), which shrinks/grows the message area by
+       ~46px. Anchoring before the swap left the last message
+       exactly that far under the composer on close — her
+       "收键盘挡掉最后一条". A fitted flip anchors even when
+       the container size itself did not change this frame. */
+    var fittedChanged = root.classList.contains('kb-fit') !== fitted;
     root.classList.toggle('kb-fit', fitted);
+    if (kbPinnedEl && (sizeChanged || fittedChanged)) anchorNow(kbPinnedEl);
     if (m.kbPresent && kbFocus) {
       kbState = 'open';
       root.classList.add('kb-open');
     } else if (home && kbState === 'open') {
       /* Keyboard gone while the field kept focus (swipe-dismiss)
-         or reported home after a close: session over, nav back. */
+         or reported home after a close: session over, nav back.
+         Final anchor first: the last message sits fully above
+         the composer once everything has landed. */
+      if (kbPinnedEl) anchorNow(kbPinnedEl);
       kbState = 'closed';
       root.classList.remove('kb-open');
       kbPinnedEl = null;
     } else if (home && !kbFocus && kbState === 'closing') {
+      if (kbPinnedEl) anchorNow(kbPinnedEl);
       kbState = 'closed';
       root.classList.remove('kb-open');
       kbPinnedEl = null;
@@ -6606,6 +6670,11 @@
       } else {
         root.classList.remove('kb-anim');
         fitKb();
+        /* Landed: one last anchor with the final layout (glass
+           back on, padding swapped, nav home) so the last
+           message is fully visible above the composer. Instant,
+           no smooth scroll, no jump — it is already there. */
+        if (kbPinnedEl) anchorNow(kbPinnedEl);
       }
     };
     kbPollRaf = requestAnimationFrame(tick);
@@ -6686,7 +6755,10 @@
     if (isField(e.relatedTarget)) return;
     kbFocus = false;
     clearTimeout(kbOpenFallbackTimer); kbOpenFallbackTimer = null;
-    kbPinnedEl = chatNearBottom();
+    /* Keep the focusin capture if the layout has already shifted
+       enough that near-bottom reads false at focusout — losing
+       it here was another way the close landed unanchored. */
+    kbPinnedEl = chatNearBottom() || kbPinnedEl;
     if (kbState !== 'closed') kbState = 'closing';
     /* Do not wait for the resize iOS may never fire on close:
        poll vv per frame and fit the container home as the
