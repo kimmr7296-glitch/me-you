@@ -74,6 +74,12 @@
        re-crops (background-size: cover) every time the keyboard
        opens or closes — she saw the background move and flash. */
     document.documentElement.style.setProperty('--bg-h', Math.round(__bgH) + 'px');
+    /* Round twenty-three: how far the app box ends above the
+       physical bottom (44 on her phone, 0 elsewhere). CSS uses
+       it to stop double-counting the bottom safe-area inset
+       inside the box (see --safe-b). lockAppH keeps it fresh. */
+    document.documentElement.style.setProperty('--app-short',
+      Math.max(0, Math.min(60, Math.round(__bgH - __fullH))) + 'px');
   } catch (e) { /* 100lvh fallback stands */ }
 </script>
 <!-- Preload only the tiny splash mark (3.8K): it must be decoded for
@@ -113,6 +119,19 @@
     --bg-gray: .96; --bg-bright: .74; --bg-contrast: .88;
     --pv-gray: .96; --pv-bright: .74; --pv-contrast: .88;
     --spring: cubic-bezier(.34,1.45,.5,1);
+    /* Bottom safe area in .app coordinates (round twenty-three).
+       The container is innerHeight tall (852 on her phone) while
+       the physical screen is 896: the app box ends --app-short
+       (44px) above the physical bottom, but env(safe-area-inset-
+       bottom) is measured from the physical bottom. Adding the
+       full 34px inset inside the box double-counted the
+       shortfall and floated the nav/composer 34px too high over
+       a wide black band. Effective inset inside the box is
+       inset minus shortfall, floored at 0; --app-short is 0
+       wherever innerHeight already reaches the physical bottom
+       (desktop, Safari, host webview), so those keep the full
+       inset / host --bottom-padding exactly as before. */
+    --safe-b: max(0px, calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) - var(--app-short, 0px)));
     /* tail-corner is only the no-clip fallback radius; the clip
        outline replaces that corner with the tail itself. Kept round
        so a fallback bubble never shows a square butt. With clip
@@ -292,6 +311,9 @@
   }
 
   body {
+    /* --safe-b re-declared here so a host-injected
+       --bottom-padding on body (not just :root) still feeds it. */
+    --safe-b: max(0px, calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) - var(--app-short, 0px)));
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     color: var(--ink);
     background: var(--page);
@@ -1085,7 +1107,7 @@
       var(--sheet);
     border-top: 1px solid var(--glass-border);
     box-shadow: inset 0 1px 0 var(--rim), 0 -18px 44px rgba(0,0,0,.28);
-    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    padding-bottom: var(--safe-b);
     will-change: transform;
   }
   .thought-sheet.open { display: flex; animation: thoughtIn .55s var(--spring); }
@@ -1169,7 +1191,7 @@
 
   .to-latest {
     position: absolute; z-index: 4; right: 16px;
-    bottom: calc(158px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    bottom: calc(158px + var(--safe-b));
     width: 40px; height: 40px; border-radius: 50%;
     display: none; place-items: center; color: var(--ink);
   }
@@ -1185,7 +1207,7 @@
   /* ===== Composer ===== */
   .composer-zone {
     position: relative; z-index: 3;
-    padding: 5px 12px calc(82px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    padding: 5px 12px calc(82px + var(--safe-b));
     display: flex; align-items: flex-end; gap: 8px;
   }
   .composer-plus { width: 38px; height: 38px; }
@@ -1743,7 +1765,7 @@
   /* ===== Bottom nav ===== */
   .bottom-nav {
     position: absolute; z-index: 10; left: 50%; transform: translateX(-50%);
-    bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    bottom: calc(12px + var(--safe-b));
     width: min(340px, calc(100% - 44px));
     border-radius: 999px; padding: 5px;
     display: flex; gap: 2px;
@@ -2360,7 +2382,7 @@
       var(--sheet);
     border-top: 1px solid var(--glass-border);
     box-shadow: inset 0 1px 0 var(--rim), 0 -18px 44px rgba(0,0,0,.28);
-    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    padding-bottom: var(--safe-b);
     will-change: transform;
   }
   .picker-sheet.open { display: flex; animation: thoughtIn .55s var(--spring); }
@@ -2900,12 +2922,12 @@
   html[data-header-avatar="couple"] .couple-name { font-size: 13px; }
   [data-layout="ios"] .chat-peer .avatar { width: 36px; height: 36px; font-size: 15px; }
   [data-layout="ios"] .chat-top { padding-top: calc(env(safe-area-inset-top, 0px) + 6px); }
-  .bottom-nav { padding: 4px; bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  .bottom-nav { padding: 4px; bottom: calc(10px + var(--safe-b)); }
   .nav-item { min-height: 40px; gap: 2px; font-size: 9.5px; letter-spacing: .12em; }
   .nav-item svg { width: 17px; height: 17px; }
-  .composer-zone { padding-bottom: calc(68px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  .composer-zone { padding-bottom: calc(68px + var(--safe-b)); }
   .scroll { padding-bottom: 104px; }
-  .to-latest { bottom: calc(140px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  .to-latest { bottom: calc(140px + var(--safe-b)); }
   /* one icon voice across header, composer and nav */
   .chat-top svg, .composer svg, .composer-plus svg, .bottom-nav svg { stroke-width: 1.6; }
   /* meta stays present, just quieter */
@@ -3018,19 +3040,19 @@
      the taller bar so nothing slides under it. */
   .composer-zone {
     padding-top: 4px; padding-left: 12px; padding-right: 12px;
-    padding-bottom: calc(66px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    padding-bottom: calc(66px + var(--safe-b));
   }
   .composer-plus { width: 36px; height: 36px; }
   .composer textarea { padding-top: 5px; padding-bottom: 5px; }
   .bottom-nav {
     padding: 3px;
-    bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    bottom: calc(8px + var(--safe-b));
     width: min(340px, calc(100% - 44px));
   }
   .nav-item { min-height: 44px; gap: 2px; font-size: 11px; }
   .nav-item svg { width: 22px; height: 22px; }
   .scroll { padding-bottom: 102px; }
-  .to-latest { bottom: calc(134px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  .to-latest { bottom: calc(134px + var(--safe-b)); }
 
   /* ===== Keyboard, round nine: the container follows the
      visual viewport; nothing else compensates.
@@ -3243,8 +3265,8 @@
      rim on journal cards is turned down and the scroll reserve now
      clears the bottom nav plus the safe area on every page. ===== */
   .scroll {
-    padding-bottom: calc(124px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    scroll-padding-bottom: calc(112px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    padding-bottom: calc(124px + var(--safe-b));
+    scroll-padding-bottom: calc(112px + var(--safe-b));
   }
   .toast { z-index: 50; }
 
@@ -3375,7 +3397,7 @@
       var(--sheet);
     border-top: 1px solid color-mix(in srgb, var(--glass-border) 60%, transparent);
     box-shadow: inset 0 1px 0 color-mix(in srgb, var(--rim) 65%, transparent), 0 -18px 44px rgba(0,0,0,.28);
-    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    padding-bottom: var(--safe-b);
   }
   .journal-sheet.open { display: flex; animation: thoughtIn .55s var(--spring); }
   .jd-head {
@@ -4641,8 +4663,23 @@
   #view-chat { display: flex; visibility: hidden; pointer-events: none; }
   #view-chat.active, #view-chat.warm { visibility: visible; }
   #view-chat.active { pointer-events: auto; }
+  /* Round twenty-three: visibility is inherited but overridable
+     per element, and the avatar rules (avatar-pos every/last,
+     name-pos beside, ai-bubble off) set visibility:visible on
+     .msg > .avatar — those avatars punched through the hidden
+     parent and leaked onto Home (by the 最近聊天 heading, right
+     of 我们的, Journal card corner). Force the whole subtree
+     hidden while inactive; layout stays pre-rendered, so the
+     switch-in swell fix above is untouched, and hidden
+     elements take no clicks. .warm (launch paint under the
+     splash) and .active are exempt. */
+  #view-chat:not(.active):not(.warm) *,
+  #view-chat:not(.active):not(.warm) *::before,
+  #view-chat:not(.active):not(.warm) *::after {
+    visibility: hidden !important;
+  }
   .composer-zone {
-    padding-bottom: var(--composer-pad, calc(66px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))));
+    padding-bottom: var(--composer-pad, calc(66px + var(--safe-b)));
   }
   html.kb-fit .composer-zone {
     padding-bottom: var(--composer-pad, var(--kb-pad, 54px));
@@ -6816,7 +6853,13 @@
     full = Math.round(full);
     if (!(full > 0)) return;
     root.style.setProperty('--app-h', full + 'px');
-    root.style.setProperty('--bg-h', bgHeight() + 'px');
+    var bg = bgHeight();
+    root.style.setProperty('--bg-h', bg + 'px');
+    /* Round twenty-three: container shortfall vs the physical
+       bottom, for --safe-b (see the token note). Closed-and-
+       quiet only, like the heights above. */
+    root.style.setProperty('--app-short',
+      Math.max(0, Math.min(60, bg - full)) + 'px');
     appHLocked = true;
   }
   function chatNearBottom() {
