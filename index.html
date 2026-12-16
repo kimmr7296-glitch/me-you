@@ -3113,8 +3113,9 @@
         the whole slide, exactly what snapshot-scaling ghosts; an
         instant jump lands in the focusin frame, before the
         keyboard starts moving, so during the slide the page is
-        perfectly still and the field is already clear (no iOS
-        reveal-pan). On close it drops instantly behind the still-
+        perfectly still and the field is already clear (the iOS
+        reveal-pan that still happens is cancelled on .app, see
+        (7)). On close it drops instantly behind the still-
         descending keyboard and is revealed in place. No spring.
      3. Messages keep their height. The foot spacer grows by the
         lift with no transition, and a pinned list anchors to its
@@ -3135,7 +3136,47 @@
         same frame as the keyboard, not animated. It returns flat
         at the close settle, after the descent.
      6. The background layer is pinned (fixed, --bg-h) and no
-        keyboard code path writes its height or position. ===== */
+        keyboard code path writes its height or position.
+     7. Round five: iOS still pans the visual viewport to reveal
+        the focused field — its reveal math reads the field's
+        LAYOUT rect, so the composer's transform pre-lift is
+        invisible to it and the whole fixed page gets shoved up
+        by visualViewport.offsetTop (header off the top, her
+        recording's double-offset frames), then snaps back.
+        Rounds one to four never read offsetTop. Now .app gets
+        transform: translateY(offsetTop) for exactly as long as
+        the pan lasts, cancelling it 1:1 with no transition, so
+        the page's screen position never moves. .app contains
+        everything (header, nav, sheets, toast are absolute
+        inside it; the one fixed child, .bg-layer, takes .app
+        as its containing block while transformed and its
+        top/height already match .app's, so it pins with the
+        rest — no fixed element is left behind). The composer
+        lift is NOT reduced by offsetTop: the compensation
+        layer contains the composer too, so screen position is
+        natural - pan + compensation - lift = natural - lift,
+        the round-four stable position she already verified.
+        Deducting the pan from the lift as well would double-
+        count it and bury the composer under the 完成 bar by
+        exactly the pan amount. ===== */
+  /* Pan compensation is written inline by syncKbPan(); .app must
+     never transition transform or the compensation would lag the
+     iOS pan it cancels. (Base rule transitions color only.) */
+  .app { transition: color .5s ease; }
+  /* Temporary keyboard diagnostic (设置 > 键盘调试, default off,
+     delete after she screenshots the readings): small, dim,
+     pointer-transparent, top-left of the chat page under the
+     header so it never covers the back button or avatars. */
+  .kb-debug {
+    position: absolute; z-index: 80; pointer-events: none;
+    left: 10px; top: calc(env(safe-area-inset-top, 0px) + 62px);
+    display: none; white-space: pre;
+    font: 10px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: rgba(255, 255, 255, .92);
+    background: rgba(0, 0, 0, .55);
+    padding: 5px 8px; border-radius: 8px;
+  }
+  html.kb-debug-on .kb-debug { display: block; }
   /* No transform transition on anything that lifts — see (2). The
      composer keeps only its focus rim-light fades, which kb-anim
      freezes during the slide anyway. */
@@ -3199,10 +3240,10 @@
      scrollable — and iOS used that scroll to pan the whole page up
      to reveal the focused composer, header sliding off the top,
      then our late lift snapped it back: old/new layouts ghosting.
-     A fixed body at the pinned full height leaves iOS nothing to
-     pan; the composer pre-lift (see focusin) keeps the field
-     visible so it does not try. Desktop keeps the normal flow
-     (centered app card). */
+     A fixed body at the pinned full height leaves iOS no
+     document scroll to pan with; the visual-viewport pan it
+     still does (offsetTop) is cancelled on .app in round five.
+     Desktop keeps the normal flow (centered app card). */
   @media (max-width: 639px) {
     body {
       position: fixed; top: 0; left: 0; right: 0;
@@ -4561,6 +4602,7 @@
 
   <!-- ============ CHAT ============ -->
   <section class="view" id="view-chat" aria-label="聊天">
+    <div class="kb-debug" id="kbDebug" aria-hidden="true"></div>
     <div class="chat-top">
       <button class="icon-btn glass" data-goto="home" aria-label="返回首页">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg>
@@ -4851,6 +4893,16 @@
           <span class="s-main"><span class="s-name">运行记录</span><div class="s-desc">Token · 缓存 · 召回记忆</div></span>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
         </button>
+      </div>
+
+      <div class="studio glass">
+        <div class="switch-row">
+          <div class="s-main">
+            <div class="s-name">键盘调试</div>
+            <div class="s-desc">临时诊断：打开后聊天页左上角显示键盘读数，收放键盘时截图发回来。默认关，查完就删。</div>
+          </div>
+          <button type="button" class="switch" id="kbDebugSwitch" role="switch" aria-checked="false" aria-label="键盘调试"><i></i></button>
+        </div>
       </div>
 
       <p class="proto-note serif">ME&amp;YOU<br/>本地优先 · 聊天和 Key 只存在这台设备的浏览器里。</p>
@@ -6294,6 +6346,23 @@
      stable state correct, composer clear of the 完成 bar, but
      double-offset ghost frames at open/close on both keyboards
      — is what this round removes the causes of, one by one.
+     Round five (her round-four recording still ghosts): the
+     missing motion was iOS's own visual-viewport pan.
+     visualViewport.offsetTop was never read in rounds one to
+     four, and the delayed undoPan() scrollTo(0,0) snapped the
+     panned page back mid-session — pan up, snap back, WebKit
+     compositing both positions is the swell/ghost. Route
+     chosen: cancel the pan (syncKbPan below), NOT surrender
+     to it — surrendering would leave the header shoved off
+     the top for the whole session and the composer position
+     at the mercy of iOS's reveal math, while cancelling pins
+     every pixel where round four's verified stable state had
+     it. The mid-session undoPan is gone; scrollTo(0,0) now
+     runs only at the close settle, keyboard already gone.
+     A temporary 键盘调试 readout (设置 index bottom, default
+     off) shows the raw numbers on the chat page so her next
+     screenshot says exactly how far iOS pans; delete it once
+     the pan is confirmed dead.
 
      iOS facts that drive this code:
      1. visualViewport.height does NOT include the form-accessory
@@ -6323,10 +6392,15 @@
         the flash she recorded frame by frame. So the composer
         pre-lifts at focusin by the last MEASURED occlusion (stored
         from the previous real open, clamped, transform-only — the
-        app box never shrinks): the field is already above where
-        the keyboard will land, iOS has nothing to reveal and does
-        not pan, and the measured resize then confirms or corrects
-        the lift by a few px. If no keyboard ever reports (hardware
+        app box never shrinks) and the measured resize then
+        confirms or corrects the lift by a few px. Round five
+        correction: the pre-lift does NOT stop the pan — iOS's
+        reveal math reads the field's layout rect, which the
+        transform never moved, so it pans by offsetTop anyway
+        (header off the top in her round-four recording) and the
+        old delayed scrollTo(0,0) snapped it back. The pan is
+        now cancelled 1:1 on .app (fact 6) instead of fought
+        after the fact. If no keyboard ever reports (hardware
         keyboard), a timeout drops the pre-lift. An earlier build
         replayed a stored height by SHRINKING the app at focusin
         and stranded the composer under the status bar; that record
@@ -6346,7 +6420,18 @@
         44, on top of the accessory bar's 44. Adding only the
         accessory left the composer buried under the 完成 bar by
         almost exactly its height, both keyboards. The occlusion
-        adds BOTH: accessory + (baseFull - baseInner). */
+        adds BOTH: accessory + (baseFull - baseInner).
+     6. Pan compensation (round five): while a keyboard session
+        is live, .app carries transform: translateY(offsetTop)
+        — no transition — cancelling iOS's visual-viewport pan
+        so header, messages and composer hold their screen
+        positions through the slide. offsetTop returning to 0
+        on close removes the transform in the same sync. The
+        composer lift keeps its full value (see the CSS block:
+        the compensation layer contains the composer, so
+        deducting the pan from the lift too would bury it).
+        Pinch zoom (scale >= 1.05) and desktop widths never
+        compensate: that pan is the user's own. */
 
   var vv = window.visualViewport;
   var kbFocus = false;
@@ -6364,7 +6449,20 @@
   var kbCloseTimer = null;
   var kbAnimTimer = null;
   var kbOpeningTimer = null;
-  var kbPanTimer = null;
+  /* Round five pan compensation state: kbPanY is the offsetTop
+     currently cancelled on .app; the rAF watch follows the pan
+     frame by frame through the slide in case visualViewport
+     scroll events arrive late or in steps. */
+  var kbPanY = 0;
+  var kbPanChangedAt = 0;
+  var kbPanWatchUntil = 0;
+  var kbPanWatchCap = 0;
+  var kbPanRaf = null;
+  /* Temporary 键盘调试 readout state (delete with the switch). */
+  var kbDebugOn = false;
+  var kbDebugEl = document.getElementById('kbDebug');
+  var kbDebugTimer = null;
+  var kbDebugLastText = '';
   /* Round four height lock: --app-h/--bg-h are written once at
      init and once per rotation, then locked. Focus, blur and
      visualViewport resize can never write them again. */
@@ -6417,6 +6515,124 @@
       root.classList.remove('kb-anim');
     }, ms || 560);
   }
+  /* Round five: cancel iOS's visual-viewport pan 1:1 on .app.
+     iOS shoves the fixed page up by vv.offsetTop to reveal the
+     focused field (its reveal math reads the layout rect, so
+     the composer's transform pre-lift never talked it out of
+     panning); translateY(+offsetTop) on .app puts every pixel
+     back where it was, header included, with no transition.
+     Everything lives inside .app — header/nav/sheets/toast are
+     absolute in it, and the one fixed child (.bg-layer) takes
+     transformed .app as its containing block with matching
+     top/height, so the background pins with the rest and no
+     fixed element is stranded. The composer lift is untouched:
+     compensation contains the composer, so its screen spot is
+     natural - pan + compensation - lift = natural - lift.
+     Only during a keyboard session, only at phone widths, and
+     never for a pinch-zoom pan (scale >= 1.05 is hers to keep).
+     offsetTop back to 0 on close clears the transform in the
+     same sync, so the resting page carries no transform at
+     all (no containing-block or backdrop side effects). */
+  function syncKbPan() {
+    var raw = vv ? vv.offsetTop : 0;
+    var session = kbFocus || kbState !== 'closed' || kbPanY > 0 ||
+      Date.now() < kbPanWatchUntil;
+    var p = 0;
+    if (vv && session && window.innerWidth <= 639 &&
+        vv.scale < 1.05 && isFinite(raw)) {
+      p = Math.round(Math.max(0, Math.min(raw, 700)));
+      if (p < 1) p = 0;
+    }
+    if (p !== kbPanY) {
+      kbPanY = p;
+      kbPanChangedAt = Date.now();
+      app.style.transform = p ? 'translateY(' + p + 'px)' : '';
+    }
+    updateKbDebug();
+  }
+  /* Follow the pan per frame through the slide window:
+     visualViewport scroll events alone may land late or in
+     steps on iOS, and a compensation that trails the pan by a
+     frame is just a smaller ghost. Reading offsetTop is cheap
+     and the transform only writes on change. The watch ends
+     after its window (extended while the pan is still moving,
+     capped), never a perpetual rAF. */
+  function startKbPanWatch(ms) {
+    var now = Date.now();
+    kbPanWatchUntil = Math.max(kbPanWatchUntil, now + (ms || 1400));
+    kbPanWatchCap = Math.max(kbPanWatchCap, now + 4000);
+    if (kbPanRaf) return;
+    var tick = function () {
+      kbPanRaf = null;
+      syncKbPan();
+      var t = Date.now();
+      if (t < kbPanWatchUntil ||
+          (kbPanChangedAt && t - kbPanChangedAt < 500 && t < kbPanWatchCap)) {
+        kbPanRaf = requestAnimationFrame(tick);
+      }
+    };
+    kbPanRaf = requestAnimationFrame(tick);
+  }
+  /* Temporary 键盘调试 readout: raw numbers for her screenshot,
+     updated on every pan sync plus a slow interval while on.
+     Text only rewrites when it changed. Delete with the switch
+     once the pan is confirmed. */
+  function kbDebugNum(v, digits) {
+    if (!isFinite(v)) return '?';
+    var s = Number(v).toFixed(digits || 0);
+    return digits ? s.replace(/\.?0+$/, '') : s;
+  }
+  function updateKbDebug() {
+    if (!kbDebugOn || !kbDebugEl) return;
+    var m = measureViewport();
+    var lift = parseFloat(root.style.getPropertyValue('--kb-lift')) || 0;
+    var text =
+      'kb-debug ' + kbState + (kbFocus ? ' focus' : '') + '\n' +
+      'innerH ' + window.innerHeight +
+        ' vvH ' + kbDebugNum(vv ? vv.height : NaN, 1) + '\n' +
+      'offTop ' + kbDebugNum(vv ? vv.offsetTop : NaN, 1) +
+        ' pageTop ' + kbDebugNum(vv ? vv.pageTop : NaN, 1) +
+        ' scale ' + kbDebugNum(vv ? vv.scale : NaN, 2) + '\n' +
+      'occ ' + (kbLockedOcc == null ? '-' : kbLockedOcc) +
+        ' meas ' + m.occ +
+        ' liftY ' + (-lift) +
+        ' panY +' + kbPanY + '\n' +
+      'bodyST ' + document.body.scrollTop +
+        ' winY ' + window.scrollY +
+        ' docST ' + document.documentElement.scrollTop;
+    if (text !== kbDebugLastText) {
+      kbDebugLastText = text;
+      kbDebugEl.textContent = text;
+    }
+  }
+  function setKbDebug(on, silent) {
+    kbDebugOn = !!on;
+    root.classList.toggle('kb-debug-on', kbDebugOn);
+    var sw = document.getElementById('kbDebugSwitch');
+    if (sw) sw.setAttribute('aria-checked', kbDebugOn ? 'true' : 'false');
+    try {
+      window.localStorage.setItem('meyou.kb-debug.v1', kbDebugOn ? '1' : '0');
+    } catch (e) { /* ignore */ }
+    clearInterval(kbDebugTimer); kbDebugTimer = null;
+    if (kbDebugOn) {
+      kbDebugLastText = '';
+      updateKbDebug();
+      kbDebugTimer = setInterval(updateKbDebug, 250);
+    }
+    if (!silent) {
+      toast(kbDebugOn ? '键盘调试开 · 去聊天页收放键盘，截图发回来。'
+        : '键盘调试关。');
+    }
+  }
+  (function initKbDebug() {
+    var sw = document.getElementById('kbDebugSwitch');
+    if (sw) {
+      sw.addEventListener('click', function () { setKbDebug(!kbDebugOn); });
+    }
+    var stored = null;
+    try { stored = window.localStorage.getItem('meyou.kb-debug.v1'); } catch (e) { /* ignore */ }
+    if (stored === '1') setKbDebug(true, true);
+  })();
   /* Layout heights captured while the keyboard is closed. Shortfall
      is measured against these, not live innerHeight: Android
      shrinks innerHeight with the keyboard, and iOS standalone
@@ -6506,10 +6722,12 @@
      recording showed the list gliding up after the keyboard was
      already up, read as the bubbles swelling). Bubble sizes and
      relative positions never change; only scrollTop, once.
-     The pan check stays delayed and separate: if iOS still
-     panned the document to reveal the field despite the
-     pre-lift, undo it once after the slide, never fight it
-     mid-flight. */
+     Round five: the iOS pan itself is cancelled on .app by
+     syncKbPan, so there is no delayed pan check anymore — the
+     old schedulePanCheck scrollTo(0,0) at +480ms was the snap-
+     back half of the ghost. undoPan survives only for the
+     close settle, keyboard already gone, where resetting a
+     stray document scroll cannot be seen. */
   function undoPan() {
     if (window.scrollY) window.scrollTo(0, 0);
   }
@@ -6518,13 +6736,6 @@
     var view = document.getElementById('view-chat');
     if (!view || !view.classList.contains('active')) return;
     pinned.scrollTop = pinned.scrollHeight;
-  }
-  function schedulePanCheck() {
-    clearTimeout(kbPanTimer);
-    kbPanTimer = setTimeout(function () {
-      kbPanTimer = null;
-      undoPan();
-    }, 480);
   }
   function applyKbOpen(occ, predicted) {
     /* Sanity clamp: a keyboard occlusion is never a sliver and
@@ -6579,7 +6790,10 @@
     root.style.setProperty('--kb-spacer', lift + 'px');
     root.classList.add('kb-open');
     anchorNow(kbPinnedEl);
-    schedulePanCheck();
+    /* Round five: follow (and cancel) the iOS pan through the
+       slide instead of snapping it back afterwards. */
+    startKbPanWatch(1600);
+    syncKbPan();
     /* Post-open verification: a third-party keyboard can finish
        arriving after its last resize event, or report a partial
        height first and then go quiet — either way the composer
@@ -6623,12 +6837,18 @@
        overlap frame, no scrollTop clamp during the descent.
        Everything else settles in ONE frame after the descent:
        spacer/occ to zero, kb-open off (nav back flat), instant
-       anchor, pan check. Height vars are NOT refreshed here —
+       anchor, stray document scroll reset. Height vars are NOT
+       refreshed here —
        they are locked constants (lockAppH); the only write this
        settle can make is re-locking after a rotation unlocked
        them, with the keyboard already gone. A reopen before the
        timer fires cancels it in applyKbOpen. */
     root.style.setProperty('--kb-lift', '0px');
+    /* Round five: the pan unwinds with the descent — follow it
+       back to offsetTop 0 so the compensation tracks it home
+       instead of leaving .app shifted down after close. */
+    startKbPanWatch(1600);
+    syncKbPan();
     clearTimeout(kbCloseSettleTimer);
     kbCloseSettleTimer = setTimeout(function () {
       kbCloseSettleTimer = null;
@@ -6639,6 +6859,10 @@
       root.classList.remove('kb-open');
       anchorNow(kbPinnedEl);
       undoPan();
+      /* If resetting the document scroll also moved offsetTop,
+         pick the compensation back up in the same breath. */
+      startKbPanWatch(700);
+      syncKbPan();
     }, 440);
   }
   /* Re-settle after a genuine keyboard size change (emoji panel,
@@ -6663,6 +6887,10 @@
     }, wait);
   }
   function syncViewport() {
+    /* Pan compensation first, same frame as the resize that
+       reports it — and before the zoom bail, so a pinch zoom
+       mid-session also clears any compensation it invalidates. */
+    syncKbPan();
     var m = measureViewport();
     if (m.zoomed) return;
     if (window.innerWidth !== lastWidth) {
@@ -6757,12 +6985,13 @@
   }
   if (vv) {
     vv.addEventListener('resize', syncViewport);
-    /* visualViewport scroll is a pan/offset change, not a height
-       change. It is deliberately not listened to: correcting it
-       while typing yanked the page on every character, and
-       correcting it mid-slide fought the iOS pan animation into
-       the ghost frame. One delayed pan check instead
-       (schedulePanCheck). */
+    /* Round five: visualViewport scroll IS the pan — listen and
+       cancel it in the same event (syncKbPan only, no height
+       logic per pan frame). Rounds one to four deliberately
+       ignored it and snapped the page back 480ms later; that
+       pan-then-snap, composited by WebKit, was the ghost. The
+       rAF watch covers any frames this event misses. */
+    vv.addEventListener('scroll', syncKbPan);
   }
   window.addEventListener('resize', syncViewport);
   window.addEventListener('orientationchange', function () {
@@ -6784,14 +7013,15 @@
     kbFieldIsComposer = !!(e.target.closest && e.target.closest('.composer'));
     /* Freeze glass before anything moves, then pre-lift the
        composer INSTANTLY (no transition) by the last measured
-       occlusion, spacer + anchor in the same frame, so iOS sees
-       the field already clear of the incoming keyboard and does
-       not pan the page to reveal it (fact 3 above), and the page
+       occlusion, spacer + anchor in the same frame, so the page
        is in its final layout before the keyboard starts sliding.
-       Transform-only and clamped in applyKbOpen; the measured
-       resize confirms or corrects it, and the timeout drops it
-       if no keyboard reports (hardware keyboard, focus without
-       a tap). */
+       iOS pans anyway (fact 3: its reveal math reads the layout
+       rect), so the pan watch starts here too, before the slide,
+       and cancels offsetTop frame by frame. Transform-only and
+       clamped in applyKbOpen; the measured resize confirms or
+       corrects the lift, and the timeout drops it if no keyboard
+       reports (hardware keyboard, focus without a tap). */
+    startKbPanWatch(1800);
     if (kbState !== 'open') { kbTyped = false; startKbAnim(900); }
     if (isIPhone && kbState === 'closed' && kbKnownOcc) {
       applyKbOpen(kbKnownOcc, true);
@@ -6817,7 +7047,11 @@
     if (isField(e.relatedTarget)) return;
     kbFocus = false;
     kbVerifyTimers.forEach(clearTimeout); kbVerifyTimers = [];
-    if (kbState === 'closed') return;
+    /* Track the pan unwinding even if the session already
+       closed (dropped pre-lift): compensation must follow
+       offsetTop home, not strand .app shifted. */
+    startKbPanWatch(1800);
+    if (kbState === 'closed') { syncKbPan(); return; }
     /* Freeze glass now, at the start of the descent, not when the
        resize finally reports the keyboard gone. A pre-lift that
        never confirmed drops immediately. */
@@ -6836,7 +7070,7 @@
      kbTyped): from here the lift is frozen against candidate-bar
      wobble, so typing and deleting never move the composer. */
   document.addEventListener('input', function (e) {
-    if (isField(e.target)) kbTyped = true;
+    if (isField(e.target)) { kbTyped = true; updateKbDebug(); }
   }, true);
   syncViewport();
 
