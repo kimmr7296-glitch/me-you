@@ -7006,7 +7006,12 @@
   var tailRange = document.getElementById('tailRange');
   var tailVal = document.getElementById('tailVal');
   var tailSliderWrap = document.getElementById('tailSliderWrap');
-  var clipOK = !!(window.CSS && CSS.supports && CSS.supports('clip-path', 'path("M0 0H1V1Z")'));
+  /* 第十二轮单变量实验（临时）：强制走 no-clip 降级，验证键盘
+     收放鼓包是否来自 JS 量宽高算的 clip-path + SVG 描边在
+     kb-anim 期间过期。原值：
+     !!(window.CSS && CSS.supports && CSS.supports('clip-path', 'path("M0 0H1V1Z")'))
+     实验判完恢复或按诊断修 refreshBubbleClips。 */
+  var clipOK = false;
   if (!clipOK) root.classList.add('no-clip');
   function applyTail() {
     root.setAttribute('data-tail', tailMode);
