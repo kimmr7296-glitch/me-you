@@ -1,5 +1,5 @@
 /* ME&YOU offline shell. Same-origin GET only; API traffic is untouched. */
-const CACHE = 'meyou-shell-81a85a8b2b31';
+const CACHE = 'meyou-shell-8652fdb5b3b2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './app-icon.png', './apple-touch-icon.png', './icon.webp', './bg.webp'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting()));

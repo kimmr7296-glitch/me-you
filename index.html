@@ -6637,7 +6637,43 @@
      the kb-fit padding-swap reversal. kbGlide = {fromH, toH,
      fromTop, toTop, start, dur, predictive}. */
   var kbGlide = null;
+  /* Round twenty, keyboard-open bounce, root cause from her
+     recording frame by frame: round nineteen held the displayed
+     top only while kbState === 'opening', but fitKb flips the
+     state to 'open' in the SAME call that first sees kbPresent
+     — so the very next frame adopted the transient offsetTop
+     pan (~381) as targetTop, the glide retargeted and dropped
+     the whole app band half a screen, then offsetTop decayed
+     to 0 and it sprang back. That drop-and-spring is the
+     remaining "打开键盘页面弹一下" (bubbles no longer swell).
+     Fixes, opening path only; close geometry untouched:
+     - Top hold is time-based (kbTopHoldUntil, focusin + 1150ms,
+       extended while an opening glide is live), immune to the
+       opening->open state flip.
+     - Predictive glide also on FIRST open: kbLastShrink now
+       persists across launches (localStorage, keyed by width);
+       with no cache at all, estimate 44.5% of full height (her
+       phone: 381/852) and let the vv landing retarget it.
+     - Endpoint corrections during an opening glide retarget
+       without restarting: fromH/fromTop are re-based so the
+       displayed size is continuous (the old silent toH mutation
+       jumped the display by e*delta; the old >60px restart
+       reset velocity to zero — stall, then surge).
+     - Opening glides ease in-out (ease-out cubic moved ~18%
+       of 381px in the first frame — its own snap).
+     - Composer-pad absorption is softplus-smoothed around the
+       nav-reserve kink instead of a hard max() corner. */
+  var kbTopHoldUntil = 0;
+  var kbPadSmooth = false;
   var kbLastShrink = 0;
+  try {
+    var kbShrinkCache = JSON.parse(
+      window.localStorage.getItem('meyou.kb-shrink.v1') || 'null');
+    if (kbShrinkCache && Math.abs(kbShrinkCache.w - window.innerWidth) <= 2 &&
+        kbShrinkCache.s > 120 && kbShrinkCache.s < 620) {
+      kbLastShrink = kbShrinkCache.s;
+    }
+  } catch (e) { /* no cache: first-open estimate below */ }
   var kbBasePad = 0;
   var kbPadVarSet = false;
   var kbLastPad = -1;
@@ -6775,12 +6811,36 @@
     kbGlide = {
       fromH: fromH, toH: toH, fromTop: fromTop, toTop: toTop,
       start: Date.now(), dur: dur, predictive: !!predictive,
-      easeInOut: !!predictive
+      /* Opening glides ride the keys (ease-in-out); closing and
+         fallback-release glides keep round nineteen's ease-out. */
+      easeInOut: !!predictive || kbState === 'opening' || kbState === 'open'
     };
     ensureKbPoll(dur + 160);
     return true;
   }
+  /* Re-aim a live opening glide at a corrected target without
+     restarting it: re-base fromH/fromTop so the size displayed
+     this frame does not move, and stretch the remaining time
+     to at least 150ms so a late correction settles instead of
+     snapping. Velocity stays continuous; no stall, no surge. */
+  function retargetKbGlide(toH, toTop, now, pos) {
+    var p = Math.max(0, Math.min(1, pos.p));
+    var e = (kbGlide.easeInOut ? kbEaseInOut : kbEase)(p);
+    if (e > 0.02 && e < 0.98) {
+      kbGlide.fromH = (pos.h - toH * e) / (1 - e);
+      kbGlide.fromTop = (pos.top - toTop * e) / (1 - e);
+    }
+    kbGlide.toH = toH;
+    kbGlide.toTop = toTop;
+    var remain = kbGlide.dur * (1 - p);
+    if (remain < 150) {
+      var nd = kbGlide.dur + (150 - remain);
+      kbGlide.start = now - p * nd;
+      kbGlide.dur = nd;
+    }
+  }
   function clearKbPad() {
+    kbPadSmooth = false;
     if (!kbPadVarSet) return;
     kbPadVarSet = false;
     kbLastPad = -1;
@@ -6824,18 +6884,25 @@
       lockAppH(m.full);
     }
     var full = Math.round(baseFullH || m.full);
+    var now = Date.now();
     var session = kbFocus || kbState !== 'closed';
     var targetH, targetTop, fitted = false;
     if (session && vv && !home) {
       targetH = Math.round(vv.height);
       targetTop = Math.round(Math.max(0, vv.offsetTop));
-      /* Round nineteen: do not chase the transient opening pan.
-         scrollTo(0, 0) in the poll cancels it before paint, but
-         offsetTop readings decay stepwise behind the paint, so
-         writing top = offsetTop dropped the app band and let it
-         spring back. Hold the displayed top through the opening
-         window; a pan still present at poll end is adopted then. */
-      if (kbState === 'opening' && Date.now() - kbOpenedAt < 700) {
+      /* Do not chase the transient opening pan. scrollTo(0, 0)
+         in the poll cancels it before paint, but offsetTop
+         readings decay stepwise behind the paint, so writing
+         top = offsetTop drops the app band and lets it spring
+         back (round twenty root cause: the hold used to key on
+         kbState === 'opening', which fitKb itself flips to
+         'open' on the first kbPresent frame). Hold the displayed
+         top on a clock instead — focusin + 1150ms, and while an
+         opening glide is still live — then adopt a pan that
+         genuinely persists, via the glide, as before. */
+      if (kbFocus && kbState !== 'closing' &&
+          (now < kbTopHoldUntil ||
+           (kbGlide && now - kbOpenedAt < 1800))) {
         targetTop = kbAppTop === null ? 0 : kbAppTop;
       }
       fitted = full - targetH > 40;
@@ -6843,7 +6910,6 @@
       targetH = full;
       targetTop = 0;
     }
-    var now = Date.now();
     /* A predictive glide that landed before vv reported the
        keyboard holds its size: snapping home here and gliding
        again on the vv jump would be the bounce back. The open
@@ -6857,18 +6923,47 @@
     } else if (kbGlide) {
       if (kbGlide.predictive) kbGlide.predictive = false;
       var pos = kbGlidePos(now);
-      var retarget = Math.abs(targetH - kbGlide.toH) > 60 ||
-        Math.abs(targetTop - kbGlide.toTop) > 60;
-      var lateFix = !pos.done && pos.p > 0.75 &&
-        (Math.abs(targetH - kbGlide.toH) > 24 ||
-         Math.abs(targetTop - kbGlide.toTop) > 24);
-      if ((retarget || lateFix) && !pos.done) {
-        startKbGlide(targetH, targetTop,
-          kbState === 'closing' ? 240 : 280, false);
-        disp = kbGlidePos(now);
+      if (kbState === 'closing') {
+        /* Close path exactly as round nineteen — it lands well;
+           do not touch it while fixing the open. */
+        var retarget = Math.abs(targetH - kbGlide.toH) > 60 ||
+          Math.abs(targetTop - kbGlide.toTop) > 60;
+        var lateFix = !pos.done && pos.p > 0.75 &&
+          (Math.abs(targetH - kbGlide.toH) > 24 ||
+           Math.abs(targetTop - kbGlide.toTop) > 24);
+        if ((retarget || lateFix) && !pos.done) {
+          startKbGlide(targetH, targetTop, 240, false);
+          disp = kbGlidePos(now);
+        } else {
+          kbGlide.toH = targetH;
+          kbGlide.toTop = targetTop;
+          disp = kbGlidePos(now);
+          if (disp.done) {
+            kbGlide = null;
+            disp = { h: targetH, top: targetTop };
+          }
+        }
+      } else if (pos.done) {
+        /* Glide landed, then vv reported a staged second jump:
+           correct with a fresh ease-in-out glide sized to the
+           distance, never a snap. Small residue just lands. */
+        var dist = Math.max(Math.abs(targetH - pos.h),
+          Math.abs(targetTop - pos.top));
+        if (dist > 20 && startKbGlide(targetH, targetTop,
+            Math.min(300, Math.max(180, Math.round(dist * 0.9))), false)) {
+          disp = kbGlidePos(now);
+        } else {
+          kbGlide = null;
+          disp = { h: targetH, top: targetTop };
+        }
       } else {
-        kbGlide.toH = targetH;
-        kbGlide.toTop = targetTop;
+        /* vv landing mid-glide (prediction correction, staged
+           skin-keyboard reports): re-aim in place, displayed
+           size continuous — see retargetKbGlide. */
+        if (Math.abs(targetH - kbGlide.toH) > 3 ||
+            Math.abs(targetTop - kbGlide.toTop) > 3) {
+          retargetKbGlide(targetH, targetTop, now, pos);
+        }
         disp = kbGlidePos(now);
         if (disp.done) {
           kbGlide = null;
@@ -6924,8 +7019,20 @@
     var shrinkDisp = full - disp.h;
     var padChanged = false;
     if (session || kbGlide || shrinkDisp > 0) {
-      var pad = Math.max(accessoryH + 10,
-        (kbBasePad || 100) - shrinkDisp);
+      var padFloor = accessoryH + 10;
+      var pad;
+      if (kbPadSmooth) {
+        /* Softplus around the absorption kink: the hard max()
+           corner flipped composer velocity from 0 to full glide
+           speed in one frame. k=12 spreads that flip over ~24px
+           of shrink; at rest and fully open the pad is unchanged
+           (base reserve / accessory clearance exactly). */
+        var px = (kbBasePad || 100) - padFloor - shrinkDisp;
+        pad = Math.round(padFloor + (px > 40 ? px
+          : 12 * Math.log(1 + Math.exp(px / 12))));
+      } else {
+        pad = Math.max(padFloor, (kbBasePad || 100) - shrinkDisp);
+      }
       if (pad !== kbLastPad) {
         kbLastPad = pad;
         kbPadVarSet = true;
@@ -6945,7 +7052,15 @@
       anchorNow(kbPinnedEl);
     }
     if (fitted && !kbGlide && disp.h === targetH && m.kbPresent) {
-      kbLastShrink = full - targetH;
+      if (Math.abs(kbLastShrink - (full - targetH)) > 2) {
+        kbLastShrink = full - targetH;
+        /* Persist so the FIRST open after a relaunch predicts
+           too, not just the second (round twenty). */
+        try {
+          window.localStorage.setItem('meyou.kb-shrink.v1',
+            JSON.stringify({ w: window.innerWidth, s: kbLastShrink }));
+        } catch (e) { /* estimate path still covers first open */ }
+      }
     }
     if (m.kbPresent && kbFocus) {
       kbState = 'open';
@@ -7092,6 +7207,7 @@
     if (kbState === 'closed' || kbState === 'closing') {
       kbState = 'opening';
       kbOpenedAt = Date.now();
+      kbTopHoldUntil = kbOpenedAt + 1150;
       kbTyped = false;
     }
     root.classList.add('kb-open');
@@ -7112,11 +7228,18 @@
         if (bp > 0) kbBasePad = bp;
       }
     }
-    if (kbFieldIsComposer && kbLastShrink > 120 &&
-        kbState === 'opening' && window.innerWidth <= 639) {
+    if (kbFieldIsComposer && kbState === 'opening' &&
+        window.innerWidth <= 639) {
+      kbPadSmooth = true;
       var fullH = Math.round(baseFullH || window.innerHeight);
       if (kbAppH === null || kbAppH >= fullH - 1) {
-        startKbGlide(fullH - kbLastShrink, 0, 320, true);
+        /* Cached shrink when known; first-ever open estimates
+           44.5% of full height and the vv landing retargets the
+           glide in place. Either way the container rides up
+           WITH the keys instead of gliding after them. */
+        var shrinkPred = kbLastShrink > 120 ? kbLastShrink
+          : Math.max(260, Math.min(440, Math.round(fullH * 0.445)));
+        startKbGlide(fullH - shrinkPred, 0, 300, true);
       }
     }
     startKbPoll(false);
@@ -7138,7 +7261,7 @@
         }
         fitKb();
       }
-    }, 1400);
+    }, 1100);
   });
   document.addEventListener('focusout', function (e) {
     if (!isField(e.target)) return;
@@ -7151,6 +7274,16 @@
        it here was another way the close landed unanchored. */
     kbPinnedEl = chatNearBottom() || kbPinnedEl;
     if (kbState !== 'closed') kbState = 'closing';
+    /* Close from fully open: smoothed and linear pad coincide
+       at the accessory floor, so hand the close back to the
+       exact round-nineteen formula. A blur mid-opening keeps
+       the smoothed pad for this close — switching there would
+       step the composer by the smoothing offset. */
+    if (kbAppH !== null &&
+        Math.round(baseFullH || window.innerHeight) - kbAppH >
+          ((kbBasePad || 100) - (accessoryH + 10)) + 40) {
+      kbPadSmooth = false;
+    }
     /* Blur before the keyboard ever reported (predictive glide
        still out): glide back home instead of stranding shrunk. */
     if (kbGlide && kbGlide.predictive) {
@@ -7208,7 +7341,8 @@
     var text =
       'kb-debug ' + kbState + (kbFocus ? ' focus' : '') +
         (root.classList.contains('kb-anim') ? ' anim' : '') +
-        (kbGlide ? ' glide' : '') + '\n' +
+        (kbGlide ? ' glide>' + Math.round(kbGlide.toH) + '/' +
+          Math.round(kbGlide.toTop) : '') + '\n' +
       'innerH ' + window.innerHeight +
         ' vvH ' + kbDebugNum(vv ? vv.height : NaN, 1) + '\n' +
       'offTop ' + kbDebugNum(vv ? vv.offsetTop : NaN, 1) +
