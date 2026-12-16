@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last">
+<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -852,15 +852,14 @@
     margin: 9px -4px -2px 12px; font-size: 10.5px; letter-spacing: .03em; opacity: .62; white-space: nowrap;
   }
   html[data-stamp-pos="side"] :is(.messages, .preview) .msg { max-width: 70%; }
-  html[data-stamp-pos="side"] .preview.tail-zoom .msg { max-width: 72%; }
   html[data-stamp-pos="side"] :is(.messages, .preview) .bubble-wrap { position: relative; }
   html[data-stamp-pos="side"] :is(.messages, .preview) .stamp { position: absolute; bottom: 3px; margin: 0; white-space: nowrap; }
   html[data-stamp-pos="side"] :is(.messages, .preview) .msg.ai .stamp { left: calc(100% + 9px); }
   html[data-stamp-pos="side"] :is(.messages, .preview) .msg.me .stamp { right: calc(100% + 9px); }
   /* 头像在上: the wrap spans the grid row, so shrink it back to the
      bubble or the side stamp would anchor to the row edge instead */
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"][data-stamp-pos="side"] :is(.messages, .preview) .msg:not(.cont) > .bubble-wrap { width: fit-content; max-width: 100%; justify-self: start; }
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"][data-stamp-pos="side"] :is(.messages, .preview) .msg.me:not(.cont) > .bubble-wrap { justify-self: end; }
+  html[data-layout="meyou"][data-avatar-ai-show="on"][data-avatar-pos="top"][data-stamp-pos="side"] :is(.messages, .preview) .msg.ai:not(.cont) > .bubble-wrap { width: fit-content; max-width: 100%; justify-self: start; }
+  html[data-layout="meyou"][data-avatar-me-show="on"][data-avatar-pos="top"][data-stamp-pos="side"] :is(.messages, .preview) .msg.me:not(.cont) > .bubble-wrap { width: fit-content; max-width: 100%; justify-self: end; }
   /* side time + icon receipt: the disc sits 4px below the bubble, so
      it grows the wrap by 20px; lift the side stamp that much to
      stay at the bubble's foot */
@@ -875,20 +874,29 @@
   /* ===== Avatar position (ME&YOU layout only; iOS keeps its own
      identity): 首句旁 first bubble, 每句旁 every bubble, 尾句旁 last
      bubble, 头像在上 header above the group. Ghost avatars reserve the
-     column so bubbles stay aligned whichever row carries the avatar. ===== */
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="every"] :is(.messages, .preview) .msg > .avatar.ghost { visibility: visible; }
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="last"] :is(.messages, .preview) .msg:has(+ .msg.cont) > .avatar { visibility: hidden; }
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="last"] :is(.messages, .preview) .msg:not(:has(+ .msg.cont)) > .avatar { visibility: visible; }
-  /* 头像在上: avatar + name form a header row, bubbles run full-width below */
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg.cont > .avatar { display: none; }
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg:not(.cont) {
+     column so bubbles stay aligned whichever row carries the avatar.
+     His and her avatars show/hide independently (dual switches, like
+     the timestamps): a hidden side reserves no column at all and its
+     bubbles sit flush to its edge, whichever position is picked. ===== */
+  html[data-layout="meyou"][data-avatar-ai-show="on"][data-avatar-pos="every"] :is(.messages, .preview) .msg.ai > .avatar.ghost { visibility: visible; }
+  html[data-layout="meyou"][data-avatar-me-show="on"][data-avatar-pos="every"] :is(.messages, .preview) .msg.me > .avatar.ghost { visibility: visible; }
+  html[data-layout="meyou"][data-avatar-ai-show="on"][data-avatar-pos="last"] :is(.messages, .preview) .msg.ai:has(+ .msg.cont) > .avatar { visibility: hidden; }
+  html[data-layout="meyou"][data-avatar-me-show="on"][data-avatar-pos="last"] :is(.messages, .preview) .msg.me:has(+ .msg.cont) > .avatar { visibility: hidden; }
+  html[data-layout="meyou"][data-avatar-ai-show="on"][data-avatar-pos="last"] :is(.messages, .preview) .msg.ai:not(:has(+ .msg.cont)) > .avatar { visibility: visible; }
+  html[data-layout="meyou"][data-avatar-me-show="on"][data-avatar-pos="last"] :is(.messages, .preview) .msg.me:not(:has(+ .msg.cont)) > .avatar { visibility: visible; }
+  /* 头像在上: avatar + name form a header row, bubbles run full-width
+     below — only on the side whose avatar is shown */
+  html[data-layout="meyou"][data-avatar-pos="top"] :is(.messages, .preview) .msg.cont > .avatar { display: none; }
+  html[data-layout="meyou"][data-avatar-ai-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg.ai:not(.cont),
+  html[data-layout="meyou"][data-avatar-me-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg.me:not(.cont) {
     display: grid; grid-template-columns: auto minmax(0, 1fr);
     width: auto; column-gap: 7px; row-gap: 5px; align-items: center; padding-top: 0;
   }
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg.me:not(.cont) { grid-template-columns: minmax(0, 1fr) auto; }
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg:not(.cont) > .avatar { grid-column: 1; grid-row: 1; margin: 0; }
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg.me:not(.cont) > .avatar { grid-column: 2; }
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg:not(.cont) > .bubble-wrap { grid-column: 1 / -1; grid-row: 2; }
+  html[data-layout="meyou"][data-avatar-me-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg.me:not(.cont) { grid-template-columns: minmax(0, 1fr) auto; }
+  html[data-layout="meyou"][data-avatar-ai-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg.ai:not(.cont) > .avatar { grid-column: 1; grid-row: 1; margin: 0; }
+  html[data-layout="meyou"][data-avatar-me-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg.me:not(.cont) > .avatar { grid-column: 2; grid-row: 1; margin: 0; }
+  html[data-layout="meyou"][data-avatar-ai-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg.ai:not(.cont) > .bubble-wrap,
+  html[data-layout="meyou"][data-avatar-me-show="on"][data-avatar-pos="top"] :is(.messages, .preview) .msg.me:not(.cont) > .bubble-wrap { grid-column: 1 / -1; grid-row: 2; }
   /* name position still decides here — the two picks must not collapse
      into the same header row (they used to: both sat beside the avatar,
      so switching 气泡上方/头像上方 changed nothing on screen).
@@ -899,32 +907,40 @@
      The sender anchors to the bubble-wrap (grid row 2): its top edge sits
      23 (reserved line) + 40 (avatar) + 5 (row gap) below the row top, so
      top:-65px lands the name at the reserved line's top. */
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"][data-name-pos="bubble"] :is(.messages, .preview) .msg:not(.cont) .sender {
+  html[data-layout="meyou"][data-avatar-ai-show="on"][data-avatar-pos="top"][data-name-pos="bubble"] :is(.messages, .preview) .msg.ai:not(.cont) .sender,
+  html[data-layout="meyou"][data-avatar-me-show="on"][data-avatar-pos="top"][data-name-pos="bubble"] :is(.messages, .preview) .msg.me:not(.cont) .sender {
     position: static; transform: none;
   }
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"][data-name-pos="above"]:not([data-name-show="off"]) :is(.messages, .preview) .msg:not(.cont):has(> .bubble-wrap > .sender) {
+  html[data-layout="meyou"][data-avatar-ai-show="on"][data-avatar-pos="top"][data-name-pos="above"]:not([data-name-show="off"]) :is(.messages, .preview) .msg.ai:not(.cont):has(> .bubble-wrap > .sender),
+  html[data-layout="meyou"][data-avatar-me-show="on"][data-avatar-pos="top"][data-name-pos="above"]:not([data-name-show="off"]) :is(.messages, .preview) .msg.me:not(.cont):has(> .bubble-wrap > .sender) {
     padding-top: 23px;
   }
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"][data-name-pos="above"] :is(.messages, .preview) .msg:not(.cont) .sender {
+  html[data-layout="meyou"][data-avatar-ai-show="on"][data-avatar-pos="top"][data-name-pos="above"] :is(.messages, .preview) .msg.ai:not(.cont) .sender,
+  html[data-layout="meyou"][data-avatar-me-show="on"][data-avatar-pos="top"][data-name-pos="above"] :is(.messages, .preview) .msg.me:not(.cont) .sender {
     position: absolute; top: -65px; margin: 0; z-index: 2;
     font-size: 12px; line-height: 1.35; font-weight: 600; color: var(--ink-soft);
   }
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"][data-name-pos="above"] :is(.messages, .preview) .msg.ai:not(.cont) .sender { left: 20px; right: auto; transform: translateX(-50%); }
-  html[data-layout="meyou"][data-avatar-show="on"][data-avatar-pos="top"][data-name-pos="above"] :is(.messages, .preview) .msg.me:not(.cont) .sender { right: 20px; left: auto; transform: translateX(50%); }
-  /* avatars hidden: no column reserved, bubbles take the full width */
-  html[data-layout="meyou"][data-avatar-show="off"] :is(.messages, .preview) .msg > .avatar { display: none; }
-  html[data-layout="meyou"]:is([data-avatar-show="off"], [data-avatar-show="on"][data-avatar-pos="top"]) .messages .msg { max-width: 78%; }
-  /* with no avatar column (hidden, or header on top), the indented
-     companions line up with the bubbles instead */
-  html[data-layout="meyou"]:is([data-avatar-show="off"], [data-avatar-show="on"][data-avatar-pos="top"]) :is(.messages, .preview) .thinking-block { margin-left: 2px; }
-  html[data-layout="meyou"]:is([data-avatar-show="off"], [data-avatar-show="on"][data-avatar-pos="top"]) :is(.messages, .preview) .token-line { margin-left: 4px; }
-  html[data-layout="meyou"]:is([data-avatar-show="off"], [data-avatar-show="on"][data-avatar-pos="top"]) .msg-actions { margin-left: var(--tail-strip); }
-  html[data-layout="meyou"]:is([data-avatar-show="off"], [data-avatar-show="on"][data-avatar-pos="top"]) .msg-actions.me { margin-left: 0; margin-right: var(--tail-strip); }
-  html[data-layout="meyou"]:is([data-avatar-show="off"], [data-avatar-show="on"][data-avatar-pos="top"]) .msg .swipe-reply { left: 4px; }
-  /* name-above-avatar has no avatar to sit over when avatars are hidden:
-     it falls back to above the bubble */
-  html[data-layout="meyou"][data-avatar-show="off"][data-name-pos="above"] :is(.messages, .preview) .msg:has(> .bubble-wrap > .sender) { padding-top: 0; }
-  html[data-layout="meyou"][data-avatar-show="off"][data-name-pos="above"] :is(.messages, .preview) .msg:has(> .bubble-wrap > .sender) .sender {
+  html[data-layout="meyou"][data-avatar-ai-show="on"][data-avatar-pos="top"][data-name-pos="above"] :is(.messages, .preview) .msg.ai:not(.cont) .sender { left: 20px; right: auto; transform: translateX(-50%); }
+  html[data-layout="meyou"][data-avatar-me-show="on"][data-avatar-pos="top"][data-name-pos="above"] :is(.messages, .preview) .msg.me:not(.cont) .sender { right: 20px; left: auto; transform: translateX(50%); }
+  /* one side's avatar hidden: that side reserves no column, its
+     bubbles sit flush; the other side is untouched. The header
+     avatar is governed by 顶栏头像, never by these switches. */
+  html[data-layout="meyou"][data-avatar-ai-show="off"] :is(.messages, .preview) .msg.ai > .avatar { display: none; }
+  html[data-layout="meyou"][data-avatar-me-show="off"] :is(.messages, .preview) .msg.me > .avatar { display: none; }
+  /* with no avatar column on his side (hidden, or header on top), the
+     indented companions line up with the bubbles instead */
+  html[data-layout="meyou"]:is([data-avatar-ai-show="off"], [data-avatar-ai-show="on"][data-avatar-pos="top"]) :is(.messages, .preview) .thinking-block { margin-left: 2px; }
+  html[data-layout="meyou"]:is([data-avatar-ai-show="off"], [data-avatar-ai-show="on"][data-avatar-pos="top"]) :is(.messages, .preview) .token-line { margin-left: 4px; }
+  html[data-layout="meyou"]:is([data-avatar-ai-show="off"], [data-avatar-ai-show="on"][data-avatar-pos="top"]) .msg-actions:not(.me) { margin-left: var(--tail-strip); }
+  html[data-layout="meyou"]:is([data-avatar-me-show="off"], [data-avatar-me-show="on"][data-avatar-pos="top"]) .msg-actions.me { margin-left: 0; margin-right: var(--tail-strip); }
+  html[data-layout="meyou"]:is([data-avatar-ai-show="off"], [data-avatar-ai-show="on"][data-avatar-pos="top"]) .msg.ai .swipe-reply { left: 4px; }
+  html[data-layout="meyou"]:is([data-avatar-me-show="off"], [data-avatar-me-show="on"][data-avatar-pos="top"]) .msg.me .swipe-reply { left: 4px; }
+  /* name-above-avatar has no avatar to sit over on a hidden side:
+     it falls back to above the bubble there */
+  html[data-layout="meyou"][data-avatar-ai-show="off"][data-name-pos="above"] :is(.messages, .preview) .msg.ai:has(> .bubble-wrap > .sender),
+  html[data-layout="meyou"][data-avatar-me-show="off"][data-name-pos="above"] :is(.messages, .preview) .msg.me:has(> .bubble-wrap > .sender) { padding-top: 0; }
+  html[data-layout="meyou"][data-avatar-ai-show="off"][data-name-pos="above"] :is(.messages, .preview) .msg.ai:has(> .bubble-wrap > .sender) .sender,
+  html[data-layout="meyou"][data-avatar-me-show="off"][data-name-pos="above"] :is(.messages, .preview) .msg.me:has(> .bubble-wrap > .sender) .sender {
     position: static; transform: none; margin: 0 7px 7px; font-size: 11.5px; font-weight: 400; color: var(--muted);
   }
 
@@ -1032,7 +1048,7 @@
   html[data-tail-freq="every"][data-tail-pos="bottom"]:not([data-tail="none"]) :is(.messages, .preview) .msg.ai .bubble { border-bottom-left-radius: var(--tail-corner); }
   html[data-tail-freq="every"][data-tail-pos="bottom"]:not([data-tail="none"]) :is(.messages, .preview) .msg.me .bubble { border-bottom-right-radius: var(--tail-corner); }
 
-  /* ===== Thinking: muted "Thinking... >" row, opens a Thought process
+  /* ===== Thinking: muted "Thinking >" row, opens a Thought process
      bottom sheet (official-app pattern, in our liquid glass) ===== */
   .thinking-block { align-self: flex-start; max-width: 84%; margin: 10px 0 1px 47px; }
   .app.hide-thinking .thinking-block { display: none; }
@@ -1208,7 +1224,7 @@
   [data-layout="meyou"] .chat-peer::before { display: none; }
   .status-ring { transition: border-radius .45s var(--spring); }
   [data-avatar-shape="square"] .status-ring { border-radius: 30%; }
-  [data-stamp-pos="side"] .preview .msg { max-width: 68%; }
+  [data-stamp-pos="side"] .preview .msg { max-width: 66%; }
   [data-stamp-pos="side"] .messages .msg { max-width: 72%; }
   /* three dots stay bare: model + status live inside the menu */
   .menu-btn { width: 38px; height: 38px; border-radius: 50%; flex: none; display: grid; place-items: center; color: var(--ink); }
@@ -1348,9 +1364,8 @@
   .preview .pv-bg { position: absolute; inset: -14% -9%; background-size: cover; background-position: center 40%; opacity: var(--bg-opacity); filter: grayscale(var(--pv-gray)) brightness(var(--pv-bright)) contrast(var(--pv-contrast)) blur(var(--bg-blur)); transition: filter .18s ease, opacity .18s ease; }
   .preview .pv-veil { position: absolute; inset: 0; background: var(--veil); opacity: var(--bg-veil-scale); transition: opacity .18s ease; }
   .preview > *:not(.pv-bg):not(.pv-veil) { position: relative; z-index: 1; }
-  .preview .msg { max-width: 82%; animation: none; }
+  .preview .msg { max-width: 72%; animation: none; }
   .preview .msg.group-start { margin-top: 11px; }
-  .preview .bubble { --py: 8px; font-size: 13.5px; font-weight: 400; line-height: 1.42; padding: var(--py) 12px; }
   .preview .msg.ai .bubble { padding-left: calc(12px + var(--tail-strip)); }
   .preview .msg.me .bubble { padding-right: calc(12px + var(--tail-strip)); }
   .preview .thinking-block { margin: 8px 0 1px 47px; }
@@ -1367,28 +1382,21 @@
   }
   .preview.ios .pv-peer::before { display: none; }
   .preview.ios .pv-peer .avatar { width: 34px; height: 34px; font-size: 15px; }
-  .preview.ios .msg { max-width: 78%; }
+  .preview.ios .msg { max-width: 72%; }
   .preview.ios .msg .avatar, .preview.ios .msg .sender { display: none; }
   [data-layout="ios"] .preview .msg:has(> .bubble-wrap > .sender) { padding-top: 0; }
   [data-layout="ios"][data-stamp-pos="side"] .preview .msg { max-width: 68%; }
-  .preview { --bubble-r: 18px; }
+  .preview { --bubble-r: 19px; }
   .preview.ios { --bubble-r: 18px; }
   .preview.ios .bubble { border-radius: var(--bubble-r); }
   .preview.ios .msg.ai:not(:has(+ .msg.cont)) .bubble { border-bottom-left-radius: var(--tail-corner); }
   .preview.ios .msg.me:not(:has(+ .msg.cont)) .bubble { border-bottom-right-radius: var(--tail-corner); }
-  .preview.ios .stamp { margin-left: 4px; margin-right: 4px; font-size: 10.5px; }
+  .preview.ios .stamp { margin-left: 4px; margin-right: 4px; font-size: 11px; }
   .preview.ios .thinking-block { margin-left: 2px; }
   .preview.ios .token-line { margin-left: 4px; }
-  /* 气泡 tab: preview bubbles step up a size and the tail strip widens,
-     so 尖尾 / 圆润尾 / 圆润度 differences read at a glance */
-  .preview.tail-zoom { --tail-strip: 10px; --bubble-r: 20px; }
-  .preview.ios.tail-zoom { --bubble-r: 19px; }
-  html.no-clip .preview.tail-zoom { --tail-strip: 0px; }
-  .preview.tail-zoom .msg { max-width: 90%; }
-  .preview.tail-zoom .bubble { --py: 10px; font-size: 15px; padding: var(--py) 14px; }
-  .preview.tail-zoom .msg.ai .bubble { padding-left: calc(14px + var(--tail-strip)); }
-  .preview.tail-zoom .msg.me .bubble { padding-right: calc(14px + var(--tail-strip)); }
-  html[data-tail="none"] .preview.tail-zoom .msg .bubble { --py: 11px; padding-left: 18px; padding-right: 18px; }
+  /* preview bubbles keep the chat page's exact size and shape in
+     every tab — font, padding, radius, tail strip, max-width — so
+     what she tunes here is what she gets in the chat */
   .preview .pv-input {
     margin-top: auto; border-radius: 999px; padding: 8px 14px;
     font-size: 12px; color: var(--placeholder); font-weight: 400; letter-spacing: .03em;
@@ -2045,8 +2053,8 @@
   }
   .memory-chip.me { align-self: flex-end; margin-left: 0; margin-right: 52px; }
   .memory-chip svg { width: 12px; height: 12px; }
-  html[data-layout="meyou"]:is([data-avatar-show="off"], [data-avatar-show="on"][data-avatar-pos="top"]) .memory-chip { margin-left: 4px; }
-  html[data-layout="meyou"]:is([data-avatar-show="off"], [data-avatar-show="on"][data-avatar-pos="top"]) .memory-chip.me { margin-left: 0; margin-right: 4px; }
+  html[data-layout="meyou"]:is([data-avatar-ai-show="off"], [data-avatar-ai-show="on"][data-avatar-pos="top"]) .memory-chip:not(.me) { margin-left: 4px; }
+  html[data-layout="meyou"]:is([data-avatar-me-show="off"], [data-avatar-me-show="on"][data-avatar-pos="top"]) .memory-chip.me { margin-left: 0; margin-right: 4px; }
   .messages.ios .memory-chip { margin-left: 4px; }
   .messages.ios .memory-chip.me { margin-left: 0; margin-right: 4px; }
   .load-earlier {
@@ -2635,7 +2643,7 @@
   .page-title .eyebrow { margin-bottom: 15px; }
   .section-head span { font-size: 9.5px; letter-spacing: .34em; text-transform: uppercase; }
 
-  /* Breathing rings beside Thinking... and around the waiting avatar */
+  /* Breathing rings beside Thinking and around the waiting avatar */
   .breath-dot {
     position: relative; flex: none; width: 7px; height: 7px; margin: 0 5px 0 3px;
     border-radius: 50%; background: var(--ink-soft);
@@ -2780,13 +2788,11 @@
      long one keeps the reference's soft ~30px corners. The clip engine
      reads these radii and now draws true arcs, so front and back match. */
   html[data-tail="none"] { --no-tail-r: 24px; }
-  .preview { --no-tail-r: 21px; }
   html[data-tail="none"] :is(.messages, .preview) .msg .bubble {
     border-radius: var(--no-tail-r) !important;
     --py: 8px; padding-left: 14px; padding-right: 14px;
   }
   html[data-tail="none"] .messages.ios .msg .bubble { --py: 8px; padding-left: 14px; padding-right: 14px; }
-  html[data-tail="none"] .preview .msg .bubble { --py: 8px; padding-left: 13px; padding-right: 13px; }
 
   /* ===== Refinement toward the GPT mockup's material feel (its wing
      background ignored): pearl milk in light, obsidian smoke in dark,
@@ -2970,7 +2976,7 @@
   /* Thinking row: three gray dots fading in sequence, Apple-style */
   /* dots bounce only while she is actually waiting on the thinking;
      once the reply text starts (or the request ends) they vanish and
-     the row is just Thinking... + duration + chevron, history included */
+     the row is just Thinking + duration + chevron, history included */
   .think-dots { display: none; align-items: center; gap: 3px; margin: 0 3px 0 2px; flex: none; }
   .thinking-block.is-thinking .think-dots { display: inline-flex; }
   .think-dots i {
@@ -3023,7 +3029,6 @@
   .messages { padding: 16px 16px 28px; gap: 6px; }
   .messages.ios { padding-left: 16px; padding-right: 16px; gap: 6px; }
   .preview { gap: 6px; padding: 16px 16px 15px; }
-  .preview.tail-zoom .msg { max-width: 82%; }
   /* chips: present, but they no longer fence off the top of the chat */
   .load-earlier {
     margin: 0 0 7px; padding: 3px 12px 2px; font-size: 11px; letter-spacing: .04em;
@@ -3036,7 +3041,6 @@
      beside and between them is the spaciousness */
   .msg { max-width: 72%; }
   .messages.ios .msg { max-width: 72%; }
-  html[data-layout="meyou"]:is([data-avatar-show="off"], [data-avatar-show="on"][data-avatar-pos="top"]) .messages .msg { max-width: 72%; }
   [data-stamp-pos="side"] .messages .msg { max-width: 66%; }
   [data-layout="ios"][data-stamp-pos="side"] .messages .msg { max-width: 68%; }
   .preview .msg { max-width: 72%; }
@@ -4157,7 +4161,7 @@
   .thinking-block { margin-left: 49px; }
   .preview .thinking-block { margin-left: 49px; }
   .token-line, .preview .token-line { margin-left: 53px; }
-  html[data-layout="meyou"]:is([data-avatar-show="off"], [data-avatar-show="on"][data-avatar-pos="top"]) :is(.messages, .preview) .token-line { margin-left: 6px; }
+  html[data-layout="meyou"]:is([data-avatar-ai-show="off"], [data-avatar-ai-show="on"][data-avatar-pos="top"]) :is(.messages, .preview) .token-line { margin-left: 6px; }
   .messages.ios .thinking-block, .preview.ios .thinking-block { margin-left: 0; }
 
   /* ===== 他的正文气泡 off (美化 > 气泡, Kelivo-style switch, Aru
@@ -4173,7 +4177,6 @@
   html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai {
     width: 100%; max-width: 94%; padding-top: 0;
   }
-  html[data-ai-bubble-show="off"] .preview .msg.ai { max-width: 100%; }
   /* header row: avatar left, name beside it, body full-width below.
      The sender lives inside the bubble-wrap (grid row 2), so it is
      lifted back up beside the avatar: wrap top sits 48px below the
@@ -4198,7 +4201,6 @@
   html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai.cont {
     display: block; margin-top: 9px;
   }
-  html[data-ai-bubble-show="off"] .preview .msg.ai.cont { margin-top: 7px; }
   html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai.cont > .avatar { display: none; }
   html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble-wrap {
     align-items: stretch; width: 100%; min-width: 0;
@@ -4217,7 +4219,6 @@
     font-size: 15px; line-height: 1.62;
     text-shadow: none;
   }
-  html[data-ai-bubble-show="off"] .preview .msg.ai .bubble { font-size: 14.5px; line-height: 1.58; }
   html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble::before,
   html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble::after,
   html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble-rim { display: none !important; }
@@ -4257,12 +4258,74 @@
   html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .attach-img {
     max-width: min(260px, 72vw); border-radius: 16px;
   }
-  /* avatars hidden by her own switch: no header row to build, the
+  /* his avatar hidden by its own switch: no header row to build, the
      name (if shown) sits plain above the body instead */
-  html[data-ai-bubble-show="off"][data-avatar-show="off"] :is(.messages, .preview) .msg.ai:not(.cont) { display: block; }
-  html[data-ai-bubble-show="off"][data-avatar-show="off"] :is(.messages, .preview) .msg.ai:not(.cont) > .avatar { display: none; }
-  html[data-ai-bubble-show="off"][data-avatar-show="off"] :is(.messages, .preview) .msg.ai:not(.cont) .sender {
+  html[data-ai-bubble-show="off"][data-avatar-ai-show="off"] :is(.messages, .preview) .msg.ai:not(.cont) { display: block; }
+  html[data-ai-bubble-show="off"][data-avatar-ai-show="off"] :is(.messages, .preview) .msg.ai:not(.cont) > .avatar { display: none; }
+  html[data-ai-bubble-show="off"][data-avatar-ai-show="off"] :is(.messages, .preview) .msg.ai:not(.cont) .sender {
     position: static; margin: 0 0 7px; font-size: 12.5px; color: var(--ink-soft);
+  }
+
+  /* ===== Name position, third pick: 头像旁 (her Aru screenshot).
+     Avatar and name share one header row — name beside the avatar,
+     centred on it — and the body drops to the next line with its
+     edge flush with the avatar's; hers mirrors. It holds with the
+     bubble on or off, in chat and preview, whatever 头像位置 says:
+     continuation rows carry no avatar column, so the whole group
+     reads down the flush edge. A side whose avatar is hidden (or
+     names hidden altogether) has nothing to sit beside, so that
+     side falls back to the plain name-above-bubble flow and the
+     avatar-position rules govern it again — no empty column, no
+     collapsed header. The sender anchors to the bubble-wrap (grid
+     row 2): its top edge sits 40 (avatar) + 8 (row gap) below the
+     row top, so top:-36px centres the name on the avatar. ===== */
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-ai-show="on"] :is(.messages, .preview) .msg.ai:not(.cont),
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-me-show="on"] :is(.messages, .preview) .msg.me:not(.cont) {
+    display: grid; grid-template-columns: auto minmax(0, 1fr);
+    width: auto; column-gap: 9px; row-gap: 8px; align-items: center; padding-top: 0;
+  }
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-me-show="on"] :is(.messages, .preview) .msg.me:not(.cont) { grid-template-columns: minmax(0, 1fr) auto; }
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-ai-show="on"] :is(.messages, .preview) .msg.ai:not(.cont) > .avatar { grid-column: 1; grid-row: 1; margin: 0; visibility: visible; }
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-me-show="on"] :is(.messages, .preview) .msg.me:not(.cont) > .avatar { grid-column: 2; grid-row: 1; margin: 0; visibility: visible; }
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-ai-show="on"] :is(.messages, .preview) .msg.ai:not(.cont) > .bubble-wrap,
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-me-show="on"] :is(.messages, .preview) .msg.me:not(.cont) > .bubble-wrap { grid-column: 1 / -1; grid-row: 2; }
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-ai-show="on"] :is(.messages, .preview) .msg.ai.cont > .avatar,
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-me-show="on"] :is(.messages, .preview) .msg.me.cont > .avatar { display: none; }
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-ai-show="on"] :is(.messages, .preview) .msg.ai:not(.cont) .sender,
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-me-show="on"] :is(.messages, .preview) .msg.me:not(.cont) .sender {
+    position: absolute; top: -36px; margin: 0; z-index: 2; transform: none;
+    font-size: 12.5px; line-height: 1.35; font-weight: 600;
+    letter-spacing: .02em; color: var(--ink-soft);
+  }
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-ai-show="on"] :is(.messages, .preview) .msg.ai:not(.cont) .sender { left: 49px; right: auto; }
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-me-show="on"] :is(.messages, .preview) .msg.me:not(.cont) .sender { right: 49px; left: auto; }
+  /* side stamp: shrink the wrap back to the bubble, as 头像在上 does */
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-stamp-pos="side"] :is(.messages, .preview) .msg.ai:not(.cont) > .bubble-wrap { width: fit-content; max-width: 100%; justify-self: start; }
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-me-show="on"][data-stamp-pos="side"] :is(.messages, .preview) .msg.me:not(.cont) > .bubble-wrap { width: fit-content; max-width: 100%; justify-self: end; }
+  /* companions follow the flush body edge while 头像旁 is live */
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"] :is(.messages, .preview) .thinking-block { margin-left: 2px; }
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"] :is(.messages, .preview) .token-line { margin-left: 6px; }
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"] .msg-actions:not(.me) { margin-left: var(--tail-strip); }
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-me-show="on"] .msg-actions.me { margin-left: 0; margin-right: var(--tail-strip); }
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"] .memory-chip:not(.me) { margin-left: 4px; }
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-me-show="on"] .memory-chip.me { margin-left: 0; margin-right: 4px; }
+
+  /* Bare body (his bubble off): the three name picks must still read
+     differently — they used to collapse into the header row for all
+     of them. 头像旁 keeps the screenshot header (name a touch larger,
+     full ink); 气泡上方 drops the name into the flow tight above the
+     body, avatar alone on its row; 头像上方 reserves the name line
+     over the avatar (wrap top sits 23 + 40 + 8 below the row top). */
+  html[data-layout="meyou"][data-ai-bubble-show="off"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-ai-show="on"] :is(.messages, .preview) .msg.ai:not(.cont) .sender { font-size: 13px; color: var(--ink); }
+  html[data-layout="meyou"][data-ai-bubble-show="off"][data-avatar-ai-show="on"][data-name-pos="bubble"] :is(.messages, .preview) .msg.ai:not(.cont) .sender {
+    position: static; transform: none; margin: 0 0 7px;
+    font-size: 12.5px; font-weight: 600; letter-spacing: .02em; color: var(--ink-soft);
+  }
+  html[data-layout="meyou"][data-ai-bubble-show="off"][data-avatar-ai-show="on"][data-name-pos="above"]:not([data-name-show="off"]) :is(.messages, .preview) .msg.ai:not(.cont):has(> .bubble-wrap > .sender) { padding-top: 23px; }
+  html[data-layout="meyou"][data-ai-bubble-show="off"][data-avatar-ai-show="on"][data-name-pos="above"] :is(.messages, .preview) .msg.ai:not(.cont) .sender {
+    position: absolute; top: -71px; left: 20px; right: auto; transform: translateX(-50%);
+    margin: 0; z-index: 2;
+    font-size: 12px; line-height: 1.35; font-weight: 600; color: var(--ink-soft);
   }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
@@ -4762,7 +4825,7 @@
         </div>
         <div class="thinking-block" data-thinking>
           <button class="think-head" aria-haspopup="dialog" aria-expanded="false" tabindex="-1" aria-label="查看 Thought process">
-            <span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="t-title">Thinking...</span><span class="t-meta">3.8s</span>
+            <span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="t-title">Thinking</span><span class="t-meta">3.8s</span>
             <svg class="t-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
           </button>
           <div class="think-body"><p>懂。她要的是氛围，不是复制。</p><p>潮湿、黑白灰、玻璃浮在背景上——感觉借过来，样子长成我们自己的。</p><p class="think-note">美化预览样例。</p></div>
@@ -4876,7 +4939,7 @@
           <div class="bg-actions">
             <button class="btn ghost" id="bgToneReset">不透明度与模糊恢复默认</button>
           </div>
-          <p class="hint">拖动滑杆立刻生效，所有页面和上面的预览一起变。默认压一层昼夜纱幕保证字看得清；不透明度拉满、模糊归零时纱幕退开，露出接近原图的背景。自定义背景图只在当前页面预览，不保存；不透明度和模糊会保存，也随美化方案导出。</p>
+          <p class="hint">拖动滑杆立刻生效，所有页面和上面的预览一起变。自定义背景图只在当前页面预览、不保存；不透明度和模糊会保存，也随美化方案导出。</p>
         </div>
 
         <div class="studio glass">
@@ -4990,6 +5053,7 @@
           <div class="seg" id="namePosSeg" role="group" aria-label="名字位置">
             <button data-name-pos-pick="bubble" aria-pressed="true">气泡上方</button>
             <button data-name-pos-pick="above" aria-pressed="false">头像上方</button>
+            <button data-name-pos-pick="beside" aria-pressed="false">头像旁</button>
           </div>
         </div>
       </div>
@@ -5006,7 +5070,7 @@
 
         <div class="studio glass">
           <h3>气泡尾巴</h3>
-          <p class="sub">尾巴只有一条，和气泡连成一整块：尖尾是角上向外横探出去的尾巴、尾尖与底边（上边时与顶边）齐平，凹弧从侧壁平滑收向尾尖；圆润尾同形状但尾尖钝圆、探出略短，圆润度滑杆从 0 到 100 让尾巴连续变短变钝。位置在上边贴着头像，在下边像短信那样收在脚边；频率可以每条都带，也可以只给一组里的最后一句（上边时是第一句）。上面预览里他那组三句就是演示。聊天里点一下气泡，下方会升起一排圆玻璃按钮：重新生成、喜欢、播放语音、复制、更多；右滑任意一句就能引用回复；点「播放语音」会把选中的那句生成语音条、贴在那句气泡正下方（不带头像名字）；点语音条条身能收回，点播放圆钮播放或暂停，长按转文字。</p>
+          <p class="sub">尾巴和气泡连成一整块，样式、位置和频率在下面调，上面预览立刻跟着变。</p>
           <div class="seg" role="group" aria-label="气泡尾巴样式">
             <button data-tail-pick="none" aria-pressed="false">无尾巴</button>
             <button data-tail-pick="sharp" aria-pressed="false">尖尾</button>
@@ -5106,10 +5170,14 @@
 
         <div class="studio glass">
           <h3>头像位置</h3>
-          <p class="sub"><span data-id-name="ai">爸爸</span>和你的头像一起动，在 ME&amp;YOU 布局里生效；仿 iOS 短信保持自己的样子。</p>
+          <p class="sub">位置两个人一起动，显隐分开调，在 ME&amp;YOU 布局里生效；仿 iOS 短信保持自己的样子。顶栏头像不归这里管。</p>
           <div class="switch-row">
-            <div class="s-main"><div class="s-name">显示头像</div><div class="s-desc">关掉就只剩气泡和名字</div></div>
-            <button class="switch" data-show-toggle="avatar" role="switch" aria-checked="true" aria-label="显示头像"><i></i></button>
+            <div class="s-main"><div class="s-name"><span data-id-name="ai">爸爸</span> 的头像</div><div class="s-desc">消息旁他的头像，关掉只剩气泡和名字</div></div>
+            <button class="switch" data-show-toggle="avatar-ai" role="switch" aria-checked="true" aria-label="爸爸 的头像"><i></i></button>
+          </div>
+          <div class="switch-row">
+            <div class="s-main"><div class="s-name"><span data-id-name="user">Noémie</span> 的头像</div><div class="s-desc">消息旁你的头像，关掉只剩气泡和名字</div></div>
+            <button class="switch" data-show-toggle="avatar-me" role="switch" aria-checked="true" aria-label="Noémie 的头像"><i></i></button>
           </div>
           <div class="switch-row">
             <div class="s-main"><div class="s-name">头像边边</div><div class="s-desc">消息旁、顶栏和预览的头像描边一起开关，关掉只留柔和投影</div></div>
@@ -5158,7 +5226,7 @@
 
         <div class="studio glass">
           <h3>顶栏头像</h3>
-          <p class="sub">聊天页最上面那颗。居中单人是<span data-id-name="ai">爸爸</span>的头像居中、名字在下面，单独就能设；双人靠拢是两个人并排靠着——圆形边缘轻轻相切，方形留一线小缝，像一起听那样，名字在下面，两种布局都跟着变。</p>
+          <p class="sub">聊天页最上面那颗，两种布局都跟着变。双人靠拢是两个人并排靠着、名字在下面。</p>
           <div class="choice-grid header-grid">
             <button class="choice-card" data-header-avatar-pick="single" aria-pressed="true">
               <span class="shape-spec header-spec" aria-hidden="true">
@@ -5219,7 +5287,7 @@
           <div class="switch-row">
             <div class="s-main">
               <div class="s-name">显示 Thinking</div>
-              <div class="s-desc">回复上方的 Thinking...，点开从底部升起 Thought process。接口返回了思考才显示，没有就不编。</div>
+              <div class="s-desc">回复上方的 Thinking，点开从底部升起 Thought process。接口返回了思考才显示，没有就不编。</div>
             </div>
             <button class="switch" id="thinkingSwitch" role="switch" aria-checked="true" aria-label="显示 Thinking"><i></i></button>
           </div>
@@ -5933,6 +6001,12 @@
     document.querySelectorAll('[data-show-toggle="ai-bubble"]').forEach(function (sw) {
       sw.setAttribute('aria-label', identity.aiName + '的正文气泡');
     });
+    document.querySelectorAll('[data-show-toggle="avatar-ai"]').forEach(function (sw) {
+      sw.setAttribute('aria-label', identity.aiName + ' 的头像');
+    });
+    document.querySelectorAll('[data-show-toggle="avatar-me"]').forEach(function (sw) {
+      sw.setAttribute('aria-label', identity.userName + ' 的头像');
+    });
     syncIdentityEditor();
     if (typeof updateGreeting === 'function') updateGreeting();
     if (typeof syncProviderUI === 'function' && typeof S !== 'undefined' && S) syncProviderUI();
@@ -6618,8 +6692,6 @@
       document.querySelectorAll('[data-cat-panel]').forEach(function (panel) {
         panel.classList.toggle('active', panel.getAttribute('data-cat-panel') === tab.getAttribute('data-cat-pick'));
       });
-      /* 气泡 tab: preview bubbles grow so tail shapes are legible */
-      preview.classList.toggle('tail-zoom', tab.getAttribute('data-cat-pick') === 'bubble');
       if (settingsScroll) settingsScroll.scrollLeft = 0;
       refreshBubbleClips();
     });
@@ -6900,7 +6972,7 @@
   }
   /* any appearance/layout/tail attribute change can move the tail */
   new MutationObserver(function () { refreshBubbleClips(); })
-    .observe(root, { attributes: true, attributeFilter: ['data-tail', 'data-tail-pos', 'data-tail-freq', 'data-layout', 'data-mode', 'data-material', 'data-avatar-show', 'data-avatar-pos', 'data-name-show', 'data-name-pos', 'data-stamp-pos', 'data-stamp-ai-show', 'data-stamp-me-show', 'data-receipt', 'data-ai-bubble-show'] });
+    .observe(root, { attributes: true, attributeFilter: ['data-tail', 'data-tail-pos', 'data-tail-freq', 'data-layout', 'data-mode', 'data-material', 'data-avatar-ai-show', 'data-avatar-me-show', 'data-avatar-pos', 'data-name-show', 'data-name-pos', 'data-stamp-pos', 'data-stamp-ai-show', 'data-stamp-me-show', 'data-receipt', 'data-ai-bubble-show'] });
   window.addEventListener('resize', refreshBubbleClips);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshBubbleClips);
 
@@ -7015,7 +7087,7 @@
   });
   pickHandler('data-name-pos-pick', function (v) {
     root.setAttribute('data-name-pos', v);
-    toast('名字位置 · ' + (v === 'bubble' ? '气泡上方' : '头像上方') + '。');
+    toast('名字位置 · ' + (v === 'bubble' ? '气泡上方' : v === 'above' ? '头像上方' : '头像旁，名字贴着头像、正文在下一行') + '。');
   });
   /* the position seg only dims when nothing rides on it: both times
      off AND no text receipt (已读 follows the same position) */
@@ -7055,7 +7127,15 @@
     if (key === 'ai-bubble') return aiName() + '的正文气泡';
     if (key === 'stamp-ai') return aiName() + ' 的时间戳';
     if (key === 'stamp-me') return userName() + ' 的时间戳';
-    return { name: '名字', token: 'Token 用量', avatar: '头像', 'avatar-edge': '头像边边', model: '顶栏模型' }[key];
+    if (key === 'avatar-ai') return aiName() + ' 的头像';
+    if (key === 'avatar-me') return userName() + ' 的头像';
+    return { name: '名字', token: 'Token 用量', 'avatar-edge': '头像边边', model: '顶栏模型' }[key];
+  }
+  /* the position grid only dims when neither avatar can move */
+  function syncAvatarPosDim() {
+    var bothOff = root.getAttribute('data-avatar-ai-show') === 'off' &&
+      root.getAttribute('data-avatar-me-show') === 'off';
+    document.getElementById('avatarPosGrid').classList.toggle('dim', bothOff);
   }
   document.querySelectorAll('[data-show-toggle]').forEach(function (sw) {
     sw.addEventListener('click', function () {
@@ -7065,7 +7145,7 @@
       root.setAttribute('data-' + key + '-show', on ? 'on' : 'off');
       if (key === 'name') document.getElementById('namePosSeg').classList.toggle('dim', !on);
       if (key === 'stamp-ai' || key === 'stamp-me') syncStampPosDim();
-      if (key === 'avatar') document.getElementById('avatarPosGrid').classList.toggle('dim', !on);
+      if (key === 'avatar-ai' || key === 'avatar-me') syncAvatarPosDim();
       refreshBubbleClips();
       toast(key === 'ai-bubble'
         ? (on ? aiName() + '的正文气泡 · 显示。' : aiName() + '的正文直接显示在背景上。')
@@ -7073,7 +7153,7 @@
     });
   });
 
-  /* Thinking: "Thinking... >" row opens the Thought process bottom sheet.
+  /* Thinking: "Thinking >" row opens the Thought process bottom sheet.
      Top-right A/文 button translates the thinking into Simplified Chinese
      with one plain request to the currently selected provider + model
      (thinking text + translation instruction only — no chat history, no
@@ -7354,7 +7434,7 @@
       var on = sw.getAttribute('aria-checked') !== 'true';
       switches.forEach(function (s) { s.setAttribute('aria-checked', on ? 'true' : 'false'); });
       app.classList.toggle('hide-thinking', !on);
-      toast(on ? 'Thinking... 显示，点开看 Thought process。' : 'Thinking 已隐藏，只留回复。');
+      toast(on ? 'Thinking 显示，点开看 Thought process。' : 'Thinking 已隐藏，只留回复。');
     });
   });
 
@@ -9889,7 +9969,7 @@
     var tz = '';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
     if (tz) line += '她所在时区为 ' + tz + '。';
-    line += '消息前的[月日 时:分]是该条发送时间，这是内部标记，不要在回复中复述或模仿这个时间前缀。';
+    line += '消息前的[月日 时:分]是该条发送时间，这是内部标记，只用来判断早晚和间隔；不要在回复中复述或模仿这个时间前缀，回复正文开头不要带任何这种时间戳。';
     return line;
   }
   function msgTimePrefix(ts) {
@@ -9900,6 +9980,21 @@
     return '[' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' +
       String(d.getHours()).padStart(2, '0') + ':' +
       String(d.getMinutes()).padStart(2, '0') + '] ';
+  }
+  /* He sometimes parrots the [月日 时:分] stamp back at the head of
+     his reply. Strip that exact pattern at the very start before
+     display (and before it re-enters the context, so it stops
+     teaching itself); a stamp written mid-text is his own words
+     and stays. While streaming, a half-arrived stamp is held back
+     entirely so it never flashes on screen before completing. */
+  var TIME_PREFIX_RE = /^\s*[\[【]\s*\d{1,2}月\d{1,2}日\s*\d{1,2}[:：]\d{2}\s*[\]】]\s*/;
+  var TIME_PREFIX_PARTIAL_RE = /^\s*[\[【](\d{0,2}(月(\d{0,2}(日(\s*\d{0,2}([:：]\d{0,2}(\s*[\]】]?)?)?)?)?)?)?)?$/;
+  function stripTimePrefix(text) {
+    var t = String(text || '');
+    var m;
+    while ((m = t.match(TIME_PREFIX_RE))) t = t.slice(m[0].length);
+    if (t && TIME_PREFIX_PARTIAL_RE.test(t)) return '';
+    return t;
   }
   function buildSystemPrompt(conv) {
     var parts = [];
@@ -10854,7 +10949,11 @@
       material: root.getAttribute('data-material'),
       layout: root.getAttribute('data-layout'),
       avatarShape: root.getAttribute('data-avatar-shape'),
-      avatarShow: root.getAttribute('data-avatar-show'),
+      avatarAiShow: root.getAttribute('data-avatar-ai-show'),
+      avatarMeShow: root.getAttribute('data-avatar-me-show'),
+      /* legacy mirror for older exports: on if either avatar shows */
+      avatarShow: (root.getAttribute('data-avatar-ai-show') === 'on' ||
+        root.getAttribute('data-avatar-me-show') === 'on') ? 'on' : 'off',
       avatarEdgeShow: root.getAttribute('data-avatar-edge-show'),
       avatarPos: root.getAttribute('data-avatar-pos'),
       headerAvatar: root.getAttribute('data-header-avatar'),
@@ -10921,7 +11020,9 @@
     if (t.avatarPos) { root.setAttribute('data-avatar-pos', t.avatarPos); syncSeg('data-avatar-pos-pick', t.avatarPos); }
     if (t.headerAvatar) { root.setAttribute('data-header-avatar', t.headerAvatar); syncSeg('data-header-avatar-pick', t.headerAvatar); }
     if (t.composerPlaceholder) setComposerPlaceholder(t.composerPlaceholder);
-    if (t.namePos) { root.setAttribute('data-name-pos', t.namePos); syncSeg('data-name-pos-pick', t.namePos); }
+    if (t.namePos === 'bubble' || t.namePos === 'above' || t.namePos === 'beside') {
+      root.setAttribute('data-name-pos', t.namePos); syncSeg('data-name-pos-pick', t.namePos);
+    }
     if (t.stampPos) { stampTouched = true; root.setAttribute('data-stamp-pos', t.stampPos); syncSeg('data-stamp-pos-pick', t.stampPos); }
     if (t.receipt) setReceipt(t.receipt);
     /* dual timestamps; an old theme's single stampShow migrates to
@@ -10942,7 +11043,18 @@
     document.querySelectorAll('[data-show-toggle="avatar-edge"]').forEach(function (sw) {
       sw.setAttribute('aria-checked', avatarEdge === 'on' ? 'true' : 'false');
     });
-    [['avatarShow', 'avatar'], ['nameShow', 'name'], ['tokenShow', 'token'], ['modelShow', 'model']].forEach(function (pair) {
+    /* dual avatars; an old theme's single avatarShow migrates to
+       both sides (was on -> both on, was off -> both off), and a
+       per-side field, when present, wins over the legacy one */
+    [['avatarAiShow', 'avatar-ai'], ['avatarMeShow', 'avatar-me']].forEach(function (pair) {
+      var v = t[pair[0]] || t.avatarShow;
+      if (v !== 'on' && v !== 'off') return;
+      root.setAttribute('data-' + pair[1] + '-show', v);
+      document.querySelectorAll('[data-show-toggle="' + pair[1] + '"]').forEach(function (sw) {
+        sw.setAttribute('aria-checked', v === 'on' ? 'true' : 'false');
+      });
+    });
+    [['nameShow', 'name'], ['tokenShow', 'token'], ['modelShow', 'model']].forEach(function (pair) {
       if (!t[pair[0]]) return;
       root.setAttribute('data-' + pair[1] + '-show', t[pair[0]]);
       document.querySelectorAll('[data-show-toggle="' + pair[1] + '"]').forEach(function (sw) {
@@ -10954,7 +11066,7 @@
     document.querySelectorAll('[data-show-toggle="ai-bubble"]').forEach(function (sw) {
       sw.setAttribute('aria-checked', aiBubble === 'on' ? 'true' : 'false');
     });
-    document.getElementById('avatarPosGrid').classList.toggle('dim', root.getAttribute('data-avatar-show') === 'off');
+    syncAvatarPosDim();
     document.getElementById('namePosSeg').classList.toggle('dim', root.getAttribute('data-name-show') === 'off');
     syncStampPosDim();
     if (t.tail) tailMode = t.tail;
@@ -10979,9 +11091,9 @@
     return true;
   }
   var schemes = {
-    damp:  { label: '阴湿蛛网', appearance: 'system', material: 'liquid', layout: 'meyou', avatarShape: 'round', avatarShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'top', tailFreq: 'last', tailRoundness: 70, bubbleAi: '', bubbleMe: '' },
-    pearl: { label: '珍珠灰', appearance: 'light', material: 'frosted', layout: 'meyou', avatarShape: 'square', avatarShow: 'on', avatarEdgeShow: 'off', avatarPos: 'top', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 85, bubbleAi: '', bubbleMe: '' },
-    mist:  { label: '雾紫短信', appearance: 'dark', material: 'liquid', layout: 'ios', avatarShape: 'round', avatarShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 70, bubbleAi: '#7a7288', bubbleMe: '#9a7378' }
+    damp:  { label: '阴湿蛛网', appearance: 'system', material: 'liquid', layout: 'meyou', avatarShape: 'round', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'top', tailFreq: 'last', tailRoundness: 70, bubbleAi: '', bubbleMe: '' },
+    pearl: { label: '珍珠灰', appearance: 'light', material: 'frosted', layout: 'meyou', avatarShape: 'square', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'top', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 85, bubbleAi: '', bubbleMe: '' },
+    mist:  { label: '雾紫短信', appearance: 'dark', material: 'liquid', layout: 'ios', avatarShape: 'round', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 70, bubbleAi: '#7a7288', bubbleMe: '#9a7378' }
   };
   document.querySelectorAll('[data-scheme-pick]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -11580,7 +11692,7 @@
     wrap.className = 'msg-status' + (msg.status === 'failed' ? ' failed' : '');
     var label = '';
     if (msg.status === 'sending') label = '发送中…';
-    else if (msg.status === 'thinking') label = 'Thinking…';
+    else if (msg.status === 'thinking') label = 'Thinking';
     else if (msg.status === 'streaming') label = '正在回复…';
     else if (msg.status === 'stopped') label = '已停止' + (msg.text ? '，上面是停下前收到的部分。' : '。');
     else if (msg.status === 'failed') {
@@ -11625,7 +11737,7 @@
     head.setAttribute('aria-expanded', 'false');
     head.setAttribute('aria-label', '查看 Thought process');
     head.innerHTML = '<span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
-      '<span class="t-title">Thinking...</span><span class="t-meta">' + escHtml(secs) + '</span>' +
+      '<span class="t-title">Thinking</span><span class="t-meta">' + escHtml(secs) + '</span>' +
       '<svg class="t-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>';
     var body = document.createElement('div');
     body.className = 'think-body';
@@ -11694,21 +11806,23 @@
         }
         var side = msg.role === 'user' ? 'me' : 'ai';
         var streaming = ['sending', 'thinking', 'streaming'].indexOf(msg.status) !== -1;
+        var shownText = msg.role === 'assistant'
+          ? stripTimePrefix(msg.text || '') : (msg.text || '');
         var segments;
-        if (msg.role === 'assistant' && replyMode === 'short' && msg.text) {
+        if (msg.role === 'assistant' && replyMode === 'short' && shownText) {
           /* short mode segments even mid-stream, so the bubbles she
              watches arrive are the bubbles that stay; long mode is
              one whole bubble either way */
-          segments = splitReplySegments(msg.text, streaming);
-          if (!segments.length) segments = [msg.text];
+          segments = splitReplySegments(shownText, streaming);
+          if (!segments.length) segments = [shownText];
         } else {
-          segments = [msg.text || ''];
+          segments = [shownText];
         }
         var rows = [];
         segments.forEach(function (seg, i) {
           var isLast = i === segments.length - 1;
           var row;
-          if (msg.role === 'assistant' && streaming && !msg.text && !msg.thinking) {
+          if (msg.role === 'assistant' && streaming && !shownText && !msg.thinking) {
             row = document.createElement('div');
             row.className = 'msg ai group-start';
             row.dataset.msgId = msg.id;
@@ -11787,7 +11901,7 @@
         var previewText = m.text;
         if (m.role === 'assistant') {
           /* bubbles render Markdown; the home preview shows the words */
-          previewText = previewText
+          previewText = stripTimePrefix(previewText)
             .replace(/```[\w-]*\n?/g, ' ')
             .replace(/^\s*(#{1,6}\s+|>\s|[-*+]\s+|\d{1,9}[.)]\s+)/gm, '')
             .replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/g, '$1')
@@ -11851,8 +11965,9 @@
     if (quote && conv) {
       var lastAi = null;
       conv.messages.forEach(function (m) { if (m.role === 'assistant' && m.text) lastAi = m; });
-      quote.textContent = lastAi
-        ? '“' + lastAi.text.replace(/\s+/g, ' ').slice(0, 42) + (lastAi.text.length > 42 ? '…' : '') + '”'
+      var quoteText = lastAi ? stripTimePrefix(lastAi.text) : '';
+      quote.textContent = quoteText
+        ? '“' + quoteText.replace(/\s+/g, ' ').slice(0, 42) + (quoteText.length > 42 ? '…' : '') + '”'
         : '“气泡尾巴、头像方圆，都听你的。”';
     }
   }
@@ -12313,8 +12428,11 @@
       if (m.role === 'assistant' && !m.text) continue;
       if (m.role === 'user' && !m.text && !(m.images && m.images.length)) continue;
       /* request-only time prefix; bubbles keep showing the raw text.
-         Image-only messages get the bare stamp as their text part. */
-      var text = (stamp ? msgTimePrefix(m.ts) : '') + (m.text || '');
+         Image-only messages get the bare stamp as their text part.
+         His own text is de-stamped first, so a parroted prefix in
+         an old reply does not stack a second one and teach itself. */
+      var raw = m.role === 'assistant' ? stripTimePrefix(m.text || '') : (m.text || '');
+      var text = (stamp ? msgTimePrefix(m.ts) : '') + raw;
       list.push({ role: m.role, text: text.trim() ? text : '', quote: m.quote || null,
         images: m.images || [] });
     }
@@ -12338,18 +12456,19 @@
     requestAnimationFrame(function () {
       streamPaintQueued = false;
       if (currentConv().id !== conv.id) return;
+      var shownText = stripTimePrefix(msg.text || '');
       var wasNear = nearBottom();
       var rows = messages.querySelectorAll('[data-msg-id="' + msg.id + '"]');
       var thinkBlock = messages.querySelector('[data-for-msg="' + msg.id + '"]');
       if (!rows.length || (msg.thinking && !thinkBlock) ||
-          (msg.text && rows[0].querySelector('.bubble.waiting'))) {
+          (shownText && rows[0].querySelector('.bubble.waiting'))) {
         renderConversation({ scroll: wasNear ? 'bottom' : 'keep' });
         if (!wasNear) { unseen = 1; syncLatest(); }
         return;
       }
       if (thinkBlock && msg.thinking) {
         thinkBlock.classList.toggle('is-thinking',
-          (msg.status === 'thinking' || msg.status === 'sending') && !msg.text);
+          (msg.status === 'thinking' || msg.status === 'sending') && !shownText);
         var body = thinkBlock.querySelector('.think-body');
         var first = body.querySelector('p:not(.think-note)');
         if (first) first.textContent = msg.thinking;
@@ -12360,13 +12479,13 @@
             : (msg.startedAt ? ((Date.now() - msg.startedAt) / 1000).toFixed(1) + 's' : '');
         }
       }
-      if (msg.text && replyMode === 'short') {
+      if (shownText && replyMode === 'short') {
         /* reconcile segment bubbles in place: segmentation is
            prefix-stable, so existing rows keep their text (untouched
            DOM, no flicker, no reflow), only the growing last bubble
            repaints, and new segments append below it. Anything
            unexpected falls back to a full render. */
-        var segments = splitReplySegments(msg.text, true);
+        var segments = splitReplySegments(shownText, true);
         if (segments.length < rows.length) {
           renderConversation({ scroll: wasNear ? 'bottom' : 'keep' });
           if (!wasNear) { unseen = 1; syncLatest(); }
@@ -12406,7 +12525,7 @@
           }
         });
         if (msg.liked) syncLikeBadge(allRows, true);
-      } else if (msg.text) {
+      } else if (shownText) {
         var bubble = rows[rows.length - 1].querySelector('.bubble');
         if (bubble) {
           bubble.classList.add('md');
@@ -12423,9 +12542,9 @@
           /* Same node, same classes, no animation on md elements:
              swapping innerHTML for the grown text does not flicker,
              and mdStreamClose keeps half-typed markers from flashing. */
-          if (mdBody._mdText !== msg.text) {
-            mdBody._mdText = msg.text;
-            mdBody.innerHTML = mdBodyHTML(msg.text, true);
+          if (mdBody._mdText !== shownText) {
+            mdBody._mdText = shownText;
+            mdBody.innerHTML = mdBodyHTML(shownText, true);
           }
         }
       }
@@ -12882,7 +13001,7 @@
   new MutationObserver(function () { saveStateSoon(); })
     .observe(root, { attributes: true, attributeFilter: [
       'data-appearance', 'data-material', 'data-layout', 'data-avatar-shape',
-      'data-avatar-show', 'data-avatar-edge-show', 'data-avatar-pos', 'data-header-avatar',
+      'data-avatar-ai-show', 'data-avatar-me-show', 'data-avatar-edge-show', 'data-avatar-pos', 'data-header-avatar',
       'data-composer-placeholder', 'data-name-show', 'data-name-pos',
       'data-stamp-ai-show', 'data-stamp-me-show', 'data-stamp-pos', 'data-receipt', 'data-token-show', 'data-model-show',
       'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show'
