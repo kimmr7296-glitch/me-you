@@ -3092,48 +3092,70 @@
      syncViewport adds its 44px on iPhone). Transform goes on the
      glass elements themselves, never on an ancestor — an ancestor
      transform offsets iOS backdrop-filter compositing (see viewIn).
-     The lift lands in ONE frame, no transition: her screen
-     recording showed the old and new layouts ghosting over each
-     other for a frame when the height switch forced every glass
-     layer to re-sample its backdrop mid-animation. Animating the
-     composer would re-sample its backdrop on every frame of the
-     slide; landing instantly repaints two small elements once,
-     in the same frame the spacer and anchor settle, and then
-     nothing on the page moves or repaints while the keyboard
-     slides. --kb-lift is set once per open/close, so typing
-     never moves anything. The bottom nav steps aside until the
-     keyboard closes. ===== */
+     Round three: the lift now RIDES with the keyboard on a short
+     plain ease (~the iOS slide duration) instead of landing in one
+     frame at focusin. Her frame-by-frame recording showed the
+     instant jump (composer + messages anchored up before the keys
+     even appeared), then iOS panning the whole page down and back
+     while our scrollTo(0,0) guard fought it — old/new layouts
+     ghosting, read as the bubbles swelling. Backdrop-filter is
+     frozen flat for the whole window (kb-anim below), so the
+     sliding composer re-samples nothing; it is the ONLY transform
+     that moves, no spring, and typing never re-triggers it because
+     --kb-lift only changes at open/close/settle. The bottom nav
+     steps aside until the keyboard has fully descended (kb-open
+     is dropped only at the close settle, see applyKbClosed). ===== */
+  /* Only the composer row transitions; quote/attach bars lift
+     instantly with the class (they are rare, stacked states). */
+  .composer-zone > * {
+    transition: transform .22s linear;
+  }
+  /* keep the composer's focus rim-light fade alongside the lift */
+  .composer-zone > .composer {
+    transition: transform .22s linear,
+      background .45s ease, border-color .45s ease, box-shadow .45s ease;
+  }
   html.kb-open .composer-zone > *,
   html.kb-open .quote-bar,
   html.kb-open .attach-panel,
   html.kb-open .attach-preview {
     transform: translateY(calc(-1 * var(--kb-lift, 0px)));
   }
+  /* Tapping + while lifted must not drop it back to its natural
+     spot: the .icon-btn:active scale would replace the lift. */
+  html.kb-open .composer-plus:active {
+    transform: translateY(calc(-1 * var(--kb-lift, 0px))) scale(.9);
+  }
   /* Message area keeps its full height; a spacer flex item at its
      foot grows by the lift so the last message can scroll clear of
      the lifted composer. A pseudo-element, not padding-bottom:
      Safari drops end padding from flex-column scroll containers,
      and a real child would end up above newly appended messages.
-     margin-top cancels the column gap while closed (height 0). */
+     margin-top cancels the column gap while closed (height 0).
+     The spacer has its OWN variable (--kb-spacer), split from
+     --kb-lift in round three: on close the composer slides down
+     with the descending keyboard while the spacer holds, so the
+     scroll area does not shrink and clamp scrollTop mid-descent;
+     spacer + anchor settle once, after the keyboard is gone. */
   .messages::after {
     content: ""; flex: none; margin-top: -6px;
-    height: var(--kb-lift, 0px);
+    height: var(--kb-spacer, 0px);
   }
   /* Quote bar / attachment chips sit between messages and composer:
      when one is showing, the spacer grows by its height too. */
   html.kb-open #view-chat:has(.quote-bar.show) .messages::after {
-    height: calc(var(--kb-lift, 0px) + 54px);
+    height: calc(var(--kb-spacer, 0px) + 54px);
   }
   html.kb-open #view-chat:has(.attach-preview.show) .messages::after {
-    height: calc(var(--kb-lift, 0px) + 66px);
+    height: calc(var(--kb-spacer, 0px) + 66px);
   }
   html.kb-open #view-chat:has(.quote-bar.show):has(.attach-preview.show) .messages::after {
-    height: calc(var(--kb-lift, 0px) + 120px);
+    height: calc(var(--kb-spacer, 0px) + 120px);
   }
-  /* No transition either way: hiding animates nothing while the
-     keyboard rises, and on close the descending keyboard reveals
-     the already-restored nav — a fade/slide would only re-sample
-     its glass backdrop through the keyboard animation. */
+  /* No transition either way, and kb-open now outlives the descent
+     (dropped at the close settle): the nav cannot reappear in the
+     same frame as the still-descending keyboard — that overlap was
+     one of her ghost frames. It returns flat, once, keyboard gone. */
   .bottom-nav { transition: none; }
   html.kb-open .bottom-nav {
     opacity: 0; pointer-events: none;
@@ -3172,6 +3194,8 @@
      the keyboard, so tiles landed stale or blank. Flat fills for
      half a second, restored once everything is still: the blur is
      1-2px, its absence mid-slide is invisible, its cost was not. */
+  html.kb-anim body,
+  html.kb-anim .app,
   html.kb-anim .app *,
   html.kb-anim .app *::before,
   html.kb-anim .app *::after {
@@ -3179,16 +3203,24 @@
     -webkit-backdrop-filter: none !important;
     transition: none !important;
   }
-  /* Animations freeze too, not just transitions: the refract sheen
-     sweep on the bubbles (and any arrive/waiting motion) kept
-     running through the keyboard slide, so the glass re-sampled
-     and shimmered while iOS was compositing the keyboard — read
-     on her recording as the bubbles swelling and settling. Paused
-     for the same window, resumed once still; the message area may
-     only translate as one piece, never breathe per bubble. */
-  html.kb-anim :is(.messages, .preview, .composer-zone) *,
-  html.kb-anim :is(.messages, .preview, .composer-zone) *::before,
-  html.kb-anim :is(.messages, .preview, .composer-zone) *::after {
+  /* The one exemption: the composer row's lift transition. It is a
+     plain translate on flat (backdrop-less) fills, timed to the
+     keyboard slide — the only motion allowed in the window. */
+  html.kb-anim .app .composer-zone > * {
+    transition: transform .22s linear !important;
+  }
+  /* Animations freeze too, not just transitions, and in round
+     three the pause covers the WHOLE app (header, nav, sheets),
+     not just messages/preview/composer: the refract sheen sweep
+     on the bubbles (and any arrive/waiting motion) kept running
+     through the keyboard slide, so the glass re-sampled and
+     shimmered while iOS was compositing the keyboard — read on
+     her recording as the bubbles swelling and settling. Paused
+     for the same window, resumed once still; nothing on the page
+     breathes per element while the keyboard moves. */
+  html.kb-anim .app *,
+  html.kb-anim .app *::before,
+  html.kb-anim .app *::after {
     animation-play-state: paused !important;
   }
   /* Composer growth may only push the message area: header and composer
@@ -3212,6 +3244,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    /* the kb lift exemption must not outrank reduced motion */
+    html.kb-anim .app .composer-zone > * { transition-duration: .01ms !important; }
   }
   /* ===== Journal upgrade (GPT list): search / filters / full record,
      原话与 AI 整理分开存, cross-window memory as its own management
@@ -6233,14 +6267,21 @@
      stays at the full screen height (--app-h), the background and
      header never move, and the message list keeps its height. When
      the keyboard opens, only the composer row lifts (transform,
-     --kb-lift) by the measured occlusion, a spacer at the foot of
-     the message list grows by the same amount, and a pinned list
-     anchors to its last message once, in the same frame. Resizing
-     the whole app per keyboard open/close — the previous design —
-     reflowed every glass layer while iOS slid the keyboard up, and
-     she saw it as a flash plus the last message trembling, build
-     after build. Nothing here can flash: one transform, one spacer,
-     one scroll assignment.
+     --kb-lift) by the measured occlusion, riding the keyboard's
+     own slide on a short linear transition; a spacer at the foot of the
+     message list grows by the same amount (--kb-spacer), and a
+     pinned list anchors to its last message ONCE, after the slide
+     settles — never in the focusin frame. Resizing the whole app
+     per keyboard open/close — the previous design — reflowed every
+     glass layer while iOS slid the keyboard up, and she saw it as
+     a flash plus the last message trembling, build after build.
+     Round three (her recording, skin AND system keyboard alike):
+     the instant lift + instant anchor + scrollTo(0,0) pan guard
+     still ghosted — whole page pushed down a frame, old/new
+     layouts superimposed. So during the slide NOTHING else moves:
+     no scrollTop writes, no window scrollTo fighting the iOS pan,
+     no baseline/height writes; corrections only retarget the
+     composer transform. One anchor + one pan check after stable.
 
      iOS facts that drive this code:
      1. visualViewport.height does NOT include the form-accessory
@@ -6283,7 +6324,18 @@
         .glass elements carry a spring transform transition that
         animated them through the slide re-sampling their backdrop
         each frame, and the glass bubbles did the same in bulk.
-        Flat fills for ~0.5s, restored once still. */
+        Flat fills for ~0.5s, restored once still. The composer
+        lift transition is the single exemption (flat fills).
+     5. Standalone occlusion arithmetic (round three, measured off
+        her recording): baseInnerH is 852 — innerHeight short by
+        the 44px status bar — while the composer rests against the
+        physical 896 bottom. shortfall (baseInner - vv.height)
+        therefore undercounts the physical occlusion by that same
+        44, on top of the accessory bar's 44. Adding only the
+        accessory left the composer buried under the 完成 bar by
+        almost exactly its height, both keyboards. The occlusion
+        adds BOTH: accessory + (baseFull - baseInner). */
+
   var vv = window.visualViewport;
   var kbFocus = false;
   var standalone = window.navigator.standalone === true ||
@@ -6302,6 +6354,9 @@
   var kbCloseTimer = null;
   var kbAnimTimer = null;
   var kbOpeningTimer = null;
+  var kbAnchorTimer = null;
+  var kbCloseSettleTimer = null;
+  var kbPinnedEl = null;
   var kbFieldIsComposer = false;
   /* kbTyped ends the opening-correction window: until she actually
      types, every visualViewport reading is the keyboard still
@@ -6321,8 +6376,21 @@
   var kbKnownOcc = null;
   try {
     window.localStorage.removeItem('meyou.kb-occ.v1');
-    var storedOcc = parseFloat(window.localStorage.getItem('meyou.kb-occ.v2'));
-    if (storedOcc >= 140 && storedOcc <= 640) kbKnownOcc = Math.round(storedOcc);
+    var storedOcc = parseFloat(window.localStorage.getItem('meyou.kb-occ.v3'));
+    if (!(storedOcc >= 140 && storedOcc <= 700)) {
+      /* v2 values were measured without the status-bar shortfall
+         (fact 5): in standalone they sit ~44 short, which buried
+         the composer under the 完成 bar. Migrate once, corrected,
+         so the first pre-lift after this build already clears it;
+         v3 writes from here on already include both terms. */
+      var legacyOcc = parseFloat(window.localStorage.getItem('meyou.kb-occ.v2'));
+      if (legacyOcc >= 140 && legacyOcc <= 640) {
+        storedOcc = legacyOcc + ((standalone && isIPhone) ? 44 : 0);
+        window.localStorage.setItem('meyou.kb-occ.v3', String(Math.round(storedOcc)));
+      }
+      window.localStorage.removeItem('meyou.kb-occ.v2');
+    }
+    if (storedOcc >= 140 && storedOcc <= 700) kbKnownOcc = Math.round(storedOcc);
   } catch (e) { /* ignore */ }
   /* Freeze glass + transitions for the keyboard slide, then restore
      once still (see html.kb-anim in the stylesheet). */
@@ -6373,14 +6441,21 @@
        Only a real keyboard (hers is ~300px) counts. */
     var shortfall = zoomed ? 0 : Math.max(0, baseInner - vvH);
     var kbPresent = shortfall > 120;
+    /* Standalone status-bar shortfall (fact 5): the physical
+       bottom the composer rests against is baseFull, but shortfall
+       is measured from baseInner, which sits that inset higher.
+       Zero outside standalone (baseFull == baseInner there). */
+    var layoutGap = Math.max(0, Math.min(60,
+      (baseFullH || full) - baseInner));
     return {
       zoomed: zoomed,
       full: full,
       baseFull: baseFullH || full,
       kbPresent: kbPresent,
       /* Occlusion from the screen's bottom edge to the top of the
-         accessory toolbar: keys (shortfall) + toolbar. */
-      occ: kbPresent ? Math.round(shortfall + accessoryH) : 0
+         accessory toolbar: keys (shortfall) + toolbar + the
+         standalone status-bar gap shortfall cannot see. */
+      occ: kbPresent ? Math.round(shortfall + accessoryH + layoutGap) : 0
     };
   }
   /* --app-h is the full height only; it is never set to a
@@ -6412,17 +6487,35 @@
     if (!el || !view || !view.classList.contains('active')) return null;
     return (el.scrollHeight - el.scrollTop - el.clientHeight < 90) ? el : null;
   }
-  /* Undo an iOS pan that lands after the lift. Transition-only: a
-     few checks across the keyboard animation, each a no-op unless
-     the page actually got pushed up. Never runs while typing, so
-     it cannot yank the page per keystroke. */
+  /* Round three: NO scroll writes while the keyboard slides. The
+     old guardPan scrollTo(0,0) at 0/120/320ms fought the iOS pan
+     animation mid-flight and the instant anchor yanked the list
+     up before the keys appeared — together they ghosted old/new
+     layouts over each other. Now: capture whether the list was
+     pinned, let keyboard + composer slide over a still page, then
+     ONE correction after stable — a smooth anchor glide plus a
+     single pan undo if iOS left the document scrolled. Each new
+     correction re-arms the same timer, so a staged keyboard still
+     produces exactly one anchor, after its last reading. */
   function undoPan() {
     if (window.scrollY) window.scrollTo(0, 0);
   }
-  function guardPan() {
-    undoPan();
-    setTimeout(undoPan, 120);
-    setTimeout(undoPan, 320);
+  function scheduleKbAnchor(pinned, delay) {
+    clearTimeout(kbAnchorTimer);
+    kbAnchorTimer = setTimeout(function () {
+      kbAnchorTimer = null;
+      undoPan();
+      if (!pinned) return;
+      var view = document.getElementById('view-chat');
+      if (!view || !view.classList.contains('active')) return;
+      var reduce = window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (pinned.scrollTo && !reduce) {
+        pinned.scrollTo({ top: pinned.scrollHeight, behavior: 'smooth' });
+      } else {
+        pinned.scrollTop = pinned.scrollHeight;
+      }
+    }, delay || 400);
   }
   function applyKbOpen(occ, predicted) {
     /* Sanity clamp: a keyboard occlusion is never a sliver and
@@ -6447,18 +6540,23 @@
     if (!predicted && kbFieldIsComposer &&
         (prevKbState !== 'open' || (!kbTyped && Date.now() - kbOpenedAt < 1600))) {
       kbKnownOcc = occ;
-      try { window.localStorage.setItem('meyou.kb-occ.v2', String(occ)); } catch (e) { /* ignore */ }
+      try { window.localStorage.setItem('meyou.kb-occ.v3', String(occ)); } catch (e) { /* ignore */ }
     }
-    startKbAnim(620);
-    /* Capture pinned BEFORE the spacer grows, then do everything
-       in this one synchronous frame: lift vars, kb-open chrome,
-       pan undo, and the single anchor scroll. No rAF follow-up —
-       that second movement a frame later was the last message
-       trembling, and no smooth-scroll glide. kb-anim freezes the
-       .glass spring transition and every backdrop-filter for the
-       slide, so the lift lands in one flat repaint and then the
-       page is still while the keyboard moves. */
-    var pinned = chatNearBottom();
+    /* A reopen cancels any pending close settle: kb-open, spacer
+       and nav-hide simply stay in force. */
+    clearTimeout(kbCloseSettleTimer); kbCloseSettleTimer = null;
+    startKbAnim(760);
+    /* Capture pinned BEFORE the spacer grows (first transition
+       only; a correction while the anchor is still pending keeps
+       the original capture, a correction after it fired re-reads
+       it so a user who scrolled up is never yanked back). Then
+       only the lift vars + kb-open chrome change in this frame:
+       the composer rides the keyboard slide on its transition,
+       the page itself does not move, and the anchor is deferred
+       to scheduleKbAnchor — once, after stable. */
+    if (prevKbState === 'closed' || (prevKbState === 'open' && !kbAnchorTimer)) {
+      kbPinnedEl = chatNearBottom();
+    }
     if (kbState !== 'open' && kbState !== 'opening') kbOpenedAt = Date.now();
     kbState = predicted ? 'opening' : 'open';
     kbLockedOcc = occ;
@@ -6471,9 +6569,9 @@
     var lift = Math.max(0, Math.round(occ + 10 - reserve));
     root.style.setProperty('--kb-occ', occ + 'px');
     root.style.setProperty('--kb-lift', lift + 'px');
+    root.style.setProperty('--kb-spacer', lift + 'px');
     root.classList.add('kb-open');
-    guardPan();
-    if (pinned) pinned.scrollTop = pinned.scrollHeight;
+    scheduleKbAnchor(kbPinnedEl, 420);
     /* Post-open verification: a third-party keyboard can finish
        arriving after its last resize event, or report a partial
        height first and then go quiet — either way the composer
@@ -6503,19 +6601,33 @@
     kbTyped = false;
     kbClosedAt = Date.now();
     /* Glass stays flat while the keyboard descends and reveals the
-       restored composer/nav — re-sampling backdrops through that
-       reveal was the close-side ghost. */
-    startKbAnim(700);
-    var pinned = chatNearBottom();
+       restored composer — re-sampling backdrops through that
+       reveal was the close-side ghost. The freeze now spans the
+       whole close settle + anchor glide. */
+    startKbAnim(980);
+    if (!kbAnchorTimer) kbPinnedEl = chatNearBottom();
     kbState = 'closed';
     kbLockedOcc = null;
-    setBgH(full);
-    applyFullH(full);
-    root.style.setProperty('--kb-occ', '0px');
+    /* Only the composer moves now, sliding down with the keyboard
+       (lift -> 0 on its transition). kb-open stays on, so the nav
+       stays hidden and the spacer holds the scroll area open —
+       no nav/keyboard overlap frame, no scrollTop clamp jump.
+       Everything else settles once, after the descent: kb-open
+       off (nav back, flat), spacer/occ to zero, height vars
+       refreshed, one anchor + pan check. A reopen before the
+       timer fires cancels it in applyKbOpen. */
     root.style.setProperty('--kb-lift', '0px');
-    root.classList.remove('kb-open');
-    guardPan();
-    if (pinned) pinned.scrollTop = pinned.scrollHeight;
+    clearTimeout(kbCloseSettleTimer);
+    kbCloseSettleTimer = setTimeout(function () {
+      kbCloseSettleTimer = null;
+      if (kbState !== 'closed') return;
+      setBgH(full);
+      applyFullH(full);
+      root.style.setProperty('--kb-occ', '0px');
+      root.style.setProperty('--kb-spacer', '0px');
+      root.classList.remove('kb-open');
+      scheduleKbAnchor(kbPinnedEl, 60);
+    }, 440);
   }
   /* Re-settle after a genuine keyboard size change (emoji panel,
      keyboard switch, rotation, or a first reading taken
@@ -6596,16 +6708,29 @@
       applyKbOpen(m.occ);
       return;
     }
-    /* Keyboard closed: keep baselines fresh (Safari chrome
-       collapsing changes innerHeight) and follow the full
+    /* A field is focused but the keyboard has not reported yet
+       (small-shortfall intermediate reading mid-slide): hold the
+       baselines and height vars exactly as they were. Round
+       three: this branch used to refresh baseInnerH from a live
+       innerHeight that was already shrinking and rewrite --app-h
+       from a mid-slide full — an ancestor height change in the
+       middle of the keyboard animation, re-laying-out the page
+       under the slide. Nothing writes heights while focused. */
+    if (kbFocus) { startKbAnim(520); return; }
+    if (kbState !== 'closed') { applyKbClosed(m.full); return; }
+    /* Trailing viewport events just after a close are the descent
+       still settling: keep the glass frozen and write nothing —
+       baselines/heights refresh on the first quiet event after
+       the close settle, never mid-descent. */
+    if (kbCloseSettleTimer || Date.now() - kbClosedAt < 700) {
+      startKbAnim(420);
+      return;
+    }
+    /* Keyboard closed and quiet: keep baselines fresh (Safari
+       chrome collapsing changes innerHeight) and follow the full
        height, deduped. */
     baseInnerH = window.innerHeight;
     baseFullH = m.full;
-    if (kbState !== 'closed') { applyKbClosed(m.full); return; }
-    /* Trailing viewport events just after a close are the descent
-       still settling; keep the glass frozen through them instead
-       of restoring backdrop mid-slide. */
-    if (Date.now() - kbClosedAt < 700) startKbAnim(420);
     setBgH(m.full);
     applyFullH(m.full);
   }
@@ -6613,9 +6738,10 @@
     vv.addEventListener('resize', syncViewport);
     /* visualViewport scroll is a pan/offset change, not a height
        change. It is deliberately not listened to: correcting it
-       while typing yanked the page on every character. Pan undo
-       happens at the open/close transitions plus the short
-       guard. */
+       while typing yanked the page on every character, and
+       correcting it mid-slide fought the iOS pan animation into
+       the ghost frame. One pan check rides the post-stable
+       anchor instead (scheduleKbAnchor). */
   }
   window.addEventListener('resize', syncViewport);
   window.addEventListener('orientationchange', function () {
