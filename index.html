@@ -6425,7 +6425,11 @@
      - focusin/focusout never wait for events: both add
        html.kb-anim (backdrop-filter none document-wide,
        transitions frozen) and run a 700ms rAF poll, every
-       frame window.scrollTo(0, 0) + fitKb(), then drop
+       frame window.scrollTo(0, 0) + fitKb() + repaint the
+       visible bubbles' clip outlines (round thirteen: the
+       JS-measured outlines went stale over boxes that move
+       through the slide — the swelling ghost; visible set
+       captured at poll start, capped 30/frame), then drop
        kb-anim. vv resize/scroll also call fitKb().
      - Nav hidden (html.kb-open) from focusin until the
        container is back at full height.
@@ -6654,17 +6658,27 @@
     updateKbDebug();
   }
   /* 700ms rAF poll from focusin/focusout (see header): kb-anim
-     on, every frame scrollTo(0, 0) + fitKb(), kb-anim off at
-     the end. A rapid refocus extends the window. Pinch zoom
-     keeps its own pan — no scrollTo against it. */
-  function startKbPoll() {
+     on, every frame scrollTo(0, 0) + fitKb() + repaint the
+     visible bubbles' clip outlines (round thirteen — the
+     outlines are JS-measured absolute-px paths, and bubble
+     boxes DO change size through the slide, so a deferred
+     repaint left stale clip + rim over a moved box: the
+     swelling ghost. Per frame, same rAF, after fitKb's write,
+     so the outline painted that frame matches the box painted
+     that frame), kb-anim off at the end. The visible set is
+     captured once here, at poll start; a rapid refocus extends
+     the window and recaptures. Pinch zoom keeps its own pan —
+     no scrollTo against it. */
+  function startKbPoll(closing) {
+    captureKbVisibleBubbles(closing);
     root.classList.add('kb-anim');
     kbPollUntil = Date.now() + 700;
     if (kbPollRaf) return;
-    var tick = function () {
+    var tick = function (ts) {
       kbPollRaf = null;
       if (!vv || vv.scale < 1.05) window.scrollTo(0, 0);
       fitKb();
+      paintKbVisibleClips(ts);
       if (Date.now() < kbPollUntil) {
         kbPollRaf = requestAnimationFrame(tick);
       } else {
@@ -6673,8 +6687,16 @@
         /* Landed: one last anchor with the final layout (glass
            back on, padding swapped, nav home) so the last
            message is fully visible above the composer. Instant,
-           no smooth scroll, no jump — it is already there. */
+           no smooth scroll, no jump — it is already there. Then
+           one last visible-clip repaint on the landed layout
+           (no frame stamp, so the per-frame guard cannot skip
+           it) and the captured set is dropped. Offscreen
+           outlines are covered by refreshBubbleClips' settle
+           pass, which the ResizeObserver traffic during the
+           slide has already scheduled. */
         if (kbPinnedEl) anchorNow(kbPinnedEl);
+        paintKbVisibleClips();
+        kbVisibleBubbles = [];
       }
     };
     kbPollRaf = requestAnimationFrame(tick);
@@ -6733,7 +6755,7 @@
     /* No pre-lift, no predicted height: the container stays
        full until vv actually reports the keyboard, then the
        poll fits it frame by frame. */
-    startKbPoll();
+    startKbPoll(false);
     fitKb();
     /* Hardware keyboard / focus without a keyboard: nothing
        reports, so give the nav back instead of stranding it
@@ -6763,7 +6785,7 @@
     /* Do not wait for the resize iOS may never fire on close:
        poll vv per frame and fit the container home as the
        readings return. */
-    startKbPoll();
+    startKbPoll(true);
     fitKb();
     /* vv still not home long after the descent: force the
        container back to full height rather than strand the
@@ -6820,7 +6842,8 @@
         ' appTop ' + (kbAppTop === null ? '-' : kbAppTop) + '\n' +
       'bodyST ' + document.body.scrollTop +
         ' winY ' + window.scrollY +
-        ' docST ' + document.documentElement.scrollTop;
+        ' docST ' + document.documentElement.scrollTop + '\n' +
+      'clipWrites ' + (window.__clipWrites || 0);
     if (text !== kbDebugLastText) {
       kbDebugLastText = text;
       kbDebugEl.textContent = text;
@@ -7006,12 +7029,11 @@
   var tailRange = document.getElementById('tailRange');
   var tailVal = document.getElementById('tailVal');
   var tailSliderWrap = document.getElementById('tailSliderWrap');
-  /* 第十二轮单变量实验（临时）：强制走 no-clip 降级，验证键盘
-     收放鼓包是否来自 JS 量宽高算的 clip-path + SVG 描边在
-     kb-anim 期间过期。原值：
-     !!(window.CSS && CSS.supports && CSS.supports('clip-path', 'path("M0 0H1V1Z")'))
-     实验判完恢复或按诊断修 refreshBubbleClips。 */
-  var clipOK = false;
+  /* 第十三轮：尾巴恢复。第十二轮单变量实验真机判完——带尾巴
+     就鼓、不带尾巴就不鼓，clip-path 剪裁在键盘动画期间过期
+     确认是鼓包真凶。修法在 refreshBubbleClips / kb 轮询：
+     动画期间逐帧重算可见气泡的剪裁，不再 defer。 */
+  var clipOK = !!(window.CSS && CSS.supports && CSS.supports('clip-path', 'path("M0 0H1V1Z")'));
   if (!clipOK) root.classList.add('no-clip');
   function applyTail() {
     root.setAttribute('data-tail', tailMode);
@@ -7213,25 +7235,117 @@
   }
   var clipQueued = false;
   var clipSettleTimer = null;
-  function paintBubbleClips() {
+  /* Round thirteen keyboard-slide clip repaint. The outline is
+     measured in absolute px (bubbleOutline), so any frame where
+     a bubble box has moved/resized but its clip + rim have not
+     been re-measured paints a stale silhouette over the new
+     box — her swelling ghost, proven by the round-twelve
+     no-clip experiment (no tail, no swell). The kb poll
+     therefore repaints outlines every frame of the slide, but
+     only for the bubbles captured as on-screen at poll start
+     (captureKbVisibleBubbles), never the whole history, and at
+     most KB_CLIP_FRAME_CAP per frame: a longer visible set
+     (tiny one-line bubbles, closing margins) round-robins
+     across frames, so every outline is at most a frame or two
+     behind instead of one frame doing unbounded work on her
+     XS Max. The frame-stamp guard keeps the poll tick and a
+     ResizeObserver-triggered refresh landing in the same frame
+     from painting twice. Typing is untouched: the poll ends
+     700ms after focusin/focusout, keystrokes after that paint
+     nothing. */
+  var KB_CLIP_FRAME_CAP = 30;
+  var kbVisibleBubbles = [];
+  var kbClipCursor = 0;
+  var kbClipFrameTs = null;
+  function captureKbVisibleBubbles(closing) {
+    kbVisibleBubbles = [];
+    kbClipCursor = 0;
+    kbClipFrameTs = null;
+    if (!clipOK) return;
+    var top = vv ? vv.offsetTop : 0;
+    var bottom = top + (vv ? vv.height : window.innerHeight);
+    /* Margins for bubbles the slide itself brings on screen.
+       Opening starts from the full-height superset (the band
+       only shrinks), so a small margin covers the anchor
+       scroll. Closing starts from the keyboard-shrunk band and
+       the container grows back by roughly the keyboard height:
+       bubbles enter from above (pinned list re-anchors, content
+       shifts down) and below (the revealed strip), so the
+       margin spans a keyboard height both ways. The per-frame
+       cap bounds whatever this collects. */
+    var margin = closing ? 440 : 80;
+    var bandTop = top - margin;
+    var bandBottom = bottom + margin;
+    var width = window.innerWidth;
     document.querySelectorAll('#messages .bubble, #preview .bubble').forEach(function (b) {
+      var r = b.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      if (r.bottom < bandTop || r.top > bandBottom) return;
+      if (r.right < 0 || r.left > width) return;
+      kbVisibleBubbles.push(b);
+    });
+  }
+  function paintKbVisibleClips(frameTs) {
+    if (!clipOK || !kbVisibleBubbles.length) return;
+    if (frameTs != null) {
+      if (frameTs === kbClipFrameTs) return;
+      kbClipFrameTs = frameTs;
+    }
+    var n = kbVisibleBubbles.length;
+    var count = Math.min(KB_CLIP_FRAME_CAP, n);
+    var chunk = [];
+    for (var i = 0; i < count; i++) {
+      chunk.push(kbVisibleBubbles[(kbClipCursor + i) % n]);
+    }
+    kbClipCursor = (kbClipCursor + count) % n;
+    paintBubbleClips(chunk);
+  }
+  /* list omitted = every bubble (the normal refresh/settle
+     pass); list given = exactly those (the kb-slide visible
+     chunk). Voice-attach sync follows the same scope so the
+     per-frame path never scans the whole history. */
+  function paintBubbleClips(list) {
+    (list || document.querySelectorAll('#messages .bubble, #preview .bubble')).forEach(function (b) {
       /* 正文气泡 off: his body is bare text — no clip outline at
          all, or the tail strip would slice its first pixels */
       if (root.getAttribute('data-ai-bubble-show') === 'off' &&
           b.closest('.msg.ai')) {
         if (b.style.clipPath) b.style.clipPath = '';
+        b.__clipKey = '';
         return;
       }
       var o = bubbleOutline(b);
       if (!o) return;
-      var outline = 'path("' + o.clip + '")';
-      if (b.style.clipPath !== outline) b.style.clipPath = outline;
+      /* Round thirteen, second half: compare against our own
+         cached string, never b.style.clipPath read back — the
+         browser reserializes clip-path (spacing/quotes), so the
+         old read-back comparison could stay true forever and
+         every repaint pass rewrote every bubble's clip-path,
+         re-rasterizing the tail wedge edge each time. With the
+         cache, an unchanged outline is a true no-op: the
+         per-frame kb-slide repaint and the 500ms settle pass
+         only write bubbles whose box actually moved.
+         window.__clipWrites counts real outline writes and
+         shows in the 键盘调试 panel (clipWrites) so a recording
+         proves it: one keyboard cycle should add ~0 unless
+         boxes genuinely resize. */
+      if (b.__clipKey === o.clip) return;
+      b.__clipKey = o.clip;
+      b.style.clipPath = 'path("' + o.clip + '")';
+      window.__clipWrites = (window.__clipWrites || 0) + 1;
       paintBubbleRim(b, o.rim);
     });
     /* side stamp / like badge lift by the voice attachment's
        height; keep it current across layout and material flips */
     if (typeof syncVoiceAttachHeight === 'function') {
-      document.querySelectorAll('#messages .msg.has-voice-attach').forEach(syncVoiceAttachHeight);
+      if (list) {
+        list.forEach(function (b) {
+          var row = b.closest('.msg.has-voice-attach');
+          if (row) syncVoiceAttachHeight(row);
+        });
+      } else {
+        document.querySelectorAll('#messages .msg.has-voice-attach').forEach(syncVoiceAttachHeight);
+      }
     }
   }
   /* Every shape-affecting change recomputes the outlines twice:
@@ -7243,26 +7357,34 @@
      transition is still moving bubble boxes, and nothing used to
      recompute after it finished — the stale outline stayed until
      she left the page and came back. Debounced, so a slider drag
-     or a streaming reply only ever queues one trailing pass, and
-     deferred while the keyboard slide freezes the glass. */
+     or a streaming reply only ever queues one trailing pass.
+     Round thirteen: NOT deferred during the keyboard slide. The
+     round-four deferral rested on "bubble boxes do not change
+     size for the keyboard, so outlines cannot be stale" — her
+     recordings and the round-twelve no-clip experiment proved
+     the boxes do move through the slide and the deferred
+     outline was the swelling ghost. During kb-anim the rAF
+     pass repaints only the captured visible set (capped per
+     frame, frame-stamp deduped against the kb poll's own
+     repaint); the settle pass below still lands one full
+     repaint after the slide, covering offscreen bubbles. */
   function refreshBubbleClips() {
     if (!clipOK) return;
-    /* Round four: NO clip repaint during the keyboard slide, not
-       even the rAF pass. Bubble boxes do not change size for the
-       keyboard, so the outlines cannot be stale; a window resize
-       reporting the keyboard used to trigger a full read/write
-       pass over every bubble mid-slide. Defer whole, retry after
-       the window — shape changes made meanwhile still land. */
-    if (root.classList.contains('kb-anim')) {
-      clearTimeout(clipSettleTimer);
-      clipSettleTimer = setTimeout(refreshBubbleClips, 320);
-      return;
-    }
     if (!clipQueued) {
       clipQueued = true;
-      requestAnimationFrame(function () {
+      requestAnimationFrame(function (ts) {
         clipQueued = false;
-        paintBubbleClips();
+        if (root.classList.contains('kb-anim')) {
+          /* ResizeObserver / window-resize traffic mid-slide
+             recomputes immediately, scoped to the visible set.
+             Empty set (refresh beat the poll's capture, or the
+             view changed under it): capture once, closing-size
+             margins as the safe superset. */
+          if (!kbVisibleBubbles.length) captureKbVisibleBubbles(true);
+          paintKbVisibleClips(ts);
+        } else {
+          paintBubbleClips();
+        }
       });
     }
     clearTimeout(clipSettleTimer);
