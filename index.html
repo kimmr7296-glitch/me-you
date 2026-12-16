@@ -3158,7 +3158,27 @@
         the round-four stable position she already verified.
         Deducting the pan from the lift as well would double-
         count it and bury the composer under the 完成 bar by
-        exactly the pan amount. ===== */
+        exactly the pan amount.
+     8. Round six: her device numbers confirm the pan (381px
+        skin / 346px system, innerHeight 852→471/506) and the
+        round-five compensation lands the composer on the 完成
+        bar — but the open/close instant still swells/ghosts on
+        both keyboards. The iOS pan animation and our per-frame
+        compensation never align in the compositor, so WebKit
+        keeps compositing a stale snapshot against the live
+        page; five rounds of fighting that layer did not kill
+        it. This round stops fighting and covers it: for the
+        slide window only, a frosted veil (#kbVeil) sits over
+        the chat header + messages — backdrop blur plus a
+        theme-tinted slight darken, 120ms in, 180ms out once
+        visualViewport height+offsetTop hold still two frames
+        (600ms hard cap, timer-backed, so it can never stick).
+        The ghost happens under the frost; she sees the page
+        soften and clear. The composer row rides ABOVE the
+        veil, sharp, on the existing lift; the nav stays
+        hidden for the session; the debug readout (z80) stays
+        readable over it. Typing never raises it — only the
+        focusin/focusout transitions do. ===== */
   /* Pan compensation is written inline by syncKbPan(); .app must
      never transition transform or the compensation would lag the
      iOS pan it cancels. (Base rule transitions color only.) */
@@ -3177,6 +3197,39 @@
     padding: 5px 8px; border-radius: 8px;
   }
   html.kb-debug-on .kb-debug { display: block; }
+  /* Round six frost veil: covers header + messages (z3/auto)
+     and the to-latest button (z4, earlier in DOM) for the
+     keyboard slide window; composer row lifted to z5 so it
+     stays sharp above the frost on its existing lift, debug
+     readout z80 above all. pointer-events none — taps pass
+     through even mid-fade. visibility (not just opacity 0)
+     hides it at rest so the full-screen backdrop blur is
+     never composited outside the window; the visibility
+     transition delay keeps it painted through the fade-out.
+     Tint follows the theme (obsidian wash in dark, pearl
+     wash in light) over a slight backdrop darken — never a
+     pure black/white cut. Blur values here and in the
+     kb-anim exemption below must stay identical, so the
+     freeze ending mid-fade cannot jump the frost. */
+  .kb-veil {
+    position: absolute; inset: 0; z-index: 4;
+    pointer-events: none;
+    opacity: 0; visibility: hidden;
+    background: rgba(8, 10, 13, .20);
+    backdrop-filter: blur(16px) saturate(1.12) brightness(.95);
+    -webkit-backdrop-filter: blur(16px) saturate(1.12) brightness(.95);
+    transition: opacity .18s ease, visibility 0s linear .18s;
+  }
+  html[data-mode="light"] .kb-veil {
+    background: rgba(240, 242, 244, .16);
+    backdrop-filter: blur(16px) saturate(1.08) brightness(.97);
+    -webkit-backdrop-filter: blur(16px) saturate(1.08) brightness(.97);
+  }
+  html.kb-veil-on .kb-veil {
+    opacity: 1; visibility: visible;
+    transition: opacity .12s ease, visibility 0s;
+  }
+  #view-chat .composer-zone { z-index: 5; }
   /* No transform transition on anything that lifts — see (2). The
      composer keeps only its focus rim-light fades, which kb-anim
      freezes during the slide anyway. */
@@ -3262,8 +3315,11 @@
   /* Slide window (html.kb-anim, from focusin/focusout until still):
      every backdrop-filter in the DOCUMENT off, every transition
      frozen, every animation paused, will-change cleared, grain
-     layer hidden — see (4). No exemptions: nothing on the page
-     moves or re-samples while iOS slides the keyboard. */
+     layer hidden — see (4). One exemption, round six: the frost
+     veil itself, whose whole job is to blur over the ghost the
+     freeze could not kill. ID selectors outrank the universal
+     freeze at equal !important; values match the base veil rule
+     exactly so kb-anim ending mid-fade changes nothing. */
   html.kb-anim *,
   html.kb-anim *::before,
   html.kb-anim *::after {
@@ -3274,6 +3330,18 @@
     will-change: auto !important;
   }
   html.kb-anim .bg-grain { visibility: hidden; }
+  html.kb-anim #kbVeil {
+    backdrop-filter: blur(16px) saturate(1.12) brightness(.95) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.12) brightness(.95) !important;
+    transition: opacity .18s ease, visibility 0s linear .18s !important;
+  }
+  html.kb-anim[data-mode="light"] #kbVeil {
+    backdrop-filter: blur(16px) saturate(1.08) brightness(.97) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.08) brightness(.97) !important;
+  }
+  html.kb-anim.kb-veil-on #kbVeil {
+    transition: opacity .12s ease, visibility 0s !important;
+  }
   /* Composer growth may only push the message area: header and composer
      zone never shrink, messages take whatever height is left. */
   .chat-top, .composer-zone { flex: none; }
@@ -3295,6 +3363,9 @@
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    /* the veil's kb-anim exemption outranks the universal rule
+       above; name it here so its fade also goes instant */
+    html.kb-anim #kbVeil, html.kb-anim.kb-veil-on #kbVeil { transition-duration: .01ms !important; }
   }
   /* ===== Journal upgrade (GPT list): search / filters / full record,
      原话与 AI 整理分开存, cross-window memory as its own management
@@ -4677,6 +4748,11 @@
         <button type="button" class="btn ghost" id="sendConfirmNever">以后别提醒</button>
       </div>
     </div>
+
+    <!-- Round six keyboard frost veil: absolute over header +
+         messages during the keyboard slide only; composer-zone
+         (z5) and the debug readout (z80) stay sharp above it. -->
+    <div class="kb-veil" id="kbVeil" aria-hidden="true"></div>
 
     <div class="composer-zone">
       <button type="button" class="icon-btn glass composer-plus" id="composerPlus" aria-label="照片、相机与文件" aria-expanded="false">
@@ -6363,6 +6439,18 @@
      off) shows the raw numbers on the chat page so her next
      screenshot says exactly how far iOS pans; delete it once
      the pan is confirmed dead.
+     Round six (her round-five readings: pan 381px skin /
+     346px system, innerHeight 852→471/506, compensation
+     working, composer on the 完成 bar — still swelling on
+     both keyboards): the pan animation and the per-frame
+     compensation cannot align in WebKit's compositor, so a
+     stale snapshot keeps ghosting against the live page.
+     Instead of a sixth attempt at that layer, the slide
+     window gets a frost veil over header + messages
+     (showKbVeil below): 120ms in, out once visualViewport
+     height+offsetTop hold still two frames, 600ms hard cap.
+     Composer stays sharp above it on the round-four lift,
+     pan compensation and debug readout unchanged.
 
      iOS facts that drive this code:
      1. visualViewport.height does NOT include the form-accessory
@@ -6411,7 +6499,8 @@
         bubbles re-sampling their backdrop in bulk while iOS
         slides the keyboard landed stale/blank tiles and ghosted
         old/new layouts. Flat fills for the window, restored once
-        still. No exemptions — nothing moves in the window.
+        still. Sole exemption since round six: the frost veil
+        that covers the window (fact 7).
      5. Standalone occlusion arithmetic (round three, measured off
         her recording): baseInnerH is 852 — innerHeight short by
         the 44px status bar — while the composer rests against the
@@ -6431,7 +6520,20 @@
         the compensation layer contains the composer, so
         deducting the pan from the lift too would bury it).
         Pinch zoom (scale >= 1.05) and desktop widths never
-        compensate: that pan is the user's own. */
+        compensate: that pan is the user's own.
+     7. Frost veil (round six): raised ONLY by the focusin
+        (closed→opening) and focusout (open→closing)
+        transitions on the chat page at phone widths — never
+        by visualViewport resize, settle corrections, emoji
+        panel switches or typing, so a session in progress
+        never blurs. It fades out when vv height+offsetTop
+        are unchanged two consecutive frames after real
+        movement (min hold 240ms so the still frames before
+        iOS starts panning cannot settle it early; 380ms if
+        nothing ever moves — hardware keyboard), and a 600ms
+        timer caps it regardless of rAF, so it cannot stick.
+        First keystroke also starts the fade: typing means
+        the keyboard has landed. */
 
   var vv = window.visualViewport;
   var kbFocus = false;
@@ -6515,6 +6617,76 @@
       root.classList.remove('kb-anim');
     }, ms || 560);
   }
+  /* Round six frost veil state (fact 7): kbVeilDir is the
+     transition being covered ('open' | 'close'); a same-dir
+     re-show is a no-op so late events cannot extend the cap,
+     an opposite-dir show restarts it (rapid open→close). */
+  var kbVeilOn = false;
+  var kbVeilDir = '';
+  var kbVeilStart = 0;
+  var kbVeilBaseSig = '';
+  var kbVeilLastSig = '';
+  var kbVeilStable = 0;
+  var kbVeilMoved = false;
+  var kbVeilRaf = null;
+  var kbVeilCapTimer = null;
+  function kbVeilSig() {
+    return vv
+      ? Math.round(vv.height * 10) + '/' + Math.round(vv.offsetTop * 10)
+      : String(window.innerHeight);
+  }
+  function showKbVeil(dir) {
+    var view = document.getElementById('view-chat');
+    if (!view || !view.classList.contains('active')) return;
+    if (window.innerWidth > 639) return;
+    if (kbVeilOn && kbVeilDir === dir) return;
+    kbVeilOn = true;
+    kbVeilDir = dir;
+    kbVeilStart = Date.now();
+    kbVeilBaseSig = kbVeilSig();
+    kbVeilLastSig = kbVeilBaseSig;
+    kbVeilStable = 0;
+    kbVeilMoved = false;
+    root.classList.add('kb-veil-on');
+    /* Hard cap on a timer, not just rAF: if frames stall
+       (backgrounded tab, compositor busy) the veil still
+       starts its fade by 600ms and can never stick frosted. */
+    clearTimeout(kbVeilCapTimer);
+    kbVeilCapTimer = setTimeout(hideKbVeil, 600);
+    if (!kbVeilRaf) kbVeilRaf = requestAnimationFrame(kbVeilTick);
+    updateKbDebug();
+  }
+  function hideKbVeil() {
+    if (!kbVeilOn) return;
+    kbVeilOn = false;
+    kbVeilDir = '';
+    root.classList.remove('kb-veil-on');
+    clearTimeout(kbVeilCapTimer); kbVeilCapTimer = null;
+    if (kbVeilRaf) cancelAnimationFrame(kbVeilRaf);
+    kbVeilRaf = null;
+    updateKbDebug();
+  }
+  function kbVeilTick() {
+    kbVeilRaf = null;
+    if (!kbVeilOn) return;
+    var elapsed = Date.now() - kbVeilStart;
+    var sig = kbVeilSig();
+    if (sig !== kbVeilBaseSig) kbVeilMoved = true;
+    if (sig === kbVeilLastSig) kbVeilStable++;
+    else { kbVeilStable = 0; kbVeilLastSig = sig; }
+    /* Settled: vv unchanged two consecutive frames after the
+       pan/height actually moved, held at least 240ms so the
+       fade-in completes and pre-pan still frames do not count.
+       Nothing moved by 380ms (hardware keyboard, field already
+       clear): fade anyway. 600ms cap mirrors the timer. */
+    if (elapsed >= 600 ||
+        (kbVeilMoved && kbVeilStable >= 2 && elapsed >= 240) ||
+        (!kbVeilMoved && elapsed >= 380)) {
+      hideKbVeil();
+      return;
+    }
+    kbVeilRaf = requestAnimationFrame(kbVeilTick);
+  }
   /* Round five: cancel iOS's visual-viewport pan 1:1 on .app.
      iOS shoves the fixed page up by vv.offsetTop to reveal the
      focused field (its reveal math reads the layout rect, so
@@ -6587,7 +6759,8 @@
     var m = measureViewport();
     var lift = parseFloat(root.style.getPropertyValue('--kb-lift')) || 0;
     var text =
-      'kb-debug ' + kbState + (kbFocus ? ' focus' : '') + '\n' +
+      'kb-debug ' + kbState + (kbFocus ? ' focus' : '') +
+        (kbVeilOn ? ' veil-' + kbVeilDir : '') + '\n' +
       'innerH ' + window.innerHeight +
         ' vvH ' + kbDebugNum(vv ? vv.height : NaN, 1) + '\n' +
       'offTop ' + kbDebugNum(vv ? vv.offsetTop : NaN, 1) +
@@ -7022,6 +7195,10 @@
        corrects the lift, and the timeout drops it if no keyboard
        reports (hardware keyboard, focus without a tap). */
     startKbPanWatch(1800);
+    /* Round six: frost over header + messages for the rise,
+       only on a fresh closed→opening transition of the
+       composer — refocusing mid-session never re-blurs. */
+    if (kbState === 'closed' && kbFieldIsComposer) showKbVeil('open');
     if (kbState !== 'open') { kbTyped = false; startKbAnim(900); }
     if (isIPhone && kbState === 'closed' && kbKnownOcc) {
       applyKbOpen(kbKnownOcc, true);
@@ -7052,6 +7229,10 @@
        offsetTop home, not strand .app shifted. */
     startKbPanWatch(1800);
     if (kbState === 'closed') { syncKbPan(); return; }
+    /* Round six: frost over header + messages for the descent,
+       from the blur itself — waiting for the vv resize would
+       raise it after the ghost already showed. */
+    if (kbFieldIsComposer) showKbVeil('close');
     /* Freeze glass now, at the start of the descent, not when the
        resize finally reports the keyboard gone. A pre-lift that
        never confirmed drops immediately. */
@@ -7070,7 +7251,14 @@
      kbTyped): from here the lift is frozen against candidate-bar
      wobble, so typing and deleting never move the composer. */
   document.addEventListener('input', function (e) {
-    if (isField(e.target)) { kbTyped = true; updateKbDebug(); }
+    if (isField(e.target)) {
+      kbTyped = true;
+      /* Typing means the keyboard has landed: start the veil
+         fade now rather than holding frost over her first
+         keystrokes (typing itself never raises it). */
+      if (kbVeilOn && kbVeilDir === 'open') hideKbVeil();
+      updateKbDebug();
+    }
   }, true);
   syncViewport();
 
