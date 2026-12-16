@@ -4591,6 +4591,37 @@
       inset 0 1px 0 var(--rim-top), inset 0 -1px 0 var(--rim-foot-c),
       var(--glow);
   }
+  /* ===== Round nineteen: switch-in swell + keyboard-open bounce.
+     1. The chat view is pre-rendered: laid out at all times,
+        visibility-hidden while inactive instead of display:none.
+        Round eighteen painted the clip outlines synchronously in
+        goto and the first switch after launch still swelled one
+        frame — with display:none every bubble box, backdrop layer
+        and scroll anchor is born in that same first painted frame.
+        Pre-rendered, boxes/clips/anchor are already final before
+        she taps Chat; goto only flips visibility. visibility:
+        hidden also drops the subtree from hit-testing and tab
+        order, so the hidden composer cannot take focus. The
+        .warm class shows it for two frames under the opaque
+        launch splash at init so the backdrop-filter layers get a
+        real first paint before she ever sees the page.
+     2. Composer-zone bottom padding is JS-driven during a
+        keyboard session (--composer-pad, written by fitKb from
+        the displayed container shrink): the nav reserve is
+        absorbed 1:1 as the container shrinks until only the
+        accessory clearance (--kb-pad) remains, so the composer
+        rests until the keyboard reaches it, then rides it — no
+        46px padding-swap reversal mid-slide. Cleared when the
+        session lands home, restoring the base reserve below. */
+  #view-chat { display: flex; visibility: hidden; pointer-events: none; }
+  #view-chat.active, #view-chat.warm { visibility: visible; }
+  #view-chat.active { pointer-events: auto; }
+  .composer-zone {
+    padding-bottom: var(--composer-pad, calc(66px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))));
+  }
+  html.kb-fit .composer-zone {
+    padding-bottom: var(--composer-pad, var(--kb-pad, 54px));
+  }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -4741,7 +4772,7 @@
   </section>
 
   <!-- ============ CHAT ============ -->
-  <section class="view" id="view-chat" aria-label="聊天">
+  <section class="view" id="view-chat" aria-label="聊天" aria-hidden="true">
     <div class="chat-top">
       <button class="icon-btn glass" data-goto="home" aria-label="返回首页">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg>
@@ -6388,29 +6419,35 @@
   /* Navigation */
   var views = { home: 'view-home', chat: 'view-chat', journal: 'view-journal', settings: 'view-settings' };
   function goto(name) {
+    /* Round nineteen: the chat view is pre-rendered (visibility,
+       not display:none), so leaving it no longer blurs a focused
+       composer by itself — blur explicitly or the keyboard and
+       focus would strand on a hidden field. */
+    if (name !== 'chat') {
+      var ae = document.activeElement;
+      var chatView = document.getElementById('view-chat');
+      if (ae && chatView.contains(ae) && ae.blur) ae.blur();
+    }
     Object.keys(views).forEach(function (k) {
       document.getElementById(views[k]).classList.toggle('active', k === name);
     });
+    document.getElementById('view-chat')
+      .setAttribute('aria-hidden', name === 'chat' ? 'false' : 'true');
     document.querySelectorAll('[data-nav]').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-nav') === name);
     });
     if (name === 'chat') {
       if (typeof syncComposerHeight === 'function') syncComposerHeight();
-      /* Round eighteen, switch-in swell: the chat view starts
-         display:none, so at first render every bubble measures
-         0x0 and bubbleOutline returns nothing — no clip-path
-         at all. The old goto only queued scrollMessages on
-         rAF and left the clip to ResizeObserver ->
-         refreshBubbleClips -> rAF, so the first painted frame
-         after switching in showed unclipped rectangles (tail
-         strip filled, square speaker corner) at the bottom,
-         and the outline snapped on a frame later: her
-         "刚打开切聊天页鼓一下". No entrance animation is
-         involved (viewIn is off, arrival only runs for new
-         messages). Paint the outlines and anchor the scroll
-         synchronously, inside the click, before first paint;
-         the __clipKey cache makes repeat switches measure-only
-         no-ops. */
+      /* Switch-in swell: round eighteen painted the outlines
+         synchronously here and the first switch after launch
+         still swelled one frame. Round nineteen pre-renders
+         the chat view (visibility-hidden, laid out, warmed
+         under the splash at init), so boxes, clips, backdrop
+         layers and the scroll anchor are final before the tap;
+         this synchronous repaint + anchor stays as the
+         guarantee for anything that changed while hidden
+         (tail/material picks in Settings), and the __clipKey
+         cache makes an unchanged switch measure-only. */
       if (typeof paintBubbleClips === 'function' &&
           typeof clipOK !== 'undefined' && clipOK) {
         paintBubbleClips(Array.prototype.slice.call(
@@ -6571,6 +6608,41 @@
   var kbAppTop = null;
   var kbPollUntil = 0;
   var kbPollRaf = null;
+  /* Round nineteen, keyboard-open bounce (her recording, frame
+     by frame): the keyboard rises over ~230ms while the page
+     sits still behind it, then visualViewport jumps in ONE
+     frame (852 -> 471) with a transient offsetTop pan; the old
+     fitKb snapped the container to that reading and wrote
+     top = offsetTop, but the poll's scrollTo(0, 0) had already
+     cancelled the pan by paint time, so the whole app band
+     dropped ~380px and sprang back over the next four frames
+     as the stale offsetTop readings decayed — her "打开键盘
+     页面弹一下". Three fixes, one geometry writer still:
+     - Glide: a target jump over 60px in one fitKb (the vv snap,
+       emoji-panel switch, close landing) animates the displayed
+       height/top to the target over ~300ms ease-out instead of
+       snapping; small readings still follow directly.
+     - Predict: after a real keyboard has been seen this session
+       (kbLastShrink), focusing the composer starts the glide at
+       focusin, so the container rides up with the keys and the
+       late vv jump lands as a small correction. First open has
+       no cache and glides on the jump alone; a hardware keyboard
+       never caches, so it never pre-shrinks the page.
+     - Top: transient offsetTop during the opening window is
+       not chased (scrollTo cancels the pan; readings lag the
+       paint). A pan that persists past the poll is adopted by
+       the poll-end fitKb as before.
+     Composer padding is absorbed continuously from the
+     displayed shrink (see the round-nineteen CSS), removing
+     the kb-fit padding-swap reversal. kbGlide = {fromH, toH,
+     fromTop, toTop, start, dur, predictive}. */
+  var kbGlide = null;
+  var kbLastShrink = 0;
+  var kbBasePad = 0;
+  var kbPadVarSet = false;
+  var kbLastPad = -1;
+  var kbReduceMotion = !!(window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var kbOpenFallbackTimer = null;
   var kbCloseFallbackTimer = null;
   /* Temporary 键盘调试 readout state (delete with the switch). */
@@ -6668,8 +6740,70 @@
      a pinned message list in the same frame. Called from the
      focus poll (per frame), vv resize/scroll, window resize
      and init — cheap, and writes only on change. */
+  function kbEase(p) { return 1 - Math.pow(1 - p, 3); }
+  /* Predictive glide rides with the keys, whose rise is
+     ease-in-out; a jump glide (keys already landed) settles
+     ease-out. Matching curves keeps the composer glued to the
+     keyboard top instead of floating ahead of it. */
+  function kbEaseInOut(p) {
+    return p < 0.5 ? 4 * p * p * p
+      : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  }
+  function kbGlidePos(now) {
+    if (!kbGlide) return null;
+    var p = (now - kbGlide.start) / kbGlide.dur;
+    if (p >= 1) return { h: kbGlide.toH, top: kbGlide.toTop, done: true, p: 1 };
+    var e = (kbGlide.easeInOut ? kbEaseInOut : kbEase)(Math.max(0, p));
+    return {
+      h: Math.round(kbGlide.fromH + (kbGlide.toH - kbGlide.fromH) * e),
+      top: Math.round(kbGlide.fromTop + (kbGlide.toTop - kbGlide.fromTop) * e),
+      done: false, p: p
+    };
+  }
+  /* Start (or restart from the displayed size) a container glide.
+     Returns false when there is nothing to animate. The poll is
+     ensured so fitKb runs per frame until the glide lands. */
+  function startKbGlide(toH, toTop, dur, predictive) {
+    var fromH = kbAppH === null
+      ? Math.round(baseFullH || window.innerHeight) : kbAppH;
+    var fromTop = kbAppTop === null ? 0 : kbAppTop;
+    if (kbReduceMotion || dur <= 0 ||
+        (Math.abs(toH - fromH) <= 1 && Math.abs(toTop - fromTop) <= 1)) {
+      kbGlide = null;
+      return false;
+    }
+    kbGlide = {
+      fromH: fromH, toH: toH, fromTop: fromTop, toTop: toTop,
+      start: Date.now(), dur: dur, predictive: !!predictive,
+      easeInOut: !!predictive
+    };
+    ensureKbPoll(dur + 160);
+    return true;
+  }
+  function clearKbPad() {
+    if (!kbPadVarSet) return;
+    kbPadVarSet = false;
+    kbLastPad = -1;
+    root.style.removeProperty('--composer-pad');
+    /* Base reserve may have changed (rotation, safe area): the
+       next session absorbs from the fresh value. */
+    var cz = document.querySelector('.composer-zone');
+    if (cz) {
+      var v = parseFloat(window.getComputedStyle(cz).paddingBottom);
+      if (v > 0) kbBasePad = v;
+    }
+  }
+  /* The one geometry writer (see header). Reads vv, writes
+     .app height/top inline (gliding the displayed size toward
+     the vv target on a jump, round nineteen), drives the
+     composer padding from the displayed shrink, toggles
+     kb-fit/kb-open, re-anchors a pinned message list in the
+     same frame. Called from the focus poll (per frame), vv
+     resize/scroll, window resize and init. */
   function fitKb() {
     if (window.innerWidth > 639) {
+      kbGlide = null;
+      clearKbPad();
       if (kbAppH !== null) {
         app.style.height = '';
         app.style.top = '';
@@ -6684,7 +6818,7 @@
     var home = !m.kbPresent && (!vv || vv.offsetTop <= 0.5);
     /* Baselines refresh only while closed and quiet — never
        from a mid-slide innerHeight. */
-    if (home && !kbFocus && kbState === 'closed') {
+    if (home && !kbFocus && kbState === 'closed' && !kbGlide) {
       baseInnerH = window.innerHeight;
       baseFullH = m.full;
       lockAppH(m.full);
@@ -6695,44 +6829,128 @@
     if (session && vv && !home) {
       targetH = Math.round(vv.height);
       targetTop = Math.round(Math.max(0, vv.offsetTop));
+      /* Round nineteen: do not chase the transient opening pan.
+         scrollTo(0, 0) in the poll cancels it before paint, but
+         offsetTop readings decay stepwise behind the paint, so
+         writing top = offsetTop dropped the app band and let it
+         spring back. Hold the displayed top through the opening
+         window; a pan still present at poll end is adopted then. */
+      if (kbState === 'opening' && Date.now() - kbOpenedAt < 700) {
+        targetTop = kbAppTop === null ? 0 : kbAppTop;
+      }
       fitted = full - targetH > 40;
     } else {
       targetH = full;
       targetTop = 0;
     }
-    /* Typing jitter guard: candidate-strip wobble after the
-       poll must not move the composer (see header). */
-    var jitter = fitted && kbTyped &&
-      !root.classList.contains('kb-anim') && kbAppH !== null &&
-      Math.abs(targetH - kbAppH) <= 24 &&
-      Math.abs(targetTop - kbAppTop) <= 24;
+    var now = Date.now();
+    /* A predictive glide that landed before vv reported the
+       keyboard holds its size: snapping home here and gliding
+       again on the vv jump would be the bounce back. The open
+       fallback (no keyboard) and focusout release it. */
+    var holdOpening = home && kbState === 'opening' &&
+      kbAppH !== null && (full - kbAppH) > 1;
+    var disp = null;
+    if (kbGlide && kbGlide.predictive && home && kbState === 'opening') {
+      disp = kbGlidePos(now);
+      if (disp.done) kbGlide = null;
+    } else if (kbGlide) {
+      if (kbGlide.predictive) kbGlide.predictive = false;
+      var pos = kbGlidePos(now);
+      var retarget = Math.abs(targetH - kbGlide.toH) > 60 ||
+        Math.abs(targetTop - kbGlide.toTop) > 60;
+      var lateFix = !pos.done && pos.p > 0.75 &&
+        (Math.abs(targetH - kbGlide.toH) > 24 ||
+         Math.abs(targetTop - kbGlide.toTop) > 24);
+      if ((retarget || lateFix) && !pos.done) {
+        startKbGlide(targetH, targetTop,
+          kbState === 'closing' ? 240 : 280, false);
+        disp = kbGlidePos(now);
+      } else {
+        kbGlide.toH = targetH;
+        kbGlide.toTop = targetTop;
+        disp = kbGlidePos(now);
+        if (disp.done) {
+          kbGlide = null;
+          disp = { h: targetH, top: targetTop };
+        }
+      }
+    } else if (holdOpening) {
+      disp = { h: kbAppH, top: kbAppTop };
+    } else {
+      /* Typing jitter guard: candidate-strip wobble after the
+         poll must not move the composer (see header). */
+      var jitter = fitted && kbTyped &&
+        !root.classList.contains('kb-anim') && kbAppH !== null &&
+        Math.abs(targetH - kbAppH) <= 24 &&
+        Math.abs(targetTop - kbAppTop) <= 24;
+      if (jitter) {
+        disp = { h: kbAppH, top: kbAppTop };
+      } else if (session && kbAppH !== null &&
+          (Math.abs(targetH - kbAppH) > 60 ||
+           Math.abs(targetTop - kbAppTop) > 60)) {
+        /* The vv snap: glide the displayed size to it instead
+           of jumping in one frame. */
+        if (startKbGlide(targetH, targetTop,
+            kbState === 'closing' ? 240 : 300, false)) {
+          disp = kbGlidePos(now);
+        } else {
+          disp = { h: targetH, top: targetTop };
+        }
+      } else {
+        disp = { h: targetH, top: targetTop };
+      }
+    }
+    if (kbGlide) fitted = fitted || (full - disp.h > 40);
     var sizeChanged = false;
-    if (!jitter && (targetH !== kbAppH || targetTop !== kbAppTop)) {
+    if (disp.h !== kbAppH || disp.top !== kbAppTop) {
       /* Capture pinned against the pre-write layout if the
          session handlers have not already (late vv resize
          after the opening fallback, keyboard switch). */
-      if (!kbPinnedEl && fitted) kbPinnedEl = chatNearBottom();
-      app.style.height = targetH + 'px';
-      app.style.top = targetTop + 'px';
-      kbAppH = targetH;
-      kbAppTop = targetTop;
+      if (!kbPinnedEl && (fitted || full - disp.h > 40)) {
+        kbPinnedEl = chatNearBottom();
+      }
+      app.style.height = disp.h + 'px';
+      app.style.top = disp.top + 'px';
+      kbAppH = disp.h;
+      kbAppTop = disp.top;
       sizeChanged = true;
     }
-    /* Anchor AFTER the kb-fit toggle, never before it (round
-       eleven): the toggle swaps the composer zone's bottom
-       padding (54px accessory clearance <-> 66px + safe-area
-       nav reserve), which shrinks/grows the message area by
-       ~46px. Anchoring before the swap left the last message
-       exactly that far under the composer on close — her
-       "收键盘挡掉最后一条". A fitted flip anchors even when
-       the container size itself did not change this frame. */
+    /* Composer padding absorbs the displayed shrink 1:1 until
+       only accessory clearance remains (round-nineteen CSS):
+       the composer rests while the keyboard covers the nav
+       reserve, then rides the keys. No padding-swap reversal,
+       and the message area height is continuous throughout. */
+    var shrinkDisp = full - disp.h;
+    var padChanged = false;
+    if (session || kbGlide || shrinkDisp > 0) {
+      var pad = Math.max(accessoryH + 10,
+        (kbBasePad || 100) - shrinkDisp);
+      if (pad !== kbLastPad) {
+        kbLastPad = pad;
+        kbPadVarSet = true;
+        root.style.setProperty('--composer-pad', pad + 'px');
+        padChanged = true;
+      }
+    } else if (kbPadVarSet) {
+      clearKbPad();
+      padChanged = true;
+    }
+    /* Anchor after the padding write, in the same frame as any
+       displayed-size change, so a pinned list's last message
+       rides the glide exactly above the composer. */
     var fittedChanged = root.classList.contains('kb-fit') !== fitted;
     root.classList.toggle('kb-fit', fitted);
-    if (kbPinnedEl && (sizeChanged || fittedChanged)) anchorNow(kbPinnedEl);
+    if (kbPinnedEl && (sizeChanged || fittedChanged || padChanged)) {
+      anchorNow(kbPinnedEl);
+    }
+    if (fitted && !kbGlide && disp.h === targetH && m.kbPresent) {
+      kbLastShrink = full - targetH;
+    }
     if (m.kbPresent && kbFocus) {
       kbState = 'open';
       root.classList.add('kb-open');
-    } else if (home && kbState === 'open') {
+    } else if (home && kbState === 'open' && !kbGlide) {
       /* Keyboard gone while the field kept focus (swipe-dismiss)
          or reported home after a close: session over, nav back.
          Final anchor first: the last message sits fully above
@@ -6741,11 +6959,13 @@
       kbState = 'closed';
       root.classList.remove('kb-open');
       kbPinnedEl = null;
-    } else if (home && !kbFocus && kbState === 'closing') {
+      clearKbPad();
+    } else if (home && !kbFocus && kbState === 'closing' && !kbGlide) {
       if (kbPinnedEl) anchorNow(kbPinnedEl);
       kbState = 'closed';
       root.classList.remove('kb-open');
       kbPinnedEl = null;
+      clearKbPad();
     }
     updateKbDebug();
   }
@@ -6761,37 +6981,56 @@
      captured once here, at poll start; a rapid refocus extends
      the window and recaptures. Pinch zoom keeps its own pan —
      no scrollTo against it. */
-  function startKbPoll(closing) {
+  function startKbPoll(closing, durMs) {
     captureKbVisibleBubbles(closing);
     root.classList.add('kb-anim');
-    kbPollUntil = Date.now() + 700;
+    kbPollUntil = Math.max(kbPollUntil, Date.now() + (durMs || 700));
     if (kbPollRaf) return;
     var tick = function (ts) {
       kbPollRaf = null;
       if (!vv || vv.scale < 1.05) window.scrollTo(0, 0);
       fitKb();
       paintKbVisibleClips(ts);
-      if (Date.now() < kbPollUntil) {
+      if (Date.now() < kbPollUntil || kbGlide) {
         kbPollRaf = requestAnimationFrame(tick);
       } else {
         root.classList.remove('kb-anim');
         fitKb();
-        /* Landed: one last anchor with the final layout (glass
-           back on, padding swapped, nav home) so the last
-           message is fully visible above the composer. Instant,
-           no smooth scroll, no jump — it is already there. Then
-           one last visible-clip repaint on the landed layout
-           (no frame stamp, so the per-frame guard cannot skip
-           it) and the captured set is dropped. Offscreen
-           outlines are covered by refreshBubbleClips' settle
-           pass, which the ResizeObserver traffic during the
-           slide has already scheduled. */
-        if (kbPinnedEl) anchorNow(kbPinnedEl);
-        paintKbVisibleClips();
-        kbVisibleBubbles = [];
+        /* The poll-end fitKb can itself start a glide (adopting
+           a persistent offsetTop pan, round nineteen), which
+           starts a fresh poll — its captured set and final
+           anchor belong to that poll, not this one. */
+        if (!kbGlide) {
+          /* Landed: one last anchor with the final layout so
+             the last message is fully visible above the
+             composer. Instant, no smooth scroll, no jump — it
+             is already there. Then one last visible-clip
+             repaint on the landed layout (no frame stamp, so
+             the per-frame guard cannot skip it) and the captured
+             set is dropped. Offscreen outlines are covered by
+             refreshBubbleClips' settle pass, which the
+             ResizeObserver traffic during the slide has already
+             scheduled. */
+          if (kbPinnedEl) anchorNow(kbPinnedEl);
+          paintKbVisibleClips();
+          kbVisibleBubbles = [];
+        }
       }
     };
     kbPollRaf = requestAnimationFrame(tick);
+  }
+  /* A glide started outside a focus poll (vv jump on an emoji
+     switch, fallback release) still needs per-frame fitKb. */
+  function ensureKbPoll(durMs) {
+    /* kb-anim present = a poll is running (or its tick is on the
+       stack right now, kbPollRaf momentarily null): extending
+       the window is enough, a second tick loop must not start.
+       The tick also continues while kbGlide is active. */
+    if (root.classList.contains('kb-anim')) {
+      kbPollUntil = Math.max(kbPollUntil, Date.now() + durMs);
+      return;
+    }
+    startKbPoll(kbState === 'closing', durMs);
   }
   function syncViewport() {
     if (window.innerWidth !== lastWidth) {
@@ -6802,6 +7041,8 @@
       lastWidth = window.innerWidth;
       baseInnerH = 0; baseFullH = 0;
       appHLocked = false;
+      kbGlide = null;
+      clearKbPad();
       kbAppH = null; kbAppTop = null;
       var m = measureViewport();
       if (!m.kbPresent) {
@@ -6841,15 +7082,43 @@
     root.style.setProperty('--kb-pad', (accessoryH + 10) + 'px');
     kbFieldIsComposer = !!(e.target.closest && e.target.closest('.composer'));
     kbPinnedEl = chatNearBottom();
+    if (kbState === 'closing' && kbGlide) {
+      /* Rapid refocus mid-close-glide: cancel the expansion and
+         hold the displayed size (fitKb holdOpening) until vv
+         reports the returning keyboard — expanding home first
+         and gliding back up would be its own bounce. */
+      kbGlide = null;
+    }
     if (kbState === 'closed' || kbState === 'closing') {
       kbState = 'opening';
       kbOpenedAt = Date.now();
       kbTyped = false;
     }
     root.classList.add('kb-open');
-    /* No pre-lift, no predicted height: the container stays
-       full until vv actually reports the keyboard, then the
-       poll fits it frame by frame. */
+    /* Round nineteen predictive glide: vv reports the keyboard
+       in one late jump, after the keys have already risen, so
+       waiting for it can only snap or glide after the fact.
+       With a cached shrink from a real keyboard this session,
+       glide from focusin and ride up with the keys; the vv
+       jump then lands as a small correction. No cache (first
+       open, hardware keyboard) = no prediction, glide on the
+       jump alone. Composer only: other fields keep the plain
+       jump glide. Base pad is measured before the glide writes
+       --composer-pad over it. */
+    if (!kbPadVarSet) {
+      var cz = document.querySelector('.composer-zone');
+      if (cz) {
+        var bp = parseFloat(window.getComputedStyle(cz).paddingBottom);
+        if (bp > 0) kbBasePad = bp;
+      }
+    }
+    if (kbFieldIsComposer && kbLastShrink > 120 &&
+        kbState === 'opening' && window.innerWidth <= 639) {
+      var fullH = Math.round(baseFullH || window.innerHeight);
+      if (kbAppH === null || kbAppH >= fullH - 1) {
+        startKbGlide(fullH - kbLastShrink, 0, 320, true);
+      }
+    }
     startKbPoll(false);
     fitKb();
     /* Hardware keyboard / focus without a keyboard: nothing
@@ -6862,6 +7131,11 @@
       if (kbState === 'opening' && !measureViewport().kbPresent) {
         kbState = 'closed';
         root.classList.remove('kb-open');
+        /* Release a predictive glide smoothly, never snap home. */
+        var fullH = Math.round(baseFullH || window.innerHeight);
+        if (kbAppH !== null && fullH - kbAppH > 1) {
+          startKbGlide(fullH, 0, 240, false);
+        }
         fitKb();
       }
     }, 1400);
@@ -6877,6 +7151,11 @@
        it here was another way the close landed unanchored. */
     kbPinnedEl = chatNearBottom() || kbPinnedEl;
     if (kbState !== 'closed') kbState = 'closing';
+    /* Blur before the keyboard ever reported (predictive glide
+       still out): glide back home instead of stranding shrunk. */
+    if (kbGlide && kbGlide.predictive) {
+      startKbGlide(Math.round(baseFullH || window.innerHeight), 0, 240, false);
+    }
     /* Do not wait for the resize iOS may never fire on close:
        poll vv per frame and fit the container home as the
        readings return. */
@@ -6890,6 +7169,8 @@
       kbCloseFallbackTimer = null;
       if (kbFocus || kbState === 'closed') return;
       kbState = 'closed';
+      kbGlide = null;
+      clearKbPad();
       root.classList.remove('kb-open');
       root.classList.remove('kb-fit');
       if (window.innerWidth <= 639) {
@@ -6926,7 +7207,8 @@
     var m = measureViewport();
     var text =
       'kb-debug ' + kbState + (kbFocus ? ' focus' : '') +
-        (root.classList.contains('kb-anim') ? ' anim' : '') + '\n' +
+        (root.classList.contains('kb-anim') ? ' anim' : '') +
+        (kbGlide ? ' glide' : '') + '\n' +
       'innerH ' + window.innerHeight +
         ' vvH ' + kbDebugNum(vv ? vv.height : NaN, 1) + '\n' +
       'offTop ' + kbDebugNum(vv ? vv.offsetTop : NaN, 1) +
@@ -7333,7 +7615,11 @@
     var bandTop = top - margin;
     var bandBottom = bottom + margin;
     var width = window.innerWidth;
-    document.querySelectorAll('#messages .bubble, #preview .bubble').forEach(function (b) {
+    /* Active view only: the chat view is pre-rendered laid out
+       (round nineteen), so its hidden bubbles have real rects
+       and would otherwise fill the per-frame cap while a
+       Settings field has the keyboard. */
+    document.querySelectorAll('.view.active .bubble').forEach(function (b) {
       var r = b.getBoundingClientRect();
       if (!r.width || !r.height) return;
       if (r.bottom < bandTop || r.top > bandBottom) return;
@@ -7356,12 +7642,17 @@
     kbClipCursor = (kbClipCursor + count) % n;
     paintBubbleClips(chunk);
   }
-  /* list omitted = every bubble (the normal refresh/settle
-     pass); list given = exactly those (the kb-slide visible
-     chunk). Voice-attach sync follows the same scope so the
-     per-frame path never scans the whole history. */
+  /* list omitted = the active view's bubbles (the normal
+     refresh/settle pass; round nineteen pre-renders the chat
+     view laid out, so measuring its hidden history on every
+     Settings slider tick would be real work — goto repaints
+     #messages synchronously on switch-in, covering anything
+     that changed while hidden); list given = exactly those
+     (the kb-slide visible chunk, RO-changed bubbles, goto).
+     Voice-attach sync follows the same scope so the per-frame
+     path never scans the whole history. */
   function paintBubbleClips(list) {
-    (list || document.querySelectorAll('#messages .bubble, #preview .bubble')).forEach(function (b) {
+    (list || document.querySelectorAll('.view.active .bubble')).forEach(function (b) {
       /* 正文气泡 off: his body is bare text — no clip outline at
          all, or the tail strip would slice its first pixels */
       if (root.getAttribute('data-ai-bubble-show') === 'off' &&
@@ -7460,6 +7751,19 @@
         window.__roLast = entries.length + ' ' +
           Math.round(entries[0].contentRect.width) + 'x' +
           Math.round(entries[0].contentRect.height);
+      }
+      /* Round nineteen: repaint the changed bubbles
+         synchronously. RO callbacks run in the rendering update
+         before paint, so the new outline lands in the same
+         frame as the new box; the old rAF-deferred refresh
+         painted one frame of new box under stale clip — a
+         swell frame whenever a box changed after switch-in
+         (font/image landing, header height settling). During
+         kb-anim the poll's visible-chunk repaint owns the
+         slide, so keep the deferred path there. The refresh
+         still runs for its settle pass. */
+      if (clipOK && !root.classList.contains('kb-anim')) {
+        paintBubbleClips(entries.map(function (e) { return e.target; }));
       }
       refreshBubbleClips();
     });
@@ -13543,6 +13847,33 @@
 
 
   scrollMessages();
+  /* Round nineteen warm paint: the chat view is pre-rendered
+     visibility-hidden; show it for two frames under the opaque
+     launch splash so bubble boxes, clip outlines, backdrop
+     layers and the scroll anchor get a real first paint before
+     she ever taps Chat — the first-switch swell was that first
+     paint happening in front of her. Guarded on the splash
+     still covering the screen; goto's synchronous repaint
+     remains the guarantee if this never ran. */
+  (function warmChat() {
+    var chatView = document.getElementById('view-chat');
+    var splash = document.getElementById('splash');
+    if (!chatView || chatView.classList.contains('active')) return;
+    if (!splash || splash.classList.contains('done')) return;
+    chatView.classList.add('warm');
+    if (typeof paintBubbleClips === 'function' &&
+        typeof clipOK !== 'undefined' && clipOK) {
+      paintBubbleClips(Array.prototype.slice.call(
+        document.querySelectorAll('#messages .bubble')));
+    }
+    var msgEl = document.getElementById('messages');
+    if (msgEl) msgEl.scrollTop = msgEl.scrollHeight;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        chatView.classList.remove('warm');
+      });
+    });
+  })();
   /* App is wired up: fade the launch splash out over the first
      painted frame of the real UI. */
   if (window.__dismissSplash) {
