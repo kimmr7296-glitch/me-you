@@ -3071,7 +3071,11 @@
         dip before the keyboard arrives.
      3. focusin and focusout do not wait for events: both add
         html.kb-anim and run a 700ms rAF poll — every frame
-        window.scrollTo(0, 0) + fitKb() — then drop kb-anim.
+        fitKb(), plus window.scrollTo(0, 0) only while NOT
+        focused (round twenty-two: cancelling the iOS pan
+        while top follows offsetTop made the page sink half
+        a screen for one frame; the reset belongs to the
+        closing phase) — then drop kb-anim.
         visualViewport resize/scroll also call fitKb(). iOS
         reporting late, in steps, or not at all on close is
         covered by the poll reading vv directly each frame.
@@ -3094,19 +3098,15 @@
         height; with no transform on .app it is no longer
         clipped or carried by the container, so the photo
         never moves or re-crops across the slide. ===== */
-  /* fitKb writes height/top inline. Outside the keyboard
-     window .app never transitions them (base rule: color
-     only). Round twenty-one: INSIDE the kb-anim window the
-     height write DOES transition (.25s, below) — iOS reports
-     the keyboard's final height in the first frame while the
-     keys are still sliding up over ~.25s, so an instant
-     container shrink pops the composer ahead of the keys.
-     The CSS transition is now the ONLY smoothing layer: the
-     round-nineteen/twenty JS glide interpolation is retired
-     (fitKb writes the target once, CSS animates it), so the
-     two never stack into a trailing double-ease. top is
-     never transitioned; it still follows offsetTop (held
-     through the opening pan, round twenty). */
+  /* fitKb writes height/top inline. .app never transitions
+     them (base rule: color only). Round twenty-one added a
+     kb-anim height transition (.25s) to ride with the keys;
+     round twenty-two removes it (Claude): it did not stop
+     the open bounce and may leave the container lagging the
+     vv readings. Height/top writes are instant again; top
+     follows offsetTop while the keyboard is open. Only the
+     composer-zone padding-bottom still transitions inside
+     kb-anim (below). */
   .app { transition: color .5s ease; }
   /* Temporary keyboard diagnostic (设置 > 键盘调试, default off,
      delete after she screenshots the readings): small, dim,
@@ -3199,27 +3199,20 @@
        the ghost in rounds five to eight. Restored at poll end. */
   }
   html.kb-anim .bg-grain { visibility: hidden; }
-  /* Round twenty-one (Claude's scheme, single-layer version):
-     only inside the kb-anim window, the container height and
-     the composer-zone bottom padding transition over .25s on
-     the keyboard's own slide curve, so the composer rides
-     with the keys instead of popping ahead of them. The pad
-     swap (nav reserve -> accessory clearance) lands in the
-     same frame as the shrink; transitioning both keeps that
-     second displacement from stacking as a jump. !important
-     is required: the freeze rule above is
-     transition:none !important, which specificity alone
-     cannot override. Height only — top stays instant.
-     Typing-time candidate-strip changes happen after kb-anim
-     is gone, so they never transition. */
-  html.kb-anim .app {
-    transition: height .25s cubic-bezier(.2, .8, .2, 1) !important;
-  }
+  /* Round twenty-two: the round-twenty-one .app height
+     transition is removed (see the .app note above) — only
+     the composer-zone bottom padding still transitions
+     inside kb-anim, so the pad swap (nav reserve ->
+     accessory clearance) does not stack as a second jump
+     on top of the shrink. !important is required: the
+     freeze rule above is transition:none !important, which
+     specificity alone cannot override. Typing-time
+     candidate-strip changes happen after kb-anim is gone,
+     so they never transition. */
   html.kb-anim .composer-zone {
     transition: padding-bottom .25s cubic-bezier(.2, .8, .2, 1) !important;
   }
   @media (prefers-reduced-motion: reduce) {
-    html.kb-anim .app,
     html.kb-anim .composer-zone { transition: none !important; }
   }
   /* Composer growth may only push the message area: header and composer
@@ -6586,7 +6579,8 @@
      - focusin/focusout never wait for events: both add
        html.kb-anim (backdrop-filter none document-wide,
        transitions frozen) and run a 700ms rAF poll, every
-       frame window.scrollTo(0, 0) + fitKb() + repaint the
+       frame fitKb() (scrollTo(0, 0) only while not focused,
+       round twenty-two) + repaint the
        visible bubbles' clip outlines (round thirteen: the
        JS-measured outlines went stale over boxes that move
        through the slide — the swelling ghost; visible set
@@ -6669,17 +6663,17 @@
      the kb-fit padding-swap reversal. kbGlide = {fromH, toH,
      fromTop, toTop, start, dur, predictive}. */
   var kbGlide = null;
-  /* Round twenty-one: the JS glide above no longer
-     interpolates height per frame — fitKb writes the target
-     once and the kb-anim CSS transition (.25s) animates it,
-     one smoothing layer only. kbGlide survives purely as
-     the predictive-opening state (target written at focusin,
-     held until vv reports). kbTransUntil marks when the CSS
-     transition from the last height write lands: session
-     teardown (nav back, pinned list released, pad cleared)
-     waits for it, exactly as it used to wait for the glide,
-     and the poll is extended past it so kb-anim (and with it
-     the transition rule) cannot be dropped mid-flight. */
+  /* Round twenty-one retired the JS glide interpolation;
+     round twenty-two removes the kb-anim height transition
+     too, so height writes land instantly. kbGlide survives
+     purely as the predictive-opening state (target written
+     at focusin, held until vv reports) — predictive itself
+     is unchanged this round, to isolate the variable.
+     kbTransUntil now marks when the composer-pad transition
+     from the last size write lands: session teardown (nav
+     back, pinned list released, pad cleared) waits for it,
+     and the poll is extended past it so kb-anim (and with
+     it the pad transition rule) cannot drop mid-flight. */
   var kbTransUntil = 0;
   /* Round twenty, keyboard-open bounce, root cause from her
      recording frame by frame: round nineteen held the displayed
@@ -6691,9 +6685,14 @@
      to 0 and it sprang back. That drop-and-spring is the
      remaining "打开键盘页面弹一下" (bubbles no longer swell).
      Fixes, opening path only; close geometry untouched:
-     - Top hold is time-based (kbTopHoldUntil, focusin + 1150ms,
-       extended while an opening glide is live), immune to the
-       opening->open state flip.
+     - Top hold was time-based (focusin + 1150ms, extended
+       while an opening glide is live), immune to the
+       opening->open state flip. (Round twenty-two removes
+       the hold entirely: the tick no longer cancels the
+       pan while focused, so top follows offsetTop — see
+       fitKb. The bounce survived rounds nineteen to
+       twenty-one because scrollTo and top-following were
+       fighting over a stale offsetTop reading.)
      - Predictive glide also on FIRST open: kbLastShrink now
        persists across launches (localStorage, keyed by width);
        with no cache at all, estimate 44.5% of full height (her
@@ -6707,7 +6706,11 @@
        of 381px in the first frame — its own snap).
      - Composer-pad absorption is softplus-smoothed around the
        nav-reserve kink instead of a hard max() corner. */
-  var kbTopHoldUntil = 0;
+  /* Round twenty-two: the round-twenty top hold is gone.
+     The poll no longer cancels the iOS pan while focused
+     (tick scrollTo is closing-only), so top must follow
+     offsetTop for real — holding it at 0 against a live
+     pan would misalign the container by the pan amount. */
   var kbPadSmooth = false;
   var kbLastShrink = 0;
   try {
@@ -6730,6 +6733,19 @@
   var kbDebugEl = document.getElementById('kbDebug');
   var kbDebugRaf = null;
   var kbDebugLastText = '';
+  /* Round twenty-two diagnostic: app.style.top sampled every
+     poll frame (and every debug repaint), consecutive
+     duplicates collapsed, last 14 distinct values kept —
+     shown as topSeq so a one-frame 381-then-0 sink stays
+     readable in a screenshot taken after the keyboard has
+     landed, instead of scrolling out of a raw frame list. */
+  var kbTopSeq = [];
+  function sampleKbTop() {
+    var v = app.style.top ? Math.round(parseFloat(app.style.top)) : '-';
+    if (kbTopSeq[kbTopSeq.length - 1] === v) return;
+    kbTopSeq.push(v);
+    if (kbTopSeq.length > 14) kbTopSeq.shift();
+  }
   /* --app-h = innerHeight (the height the container restores
      to); --bg-h = physical height for the background/splash.
      lockAppH writes both, closed-and-quiet only. fitKb's
@@ -6820,13 +6836,13 @@
      a pinned message list in the same frame. Called from the
      focus poll (per frame), vv resize/scroll, window resize
      and init — cheap, and writes only on change. */
-  /* Record a predictive / release target. Round twenty-one:
-     this no longer starts a JS interpolation — fitKb writes
-     the target height once and the kb-anim CSS transition
-     animates it. kbGlide only carries the predictive-opening
+  /* Record a predictive / release target. No JS
+     interpolation and (round twenty-two) no CSS height
+     transition: fitKb writes the target height once,
+     instantly. kbGlide only carries the predictive-opening
      hold (and keeps the poll alive); non-predictive targets
      are written by fitKb in the same call stack. Returns
-     false when there is nothing to animate. */
+     false when there is nothing to hold. */
   function startKbGlide(toH, toTop, dur, predictive) {
     var fromH = kbAppH === null
       ? Math.round(baseFullH || window.innerHeight) : kbAppH;
@@ -6858,14 +6874,14 @@
     }
   }
   /* The one geometry writer (see header). Reads vv, writes
-     .app height/top inline — the TARGET size, once; inside
-     kb-anim the CSS transition animates height to it (round
-     twenty-one, JS glide retired so nothing double-eases) —
-     drives the composer padding from the target shrink
-     (padding-bottom transitions on the same curve), toggles
-     kb-fit/kb-open, re-anchors a pinned message list.
-     Called from the focus poll (per frame), vv resize/scroll,
-     window resize and init. */
+     .app height/top inline — instant writes, no height
+     transition (round twenty-two removed the round
+     twenty-one kb-anim height transition) — drives the
+     composer padding from the shrink (padding-bottom still
+     transitions inside kb-anim), toggles kb-fit/kb-open,
+     re-anchors a pinned message list. Called from the
+     focus poll (per frame), vv resize/scroll, window
+     resize and init. */
   function fitKb() {
     if (window.innerWidth > 639) {
       kbGlide = null;
@@ -6895,22 +6911,19 @@
     var targetH, targetTop, fitted = false;
     if (session && vv && !home) {
       targetH = Math.round(vv.height);
+      /* Round twenty-two (Claude): top follows offsetTop,
+         full stop. Rounds nineteen/twenty held the top while
+         the poll's scrollTo(0, 0) cancelled the pan — but
+         offsetTop does not update synchronously after
+         scrollTo, so fitKb read the stale 381 and wrote it
+         into a page whose pan was already cancelled: whole
+         page sank half a screen for one frame, next frame
+         read 0 and sprang back (her recording). Cancelling
+         the pan and following it were fighting. Now the
+         tick only scrollTo-resets while NOT focused
+         (closing), and while open top rides offsetTop as
+         originally designed. */
       targetTop = Math.round(Math.max(0, vv.offsetTop));
-      /* Do not chase the transient opening pan. scrollTo(0, 0)
-         in the poll cancels it before paint, but offsetTop
-         readings decay stepwise behind the paint, so writing
-         top = offsetTop drops the app band and lets it spring
-         back (round twenty root cause: the hold used to key on
-         kbState === 'opening', which fitKb itself flips to
-         'open' on the first kbPresent frame). Hold the displayed
-         top on a clock instead — focusin + 1150ms, and while an
-         opening glide is still live — then adopt a pan that
-         genuinely persists, via the glide, as before. */
-      if (kbFocus && kbState !== 'closing' &&
-          (now < kbTopHoldUntil ||
-           (kbGlide && now - kbOpenedAt < 1800))) {
-        targetTop = kbAppTop === null ? 0 : kbAppTop;
-      }
       fitted = full - targetH > 40;
     } else {
       targetH = full;
@@ -6925,11 +6938,13 @@
     var disp = null;
     if (kbGlide && kbGlide.predictive && home && kbState === 'opening') {
       /* Predictive opening: write the predicted target at
-         focusin; the CSS transition rides it up with the
-         keys. Hold that target until vv reports (holdOpening
-         below takes over once the prediction window lapses);
-         the vv landing then writes the real target and the
-         transition corrects from wherever it has reached. */
+         focusin (instant since round twenty-two removed
+         the height transition — whether that snap-ahead
+         replaces the sink frame is this round's device
+         test). Hold that target until vv reports
+         (holdOpening below takes over once the prediction
+         window lapses); the vv landing then writes the
+         real target. */
       disp = { h: kbGlide.toH, top: kbGlide.toTop };
       if (now - kbGlide.start >= kbGlide.dur) kbGlide = null;
     } else if (holdOpening) {
@@ -6958,17 +6973,14 @@
       if (!kbPinnedEl && (fitted || full - disp.h > 40)) {
         kbPinnedEl = chatNearBottom();
       }
-      /* A height write inside a session is animated by the
-         kb-anim CSS transition: make sure the window (and
-         the per-frame anchor tick) outlives the .25s flight,
-         even when this write came from a vv event outside a
-         focus poll (emoji-panel switch) or vv landed late in
-         the window. kb-anim must be present for the write or
-         there is no transition at all. Outside a session
-         (init, rotation) writes stay instant, and sub-8px
-         corrections do not extend the window (candidate-strip
-         wobble must not keep kb-anim alive while typing; a
-         cut-short transition there snaps by <8px). */
+      /* A size write inside a session starts the composer-pad
+         transition (.25s, kb-anim only): make sure the
+         window (and the per-frame anchor tick) outlives that
+         flight, even when this write came from a vv event
+         outside a focus poll (emoji-panel switch) or vv
+         landed late in the window. Sub-8px corrections do
+         not extend the window (candidate-strip wobble must
+         not keep kb-anim alive while typing). */
       if (kbAppH !== null && Math.abs(disp.h - kbAppH) > 8 &&
           !kbReduceMotion &&
           (session || root.classList.contains('kb-anim'))) {
@@ -7056,17 +7068,20 @@
     updateKbDebug();
   }
   /* 700ms rAF poll from focusin/focusout (see header): kb-anim
-     on, every frame scrollTo(0, 0) + fitKb() + repaint the
-     visible bubbles' clip outlines (round thirteen — the
-     outlines are JS-measured absolute-px paths, and bubble
-     boxes DO change size through the slide, so a deferred
-     repaint left stale clip + rim over a moved box: the
-     swelling ghost. Per frame, same rAF, after fitKb's write,
-     so the outline painted that frame matches the box painted
+     on, every frame fitKb() + repaint the visible bubbles'
+     clip outlines (round thirteen — the outlines are
+     JS-measured absolute-px paths, and bubble boxes DO
+     change size through the slide, so a deferred repaint
+     left stale clip + rim over a moved box: the swelling
+     ghost. Per frame, same rAF, after fitKb's write, so
+     the outline painted that frame matches the box painted
      that frame), kb-anim off at the end. The visible set is
      captured once here, at poll start; a rapid refocus extends
      the window and recaptures. Pinch zoom keeps its own pan —
-     no scrollTo against it. */
+     no scrollTo against it. Round twenty-two: scrollTo(0, 0)
+     only while NOT focused — while the keyboard is open the
+     iOS pan stands and .app top follows offsetTop; the
+     reset belongs to the closing phase (see fitKb). */
   function startKbPoll(closing, durMs) {
     captureKbVisibleBubbles(closing);
     root.classList.add('kb-anim');
@@ -7074,12 +7089,12 @@
     if (kbPollRaf) return;
     var tick = function (ts) {
       kbPollRaf = null;
-      if (!vv || vv.scale < 1.05) window.scrollTo(0, 0);
+      if (!kbFocus && (!vv || vv.scale < 1.05)) window.scrollTo(0, 0);
       fitKb();
-      /* Round twenty-one: the container height now animates
-         in CSS between JS writes, so a pinned list must
-         re-anchor every frame of the flight, not only on
-         write frames, or it lags behind the composer. */
+      sampleKbTop();
+      /* A pinned list re-anchors every frame of the flight,
+         not only on write frames, or it lags behind the
+         composer while top/pad are still moving. */
       if (kbPinnedEl) anchorNow(kbPinnedEl);
       paintKbVisibleClips(ts);
       if (Date.now() < kbPollUntil || kbGlide) {
@@ -7177,10 +7192,9 @@
       /* Rapid refocus mid-close: cancel the expansion and
          hold the displayed size (fitKb holdOpening) until vv
          reports the returning keyboard — expanding home first
-         and shrinking back would be its own bounce. Round
-         twenty-one: kbAppH holds the close TARGET (full), so
-         freeze the height the CSS transition has actually
-         reached and record that as the held size. */
+         and shrinking back would be its own bounce. Freeze
+         the currently displayed height and record it as the
+         held size. */
       kbGlide = null;
       kbTransUntil = 0;
       var curH = parseFloat(window.getComputedStyle(app).height);
@@ -7192,7 +7206,6 @@
     if (kbState === 'closed' || kbState === 'closing') {
       kbState = 'opening';
       kbOpenedAt = Date.now();
-      kbTopHoldUntil = kbOpenedAt + 1150;
       kbTyped = false;
     }
     root.classList.add('kb-open');
@@ -7322,6 +7335,7 @@
   }
   function updateKbDebug() {
     if (!kbDebugOn || !kbDebugEl) return;
+    sampleKbTop();
     var m = measureViewport();
     var text =
       'kb-debug ' + kbState + (kbFocus ? ' focus' : '') +
@@ -7337,6 +7351,7 @@
       'occ ' + m.occ +
         ' appH ' + (kbAppH === null ? '-' : kbAppH) +
         ' appTop ' + (kbAppTop === null ? '-' : kbAppTop) + '\n' +
+      'topSeq ' + (kbTopSeq.length ? kbTopSeq.join('>') : '-') + '\n' +
       'bodyST ' + document.body.scrollTop +
         ' winY ' + window.scrollY +
         ' docST ' + document.documentElement.scrollTop + '\n' +
