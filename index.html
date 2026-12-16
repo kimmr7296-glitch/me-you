@@ -1839,6 +1839,43 @@
   .fields-dim { opacity: .38; pointer-events: none; }
   .voice-range::-webkit-slider-thumb { border-radius: 50%; transform: none; }
   .voice-range::-moz-range-thumb { border-radius: 50%; transform: none; }
+  /* Voice profile list: tap a row to make it current; each row
+     previews / edits / deletes on its own. */
+  .voice-profile {
+    padding: 12px; border-radius: 20px;
+    border: 1px solid var(--line-soft);
+    background: linear-gradient(165deg, var(--spec-soft), transparent 50%), var(--glass);
+    box-shadow: inset 0 1px 0 var(--spec-soft);
+    transition: border-color .3s ease;
+  }
+  .voice-profile + .voice-profile { margin-top: 10px; }
+  .voice-profile.is-current {
+    border-color: var(--ink-soft);
+    box-shadow: inset 0 1px 0 var(--rim), 0 8px 20px rgba(0,0,0,.14);
+  }
+  .vp-head { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 2px; }
+  .vp-head:active { transform: scale(.99); }
+  .vp-main { flex: 1; min-width: 0; }
+  .vp-name { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vp-desc { margin-top: 3px; font-size: 12px; line-height: 1.6; color: var(--muted); word-break: break-all; }
+  .vp-chips { display: flex; gap: 6px; flex: none; }
+  .vp-chip {
+    font-size: 10.5px; letter-spacing: .12em; font-weight: 600;
+    border-radius: 999px; padding: 4px 10px 3px; white-space: nowrap;
+  }
+  .vp-chip.current { background: var(--solid); color: var(--solid-ink); box-shadow: inset 0 1px 0 var(--rim); }
+  .vp-chip.editing { border: 1px solid var(--line); color: var(--ink-soft); background: var(--glass); }
+  .vp-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .vp-actions button {
+    flex: 1; min-width: 0; min-height: 36px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--glass);
+    color: var(--ink-soft); font-size: 13px; font-weight: 600; letter-spacing: .04em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px;
+  }
+  .vp-actions button:active { transform: scale(.97); }
+  .vp-actions button.danger-armed { border-color: rgba(192, 80, 77, .6); color: #c0504d; }
+  .voice-editor-title { margin-top: 24px; }
+  .btn[hidden] { display: none; }
 
   /* ===== Bubble menu / swipe-reply / quote ===== */
   .bubble-wrap { position: relative; }
@@ -5128,7 +5165,7 @@
         </button>
         <button type="button" class="setting-row" data-set-open="voice">
           <svg class="lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 7v10M12 4.5v15M16 7v10M20 10v4"/></svg>
-          <span class="s-main"><span class="s-name">语音供应商</span><div class="s-desc">供应商 · 模型 · 音色 ID · 试听</div></span>
+          <span class="s-main"><span class="s-name">语音供应商</span><div class="s-desc">多个音色 · 点选切换 · 单独试听</div></span>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
         </button>
         <button type="button" class="setting-row" data-set-open="log">
@@ -5945,8 +5982,14 @@
       </div>
 
       <div class="studio glass" id="voiceStudio">
-        <h3>编辑语音服务</h3>
-        <p class="sub">和模型供应商分开管。Key 只存在这台手机的浏览器里，只发往你填的 API 基址；导出备份默认不带 Key。</p>
+        <h3>语音服务</h3>
+        <p class="sub">可以存多个音色，点一条切换当前使用，聊天语音条用当前这条；每条能单独试听、编辑、删除。Key 只存在这台手机的浏览器里，只发往你填的 API 基址；导出备份默认不带 Key。</p>
+        <div id="voiceProfileList"></div>
+        <div class="bg-actions">
+          <button type="button" class="btn ghost" id="voiceAddBtn">新增语音配置</button>
+        </div>
+        <h3 class="voice-editor-title" id="voiceEditorTitle">编辑语音服务</h3>
+        <p class="sub" id="voiceEditorSub">改完点保存。</p>
         <div class="seg wrap" role="group" aria-label="语音供应商">
           <button type="button" data-voice-provider="system" aria-pressed="true">系统语音</button>
           <button type="button" data-voice-provider="openai" aria-pressed="false">OpenAI 兼容</button>
@@ -5986,6 +6029,8 @@
         </div>
         <div class="bg-actions">
           <button type="button" class="btn primary" id="voiceSaveBtn">保存</button>
+          <button type="button" class="btn ghost" id="voiceUseBtn" hidden>设为当前</button>
+          <button type="button" class="btn ghost" id="voiceDiscardBtn" hidden>放弃新增</button>
         </div>
         <div class="slider-block">
           <div class="slider-head">
@@ -6013,8 +6058,8 @@
           <button type="button" class="btn primary" id="voicePreviewBtn">试听一句</button>
           <div class="voice-wave" id="voiceWave" aria-hidden="true"><i style="--h:10px;--d:0.00s"></i><i style="--h:18px;--d:0.07s"></i><i style="--h:26px;--d:0.14s"></i><i style="--h:15px;--d:0.21s"></i><i style="--h:30px;--d:0.28s"></i><i style="--h:20px;--d:0.35s"></i><i style="--h:12px;--d:0.42s"></i><i style="--h:24px;--d:0.49s"></i><i style="--h:32px;--d:0.56s"></i><i style="--h:17px;--d:0.63s"></i><i style="--h:27px;--d:0.70s"></i><i style="--h:13px;--d:0.77s"></i><i style="--h:21px;--d:0.84s"></i><i style="--h:29px;--d:0.91s"></i><i style="--h:16px;--d:0.98s"></i><i style="--h:11px;--d:1.05s"></i></div>
         </div>
-        <p class="hint" id="voiceStatus" role="status" aria-live="polite">系统语音不用填。选 ElevenLabs 后填 Key 和音色 ID，点保存，再试听。</p>
-        <p class="hint">点气泡选「播放语音」，选中的那句下面会贴一条语音条；配了供应商就用这里的模型和音色 ID 生成，失败自动回退系统语音。语速对两种都生效，音调只影响系统语音；点条身收回，点播放圆钮播放或暂停，长按转文字。</p>
+        <p class="hint" id="voiceStatus" role="status" aria-live="polite">点一条音色切换当前使用；想多存一个，点「新增语音配置」。</p>
+        <p class="hint">点气泡选「播放语音」，选中的那句下面会贴一条语音条；用当前选中的那条音色生成，失败自动回退系统语音。语速对所有音色都生效，音调只影响系统语音；点条身收回，点播放圆钮播放或暂停，长按转文字。</p>
       </div>
       </div>
 
@@ -9084,15 +9129,25 @@
     realHandleSubmit(input.value, pendingAttachments.slice(), quoted);
   });
 
-  /* ===== Voice provider + speech =====
-     One config per provider kind, kept in S.settings.voice (this
-     device's localStorage only; backup export strips every voice
-     Key unless she ticks include-keys). ElevenLabs and OpenAI-
-     compatible (自定义 walks the OpenAI shape) really generate
-     audio; 系统语音 speaks through speechSynthesis. */
+  /* ===== Voice profiles + speech =====
+     A list of voice profiles in S.settings.voice (this device's
+     localStorage only; backup export strips every Key unless she
+     ticks include-keys). Tapping a row switches the current
+     profile — chat voice bars use that one. Editing loads a
+     profile into the form below without switching; a new profile
+     only joins the list on 保存. The pre-list shape (one config
+     per provider kind) migrates in sanitizeVoiceSettings: the
+     selected config becomes the first profile, any other filled
+     config follows, nothing filled is dropped. ElevenLabs and
+     OpenAI-compatible （自定义 walks the OpenAI shape) really
+     generate audio; 系统语音 speaks through speechSynthesis. */
   var voiceProviderNames = {
     system: '系统语音', openai: 'OpenAI 兼容', eleven: 'ElevenLabs', custom: '自定义'
   };
+  var voiceFieldKeys = ['name', 'apiKey', 'baseUrl', 'model', 'voiceId', 'outputFormat'];
+  function voiceUid() {
+    return 'v-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+  }
   function defaultVoiceConfig(provider) {
     if (provider === 'eleven') return {
       name: 'ElevenLabs', apiKey: '', baseUrl: 'https://api.elevenlabs.io',
@@ -9102,61 +9157,107 @@
       name: 'OpenAI 兼容', apiKey: '', baseUrl: 'https://api.openai.com',
       model: 'tts-1', voiceId: '', outputFormat: 'mp3'
     };
+    if (provider === 'system') return {
+      name: '系统语音', apiKey: '', baseUrl: '', model: '', voiceId: '', outputFormat: ''
+    };
     return { name: '自定义', apiKey: '', baseUrl: '', model: '', voiceId: '', outputFormat: 'mp3' };
+  }
+  function makeVoiceProfile(provider, raw) {
+    var profile = {
+      id: (raw && typeof raw.id === 'string' && raw.id) ? raw.id : voiceUid(),
+      provider: provider
+    };
+    var cfg = defaultVoiceConfig(provider);
+    voiceFieldKeys.forEach(function (k) {
+      profile[k] = (raw && typeof raw[k] === 'string') ? raw[k] : cfg[k];
+    });
+    return profile;
   }
   var voiceState = {
     provider: 'system', rate: 1, pitch: 1,
-    configs: {
-      openai: defaultVoiceConfig('openai'),
-      eleven: defaultVoiceConfig('eleven'),
-      custom: defaultVoiceConfig('custom')
-    }
+    profiles: [], currentId: '', editingId: ''
   };
-  function voiceConfig(provider) {
-    provider = provider || voiceState.provider;
-    if (provider === 'system') return null;
-    if (!voiceState.configs[provider]) voiceState.configs[provider] = defaultVoiceConfig(provider);
-    return voiceState.configs[provider];
+  var voiceDraft = null;        /* new profile, not in the list until 保存 */
+  var voiceEditingDraft = false;
+  var voiceDeleteArmedId = '';
+  var voiceDeleteArmTimer = null;
+  var previewProfileId = '';    /* which profile the preview controls drive */
+  function voiceProfileById(id) {
+    return voiceState.profiles.filter(function (p) { return p.id === id; })[0] || null;
   }
-  function sanitizeVoiceConfig(raw, provider) {
-    var cfg = defaultVoiceConfig(provider);
-    if (raw && typeof raw === 'object') {
-      ['name', 'apiKey', 'baseUrl', 'model', 'voiceId', 'outputFormat'].forEach(function (k) {
-        if (typeof raw[k] === 'string') cfg[k] = raw[k];
-      });
-    }
-    return cfg;
+  function currentVoiceProfile() {
+    return voiceProfileById(voiceState.currentId) || voiceState.profiles[0] || null;
+  }
+  function editingVoiceProfile() {
+    if (voiceEditingDraft && voiceDraft) return voiceDraft;
+    return voiceProfileById(voiceState.editingId) || currentVoiceProfile();
+  }
+  /* the config a TTS request should use: the given profile, else
+     the current one; null means 系统语音 */
+  function voiceConfig(profile) {
+    profile = profile || currentVoiceProfile();
+    if (!profile || profile.provider === 'system') return null;
+    return profile;
+  }
+  function syncVoiceProviderMirror() {
+    var cur = currentVoiceProfile();
+    voiceState.provider = cur ? cur.provider : 'system';
+  }
+  function voiceProfileLabel(profile) {
+    if (!profile) return '系统语音';
+    return profile.name || voiceProviderNames[profile.provider] || '语音配置';
   }
   function sanitizeVoiceSettings(raw) {
     if (!raw || typeof raw !== 'object') return null;
-    var provider = ['system', 'openai', 'eleven', 'custom'].indexOf(raw.provider) !== -1
-      ? raw.provider : 'system';
-    var configs = {
-      openai: sanitizeVoiceConfig(raw.configs && raw.configs.openai, 'openai'),
-      eleven: sanitizeVoiceConfig(raw.configs && raw.configs.eleven, 'eleven'),
-      custom: sanitizeVoiceConfig(raw.configs && raw.configs.custom, 'custom')
-    };
-    /* a flat single-config shape (name/apiKey/baseUrl/… at top level)
-       lands in the selected provider's slot */
-    if (!raw.configs && provider !== 'system' &&
-        (raw.apiKey || raw.baseUrl || raw.model || raw.voiceId)) {
-      configs[provider] = sanitizeVoiceConfig(raw, provider);
+    var profiles = [];
+    if (Array.isArray(raw.profiles)) {
+      raw.profiles.forEach(function (p) {
+        if (!p || typeof p !== 'object') return;
+        var provider = voiceProviderNames[p.provider] ? p.provider : 'custom';
+        profiles.push(makeVoiceProfile(provider, p));
+      });
+      var seen = {};
+      profiles.forEach(function (p) {
+        if (seen[p.id]) p.id = voiceUid();
+        seen[p.id] = true;
+      });
+    } else {
+      /* pre-list shape: { provider, configs: { openai, eleven,
+         custom } }, or one flat config at the top level. The
+         selected config becomes the first profile and stays
+         current; other kinds she actually filled follow it. */
+      var provider = voiceProviderNames[raw.provider] ? raw.provider : 'system';
+      var configs = (raw.configs && typeof raw.configs === 'object') ? raw.configs : null;
+      if (!configs && provider !== 'system' &&
+          (raw.apiKey || raw.baseUrl || raw.model || raw.voiceId)) {
+        configs = {};
+        configs[provider] = raw;
+      }
+      profiles.push(makeVoiceProfile(provider, configs && configs[provider]));
+      ['eleven', 'openai', 'custom'].forEach(function (kind) {
+        if (kind === provider) return;
+        var c = configs && configs[kind];
+        if (c && (c.apiKey || c.voiceId)) profiles.push(makeVoiceProfile(kind, c));
+      });
     }
+    if (!profiles.length) profiles.push(makeVoiceProfile('system', null));
     return {
-      provider: provider,
       rate: Math.max(0.5, Math.min(1.5, Number(raw.rate) || 1)),
       pitch: Math.max(0.5, Math.min(1.5, Number(raw.pitch) || 1)),
-      configs: configs
+      profiles: profiles,
+      currentId: profiles.some(function (p) { return p.id === raw.currentId; })
+        ? raw.currentId : profiles[0].id
     };
   }
   function serializeVoiceSettings() {
     return {
-      provider: voiceState.provider, rate: voiceState.rate, pitch: voiceState.pitch,
-      configs: {
-        openai: Object.assign({}, voiceState.configs.openai),
-        eleven: Object.assign({}, voiceState.configs.eleven),
-        custom: Object.assign({}, voiceState.configs.custom)
-      }
+      rate: voiceState.rate, pitch: voiceState.pitch,
+      currentId: voiceState.currentId,
+      profiles: voiceState.profiles.map(function (p) {
+        var out = { id: p.id, provider: p.provider };
+        voiceFieldKeys.forEach(function (k) { out[k] = p[k] || ''; });
+        return out;
+      })
     };
   }
   var voiceFieldDefs = [
@@ -9168,17 +9269,69 @@
     if (el) el.textContent = msg;
   }
   function commitVoiceFields() {
-    var cfg = voiceConfig();
-    if (!cfg) return;
+    var cfg = editingVoiceProfile();
+    if (!cfg || cfg.provider === 'system') return;
     voiceFieldDefs.forEach(function (def) {
       var el = document.getElementById(def[0]);
       if (el && !el.disabled) cfg[def[1]] = el.value.trim();
     });
   }
+  function voiceMissingFields(cfg) {
+    var missing = [];
+    if (!cfg || cfg.provider === 'system') return missing;
+    if (!cfg.apiKey) missing.push(['API Key', 'voiceApiKey']);
+    if (!cfg.baseUrl) missing.push(['API 基址', 'voiceBaseUrl']);
+    if (!cfg.model) missing.push(['模型', 'voiceModel']);
+    if (!cfg.voiceId) missing.push(['音色 ID', 'voiceVoiceId']);
+    return missing;
+  }
+  function voiceTtsConfigured(profile) {
+    var cfg = voiceConfig(profile);
+    return !!cfg && voiceMissingFields(cfg).length === 0;
+  }
+  function voiceCurrentStatus() {
+    var cur = currentVoiceProfile();
+    if (!cur || cur.provider === 'system') {
+      return '当前使用系统语音。想存多个音色，点「新增语音配置」填 Key 和音色 ID。';
+    }
+    if (voiceTtsConfigured(cur)) {
+      return '当前使用 · ' + voiceProfileLabel(cur) + '。点列表切换，点「试听一句」听听。';
+    }
+    return '当前这条还差 ' +
+      voiceMissingFields(cur).map(function (m) { return m[0]; }).join('、') +
+      '，在下面填好点保存。';
+  }
+  function syncVoiceEditorChrome() {
+    var cfg = editingVoiceProfile();
+    var isDraft = voiceEditingDraft && !!voiceDraft;
+    var isCurrent = !!cfg && !isDraft && cfg.id === voiceState.currentId;
+    var title = document.getElementById('voiceEditorTitle');
+    var sub = document.getElementById('voiceEditorSub');
+    if (title) {
+      title.textContent = isDraft ? '新增语音配置'
+        : '编辑语音服务 · ' + voiceProfileLabel(cfg);
+    }
+    if (sub) {
+      sub.textContent = isDraft
+        ? (cfg && cfg.apiKey
+            ? 'Key 和基址已从当前配置带过来，填个名称和新的音色 ID 就行；保存后它就是当前使用的。'
+            : '填好点「保存并设为当前」，它会进上面的列表，聊天语音条马上用它。')
+        : isCurrent
+          ? '这条就是当前使用的，改完点保存，聊天语音条用改后的。'
+          : '正在编辑这条，它还不是当前使用的；点列表那条或「设为当前」切换过去。';
+    }
+    var saveBtn = document.getElementById('voiceSaveBtn');
+    if (saveBtn) saveBtn.textContent = isDraft ? '保存并设为当前' : '保存';
+    var useBtn = document.getElementById('voiceUseBtn');
+    if (useBtn) useBtn.hidden = isDraft || isCurrent;
+    var discardBtn = document.getElementById('voiceDiscardBtn');
+    if (discardBtn) discardBtn.hidden = !isDraft;
+  }
   function syncVoiceFields() {
-    var provider = voiceState.provider;
-    var cfg = voiceConfig();
+    var cfg = editingVoiceProfile();
+    var provider = cfg ? cfg.provider : 'system';
     var isSystem = provider === 'system';
+    syncSeg('data-voice-provider', provider);
     document.getElementById('voiceFields').classList.toggle('fields-dim', isSystem);
     var placeholders = {
       name: voiceProviderNames[provider],
@@ -9207,29 +9360,184 @@
     eye.disabled = isSystem;
     eye.setAttribute('aria-pressed', 'false');
     eye.setAttribute('aria-label', '显示 API Key');
+    syncVoiceEditorChrome();
   }
-  function voiceMissingFields(cfg) {
-    var missing = [];
-    if (!cfg) return missing;
-    if (!cfg.apiKey) missing.push(['API Key', 'voiceApiKey']);
-    if (!cfg.baseUrl) missing.push(['API 基址', 'voiceBaseUrl']);
-    if (!cfg.model) missing.push(['模型', 'voiceModel']);
-    if (!cfg.voiceId) missing.push(['音色 ID', 'voiceVoiceId']);
-    return missing;
+  function renderVoiceProfileList() {
+    var list = document.getElementById('voiceProfileList');
+    if (!list) return;
+    list.innerHTML = '';
+    var editing = editingVoiceProfile();
+    voiceState.profiles.forEach(function (p) {
+      var isCurrent = p.id === voiceState.currentId;
+      var isEditing = !voiceEditingDraft && editing && p.id === editing.id;
+      var row = document.createElement('div');
+      row.className = 'voice-profile' + (isCurrent ? ' is-current' : '');
+      var head = document.createElement('button');
+      head.type = 'button';
+      head.className = 'vp-head';
+      head.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+      head.setAttribute('aria-label', '切换到「' + voiceProfileLabel(p) + '」');
+      var main = document.createElement('span');
+      main.className = 'vp-main';
+      var name = document.createElement('div');
+      name.className = 'vp-name';
+      name.textContent = voiceProfileLabel(p);
+      var desc = document.createElement('div');
+      desc.className = 'vp-desc';
+      desc.textContent = p.provider === 'system'
+        ? '系统语音 · 不用填 Key'
+        : voiceProviderNames[p.provider] + ' · ' + (p.model || '未填模型') + ' · ' +
+          (p.voiceId ? '音色 ' + p.voiceId : '未填音色 ID') + ' · ' +
+          (p.apiKey ? 'Key 已存本机' : '还没填 Key');
+      main.appendChild(name);
+      main.appendChild(desc);
+      head.appendChild(main);
+      var chips = document.createElement('span');
+      chips.className = 'vp-chips';
+      if (isCurrent) {
+        var curChip = document.createElement('span');
+        curChip.className = 'vp-chip current';
+        curChip.textContent = '当前使用';
+        chips.appendChild(curChip);
+      }
+      if (isEditing) {
+        var editChip = document.createElement('span');
+        editChip.className = 'vp-chip editing';
+        editChip.textContent = '编辑中';
+        chips.appendChild(editChip);
+      }
+      if (chips.childNodes.length) head.appendChild(chips);
+      head.addEventListener('click', function () { switchVoiceProfile(p.id); });
+      row.appendChild(head);
+      var actions = document.createElement('div');
+      actions.className = 'vp-actions';
+      var previewBtn = document.createElement('button');
+      previewBtn.type = 'button';
+      previewBtn.textContent = '试听';
+      previewBtn.setAttribute('data-voice-preview', p.id);
+      previewBtn.setAttribute('aria-label', '试听「' + voiceProfileLabel(p) + '」');
+      previewBtn.addEventListener('click', function () { startVoicePreview(p); });
+      var editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.textContent = '编辑';
+      editBtn.setAttribute('aria-label', '编辑「' + voiceProfileLabel(p) + '」');
+      editBtn.addEventListener('click', function () { editVoiceProfile(p.id); });
+      var deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      var armed = voiceDeleteArmedId === p.id;
+      deleteBtn.textContent = armed ? '确认删除' : '删除';
+      deleteBtn.setAttribute('aria-label',
+        (armed ? '确认删除「' : '删除「') + voiceProfileLabel(p) + '」');
+      if (armed) deleteBtn.className = 'danger-armed';
+      deleteBtn.addEventListener('click', function () { deleteVoiceProfile(p.id); });
+      actions.appendChild(previewBtn);
+      actions.appendChild(editBtn);
+      actions.appendChild(deleteBtn);
+      row.appendChild(actions);
+      list.appendChild(row);
+    });
+    syncVoicePreviewButtons();
   }
-  function voiceTtsConfigured() {
-    var cfg = voiceConfig();
-    return !!cfg && voiceMissingFields(cfg).length === 0;
+  function scrollVoiceEditorIntoView() {
+    var title = document.getElementById('voiceEditorTitle');
+    if (title) {
+      title.scrollIntoView({
+        behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start'
+      });
+    }
+  }
+  function switchVoiceProfile(id) {
+    var p = voiceProfileById(id);
+    if (!p) return;
+    commitVoiceFields();
+    var wasDraft = voiceEditingDraft && voiceDraft && voiceDraft.voiceId;
+    voiceState.currentId = id;
+    voiceState.editingId = id;
+    voiceEditingDraft = false;
+    syncVoiceProviderMirror();
+    renderVoiceProfileList();
+    syncVoiceFields();
+    if (typeof saveState === 'function') saveState();
+    if (typeof haptic === 'function') haptic(8);
+    var msg = '已切到「' + voiceProfileLabel(p) + '」，聊天语音条用这个声音。';
+    if (p.provider !== 'system' && !voiceTtsConfigured(p)) {
+      msg = '已切到「' + voiceProfileLabel(p) + '」，还差 ' +
+        voiceMissingFields(p).map(function (m) { return m[0]; }).join('、') +
+        '，填好点保存。';
+    }
+    if (wasDraft) msg += '新增的那条还没保存，点「新增语音配置」继续填。';
+    setVoiceStatus(msg);
+    toast(msg);
+  }
+  function editVoiceProfile(id) {
+    var p = voiceProfileById(id);
+    if (!p) return;
+    commitVoiceFields();
+    voiceState.editingId = id;
+    voiceEditingDraft = false;
+    renderVoiceProfileList();
+    syncVoiceFields();
+    scrollVoiceEditorIntoView();
+    setVoiceStatus('正在编辑「' + voiceProfileLabel(p) + '」' +
+      (id === voiceState.currentId ? '，它就是当前使用的。' : '，它还不是当前使用的。'));
+  }
+  function deleteVoiceProfile(id) {
+    var p = voiceProfileById(id);
+    if (!p) return;
+    if (voiceDeleteArmedId !== id) {
+      voiceDeleteArmedId = id;
+      clearTimeout(voiceDeleteArmTimer);
+      voiceDeleteArmTimer = setTimeout(function () {
+        voiceDeleteArmedId = '';
+        renderVoiceProfileList();
+      }, 3500);
+      renderVoiceProfileList();
+      toast('再点一次「确认删除」，删掉「' + voiceProfileLabel(p) + '」。');
+      return;
+    }
+    clearTimeout(voiceDeleteArmTimer);
+    voiceDeleteArmedId = '';
+    commitVoiceFields();
+    if (previewProfileId === id && typeof stopSpeaking === 'function') stopSpeaking();
+    var wasCurrent = id === voiceState.currentId;
+    var label = voiceProfileLabel(p);
+    voiceState.profiles = voiceState.profiles.filter(function (x) { return x.id !== id; });
+    if (!voiceState.profiles.length) {
+      voiceState.profiles.push(makeVoiceProfile('system', null));
+    }
+    if (wasCurrent || !voiceProfileById(voiceState.currentId)) {
+      voiceState.currentId = voiceState.profiles[0].id;
+    }
+    if (!voiceEditingDraft && !voiceProfileById(voiceState.editingId)) {
+      voiceState.editingId = voiceState.currentId;
+    }
+    syncVoiceProviderMirror();
+    renderVoiceProfileList();
+    syncVoiceFields();
+    if (typeof saveState === 'function') saveState();
+    var msg = '已删除「' + label + '」。' +
+      (wasCurrent ? '当前切到「' + voiceProfileLabel(currentVoiceProfile()) + '」。' : '');
+    setVoiceStatus(msg);
+    toast(msg);
   }
   function applyVoiceSettings(saved) {
     var clean = sanitizeVoiceSettings(saved);
     if (clean) {
-      voiceState.provider = clean.provider;
       voiceState.rate = clean.rate;
       voiceState.pitch = clean.pitch;
-      voiceState.configs = clean.configs;
+      voiceState.profiles = clean.profiles;
+      voiceState.currentId = clean.currentId;
+    } else if (!voiceState.profiles.length) {
+      var sys = makeVoiceProfile('system', null);
+      voiceState.profiles = [sys];
+      voiceState.currentId = sys.id;
     }
-    syncSeg('data-voice-provider', voiceState.provider);
+    voiceState.editingId = voiceState.currentId;
+    voiceDraft = null;
+    voiceEditingDraft = false;
+    voiceDeleteArmedId = '';
+    syncVoiceProviderMirror();
+    renderVoiceProfileList();
     syncVoiceFields();
     var rateEl = document.getElementById('voiceRate');
     var pitchEl = document.getElementById('voicePitch');
@@ -9237,50 +9545,42 @@
     pitchEl.value = Math.round(voiceState.pitch * 100);
     rateEl.dispatchEvent(new Event('input'));
     pitchEl.dispatchEvent(new Event('input'));
-    if (voiceState.provider === 'system') {
-      setVoiceStatus('系统语音不用填。选 ElevenLabs 后填 Key 和音色 ID，点保存，再试听。');
-    } else if (voiceTtsConfigured()) {
-      var cfg = voiceConfig();
-      setVoiceStatus('已保存 · ' + (cfg.name || voiceProviderNames[voiceState.provider]) +
-        '，点「试听一句」听听。');
-    } else {
-      setVoiceStatus('还差 ' + voiceMissingFields(voiceConfig()).map(function (m) { return m[0]; }).join('、') +
-        '，填好点保存。');
-    }
+    setVoiceStatus(voiceCurrentStatus());
   }
   document.querySelectorAll('[data-voice-provider]').forEach(function (b) {
     b.addEventListener('click', function () {
       commitVoiceFields();
+      var cfg = editingVoiceProfile();
+      if (!cfg) return;
       var v = b.getAttribute('data-voice-provider');
-      voiceState.provider = v;
-      syncSeg('data-voice-provider', v);
-      var cfg = voiceConfig();
-      if (cfg) {
+      cfg.provider = v;
+      if (v !== 'system') {
         /* preset fills only what's empty — her edits and Key stay */
         var dflt = defaultVoiceConfig(v);
         ['name', 'baseUrl', 'model', 'outputFormat'].forEach(function (k) {
           if (!cfg[k]) cfg[k] = dflt[k];
         });
       }
+      syncVoiceProviderMirror();
+      renderVoiceProfileList();
       syncVoiceFields();
       if (v === 'system') {
-        setVoiceStatus('系统语音不用填 Key，语速和音调在下面调。');
-        toast('语音供应商 · 系统语音，不用填 Key。');
-      } else if (voiceTtsConfigured()) {
-        setVoiceStatus('已保存 · ' + (cfg.name || voiceProviderNames[v]) + '，点「试听一句」听听。');
-        toast('语音供应商 · ' + voiceProviderNames[v] + '，点试听听听。');
+        setVoiceStatus('这条改成系统语音了，不用填 Key，语速和音调在下面调。');
+      } else if (voiceTtsConfigured(cfg)) {
+        setVoiceStatus('「' + voiceProfileLabel(cfg) + '」填好了，点保存，再试听。');
       } else {
         setVoiceStatus('还差 ' + voiceMissingFields(cfg).map(function (m) { return m[0]; }).join('、') +
           '，填好点保存。' + (v === 'custom' ? '自定义按 OpenAI 兼容接口请求。' : ''));
-        toast('语音供应商 · ' + voiceProviderNames[v] + '，填好 Key 和音色 ID 点保存。');
       }
       if (typeof saveStateSoon === 'function') saveStateSoon();
     });
   });
   voiceFieldDefs.forEach(function (def) {
     document.getElementById(def[0]).addEventListener('input', function () {
-      var cfg = voiceConfig();
+      var cfg = editingVoiceProfile();
       if (cfg) cfg[def[1]] = this.value.trim();
+      renderVoiceProfileList();
+      syncVoiceEditorChrome();
     });
   });
   document.getElementById('voiceKeyToggle').addEventListener('click', function () {
@@ -9290,15 +9590,49 @@
     this.setAttribute('aria-pressed', show ? 'true' : 'false');
     this.setAttribute('aria-label', show ? '隐藏 API Key' : '显示 API Key');
   });
+  document.getElementById('voiceAddBtn').addEventListener('click', function () {
+    commitVoiceFields();
+    if (!voiceDraft) {
+      var cur = currentVoiceProfile();
+      if (cur && cur.provider !== 'system') {
+        /* a second voice usually shares the Key: carry everything
+           over, she only names it and pastes the new voice ID */
+        voiceDraft = makeVoiceProfile(cur.provider, cur);
+        voiceDraft.id = voiceUid();
+        voiceDraft.name = '';
+        voiceDraft.voiceId = '';
+      } else {
+        voiceDraft = makeVoiceProfile('eleven', null);
+        voiceDraft.name = '';
+      }
+    }
+    voiceEditingDraft = true;
+    renderVoiceProfileList();
+    syncVoiceFields();
+    scrollVoiceEditorIntoView();
+    setVoiceStatus(voiceDraft.apiKey
+      ? '新增一条：Key 和基址已带过来，填名称和新的音色 ID，点「保存并设为当前」。'
+      : '新增一条：填 Key 和音色 ID，点「保存并设为当前」。');
+    var nameEl = document.getElementById('voiceName');
+    if (nameEl && !nameEl.disabled) nameEl.focus();
+  });
+  document.getElementById('voiceUseBtn').addEventListener('click', function () {
+    var cfg = editingVoiceProfile();
+    if (cfg && !voiceEditingDraft) switchVoiceProfile(cfg.id);
+  });
+  document.getElementById('voiceDiscardBtn').addEventListener('click', function () {
+    voiceDraft = null;
+    voiceEditingDraft = false;
+    voiceState.editingId = voiceState.currentId;
+    renderVoiceProfileList();
+    syncVoiceFields();
+    setVoiceStatus('新增的那条放弃了。' + voiceCurrentStatus());
+    toast('新增的那条放弃了。');
+  });
   document.getElementById('voiceSaveBtn').addEventListener('click', function () {
     commitVoiceFields();
-    if (voiceState.provider === 'system') {
-      if (typeof saveState === 'function') saveState();
-      setVoiceStatus('已保存 · 系统语音，不用填 Key。');
-      toast('语音服务已保存 · 系统语音。');
-      return;
-    }
-    var cfg = voiceConfig();
+    var cfg = editingVoiceProfile();
+    if (!cfg) return;
     var missing = voiceMissingFields(cfg);
     if (missing.length) {
       var msg = '还差 ' + missing.map(function (m) { return m[0]; }).join('、') + '，填好再保存。';
@@ -9307,14 +9641,33 @@
       document.getElementById(missing[0][1]).focus();
       return;
     }
+    if (!cfg.name) {
+      cfg.name = cfg.provider === 'system' ? '系统语音'
+        : voiceProviderNames[cfg.provider] +
+          (cfg.voiceId ? ' · ' + cfg.voiceId.slice(-4) : '');
+    }
+    var isNew = voiceEditingDraft && cfg === voiceDraft;
+    if (isNew) {
+      voiceState.profiles.push(cfg);
+      voiceDraft = null;
+      voiceEditingDraft = false;
+      voiceState.editingId = cfg.id;
+      voiceState.currentId = cfg.id;
+    }
+    syncVoiceProviderMirror();
+    renderVoiceProfileList();
+    syncVoiceFields();
     var ok = typeof saveState === 'function' ? saveState() : true;
     if (!ok) {
       setVoiceStatus('没存下，本机存储可能满了。先导出备份、清一点空间再保存。');
       return;
     }
-    setVoiceStatus('已保存到这台手机 · ' + (cfg.name || voiceProviderNames[voiceState.provider]) +
-      '。Key 只存本机，导出备份默认不带。点「试听一句」听听。');
-    toast('语音服务已保存，点试听听听。');
+    var done = isNew
+      ? '已保存并设为当前 · ' + voiceProfileLabel(cfg) + '。点「试听一句」听听，聊天语音条用这个声音。'
+      : '已保存到这台手机 · ' + voiceProfileLabel(cfg) +
+        '。Key 只存本机，导出备份默认不带。点「试听一句」听听。';
+    setVoiceStatus(done);
+    toast(isNew ? '已保存并切到这个音色，点试听听听。' : '语音服务已保存，点试听听听。');
   });
 
   /* preview playback state: idle / loading / playing / ready
@@ -9349,16 +9702,35 @@
     var wave = document.getElementById('voiceWave');
     if (wave) wave.classList.toggle('playing', !!playing);
   }
+  /* main 试听一句 hears the editor's profile; each row's 试听
+     hears its own — whichever is previewing wears the state */
+  function syncVoicePreviewButtons() {
+    function labelFor(id) {
+      if (!id || id !== previewProfileId) return null;
+      if (previewState === 'loading') return '生成中…点按停止';
+      if (previewState === 'playing' || speakingPreview) return '停止试听';
+      if (previewState === 'ready') return '播放试听';
+      return null;
+    }
+    var main = document.getElementById('voicePreviewBtn');
+    if (main) {
+      var editing = editingVoiceProfile();
+      main.textContent = labelFor(editing && editing.id) || '试听一句';
+    }
+    document.querySelectorAll('[data-voice-preview]').forEach(function (b) {
+      b.textContent = labelFor(b.getAttribute('data-voice-preview')) || '试听';
+    });
+  }
   function resetPreview() {
     previewState = 'idle';
     if (previewAudio) { try { previewAudio.pause(); } catch (e) {} }
     previewAudio = null;
     if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ''; }
     previewCtrl = null;
+    previewProfileId = '';
     speakingPreview = false;
     syncVoiceWave(false);
-    var pv = document.getElementById('voicePreviewBtn');
-    if (pv) pv.textContent = '试听一句';
+    syncVoicePreviewButtons();
   }
   function stopPreviewAudio() {
     if (previewCtrl) {
@@ -9434,10 +9806,10 @@
     var detail = voiceDetailMessage(bodyText, cfg && cfg.apiKey);
     return detail ? head + '供应商说：' + detail : head;
   }
-  function requestVoiceAudio(text, ctrl) {
-    commitVoiceFields();
-    var provider = voiceState.provider;
-    var cfg = voiceConfig();
+  function requestVoiceAudio(text, ctrl, profile) {
+    var cfg = voiceConfig(profile);
+    if (cfg && cfg === editingVoiceProfile()) commitVoiceFields();
+    var provider = cfg ? cfg.provider : 'system';
     if (!cfg) return Promise.reject(voiceError('系统语音不用请求接口。'));
     var missing = voiceMissingFields(cfg);
     if (missing.length) {
@@ -9514,9 +9886,9 @@
     if (speakingBubble) speakingBubble.classList.remove('speaking');
     speakingBubble = null;
     speakingPreview = false;
+    previewProfileId = '';
     syncVoiceWave(false);
-    var pv = document.getElementById('voicePreviewBtn');
-    if (pv) pv.textContent = '试听一句';
+    syncVoicePreviewButtons();
     syncSpeakLabel();
   }
   function makeUtterance(text) {
@@ -9545,7 +9917,7 @@
     speakingPreview = !!isPreview;
     if (speakingBubble) speakingBubble.classList.add('speaking');
     syncVoiceWave(!!isPreview);
-    if (isPreview) document.getElementById('voicePreviewBtn').textContent = '停止试听';
+    if (isPreview) syncVoicePreviewButtons();
     syncSpeakLabel();
     function done() {
       if (speakingBubble === bubble) {
@@ -9554,8 +9926,9 @@
       }
       if (isPreview && speakingPreview) {
         speakingPreview = false;
+        previewProfileId = '';
         syncVoiceWave(false);
-        document.getElementById('voicePreviewBtn').textContent = '试听一句';
+        syncVoicePreviewButtons();
       }
       syncSpeakLabel();
     }
@@ -9567,6 +9940,10 @@
   if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
     window.speechSynthesis.onvoiceschanged = function () { window.speechSynthesis.getVoices(); };
   }
+  function previewVoiceProfile() {
+    if (voiceDraft && voiceDraft.id === previewProfileId) return voiceDraft;
+    return voiceProfileById(previewProfileId);
+  }
   function playPreviewAudio() {
     if (!previewAudio) return;
     previewAudio.playbackRate = voiceState.rate;
@@ -9574,49 +9951,65 @@
     previewState = 'playing';
     speakingPreview = true;
     syncVoiceWave(true);
-    document.getElementById('voicePreviewBtn').textContent = '停止试听';
-    var cfg = voiceConfig();
-    setVoiceStatus('试听中 · ' + ((cfg && cfg.name) || voiceProviderNames[voiceState.provider]) + '。');
+    syncVoicePreviewButtons();
+    setVoiceStatus('试听中 · ' + voiceProfileLabel(previewVoiceProfile()) + '。');
     if (p && p.catch) p.catch(function () {
       /* iOS may refuse playback that wasn't in the tap itself:
          keep the generated audio, next tap plays it directly */
       previewState = 'ready';
       speakingPreview = false;
       syncVoiceWave(false);
-      document.getElementById('voicePreviewBtn').textContent = '播放试听';
+      syncVoicePreviewButtons();
       setVoiceStatus('生成好了，点「播放试听」就能听。');
     });
   }
-  document.getElementById('voicePreviewBtn').addEventListener('click', function () {
-    if (previewState === 'ready') { playPreviewAudio(); return; }
-    if (previewState === 'loading' || previewState === 'playing' || speakingPreview) {
-      stopSpeaking();
-      setVoiceStatus('试听停了。');
-      return;
+  /* Preview one profile on its own — a row's 试听 hears that row
+     without switching current; the main button hears the profile
+     in the editor (a new draft included, before 保存). Tapping
+     the same profile again stops it. */
+  function startVoicePreview(profile) {
+    if (!profile) return;
+    if (profile.id === previewProfileId) {
+      if (previewState === 'ready') { playPreviewAudio(); return; }
+      if (previewState === 'loading' || previewState === 'playing' || speakingPreview) {
+        stopSpeaking();
+        setVoiceStatus('试听停了。');
+        return;
+      }
     }
-    commitVoiceFields();
+    if (profile === editingVoiceProfile()) commitVoiceFields();
     var text = userName() + '，我在。听得清吗？这就是' + aiName() + '的声音。';
-    if (voiceState.provider === 'system') {
-      if (speakText(text, null, true)) setVoiceStatus('系统语音试听中…');
+    if (profile.provider === 'system') {
+      if (speakText(text, null, true)) {
+        previewProfileId = profile.id;
+        syncVoicePreviewButtons();
+        setVoiceStatus('系统语音试听中 · ' + voiceProfileLabel(profile) + '。');
+      }
       return;
     }
-    var cfg = voiceConfig();
-    var missing = voiceMissingFields(cfg);
+    var missing = voiceMissingFields(profile);
     if (missing.length) {
-      var msg = '还差 ' + missing.map(function (m) { return m[0]; }).join('、') + '，填好点保存再试听。';
+      var msg = '「' + voiceProfileLabel(profile) + '」还差 ' +
+        missing.map(function (m) { return m[0]; }).join('、') + '，填好再试听。';
       setVoiceStatus(msg);
       toast(msg);
+      if (profile !== editingVoiceProfile()) editVoiceProfile(profile.id);
       document.getElementById(missing[0][1]).focus();
       return;
     }
     if (typeof stopVoicePlayback === 'function') stopVoicePlayback(true);
+    stopPreviewAudio();
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     /* create the element inside the tap so iOS lets it play later */
     previewAudio = new Audio();
     previewAudio.preload = 'auto';
     previewAudio.onended = function () {
+      var wasDraft = voiceDraft && voiceDraft.id === previewProfileId;
       resetPreview();
-      setVoiceStatus('试听完了。没问题就点保存，聊天里转语音会用这个声音。');
+      setVoiceStatus(wasDraft
+        ? '试听完了，没问题点「保存并设为当前」。'
+        : '试听完了。聊天语音条用当前这条 · ' +
+          voiceProfileLabel(currentVoiceProfile()) + '。');
     };
     previewAudio.onerror = function () {
       var badUrl = previewAudio && previewAudio.src;
@@ -9625,7 +10018,8 @@
       setVoiceStatus('音频回来了但播不了，输出格式换 mp3_44100_128 再试。');
       toast('试听音频播不了，检查输出格式。');
     };
-    var sig = voiceCacheSignature(text);
+    previewProfileId = profile.id;
+    var sig = voiceCacheSignature(text, profile);
     var cached = voiceAudioCache[sig];
     if (cached && cached.url) {
       previewUrl = ''; /* shared with the cache: don't revoke on reset */
@@ -9636,11 +10030,11 @@
     previewState = 'loading';
     speakingPreview = true;
     syncVoiceWave(true);
-    this.textContent = '生成中…点按停止';
-    setVoiceStatus('正在向 ' + (cfg.name || voiceProviderNames[voiceState.provider]) + ' 生成试听…');
+    syncVoicePreviewButtons();
+    setVoiceStatus('正在向 ' + voiceProfileLabel(profile) + ' 生成试听…');
     previewCtrl = window.AbortController ? new AbortController() : null;
     var ctrl = previewCtrl;
-    requestVoiceAudio(text, ctrl).then(function (blob) {
+    requestVoiceAudio(text, ctrl, profile).then(function (blob) {
       if (previewState !== 'loading' || (ctrl && ctrl._userStopped)) return;
       var url = URL.createObjectURL(blob);
       putVoiceCache(sig, url);
@@ -9655,8 +10049,10 @@
       setVoiceStatus(msg);
       toast(msg);
     });
+  }
+  document.getElementById('voicePreviewBtn').addEventListener('click', function () {
+    startVoicePreview(editingVoiceProfile());
   });
-
 
   /* ===== Voice message module: capsule pill (play circle, waveform,
      duration) with the transcript in a selectable bubble below, like
@@ -9949,10 +10345,10 @@
     voiceSpeak(pb);
     runVoiceTimer(pb);
   }
-  function voiceCacheSignature(text) {
-    var cfg = voiceConfig();
+  function voiceCacheSignature(text, profile) {
+    var cfg = voiceConfig(profile);
     if (!cfg) return '';
-    return [voiceState.provider, normalizeVoiceBase(cfg.baseUrl), cfg.model,
+    return [cfg.provider, normalizeVoiceBase(cfg.baseUrl), cfg.model,
       cfg.voiceId, cfg.outputFormat, text].join('|');
   }
   function startAudioVoice(pb, url) {
@@ -14468,12 +14864,16 @@
     if (!includeKeys) {
       data.providers.forEach(function (p) { p.apiKey = ''; });
       if (data.settings && data.settings.voice) {
-        if (data.settings.voice.configs) {
-          Object.keys(data.settings.voice.configs).forEach(function (k) {
-            if (data.settings.voice.configs[k]) data.settings.voice.configs[k].apiKey = '';
+        var voiceData = data.settings.voice;
+        if (Array.isArray(voiceData.profiles)) {
+          voiceData.profiles.forEach(function (p) { if (p) p.apiKey = ''; });
+        }
+        if (voiceData.configs) {
+          Object.keys(voiceData.configs).forEach(function (k) {
+            if (voiceData.configs[k]) voiceData.configs[k].apiKey = '';
           });
         }
-        if (data.settings.voice.apiKey) data.settings.voice.apiKey = '';
+        if (voiceData.apiKey) voiceData.apiKey = '';
       }
     }
     data.app = 'ME&YOU';
