@@ -1980,12 +1980,14 @@
     transition: opacity .25s ease;
   }
   .voice-bars i.played { opacity: .95; }
-  .voice-pill.playing .voice-bars i {
+  .voice-pill.playing .voice-bars i,
+  .voice-pill.loading .voice-bars i {
     animation: waveBar .8s ease-in-out infinite alternate;
     animation-delay: var(--d, 0s);
   }
   @media (prefers-reduced-motion: reduce) {
-    .voice-pill.playing .voice-bars i { animation: none; }
+    .voice-pill.playing .voice-bars i,
+    .voice-pill.loading .voice-bars i { animation: none; }
   }
   .voice-dur { flex: none; font-size: 13.5px; font-weight: 500; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
   .voice-transcript {
@@ -3625,6 +3627,15 @@
   .key-row { display: flex; gap: 8px; align-items: stretch; }
   .key-row input { flex: 1; min-width: 0; }
   .key-row .btn { flex: none; min-height: 0; padding: 0 16px; font-size: 13px; }
+  .key-row .key-eye {
+    flex: none; width: 48px; border-radius: 16px; display: grid; place-items: center;
+    border: 1px solid var(--line-soft); background: var(--glass); color: var(--ink-soft);
+    box-shadow: inset 0 1px 0 var(--spec-soft);
+  }
+  .key-row .key-eye svg { width: 20px; height: 20px; }
+  .key-row .key-eye[aria-pressed="true"] { color: var(--ink); border-color: var(--ink-soft); }
+  .key-row .key-eye:disabled { opacity: .38; }
+  .btn:disabled { opacity: .38; }
   .prompt-card {
     border: 1px solid var(--line-soft); border-radius: 20px; padding: 13px 14px;
     background: linear-gradient(165deg, var(--spec-soft), transparent 55%), var(--glass);
@@ -5117,7 +5128,7 @@
         </button>
         <button type="button" class="setting-row" data-set-open="voice">
           <svg class="lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 7v10M12 4.5v15M16 7v10M20 10v4"/></svg>
-          <span class="s-main"><span class="s-name">语音供应商</span><div class="s-desc">音色 · 语速 · 音调</div></span>
+          <span class="s-main"><span class="s-name">语音供应商</span><div class="s-desc">供应商 · 模型 · 音色 ID · 试听</div></span>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
         </button>
         <button type="button" class="setting-row" data-set-open="log">
@@ -5934,30 +5945,47 @@
       </div>
 
       <div class="studio glass" id="voiceStudio">
-        <h3>语音供应商</h3>
-        <p class="sub">和模型供应商分开管。这一段语音供应商还没接，试听走系统语音；下面填的 Key 不保存、不发送。</p>
+        <h3>编辑语音服务</h3>
+        <p class="sub">和模型供应商分开管。Key 只存在这台手机的浏览器里，只发往你填的 API 基址；导出备份默认不带 Key。</p>
         <div class="seg wrap" role="group" aria-label="语音供应商">
-          <button data-voice-provider="system" aria-pressed="true">系统语音</button>
-          <button data-voice-provider="openai" aria-pressed="false">OpenAI 兼容</button>
-          <button data-voice-provider="eleven" aria-pressed="false">ElevenLabs</button>
-          <button data-voice-provider="custom" aria-pressed="false">自定义</button>
+          <button type="button" data-voice-provider="system" aria-pressed="true">系统语音</button>
+          <button type="button" data-voice-provider="openai" aria-pressed="false">OpenAI 兼容</button>
+          <button type="button" data-voice-provider="eleven" aria-pressed="false">ElevenLabs</button>
+          <button type="button" data-voice-provider="custom" aria-pressed="false">自定义</button>
         </div>
         <div id="voiceFields" class="fields-dim">
           <div class="field">
-            <label for="voiceBaseUrl">Base URL</label>
-            <input id="voiceBaseUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://api.openai.com/v1" disabled />
+            <label for="voiceName">名称</label>
+            <input id="voiceName" type="text" autocomplete="off" spellcheck="false" placeholder="ElevenLabs" disabled />
           </div>
           <div class="field">
             <label for="voiceApiKey">API Key</label>
-            <input id="voiceApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="语音供应商未接入 · 不保存" disabled />
+            <div class="key-row">
+              <input id="voiceApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="只存本机 · 只发往下面的基址" disabled />
+              <button type="button" class="key-eye" id="voiceKeyToggle" aria-label="显示 API Key" aria-pressed="false" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="voiceBaseUrl">API 基址</label>
+            <input id="voiceBaseUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://api.elevenlabs.io" disabled />
+          </div>
+          <div class="field">
+            <label for="voiceModel">模型</label>
+            <input id="voiceModel" type="text" autocomplete="off" spellcheck="false" placeholder="eleven_multilingual_v2" disabled />
+          </div>
+          <div class="field">
+            <label for="voiceVoiceId">音色 ID</label>
+            <input id="voiceVoiceId" type="text" autocomplete="off" spellcheck="false" placeholder="从供应商那里复制音色 ID" disabled />
+          </div>
+          <div class="field">
+            <label for="voiceOutputFormat">输出格式</label>
+            <input id="voiceOutputFormat" type="text" autocomplete="off" spellcheck="false" placeholder="mp3_44100_128" disabled />
           </div>
         </div>
-        <div class="seg-label">音色</div>
-        <div class="seg wrap" role="group" aria-label="音色">
-          <button data-voice-pick="daddy" aria-pressed="true">爸爸 · 低沉</button>
-          <button data-voice-pick="gentle" aria-pressed="false">温柔</button>
-          <button data-voice-pick="narrator" aria-pressed="false">旁白</button>
-          <button data-voice-pick="bright" aria-pressed="false">明亮</button>
+        <div class="bg-actions">
+          <button type="button" class="btn primary" id="voiceSaveBtn">保存</button>
         </div>
         <div class="slider-block">
           <div class="slider-head">
@@ -5982,10 +6010,11 @@
           </div>
         </div>
         <div class="bg-actions voice-actions">
-          <button class="btn primary" id="voicePreviewBtn">试听一句</button>
+          <button type="button" class="btn primary" id="voicePreviewBtn">试听一句</button>
           <div class="voice-wave" id="voiceWave" aria-hidden="true"><i style="--h:10px;--d:0.00s"></i><i style="--h:18px;--d:0.07s"></i><i style="--h:26px;--d:0.14s"></i><i style="--h:15px;--d:0.21s"></i><i style="--h:30px;--d:0.28s"></i><i style="--h:20px;--d:0.35s"></i><i style="--h:12px;--d:0.42s"></i><i style="--h:24px;--d:0.49s"></i><i style="--h:32px;--d:0.56s"></i><i style="--h:17px;--d:0.63s"></i><i style="--h:27px;--d:0.70s"></i><i style="--h:13px;--d:0.77s"></i><i style="--h:21px;--d:0.84s"></i><i style="--h:29px;--d:0.91s"></i><i style="--h:16px;--d:0.98s"></i><i style="--h:11px;--d:1.05s"></i></div>
         </div>
-        <p class="hint">点气泡选「播放语音」，选中的那句下面会贴一条语音条，读的就是这套音色、语速和音调；点条身收回，点播放圆钮播放或暂停，长按转文字。</p>
+        <p class="hint" id="voiceStatus" role="status" aria-live="polite">系统语音不用填。选 ElevenLabs 后填 Key 和音色 ID，点保存，再试听。</p>
+        <p class="hint">点气泡选「播放语音」，选中的那句下面会贴一条语音条；配了供应商就用这里的模型和音色 ID 生成，失败自动回退系统语音。语速对两种都生效，音调只影响系统语音；点条身收回，点播放圆钮播放或暂停，长按转文字。</p>
       </div>
       </div>
 
@@ -9055,47 +9084,289 @@
     realHandleSubmit(input.value, pendingAttachments.slice(), quoted);
   });
 
-  /* ===== Voice provider (prototype) + speech ===== */
-  var voiceState = { provider: 'system', voice: 'daddy', rate: 1, pitch: 1 };
-  var voicePresets = {
-    daddy:    { pitch: 0.78, rate: 0.94 },
-    gentle:   { pitch: 1.08, rate: 0.97 },
-    narrator: { pitch: 0.95, rate: 1.0 },
-    bright:   { pitch: 1.22, rate: 1.05 }
-  };
-  var voiceBaseUrls = {
-    openai: 'https://api.openai.com/v1',
-    eleven: 'https://api.elevenlabs.io/v1',
-    custom: ''
-  };
+  /* ===== Voice provider + speech =====
+     One config per provider kind, kept in S.settings.voice (this
+     device's localStorage only; backup export strips every voice
+     Key unless she ticks include-keys). ElevenLabs and OpenAI-
+     compatible (自定义 walks the OpenAI shape) really generate
+     audio; 系统语音 speaks through speechSynthesis. */
   var voiceProviderNames = {
     system: '系统语音', openai: 'OpenAI 兼容', eleven: 'ElevenLabs', custom: '自定义'
   };
+  function defaultVoiceConfig(provider) {
+    if (provider === 'eleven') return {
+      name: 'ElevenLabs', apiKey: '', baseUrl: 'https://api.elevenlabs.io',
+      model: 'eleven_multilingual_v2', voiceId: '', outputFormat: 'mp3_44100_128'
+    };
+    if (provider === 'openai') return {
+      name: 'OpenAI 兼容', apiKey: '', baseUrl: 'https://api.openai.com',
+      model: 'tts-1', voiceId: '', outputFormat: 'mp3'
+    };
+    return { name: '自定义', apiKey: '', baseUrl: '', model: '', voiceId: '', outputFormat: 'mp3' };
+  }
+  var voiceState = {
+    provider: 'system', rate: 1, pitch: 1,
+    configs: {
+      openai: defaultVoiceConfig('openai'),
+      eleven: defaultVoiceConfig('eleven'),
+      custom: defaultVoiceConfig('custom')
+    }
+  };
+  function voiceConfig(provider) {
+    provider = provider || voiceState.provider;
+    if (provider === 'system') return null;
+    if (!voiceState.configs[provider]) voiceState.configs[provider] = defaultVoiceConfig(provider);
+    return voiceState.configs[provider];
+  }
+  function sanitizeVoiceConfig(raw, provider) {
+    var cfg = defaultVoiceConfig(provider);
+    if (raw && typeof raw === 'object') {
+      ['name', 'apiKey', 'baseUrl', 'model', 'voiceId', 'outputFormat'].forEach(function (k) {
+        if (typeof raw[k] === 'string') cfg[k] = raw[k];
+      });
+    }
+    return cfg;
+  }
+  function sanitizeVoiceSettings(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var provider = ['system', 'openai', 'eleven', 'custom'].indexOf(raw.provider) !== -1
+      ? raw.provider : 'system';
+    var configs = {
+      openai: sanitizeVoiceConfig(raw.configs && raw.configs.openai, 'openai'),
+      eleven: sanitizeVoiceConfig(raw.configs && raw.configs.eleven, 'eleven'),
+      custom: sanitizeVoiceConfig(raw.configs && raw.configs.custom, 'custom')
+    };
+    /* a flat single-config shape (name/apiKey/baseUrl/… at top level)
+       lands in the selected provider's slot */
+    if (!raw.configs && provider !== 'system' &&
+        (raw.apiKey || raw.baseUrl || raw.model || raw.voiceId)) {
+      configs[provider] = sanitizeVoiceConfig(raw, provider);
+    }
+    return {
+      provider: provider,
+      rate: Math.max(0.5, Math.min(1.5, Number(raw.rate) || 1)),
+      pitch: Math.max(0.5, Math.min(1.5, Number(raw.pitch) || 1)),
+      configs: configs
+    };
+  }
+  function serializeVoiceSettings() {
+    return {
+      provider: voiceState.provider, rate: voiceState.rate, pitch: voiceState.pitch,
+      configs: {
+        openai: Object.assign({}, voiceState.configs.openai),
+        eleven: Object.assign({}, voiceState.configs.eleven),
+        custom: Object.assign({}, voiceState.configs.custom)
+      }
+    };
+  }
+  var voiceFieldDefs = [
+    ['voiceName', 'name'], ['voiceApiKey', 'apiKey'], ['voiceBaseUrl', 'baseUrl'],
+    ['voiceModel', 'model'], ['voiceVoiceId', 'voiceId'], ['voiceOutputFormat', 'outputFormat']
+  ];
+  function setVoiceStatus(msg) {
+    var el = document.getElementById('voiceStatus');
+    if (el) el.textContent = msg;
+  }
+  function commitVoiceFields() {
+    var cfg = voiceConfig();
+    if (!cfg) return;
+    voiceFieldDefs.forEach(function (def) {
+      var el = document.getElementById(def[0]);
+      if (el && !el.disabled) cfg[def[1]] = el.value.trim();
+    });
+  }
+  function syncVoiceFields() {
+    var provider = voiceState.provider;
+    var cfg = voiceConfig();
+    var isSystem = provider === 'system';
+    document.getElementById('voiceFields').classList.toggle('fields-dim', isSystem);
+    var placeholders = {
+      name: voiceProviderNames[provider],
+      apiKey: '只存本机 · 只发往下面的基址',
+      baseUrl: provider === 'eleven' ? 'https://api.elevenlabs.io'
+        : provider === 'openai' ? 'https://api.openai.com'
+        : provider === 'custom' ? 'https://你的服务地址' : '选供应商后自动填',
+      model: provider === 'eleven' ? 'eleven_multilingual_v2'
+        : provider === 'openai' ? 'tts-1'
+        : provider === 'custom' ? '模型名' : '选供应商后自动填',
+      voiceId: provider === 'eleven' ? '从 ElevenLabs 复制音色 ID'
+        : provider === 'openai' ? '比如 alloy'
+        : provider === 'custom' ? '音色名或 ID' : '从供应商那里复制',
+      outputFormat: provider === 'eleven' || provider === 'system' ? 'mp3_44100_128' : 'mp3'
+    };
+    voiceFieldDefs.forEach(function (def) {
+      var el = document.getElementById(def[0]);
+      if (!el) return;
+      el.disabled = isSystem;
+      el.placeholder = placeholders[def[1]];
+      el.value = cfg ? (cfg[def[1]] || '') : '';
+    });
+    var keyEl = document.getElementById('voiceApiKey');
+    var eye = document.getElementById('voiceKeyToggle');
+    keyEl.type = 'password';
+    eye.disabled = isSystem;
+    eye.setAttribute('aria-pressed', 'false');
+    eye.setAttribute('aria-label', '显示 API Key');
+  }
+  function voiceMissingFields(cfg) {
+    var missing = [];
+    if (!cfg) return missing;
+    if (!cfg.apiKey) missing.push(['API Key', 'voiceApiKey']);
+    if (!cfg.baseUrl) missing.push(['API 基址', 'voiceBaseUrl']);
+    if (!cfg.model) missing.push(['模型', 'voiceModel']);
+    if (!cfg.voiceId) missing.push(['音色 ID', 'voiceVoiceId']);
+    return missing;
+  }
+  function voiceTtsConfigured() {
+    var cfg = voiceConfig();
+    return !!cfg && voiceMissingFields(cfg).length === 0;
+  }
+  function applyVoiceSettings(saved) {
+    var clean = sanitizeVoiceSettings(saved);
+    if (clean) {
+      voiceState.provider = clean.provider;
+      voiceState.rate = clean.rate;
+      voiceState.pitch = clean.pitch;
+      voiceState.configs = clean.configs;
+    }
+    syncSeg('data-voice-provider', voiceState.provider);
+    syncVoiceFields();
+    var rateEl = document.getElementById('voiceRate');
+    var pitchEl = document.getElementById('voicePitch');
+    rateEl.value = Math.round(voiceState.rate * 100);
+    pitchEl.value = Math.round(voiceState.pitch * 100);
+    rateEl.dispatchEvent(new Event('input'));
+    pitchEl.dispatchEvent(new Event('input'));
+    if (voiceState.provider === 'system') {
+      setVoiceStatus('系统语音不用填。选 ElevenLabs 后填 Key 和音色 ID，点保存，再试听。');
+    } else if (voiceTtsConfigured()) {
+      var cfg = voiceConfig();
+      setVoiceStatus('已保存 · ' + (cfg.name || voiceProviderNames[voiceState.provider]) +
+        '，点「试听一句」听听。');
+    } else {
+      setVoiceStatus('还差 ' + voiceMissingFields(voiceConfig()).map(function (m) { return m[0]; }).join('、') +
+        '，填好点保存。');
+    }
+  }
   document.querySelectorAll('[data-voice-provider]').forEach(function (b) {
     b.addEventListener('click', function () {
+      commitVoiceFields();
       var v = b.getAttribute('data-voice-provider');
       voiceState.provider = v;
       syncSeg('data-voice-provider', v);
-      var fields = document.getElementById('voiceFields');
-      var isSystem = v === 'system';
-      fields.classList.toggle('fields-dim', isSystem);
-      var base = document.getElementById('voiceBaseUrl');
-      var key = document.getElementById('voiceApiKey');
-      base.disabled = isSystem; key.disabled = isSystem;
-      if (!isSystem) {
-        base.value = voiceBaseUrls[v];
-        base.placeholder = v === 'custom' ? 'https://你的服务地址/v1' : voiceBaseUrls[v];
+      var cfg = voiceConfig();
+      if (cfg) {
+        /* preset fills only what's empty — her edits and Key stay */
+        var dflt = defaultVoiceConfig(v);
+        ['name', 'baseUrl', 'model', 'outputFormat'].forEach(function (k) {
+          if (!cfg[k]) cfg[k] = dflt[k];
+        });
       }
-      toast('语音供应商 · ' + voiceProviderNames[v] + (isSystem ? '，不用填 Key。' : '，语音供应商还没接，不保存不发送。'));
+      syncVoiceFields();
+      if (v === 'system') {
+        setVoiceStatus('系统语音不用填 Key，语速和音调在下面调。');
+        toast('语音供应商 · 系统语音，不用填 Key。');
+      } else if (voiceTtsConfigured()) {
+        setVoiceStatus('已保存 · ' + (cfg.name || voiceProviderNames[v]) + '，点「试听一句」听听。');
+        toast('语音供应商 · ' + voiceProviderNames[v] + '，点试听听听。');
+      } else {
+        setVoiceStatus('还差 ' + voiceMissingFields(cfg).map(function (m) { return m[0]; }).join('、') +
+          '，填好点保存。' + (v === 'custom' ? '自定义按 OpenAI 兼容接口请求。' : ''));
+        toast('语音供应商 · ' + voiceProviderNames[v] + '，填好 Key 和音色 ID 点保存。');
+      }
+      if (typeof saveStateSoon === 'function') saveStateSoon();
     });
   });
-  document.querySelectorAll('[data-voice-pick]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      voiceState.voice = b.getAttribute('data-voice-pick');
-      syncSeg('data-voice-pick', voiceState.voice);
-      toast('音色 · ' + b.textContent.trim() + '，点试听听听。');
+  voiceFieldDefs.forEach(function (def) {
+    document.getElementById(def[0]).addEventListener('input', function () {
+      var cfg = voiceConfig();
+      if (cfg) cfg[def[1]] = this.value.trim();
     });
   });
+  document.getElementById('voiceKeyToggle').addEventListener('click', function () {
+    var keyEl = document.getElementById('voiceApiKey');
+    var show = keyEl.type === 'password';
+    keyEl.type = show ? 'text' : 'password';
+    this.setAttribute('aria-pressed', show ? 'true' : 'false');
+    this.setAttribute('aria-label', show ? '隐藏 API Key' : '显示 API Key');
+  });
+  document.getElementById('voiceSaveBtn').addEventListener('click', function () {
+    commitVoiceFields();
+    if (voiceState.provider === 'system') {
+      if (typeof saveState === 'function') saveState();
+      setVoiceStatus('已保存 · 系统语音，不用填 Key。');
+      toast('语音服务已保存 · 系统语音。');
+      return;
+    }
+    var cfg = voiceConfig();
+    var missing = voiceMissingFields(cfg);
+    if (missing.length) {
+      var msg = '还差 ' + missing.map(function (m) { return m[0]; }).join('、') + '，填好再保存。';
+      setVoiceStatus(msg);
+      toast(msg);
+      document.getElementById(missing[0][1]).focus();
+      return;
+    }
+    var ok = typeof saveState === 'function' ? saveState() : true;
+    if (!ok) {
+      setVoiceStatus('没存下，本机存储可能满了。先导出备份、清一点空间再保存。');
+      return;
+    }
+    setVoiceStatus('已保存到这台手机 · ' + (cfg.name || voiceProviderNames[voiceState.provider]) +
+      '。Key 只存本机，导出备份默认不带。点「试听一句」听听。');
+    toast('语音服务已保存，点试听听听。');
+  });
+
+  /* preview playback state: idle / loading / playing / ready
+     (ready = audio generated but iOS refused autoplay; the next
+     tap plays it synchronously) */
+  var previewState = 'idle';
+  var previewAudio = null;
+  var previewUrl = '';
+  var previewCtrl = null;
+  /* generated audio kept for the session, keyed by provider config +
+     text, so replaying the same bar / preview doesn't pay twice */
+  var voiceAudioCache = {};
+  function putVoiceCache(sig, url) {
+    voiceAudioCache[sig] = { sig: sig, url: url, duration: 0 };
+    var keys = Object.keys(voiceAudioCache);
+    while (keys.length > 12) {
+      var old = voiceAudioCache[keys.shift()];
+      if (old && old.url !== url) URL.revokeObjectURL(old.url);
+      delete voiceAudioCache[old.sig];
+    }
+    return voiceAudioCache[sig];
+  }
+  function evictVoiceCacheByUrl(url) {
+    Object.keys(voiceAudioCache).forEach(function (sig) {
+      if (voiceAudioCache[sig].url === url) {
+        URL.revokeObjectURL(url);
+        delete voiceAudioCache[sig];
+      }
+    });
+  }
+  function syncVoiceWave(playing) {
+    var wave = document.getElementById('voiceWave');
+    if (wave) wave.classList.toggle('playing', !!playing);
+  }
+  function resetPreview() {
+    previewState = 'idle';
+    if (previewAudio) { try { previewAudio.pause(); } catch (e) {} }
+    previewAudio = null;
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ''; }
+    previewCtrl = null;
+    speakingPreview = false;
+    syncVoiceWave(false);
+    var pv = document.getElementById('voicePreviewBtn');
+    if (pv) pv.textContent = '试听一句';
+  }
+  function stopPreviewAudio() {
+    if (previewCtrl) {
+      previewCtrl._userStopped = true;
+      try { previewCtrl.abort(); } catch (e) {}
+    }
+    resetPreview();
+  }
   function bindVoiceSlider(id, valId, key) {
     var el = document.getElementById(id);
     var val = document.getElementById(valId);
@@ -9103,6 +9374,12 @@
       voiceState[key] = Number(el.value) / 100;
       val.textContent = voiceState[key].toFixed(2) + '×';
       el.style.setProperty('--fill', ((Number(el.value) - 50)) + '%');
+      if (key === 'rate') {
+        if (previewAudio) previewAudio.playbackRate = voiceState.rate;
+        if (typeof voicePlayback !== 'undefined' && voicePlayback && voicePlayback.audio) {
+          voicePlayback.audio.playbackRate = voiceState.rate;
+        }
+      }
     }
     el.addEventListener('input', sync);
     sync();
@@ -9110,14 +9387,129 @@
   bindVoiceSlider('voiceRate', 'voiceRateVal', 'rate');
   bindVoiceSlider('voicePitch', 'voicePitchVal', 'pitch');
 
+  /* ===== Real TTS request (ElevenLabs / OpenAI-compatible) ===== */
+  function voiceError(message, stopped) {
+    var e = new Error(message);
+    e.voiceMessage = message;
+    e.voiceStopped = !!stopped;
+    return e;
+  }
+  function normalizeVoiceBase(base) {
+    return String(base || '').trim().replace(/\/+$/, '').replace(/\/v1$/i, '');
+  }
+  function voiceDetailMessage(bodyText, key) {
+    var detail = '';
+    try {
+      var json = JSON.parse(bodyText);
+      if (json) {
+        if (typeof json.detail === 'string') detail = json.detail;
+        else if (json.detail && typeof json.detail === 'object') {
+          detail = json.detail.message || json.detail.status || '';
+        }
+        if (!detail && json.error) {
+          detail = typeof json.error === 'string' ? json.error : (json.error.message || '');
+        }
+        if (!detail && json.message) detail = String(json.message);
+      }
+    } catch (e) { /* not JSON: no detail worth showing */ }
+    detail = String(detail || '').trim();
+    if (key) detail = detail.split(key).join('•••');
+    return detail.length > 180 ? detail.slice(0, 180) + '…' : detail;
+  }
+  function voiceHttpMessage(status, bodyText, cfg) {
+    var head;
+    if (status === 401 || status === 403) {
+      head = 'Key 被拒了（HTTP ' + status + '）：多半是 Key 不对、少复制了几位，或这个 Key 没开通语音权限。核对一下再试。';
+    } else if (status === 404) {
+      head = '找不到（HTTP 404）：API 基址、模型或音色 ID 有一个不对，逐个核对。';
+    } else if (status === 422 || status === 400) {
+      head = '参数被拒了（HTTP ' + status + '）：多半是音色 ID、模型名或输出格式写错了。';
+    } else if (status === 429) {
+      head = '太频繁或额度到了（HTTP 429）：等一会儿，或去供应商后台看这个 Key 的额度。';
+    } else if (status >= 500) {
+      head = '供应商那边出错了（HTTP ' + status + '），不是你填的问题，等几分钟再试。';
+    } else {
+      head = '生成失败（HTTP ' + status + '）。';
+    }
+    var detail = voiceDetailMessage(bodyText, cfg && cfg.apiKey);
+    return detail ? head + '供应商说：' + detail : head;
+  }
+  function requestVoiceAudio(text, ctrl) {
+    commitVoiceFields();
+    var provider = voiceState.provider;
+    var cfg = voiceConfig();
+    if (!cfg) return Promise.reject(voiceError('系统语音不用请求接口。'));
+    var missing = voiceMissingFields(cfg);
+    if (missing.length) {
+      return Promise.reject(voiceError('还差 ' +
+        missing.map(function (m) { return m[0]; }).join('、') + '，去设置 → 语音供应商填好。'));
+    }
+    var base = normalizeVoiceBase(cfg.baseUrl);
+    var parsed;
+    try { parsed = new URL(base); } catch (e) {
+      return Promise.reject(voiceError('API 基址看不懂，应该是 https:// 开头的地址，核对一下。'));
+    }
+    if (parsed.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/.test(parsed.hostname)) {
+      return Promise.reject(voiceError('API 基址需要 https，http 发不出去，Key 也不能明文走。'));
+    }
+    var url, headers, payload;
+    if (provider === 'eleven') {
+      url = base + '/v1/text-to-speech/' + encodeURIComponent(cfg.voiceId) +
+        '?output_format=' + encodeURIComponent(cfg.outputFormat || 'mp3_44100_128');
+      headers = {
+        'xi-api-key': cfg.apiKey,
+        'Content-Type': 'application/json',
+        'Accept': 'audio/mpeg'
+      };
+      payload = { text: text, model_id: cfg.model };
+    } else {
+      /* OpenAI 兼容 + 自定义 */
+      var fmt = String(cfg.outputFormat || 'mp3').toLowerCase();
+      var responseFormat = /^(mp3|opus|aac|flac|wav|pcm)$/.test(fmt) ? fmt
+        : fmt.indexOf('mp3') === 0 ? 'mp3' : 'mp3';
+      url = base + '/v1/audio/speech';
+      headers = {
+        'Authorization': 'Bearer ' + cfg.apiKey,
+        'Content-Type': 'application/json',
+        'Accept': 'audio/mpeg'
+      };
+      payload = { model: cfg.model, input: text, voice: cfg.voiceId, response_format: responseFormat };
+    }
+    var timer = ctrl ? setTimeout(function () {
+      ctrl._timedOut = true;
+      try { ctrl.abort(); } catch (e) {}
+    }, 90000) : null;
+    function clearTimer() { if (timer) clearTimeout(timer); }
+    return fetch(url, {
+      method: 'POST', headers: headers, body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      var type = (res.headers.get('content-type') || '').toLowerCase();
+      if (!res.ok || type.indexOf('application/json') !== -1 || type.indexOf('text/') === 0) {
+        return res.text().then(function (bodyText) {
+          clearTimer();
+          throw voiceError(voiceHttpMessage(res.status, bodyText, cfg));
+        });
+      }
+      return res.blob().then(function (blob) {
+        clearTimer();
+        if (!blob || !blob.size) throw voiceError('供应商回了空音频，再试一次。');
+        return blob;
+      });
+    }, function (err) {
+      clearTimer();
+      if (ctrl && ctrl._userStopped) throw voiceError('已停止。', true);
+      if (ctrl && ctrl._timedOut) throw voiceError('生成超时了（90 秒），网络或供应商太慢，再试一次。');
+      if (err && err.name === 'AbortError') throw voiceError('已停止。', true);
+      throw voiceError('连不上语音供应商：检查网络和 API 基址；也可能是对方不许浏览器直连（跨域被拦）。');
+    });
+  }
+
   var speakingBubble = null;
   var speakingPreview = false;
-  function syncVoiceWave(playing) {
-    var wave = document.getElementById('voiceWave');
-    if (wave) wave.classList.toggle('playing', !!playing);
-  }
   function stopSpeaking() {
     if (typeof stopVoicePlayback === 'function') stopVoicePlayback(true);
+    stopPreviewAudio();
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     if (speakingBubble) speakingBubble.classList.remove('speaking');
     speakingBubble = null;
@@ -9129,9 +9521,8 @@
   }
   function makeUtterance(text) {
     var u = new SpeechSynthesisUtterance(text);
-    var preset = voicePresets[voiceState.voice] || voicePresets.daddy;
-    u.rate = Math.min(2, Math.max(0.4, preset.rate * voiceState.rate));
-    u.pitch = Math.min(2, Math.max(0.2, preset.pitch * voiceState.pitch));
+    u.rate = Math.min(2, Math.max(0.4, voiceState.rate));
+    u.pitch = Math.min(2, Math.max(0.2, voiceState.pitch));
     var isCjk = /[\u4e00-\u9fff]/.test(text);
     u.lang = isCjk ? 'zh-CN' : 'en-US';
     var voices = window.speechSynthesis.getVoices() || [];
@@ -9142,10 +9533,11 @@
   }
   function speakText(text, bubble, isPreview) {
     if (!('speechSynthesis' in window)) {
-      toast('这个浏览器没有系统语音，语音供应商也还没接。');
+      toast('这个浏览器没有系统语音。配好语音供应商，用真接口生成。');
       return false;
     }
     if (typeof stopVoicePlayback === 'function') stopVoicePlayback(true);
+    stopPreviewAudio();
     window.speechSynthesis.cancel();
     if (speakingBubble) speakingBubble.classList.remove('speaking');
     var u = makeUtterance(text);
@@ -9175,12 +9567,94 @@
   if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
     window.speechSynthesis.onvoiceschanged = function () { window.speechSynthesis.getVoices(); };
   }
+  function playPreviewAudio() {
+    if (!previewAudio) return;
+    previewAudio.playbackRate = voiceState.rate;
+    var p = previewAudio.play();
+    previewState = 'playing';
+    speakingPreview = true;
+    syncVoiceWave(true);
+    document.getElementById('voicePreviewBtn').textContent = '停止试听';
+    var cfg = voiceConfig();
+    setVoiceStatus('试听中 · ' + ((cfg && cfg.name) || voiceProviderNames[voiceState.provider]) + '。');
+    if (p && p.catch) p.catch(function () {
+      /* iOS may refuse playback that wasn't in the tap itself:
+         keep the generated audio, next tap plays it directly */
+      previewState = 'ready';
+      speakingPreview = false;
+      syncVoiceWave(false);
+      document.getElementById('voicePreviewBtn').textContent = '播放试听';
+      setVoiceStatus('生成好了，点「播放试听」就能听。');
+    });
+  }
   document.getElementById('voicePreviewBtn').addEventListener('click', function () {
-    if (speakingPreview) { stopSpeaking(); return; }
-    if (voiceState.provider !== 'system') {
-      toast('试听先走系统语音，' + voiceProviderNames[voiceState.provider] + ' 还没接。');
+    if (previewState === 'ready') { playPreviewAudio(); return; }
+    if (previewState === 'loading' || previewState === 'playing' || speakingPreview) {
+      stopSpeaking();
+      setVoiceStatus('试听停了。');
+      return;
     }
-    speakText(userName() + '，我在。听得清吗？这就是' + aiName() + '的声音。', null, true);
+    commitVoiceFields();
+    var text = userName() + '，我在。听得清吗？这就是' + aiName() + '的声音。';
+    if (voiceState.provider === 'system') {
+      if (speakText(text, null, true)) setVoiceStatus('系统语音试听中…');
+      return;
+    }
+    var cfg = voiceConfig();
+    var missing = voiceMissingFields(cfg);
+    if (missing.length) {
+      var msg = '还差 ' + missing.map(function (m) { return m[0]; }).join('、') + '，填好点保存再试听。';
+      setVoiceStatus(msg);
+      toast(msg);
+      document.getElementById(missing[0][1]).focus();
+      return;
+    }
+    if (typeof stopVoicePlayback === 'function') stopVoicePlayback(true);
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    /* create the element inside the tap so iOS lets it play later */
+    previewAudio = new Audio();
+    previewAudio.preload = 'auto';
+    previewAudio.onended = function () {
+      resetPreview();
+      setVoiceStatus('试听完了。没问题就点保存，聊天里转语音会用这个声音。');
+    };
+    previewAudio.onerror = function () {
+      var badUrl = previewAudio && previewAudio.src;
+      resetPreview();
+      if (badUrl) evictVoiceCacheByUrl(badUrl);
+      setVoiceStatus('音频回来了但播不了，输出格式换 mp3_44100_128 再试。');
+      toast('试听音频播不了，检查输出格式。');
+    };
+    var sig = voiceCacheSignature(text);
+    var cached = voiceAudioCache[sig];
+    if (cached && cached.url) {
+      previewUrl = ''; /* shared with the cache: don't revoke on reset */
+      previewAudio.src = cached.url;
+      playPreviewAudio();
+      return;
+    }
+    previewState = 'loading';
+    speakingPreview = true;
+    syncVoiceWave(true);
+    this.textContent = '生成中…点按停止';
+    setVoiceStatus('正在向 ' + (cfg.name || voiceProviderNames[voiceState.provider]) + ' 生成试听…');
+    previewCtrl = window.AbortController ? new AbortController() : null;
+    var ctrl = previewCtrl;
+    requestVoiceAudio(text, ctrl).then(function (blob) {
+      if (previewState !== 'loading' || (ctrl && ctrl._userStopped)) return;
+      var url = URL.createObjectURL(blob);
+      putVoiceCache(sig, url);
+      previewUrl = ''; /* cache owns it now */
+      if (!previewAudio) previewAudio = new Audio();
+      previewAudio.src = url;
+      playPreviewAudio();
+    }).catch(function (err) {
+      if (err && err.voiceStopped) return;
+      resetPreview();
+      var msg = (err && err.voiceMessage) || '试听生成失败，再试一次。';
+      setVoiceStatus(msg);
+      toast(msg);
+    });
   });
 
 
@@ -9191,17 +9665,17 @@
      retracts it; an AI voice message's whole pill plays / pauses
      and can never be tapped away. Long-press opens 转文字 / 复制文字 /
      播放·暂停 (and 收起 on an attachment) and never retracts.
-     Playback speaks through the system voice with the chosen preset
-     while the bars fill as progress. */
+     Playback uses the configured TTS provider when one is saved,
+     falling back to the system voice on any failure, while the
+     bars fill as progress. */
   var voiceSeq = 0;
-  var voicePlayback = null; /* { row, pill, bars, durationMs, elapsed, startedAt, timer, playing, cancelled } */
+  var voicePlayback = null; /* { row, pill, bars, durationMs, elapsed, startedAt, timer, playing, cancelled, mode, audio, ctrl } */
   var voiceMenu = document.getElementById('voiceMenu');
   var voiceMenuRow = null;
 
   function estimateVoiceSeconds(text) {
     var clean = String(text || '').replace(/\s+/g, '');
-    var preset = voicePresets[voiceState.voice] || voicePresets.daddy;
-    var rate = Math.max(0.4, preset.rate * voiceState.rate);
+    var rate = Math.max(0.4, voiceState.rate);
     return Math.max(2, Math.min(60, Math.round(clean.length / 4.4 / rate)));
   }
   /* One pill, two homes. A voice message the AI sends itself is a
@@ -9392,11 +9866,14 @@
     pb.bars.forEach(function (bar, i) { bar.classList.toggle('played', i < lit); });
   }
   function setVoicePlayingUI(pb, playing) {
-    pb.pill.classList.toggle('playing', playing);
+    pb.pill.classList.toggle('playing', playing && pb.mode !== 'loading');
+    pb.pill.classList.toggle('loading', playing && pb.mode === 'loading');
     pb.pill.setAttribute('aria-pressed', playing ? 'true' : 'false');
-    pb.pill.setAttribute('aria-label', pb.row.classList.contains('voice-attach')
-      ? '语音条，' + pb.row.dataset.seconds + '秒。点播放圆钮' + (playing ? '暂停' : '播放') + '，点条身收回，长按转文字'
-      : '语音消息，' + pb.row.dataset.seconds + '秒。点按' + (playing ? '暂停' : '播放') + '，长按更多操作');
+    pb.pill.setAttribute('aria-label', pb.mode === 'loading' && playing
+      ? '语音生成中，点播放圆钮停止'
+      : pb.row.classList.contains('voice-attach')
+        ? '语音条，' + pb.row.dataset.seconds + '秒。点播放圆钮' + (playing ? '暂停' : '播放') + '，点条身收回，长按转文字'
+        : '语音消息，' + pb.row.dataset.seconds + '秒。点按' + (playing ? '暂停' : '播放') + '，长按更多操作');
     if (voiceMenuRow === pb.row) syncVoiceMenu();
     if (typeof syncSpeakLabel === 'function') syncSpeakLabel();
   }
@@ -9417,12 +9894,17 @@
     var pb = voicePlayback;
     if (!pb) return;
     pb.cancelled = true;
+    if (pb.ctrl) {
+      pb.ctrl._userStopped = true;
+      try { pb.ctrl.abort(); } catch (e) {}
+    }
     clearInterval(pb.timer);
     pb.playing = false;
+    if (pb.audio) { try { pb.audio.pause(); } catch (e) {} }
     setVoicePlayingUI(pb, false);
     if (reset) paintVoiceProgress(pb, 0);
     voicePlayback = null;
-    if ('speechSynthesis' in window &&
+    if (pb.mode === 'system' && 'speechSynthesis' in window &&
         (window.speechSynthesis.speaking || window.speechSynthesis.paused)) {
       window.speechSynthesis.cancel();
     }
@@ -9439,6 +9921,12 @@
     pb.startedAt = Date.now();
     pb.timer = setInterval(function () {
       if (voicePlayback !== pb || !pb.playing) return;
+      if (pb.mode === 'loading') return;
+      if (pb.mode === 'audio' && pb.audio && pb.audio.duration &&
+          isFinite(pb.audio.duration)) {
+        paintVoiceProgress(pb, pb.audio.currentTime / pb.audio.duration);
+        return;
+      }
       var elapsed = pb.elapsed + (Date.now() - pb.startedAt);
       paintVoiceProgress(pb, elapsed / pb.durationMs);
       if (elapsed >= pb.durationMs) {
@@ -9447,23 +9935,113 @@
       }
     }, 90);
   }
+  function startSystemVoice(pb) {
+    pb.mode = 'system';
+    pb.elapsed = 0;
+    pb.durationMs = Math.max(1200, estimateVoiceSeconds(pb.row.dataset.text || '') * 1000);
+    setVoicePlayingUI(pb, true);
+    if (!('speechSynthesis' in window)) {
+      toast('这个浏览器没有系统语音，语音条只能先看转文字。');
+      stopVoicePlayback(true);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    voiceSpeak(pb);
+    runVoiceTimer(pb);
+  }
+  function voiceCacheSignature(text) {
+    var cfg = voiceConfig();
+    if (!cfg) return '';
+    return [voiceState.provider, normalizeVoiceBase(cfg.baseUrl), cfg.model,
+      cfg.voiceId, cfg.outputFormat, text].join('|');
+  }
+  function startAudioVoice(pb, url) {
+    pb.mode = 'audio';
+    if (!pb.audio) pb.audio = new Audio();
+    var audio = pb.audio;
+    if (audio.src !== url) audio.src = url;
+    audio.playbackRate = voiceState.rate;
+    if ('preservesPitch' in audio) audio.preservesPitch = true;
+    audio.onloadedmetadata = function () {
+      if (!audio.duration || !isFinite(audio.duration)) return;
+      var seconds = Math.max(1, Math.round(audio.duration / Math.max(0.4, voiceState.rate)));
+      pb.row.dataset.seconds = String(seconds);
+      pb.durationMs = seconds * 1000;
+      var dur = pb.row.querySelector('.voice-dur');
+      if (dur) dur.textContent = seconds + '"';
+      var cachedEntry = voiceAudioCache[voiceCacheSignature(pb.row.dataset.text || '')];
+      if (cachedEntry && cachedEntry.url === url) cachedEntry.duration = audio.duration;
+      /* keep the persisted attachment's duration honest too */
+      if (pb.row.classList.contains('voice-attach') &&
+          typeof currentConv === 'function' && typeof S !== 'undefined' && S) {
+        var conv = currentConv();
+        if (conv && conv.voiceAttach && conv.voiceAttach.text === pb.row.dataset.text) {
+          conv.voiceAttach.seconds = seconds;
+          if (typeof saveState === 'function') saveState();
+        }
+      }
+      setVoicePlayingUI(pb, pb.playing);
+    };
+    audio.onended = function () {
+      if (!pb.cancelled && voicePlayback === pb) finishVoicePlayback(pb);
+    };
+    audio.onerror = function () {
+      if (pb.cancelled || voicePlayback !== pb || !pb.playing) return;
+      evictVoiceCacheByUrl(url);
+      toast('这段音频播不了，先用系统语音读。');
+      startSystemVoice(pb);
+    };
+    setVoicePlayingUI(pb, true);
+    runVoiceTimer(pb);
+    var p = audio.play();
+    if (p && p.catch) p.catch(function (err) {
+      if (pb.cancelled || voicePlayback !== pb) return;
+      if (err && err.name === 'NotAllowedError') {
+        /* generated fine, iOS just wants the play inside a tap */
+        clearInterval(pb.timer);
+        pb.playing = false;
+        setVoicePlayingUI(pb, false);
+        toast('生成好了，点播放圆钮播放。');
+      } else if (pb.playing) {
+        toast('这段音频播不了，先用系统语音读。');
+        startSystemVoice(pb);
+      }
+    });
+  }
   function toggleVoice(row) {
     var pb = voicePlayback;
     if (pb && pb.row === row) {
+      if (pb.mode === 'loading') {
+        stopVoicePlayback(true);
+        toast('生成停了。');
+        return;
+      }
       if (pb.playing) {
-        pb.elapsed += Date.now() - pb.startedAt;
+        if (pb.mode === 'system') pb.elapsed += Date.now() - pb.startedAt;
         clearInterval(pb.timer);
         pb.playing = false;
-        if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+        if (pb.mode === 'audio' && pb.audio) pb.audio.pause();
+        else if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
           window.speechSynthesis.pause();
         }
         setVoicePlayingUI(pb, false);
       } else {
         pb.playing = true;
         setVoicePlayingUI(pb, true);
-        if ('speechSynthesis' in window && window.speechSynthesis.paused) {
+        if (pb.mode === 'audio' && pb.audio) {
+          pb.audio.playbackRate = voiceState.rate;
+          var p = pb.audio.play();
+          if (p && p.catch) p.catch(function () {
+            if (voicePlayback === pb) {
+              pb.playing = false;
+              setVoicePlayingUI(pb, false);
+              toast('没播起来，再点一次播放圆钮。');
+            }
+          });
+        } else if ('speechSynthesis' in window && window.speechSynthesis.paused) {
           window.speechSynthesis.resume();
         } else if ('speechSynthesis' in window && !window.speechSynthesis.speaking) {
+          pb.elapsed = 0;
           voiceSpeak(pb);
         }
         runVoiceTimer(pb);
@@ -9477,18 +10055,42 @@
       row: row, pill: pill,
       bars: Array.prototype.slice.call(row.querySelectorAll('.voice-bars i')),
       durationMs: Math.max(1200, Number(row.dataset.seconds || 4) * 1000),
-      elapsed: 0, startedAt: Date.now(), timer: null, playing: true, cancelled: false
+      elapsed: 0, startedAt: Date.now(), timer: null, playing: true, cancelled: false,
+      mode: 'system', audio: null, ctrl: null
     };
     voicePlayback = pb;
     paintVoiceProgress(pb, 0);
-    setVoicePlayingUI(pb, true);
-    if (!('speechSynthesis' in window)) {
-      toast('这个浏览器没有系统语音，语音条只能先看转文字。');
-    } else {
-      window.speechSynthesis.cancel();
-      voiceSpeak(pb);
+    commitVoiceFields();
+    if (voiceTtsConfigured()) {
+      var text = row.dataset.text || '';
+      var sig = voiceCacheSignature(text);
+      var cache = voiceAudioCache[sig];
+      /* element created inside the tap, so iOS lets it play later */
+      pb.audio = new Audio();
+      pb.audio.preload = 'auto';
+      if (cache && cache.sig === sig && cache.url) {
+        startAudioVoice(pb, cache.url);
+        return;
+      }
+      pb.mode = 'loading';
+      setVoicePlayingUI(pb, true);
+      runVoiceTimer(pb);
+      pb.ctrl = window.AbortController ? new AbortController() : null;
+      var ctrl = pb.ctrl;
+      requestVoiceAudio(text, ctrl).then(function (blob) {
+        if (pb.cancelled || voicePlayback !== pb) return;
+        var url = URL.createObjectURL(blob);
+        putVoiceCache(sig, url);
+        startAudioVoice(pb, url);
+      }).catch(function (err) {
+        if (pb.cancelled || voicePlayback !== pb || (err && err.voiceStopped)) return;
+        var msg = (err && err.voiceMessage) || '语音生成失败。';
+        toast(msg + ' 先用系统语音读。');
+        startSystemVoice(pb);
+      });
+      return;
     }
-    runVoiceTimer(pb);
+    startSystemVoice(pb);
   }
   /* long-press menu: 转文字 / 复制文字 / 播放·暂停 */
   function syncVoiceMenu() {
@@ -10420,7 +11022,7 @@
       st.settings.timeAwareness = raw.settings.timeAwareness !== false;
       st.settings.showThinking = raw.settings.showThinking !== false;
       st.settings.theme = raw.settings.theme || null;
-      st.settings.voice = raw.settings.voice || null;
+      st.settings.voice = sanitizeVoiceSettings(raw.settings.voice);
       st.settings.identity = sanitizeIdentity(raw.settings.identity);
     }
     /* a generation that was mid-flight when the page closed is stopped,
@@ -10451,8 +11053,8 @@
     try {
       if (typeof captureTheme === 'function') S.settings.theme = captureTheme();
       if (typeof voiceState !== 'undefined') {
-        S.settings.voice = { provider: voiceState.provider, voice: voiceState.voice,
-          rate: voiceState.rate, pitch: voiceState.pitch };
+        if (typeof commitVoiceFields === 'function') commitVoiceFields();
+        S.settings.voice = serializeVoiceSettings();
       }
       S.settings.showThinking = !app.classList.contains('hide-thinking');
       S.settings.identity = { aiName: identity.aiName, userName: identity.userName,
@@ -13865,6 +14467,14 @@
     var data = JSON.parse(JSON.stringify(S));
     if (!includeKeys) {
       data.providers.forEach(function (p) { p.apiKey = ''; });
+      if (data.settings && data.settings.voice) {
+        if (data.settings.voice.configs) {
+          Object.keys(data.settings.voice.configs).forEach(function (k) {
+            if (data.settings.voice.configs[k]) data.settings.voice.configs[k].apiKey = '';
+          });
+        }
+        if (data.settings.voice.apiKey) data.settings.voice.apiKey = '';
+      }
     }
     data.app = 'ME&YOU';
     data.exportedAt = new Date().toISOString();
@@ -13959,24 +14569,7 @@
     if (S.settings.theme) applyTheme(S.settings.theme);
     identity = sanitizeIdentity(S.settings.identity);
     applyIdentity();
-    if (S.settings.voice) {
-      voiceState.provider = S.settings.voice.provider || 'system';
-      voiceState.voice = S.settings.voice.voice || 'daddy';
-      voiceState.rate = Number(S.settings.voice.rate) || 1;
-      voiceState.pitch = Number(S.settings.voice.pitch) || 1;
-      syncSeg('data-voice-provider', voiceState.provider);
-      syncSeg('data-voice-pick', voiceState.voice);
-      var rateEl = document.getElementById('voiceRate');
-      var pitchEl = document.getElementById('voicePitch');
-      rateEl.value = Math.round(voiceState.rate * 100);
-      pitchEl.value = Math.round(voiceState.pitch * 100);
-      rateEl.dispatchEvent(new Event('input'));
-      pitchEl.dispatchEvent(new Event('input'));
-      var isSystem = voiceState.provider === 'system';
-      document.getElementById('voiceFields').classList.toggle('fields-dim', isSystem);
-      document.getElementById('voiceBaseUrl').disabled = isSystem;
-      document.getElementById('voiceApiKey').disabled = isSystem;
-    }
+    applyVoiceSettings(S.settings.voice);
     var showThinking = S.settings.showThinking !== false;
     app.classList.toggle('hide-thinking', !showThinking);
     [document.getElementById('thinkingSwitch'),
