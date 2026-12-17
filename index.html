@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover">
+<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-text-color="auto">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -153,22 +153,9 @@
        tip reaches only ~6px past the side wall — the old 13px strip
        let it stretch into a long flat wedge she called out. */
     --tail-strip: 8px;
-    /* built-in water-ripple texture for 折射玻璃: her reference is a
-       dark rippled-water surface — grey spider strands alone can
-       never give that. Two elliptical concentric fields (highlight
-       band paired with a dark band, like light catching a wave
-       crest), tiled as a STATIC texture over the translucent fill,
-       so the real background still shows through underneath.
-       Perf (her XS Max stuttered, header avatars dropped): this
-       used to be a per-surface copy of the whole background photo
-       run through an SVG displacement filter + blur/tone filter,
-       re-aligned by JS on every scroll/tap — dozens of filtered
-       offscreen layers, and iOS evicted tiles (the couple header
-       vanished, only the plain menu dots survived). Now: plain
-       gradients, fixed tile phase, no filter, no mask, no JS. */
-    --ripple-field:
-      radial-gradient(ellipse 190px 125px at 50% 50%, transparent 0 6%, var(--rip-lo2) 9%, var(--rip-hi2) 13%, transparent 17% 28%, var(--rip-lo) 32%, var(--rip-hi) 36%, transparent 41% 56%, var(--rip-lo2) 60%, var(--rip-hi2) 64%, transparent 69% 84%, var(--rip-lo2) 88%, transparent 94%),
-      radial-gradient(ellipse 250px 165px at 50% 50%, transparent 0 8%, var(--rip-lo) 11%, var(--rip-hi) 15%, transparent 19% 32%, var(--rip-lo2) 36%, var(--rip-hi2) 40%, transparent 45% 60%, var(--rip-lo) 64%, var(--rip-hi) 68%, transparent 73% 87%, var(--rip-lo2) 91%, transparent 97%);
+    /* pearl sheen gradients live in the pearl material blocks
+       (mode-specific); nothing here — round thirty-one retired
+       the refract ripple texture wholesale. */
   }
   [data-mode="light"] {
     color-scheme: light;
@@ -195,11 +182,9 @@
     --pill-frosted: rgba(255, 255, 255, .64);
     --pill-clear: rgba(255, 255, 255, .14);
     --pill-matte: rgba(228, 229, 231, .97);
-    --pill-refract: rgba(255, 255, 255, .10);
-    /* ripple bands, light: faint — white crests for her dark
-       bubble, grey troughs so pale surfaces still show water */
-    --rip-hi: rgba(255,255,255,.60); --rip-hi2: rgba(255,255,255,.40);
-    --rip-lo: rgba(52,60,70,.32); --rip-lo2: rgba(52,60,70,.20);
+    /* pearl specimen pill, light: white pearl, faint pink/blue
+       iridescence, dark ink stays readable on it */
+    --pill-pearl: linear-gradient(118deg, rgba(255,255,255,.95), rgba(243,233,238,.92) 30%, rgba(228,236,244,.92) 52%, rgba(250,249,246,.95) 76%, rgba(255,255,255,.96));
     --spec: rgba(255,255,255,.27); --spec-soft: rgba(255,255,255,.06); --rim: rgba(255,255,255,.56); --rim-low: rgba(110,118,128,.30); --rim-line: rgba(255,255,255,.30);
     --edge: rgba(255, 255, 255, .75);
     --edge-low: rgba(255, 255, 255, .32);
@@ -246,11 +231,9 @@
     --pill-frosted: rgba(30, 33, 40, .70);
     --pill-clear: rgba(255, 255, 255, .04);
     --pill-matte: rgba(84, 89, 97, .97);
-    --pill-refract: rgba(255, 255, 255, .03);
-    /* ripple bands, dark: strong, like her reference — bright
-       crests against near-black troughs */
-    --rip-hi: rgba(255,255,255,.62); --rip-hi2: rgba(255,255,255,.40);
-    --rip-lo: rgba(0,0,0,.50); --rip-lo2: rgba(0,0,0,.32);
+    /* pearl specimen pill, dark: smoke pearl, deep enough for
+       white ink, sheen bands a step lighter */
+    --pill-pearl: linear-gradient(118deg, rgba(126,132,140,.94), rgba(96,101,109,.94) 34%, rgba(112,118,128,.94) 56%, rgba(88,93,101,.95) 80%, rgba(118,124,132,.94));
     --spec: rgba(255,255,255,.44); --spec-soft: rgba(255,255,255,.10); --rim: rgba(255,255,255,.58); --rim-low: rgba(255,255,255,.20); --rim-line: rgba(255,255,255,.23);
     --edge: rgba(255, 255, 255, .55);
     --edge-low: rgba(255, 255, 255, .12);
@@ -379,7 +362,13 @@
      fills the area the keyboard slides over, so no flash band can
      appear. Nav/composer geometry is untouched: --safe-b still
      stops the double-count (round twenty-three), only the photo
-     now continues under them to the screen's bottom edge. */
+     now continues under them to the screen's bottom edge.
+     Round thirty-one: body-level was necessary but not
+     sufficient — body itself was fixed at --app-h with
+     overflow hidden, the same 852 clip one level up, so the
+     band survived round twenty-eight on her phone. Body now
+     spans --bg-h (see the phone body rule); this layer's
+     geometry is unchanged. */
   .bg-layer {
     position: fixed; z-index: 0; overflow: hidden; pointer-events: none;
     top: 20px; left: 50%; transform: translateX(-50%);
@@ -778,7 +767,7 @@
        the tail's small protrusion it pooled into a faint grey halo
        hugging the tip (her circled screenshot, matte light) while
        the body's long edges hid theirs. Fill + rim carry the edge
-       in every material now — refract already ran shadowless. */
+       in every material now — pearl runs shadowless too. */
     box-shadow:
       inset 0 0 0 1px var(--rim-line),
       inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
@@ -1607,9 +1596,9 @@
   .choice-grid.material-grid .choice-name { font-size: 14px; letter-spacing: .02em; white-space: nowrap; }
   .choice-grid.material-grid .choice-desc { font-size: 11px; letter-spacing: .02em; line-height: 1.5; }
   .choice-grid.material-grid .mat-pill { padding: 6px 14px 7px; font-size: 14px; }
-  /* five materials: 2 + 2 + 1 — 折射玻璃 takes the full last row so
+  /* five materials: 2 + 2 + 1 — 珍珠 takes the full last row so
      all five cards stay on screen at phone width, no sideways scroll */
-  .choice-grid.material-grid .choice-card[data-material-pick="refract"] { grid-column: span 2; }
+  .choice-grid.material-grid .choice-card[data-material-pick="pearl"] { grid-column: span 2; }
   .choice-grid.layout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .choice-grid.header-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .choice-grid.header-grid .choice-card { padding: 10px 8px 12px; }
@@ -1684,32 +1673,15 @@
     border-color: var(--line-soft);
     box-shadow: 0 3px 8px rgba(0,0,0,.12);
   }
-  /* refract specimen: same static ripple texture as the real
-     material, shown whatever material is currently selected.
-     No displacement, no photo copy, no backdrop readback. */
-  .mat-spec.refract .mat-pill {
-    background: var(--pill-refract);
+  /* pearl specimen: the same diagonal iridescent sheen as the
+     real material, shown whatever material is currently
+     selected. Painted gradient only — no backdrop readback. */
+  .mat-spec.pearl .mat-pill {
+    background: var(--pill-pearl);
     border-color: var(--rim);
     box-shadow: inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
       inset 0 8px 14px -8px var(--spec), inset 0 -8px 14px -10px var(--rim-low),
       0 6px 16px rgba(0,0,0,.14);
-  }
-  .mat-spec.refract .mat-pill::before {
-    content: ""; position: absolute; inset: 0; z-index: -1;
-    border-radius: inherit; pointer-events: none;
-    background-image:
-      radial-gradient(ellipse 78% 78% at 50% 50%, var(--lens-scrim, rgba(7,9,12,.40)) 0%, var(--lens-scrim-edge, rgba(7,9,12,.08)) 72%, transparent 100%),
-      linear-gradient(168deg, var(--spec-soft), transparent 34%, transparent 72%, var(--rim-low)),
-      var(--ripple-field);
-    background-size: 100% 100%, 100% 100%, 380px 250px, 500px 330px;
-    background-position: center, center, 190px 125px, 0 0;
-    background-repeat: no-repeat, no-repeat, repeat, repeat;
-    opacity: var(--lens-opacity, .8);
-  }
-  [data-mode="light"] .mat-spec.refract .mat-pill::before {
-    --lens-scrim: rgba(250, 248, 244, .48);
-    --lens-scrim-edge: rgba(250, 248, 244, .14);
-    opacity: var(--lens-opacity, .55);
   }
 
   .mini {
@@ -3198,7 +3170,9 @@
      7. Background: .bg-layer stays fixed at the pinned full
         height; since round twenty-eight it is body-level
         (inside .app, WebKit clipped it at the container's
-        bottom — the flat band under the nav), so the photo
+        bottom — the flat band under the nav), and since round
+        thirty-one body itself spans --bg-h instead of --app-h
+        (body was the same 852 clip one level up), so the photo
         never moves or re-crops across the slide and reaches
         the physical bottom edge. ===== */
   /* fitKb writes height/top inline. .app never transitions
@@ -3265,17 +3239,39 @@
      (4 top pad + ~39 composer + 54 accessory clearance). */
   html.kb-fit .to-latest { bottom: 112px; }
   /* The document itself must never scroll on a phone: a fixed
-     body at the pinned full height leaves iOS no document
-     scroll to pan with (the visual-viewport pan it still does
-     is followed via .app top = offsetTop, see (1)). .app is a
-     fixed layer whose height/top fitKb writes inline; the
-     var(--app-h) here is only the pre-JS / no-vv fallback.
-     Desktop keeps the normal flow (centered app card) and
-     fitKb clears its inline writes there. */
+     body leaves iOS no document scroll to pan with (the
+     visual-viewport pan it still does is followed via .app
+     top = offsetTop, see (1)). .app is a fixed layer whose
+     height/top fitKb writes inline; the var(--app-h) here is
+     only the pre-JS / no-vv fallback. Desktop keeps the normal
+     flow (centered app card) and fitKb clears its inline
+     writes there.
+     Round thirty-one: body's height is --bg-h (the physical
+     screen, 896 on her phone), NOT --app-h (852). Body is
+     fixed + overflow:hidden, so it is a clip box for every
+     body-level layer — and round twenty-eight moved .bg-layer
+     out of .app (852, overflow hidden) into body without
+     noticing body was the same 852 clip one level up. The
+     photo layer was 896 tall and still ended at 852; below it
+     only html/body page colour painted, the ~52pt solid band
+     under the nav in her 21:41 screenshot (nav bottom 844 =
+     852 - 8, band to the 896 physical edge). Excluded first:
+     the nav/composer containers paint nothing below the
+     capsule (transparent, geometry untouched), .app is
+     transparent since round twenty-eight, --bg-h really is
+     screen.height in standalone (head script + lockAppH),
+     and the photo's own bottom rows are dark but stranded,
+     never a hard-edged pure band. The clip was the painter.
+     Body now spans the physical screen so the background (and
+     the splash, also body-level) can paint to the bottom
+     edge; .app stays 852, so nav/composer position, --safe-b
+     and every keyboard behaviour are exactly as before —
+     body is only the clip/backing bounds, nothing inside it
+     lays out against its height. */
   @media (max-width: 639px) {
     body {
       position: fixed; top: 0; left: 0; right: 0;
-      height: var(--app-h, 100lvh);
+      height: var(--bg-h, var(--app-h, 100lvh));
       overflow: hidden; overscroll-behavior: none;
     }
     .app {
@@ -3845,7 +3841,7 @@
   }
 
   /* ===== Material: 哑光磨砂 (her Aru fig.2) — fill pressed almost
-     opaque, no edge light, no refraction highlight, no outer shadow,
+     opaque, no edge light, no specular highlight, no outer shadow,
      backdrop blur barely there. His bubble light gray, hers deep
      gray in light mode; dark mode mirrors it in mid grays,
      lifted so the page never sits闷黑.
@@ -3961,11 +3957,11 @@
   /* One silhouette, every material: fill clip and rim stroke derive
      from the same outline — wall, scoop root, tip reach and tip
      shape sit on identical pixels in liquid, frosted, clear,
-     refract and matte, light and dark, left and right, top and
+     pearl and matte, light and dark, left and right, top and
      bottom tail. Matte is the reference read: solid fill, no rim,
      so its tail is a short blunt point melting into the body. The
      glass tiers used to read as a longer, sharper hook (her
-     matte-vs-refract screenshots, same bubble, same spot): the
+     matte-vs-glass screenshots, same bubble, same spot): the
      fill there is translucent, so the wedge nearly vanished and
      only the bright rim line drew the scoop out to the tip. So the
      rim stops at the scoop root and never enters the wedge at all
@@ -3975,8 +3971,8 @@
      No tail-corner patch layer of any kind: a density gradient
      gathered in the corner (the previous pass) rendered on her
      phone as a separate grey triangle in light mode and a black
-     one in dark, in every material — the body carries specular,
-     scrim and ripple, the patch was one flat colour, so it always
+     one in dark, in every material — the body carries specular
+     and sheen, the patch was one flat colour, so it always
      showed its edge. The wedge is now painted by the body's own
      fill layers in the body's own gradient coordinates, extending
      into the tail untouched; if the wedge ever reads faint, the
@@ -4010,262 +4006,184 @@
   }
   html.no-clip[data-material="matte"] .msg .bubble { box-shadow: none; }
 
-  /* ===== Material: 折射玻璃 (her fig.2 — thick glass over rippled
-     water). 清透 is flat: the web passes through unbent. Here
-     every glass surface carries a static water-ripple texture
-     (::before, behind the content, above the translucent fill):
-     concentric crest/trough bands tiled at a fixed phase, a soft
-     centre scrim (--lens-scrim, ink-side per mode/bubble) so
-     glyphs keep fill contrast — never a text halo — and a faint
-     diagonal sheen; edge caustics come from the inset shadow
-     stack below. The real background shows through the fill
-     underneath, so the surface still sits in her photo.
-     Perf rewrite (XS Max: nav switching stuttered, then the
-     couple header stopped painting): the old lens copied the
-     whole background photo into every surface, warped bubbles/
-     composer/nav through an SVG displacement filter, blurred
-     and tone-filtered each layer, masked it, and JS re-aligned
-     every host on scroll/tap/input. That is dozens of filtered
-     offscreen rasters; iOS dropped tiles. All of it is gone —
-     no filter, no mask, no backdrop readback, no JS sync. The
-     texture is pre-rendered gradients: one cheap paint per
-     surface, cached by the compositor. Texture退半档, 顺滑优先.
-     Tail rim stroke untouched: continuous. ===== */
-  [data-material="refract"] { --blur: 0px; --sat: 1.16; }
-  [data-mode="light"][data-material="refract"] {
-    /* veil kept thin: the spiderweb's own detail is the texture,
-       glass must not wash it out */
-    --veil: rgba(246, 244, 240, .25);
-    --veil-top: rgba(248, 246, 242, .36);
-    --glass: rgba(255, 255, 255, .16);
-    --glass-strong: rgba(255, 255, 255, .25);
-    --glass-border: rgba(255, 255, 255, .70);
-    --glass-bar: rgba(255, 255, 255, .24);
-    --glass-input: rgba(255, 255, 255, .27);
-    --glass-input-focus: rgba(255, 255, 255, .34);
-    --glass-bright: 1.03;
-    --sheet: rgba(255, 255, 255, .40);
-    --menu-bg: rgba(250, 250, 251, .70);
-    --head-bg: rgba(248, 248, 249, .46);
-    --head-scrim: rgba(243, 243, 244, .52);
-    --spec: rgba(255,255,255,.34); --spec-soft: rgba(255,255,255,.16);
-    --rim: rgba(255,255,255,.78); --rim-low: rgba(110,118,128,.34); --rim-line: rgba(255,255,255,.58);
-    --rim-ai: rgba(255,255,255,.62); --rim-me: rgba(255,255,255,.38);
+  /* ===== Material: 珍珠 (round thirty-one — replaces 折射玻璃,
+     which she judged on-device: a PWA cannot bend the pixels
+     under a bubble, so refract collapsed into 清透 with a
+     thicker edge). Pearl is a painted material, not a filter:
+     a milk-white / smoke-grey fill a step more solid than
+     清透, carrying one soft diagonal iridescent sheen
+     (--pearl-sheen: a faint pink-to-blue drift inside an
+     otherwise black/white/grey palette — never rainbow, never
+     sweet), a soft bright edge, and no water ripple, no SVG
+     rim, no backdrop readback on glass/bubbles (XS Max: the
+     sheen is a static gradient, one cheap paint per surface,
+     cached by the compositor). Against its neighbours it
+     parts at a glance: 哑光 is flat pressed grey with no
+     sheen, 液态 is foggy blur, 清透 is thin fill with a fine
+     edge; pearl is the luminous solid with the diagonal
+     lustre. Light mode is white pearl, dark mode smoke pearl;
+     ink contrast comes from the fill, never a text halo.
+     Bubbles take the sheen through --spec-grad in the final
+     block (painted in the bubble's own fill layers, so the
+     tail wedge carries it untouched — same silhouette, same
+     tail length and colour as every material, tip never grey
+     or black); glass surfaces take it through ::before below.
+     Saved refract values migrate to pearl in
+     normalizeMaterial. ===== */
+  [data-material="pearl"] { --blur: 0px; --sat: 1.05; }
+  [data-mode="light"][data-material="pearl"] {
+    --veil: rgba(246, 244, 240, .42);
+    --veil-top: rgba(248, 246, 242, .54);
+    --glass: rgba(255, 255, 255, .46);
+    --glass-strong: rgba(255, 255, 255, .58);
+    --glass-border: rgba(255, 255, 255, .72);
+    --glass-bar: rgba(252, 251, 248, .56);
+    --glass-input: rgba(255, 255, 255, .58);
+    --glass-input-focus: rgba(255, 255, 255, .68);
+    --glass-bright: 1.02;
+    --sheet: rgba(255, 255, 255, .72);
+    --menu-bg: rgba(250, 250, 251, .97);
+    --head-bg: rgba(248, 248, 249, .72);
+    --head-scrim: rgba(243, 243, 244, .80);
+    --spec: rgba(255,255,255,.42); --spec-soft: rgba(255,255,255,.18);
+    --rim: rgba(255,255,255,.78); --rim-low: rgba(120,124,128,.28); --rim-line: rgba(255,255,255,.60);
+    --rim-ai: rgba(255,255,255,.66); --rim-me: rgba(255,255,255,.40);
     /* foot stop: soft white under the wall line, same reason as
-       liquid/clear light — gray rim-low vanishes on the gray web;
-       at .42 the bottom line outshone the fill and the tail read
-       longer than matte's, so it sits at clear's weight now */
-    --rim-foot: rgba(255,255,255,.30);
-    --edge: rgba(255, 255, 255, .82); --edge-low: rgba(255, 255, 255, .36);
-    --bubble-ai: rgba(252, 252, 250, .26);
-    --bubble-me: rgba(43, 46, 52, .56);
-    /* ripple texture sits quieter in light: at full strength the
-       crests turned icy-white over pearl. The centre scrim is
-       pearl here (dark ink); her own dark bubble flips it below
-       so its white ink keeps contrast. */
-    --lens-opacity: .55;
-    --lens-scrim: rgba(250, 248, 244, .48);
-    --lens-scrim-edge: rgba(250, 248, 244, .26);
-    --shadow: 0 12px 30px rgba(96, 94, 90, .10), 0 2px 8px rgba(96, 94, 90, .05);
+       liquid/clear light — grey rim-low vanishes on the grey web */
+    --rim-foot: rgba(255,255,255,.34);
+    --edge: rgba(255, 255, 255, .80); --edge-low: rgba(255, 255, 255, .36);
+    /* his bubble white pearl, hers deep smoke pearl — denser
+       than 清透 (.23/.52), luminous where 哑光 is flat grey */
+    --bubble-ai: rgba(253, 252, 249, .68);
+    --bubble-me: rgba(58, 62, 68, .72);
+    /* diagonal lustre: white into a breath of pink, then blue,
+       settling back to pearl white — cold, not candy */
+    --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.52) 0%, rgba(240,228,234,.30) 26%, rgba(224,234,244,.34) 46%, rgba(255,255,255,.10) 62%, rgba(234,232,228,.24) 82%, rgba(255,255,255,.44) 100%);
+    /* her dark bubble carries white ink: the same drift at a
+       third of the strength so no band can wash the words */
+    --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.20) 0%, rgba(232,220,230,.12) 28%, rgba(214,226,238,.14) 48%, rgba(255,255,255,.04) 64%, rgba(255,255,255,.16) 100%);
+    --shadow: 0 14px 34px rgba(96, 94, 90, .12), 0 2px 10px rgba(96, 94, 90, .06);
     --blur-bubble: 0px; --blur-ai: 0px; --blur-me: 0px; --blur-input: 0px; --blur-bar: 0px;
   }
-  [data-mode="dark"][data-material="refract"] {
-    /* obsidian veil, thin — web strands stay legible under glass */
-    --veil: rgba(5, 6, 8, .12);
-    --veil-top: rgba(5, 6, 8, .20);
-    --glass: rgba(255, 255, 255, .05);
-    --glass-strong: rgba(255, 255, 255, .085);
-    --glass-border: rgba(255, 255, 255, .42);
-    --glass-bar: rgba(18, 20, 24, .22);
-    --glass-input: rgba(22, 24, 29, .25);
-    --glass-input-focus: rgba(30, 33, 39, .30);
-    --glass-bright: 1.07;
-    --sheet: rgba(16, 19, 24, .34);
-    --menu-bg: rgba(22, 25, 30, .70);
-    --head-bg: rgba(17, 19, 23, .42);
-    --head-scrim: rgba(10, 11, 14, .48);
-    --spec: rgba(255,255,255,.38); --spec-soft: rgba(255,255,255,.14);
-    --rim: rgba(255,255,255,.56); --rim-low: rgba(255,255,255,.18); --rim-line: rgba(255,255,255,.34);
-    --rim-ai: rgba(255,255,255,.46); --rim-me: rgba(255,255,255,.30);
-    --edge: rgba(255, 255, 255, .54); --edge-low: rgba(255, 255, 255, .16);
-    /* reading hierarchy: his bubble silver-translucent, hers a
-       denser obsidian — same glass, different weight */
-    --bubble-ai: rgba(214, 218, 224, .10);
-    --bubble-me: rgba(38, 41, 47, .50);
-    --lens-opacity: .8;
-    /* centre scrim: obsidian under white ink, gone by the wall */
-    --lens-scrim: rgba(7, 9, 12, .40);
-    --lens-scrim-edge: rgba(7, 9, 12, .16);
-    --shadow: 0 12px 30px rgba(0, 0, 0, .22), 0 2px 8px rgba(0, 0, 0, .14);
+  [data-mode="dark"][data-material="pearl"] {
+    --veil: rgba(5, 6, 8, .20);
+    --veil-top: rgba(5, 6, 8, .30);
+    --glass: rgba(122, 128, 136, .42);
+    --glass-strong: rgba(142, 148, 156, .50);
+    --glass-border: rgba(255, 255, 255, .38);
+    --glass-bar: rgba(98, 104, 112, .48);
+    --glass-input: rgba(112, 118, 126, .46);
+    --glass-input-focus: rgba(126, 132, 140, .54);
+    --glass-bright: 1.03;
+    --sheet: rgba(72, 77, 84, .74);
+    --menu-bg: rgba(52, 56, 62, .96);
+    --head-bg: rgba(62, 66, 72, .78);
+    --head-scrim: rgba(42, 45, 50, .84);
+    --spec: rgba(255,255,255,.30); --spec-soft: rgba(255,255,255,.12);
+    --rim: rgba(255,255,255,.52); --rim-low: rgba(255,255,255,.20); --rim-line: rgba(255,255,255,.34);
+    --rim-ai: rgba(255,255,255,.44); --rim-me: rgba(255,255,255,.30);
+    --edge: rgba(255, 255, 255, .50); --edge-low: rgba(255, 255, 255, .18);
+    /* smoke pearl: his lighter, hers deeper — both far more
+       solid than 清透 (.085/.42), sheen carries the lustre */
+    --bubble-ai: rgba(150, 156, 164, .58);
+    --bubble-me: rgba(76, 81, 89, .72);
+    --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.22) 0%, rgba(216,206,220,.12) 26%, rgba(192,206,224,.14) 46%, rgba(255,255,255,.05) 62%, rgba(164,172,182,.12) 82%, rgba(255,255,255,.18) 100%);
+    --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.18) 0%, rgba(216,206,220,.10) 28%, rgba(192,206,224,.12) 48%, rgba(255,255,255,.04) 64%, rgba(255,255,255,.15) 100%);
+    --shadow: 0 14px 34px rgba(0, 0, 0, .26), 0 2px 10px rgba(0, 0, 0, .14);
     --blur-bubble: 0px; --blur-ai: 0px; --blur-me: 0px; --blur-input: 0px; --blur-bar: 0px;
   }
-  /* the ripple texture layer. For .glass it takes over ::before
-     from the rim hairline (mask cleared below — the hairline mask
-     would otherwise clip the texture to a 1px ring; rim tokens
-     still light the border + inset stack). z-index -1 sits it
-     above the fill, below every word; isolation (perf block at
-     the end) keeps it inside its host. Fixed tile phase: every
-     surface is cut from the same sheet of water, and a couple of
-     static phase shifts keep neighbouring bubbles from stamping
-     identical rings. Nothing here animates or filters. */
-  [data-material="refract"] :is(.glass, .bubble, .thought-sheet, .picker-sheet, .journal-sheet)::before {
+  /* the sheen layer on glass surfaces. ::before takes over from
+     the rim hairline (mask cleared in the backdrop block — the
+     hairline mask would clip the sheen to a 1px ring; rim
+     tokens still light the border + inset stack). z-index -1
+     sits it above the fill, below every word; isolation keeps
+     it inside its host. Bubbles are excluded: their sheen is
+     the --spec-grad fill layer (final block), painted with the
+     bubble itself so nothing repaints a frame behind the fill
+     through the keyboard slide. Nothing here animates,
+     filters or reads the backdrop. */
+  [data-material="pearl"] :is(.glass, .thought-sheet, .picker-sheet, .journal-sheet)::before {
     content: ""; position: absolute; inset: 0; z-index: -1; padding: 0;
     border-radius: inherit; pointer-events: none;
-    /* centre scrim over a diagonal sheen over the ripple field:
-       calmest under the words, dissolving toward the wall where
-       the crests run strongest. The ellipse now overshoots the
-       box (115%) and the edge alpha sits closer to the centre's:
-       at 78% the tail wedge fell past the ellipse onto the faint
-       edge stop while the body centre carried the full pearl/
-       obsidian scrim, so the tip read as a separate grey
-       triangle, darker than the fill beside it (her circled
-       light-refract crop). Overshot, the corner and the wedge
-       sit mid-gradient at near the body corner's alpha — one
-       continuous fill, no triangle. The sheen's foot stop is
-       cut to a fifth for the same reason: grey rim-low pooled
-       along the bottom edge and filmed the wedge, which is all
-       bottom edge. */
-    background-image:
-      radial-gradient(ellipse 115% 115% at 50% 50%, var(--lens-scrim) 0%, var(--lens-scrim-edge) 78%, var(--lens-scrim-edge) 100%),
-      linear-gradient(168deg, var(--spec-soft), transparent 34%, transparent 72%, color-mix(in srgb, var(--rim-low) 20%, transparent)),
-      var(--ripple-field);
-    background-size: 100% 100%, 100% 100%, 380px 250px, 500px 330px;
-    background-position: center, center, 190px 125px, 0 0;
-    background-repeat: no-repeat, no-repeat, repeat, repeat;
-    opacity: var(--lens-opacity, .8);
+    background: var(--pearl-sheen);
+    opacity: .85;
   }
-  [data-material="refract"] .msg.me .bubble::before {
-    background-position: center, center, -90px 60px, -230px -110px;
+  /* big surfaces: same sheen, turned down, so headings and
+     rows never fight the lustre */
+  [data-material="pearl"] :is(.studio, .settings-list, .status-card, .chat-list, .widget, .quote-card, .journal-card, .memory-list, .mem-cat-list, .sheet, .thought-sheet, .picker-sheet, .journal-sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .chat-empty)::before {
+    opacity: .45;
   }
-  [data-material="refract"] .msg:nth-child(even) .bubble::before {
-    background-position: center, center, 40px -70px, -150px 90px;
+  [data-material="pearl"] :is(.composer, .composer-plus, .preview .pv-input)::before {
+    opacity: .7;
   }
-  /* her own bubble in light carries white ink on dark fill: the
-     scrim flips dark so bright crests can't wash it out */
-  [data-mode="light"][data-material="refract"] .msg.me .bubble {
-    --lens-scrim: rgba(38, 41, 47, .44);
-    --lens-scrim-edge: rgba(38, 41, 47, .30);
+  [data-material="pearl"] :is(.bottom-nav, .cat-tabs)::before {
+    opacity: .55;
   }
-  /* big surfaces: same texture, turned down, so headings and
-     rows never fight the crests */
-  [data-material="refract"] :is(.studio, .settings-list, .status-card, .chat-list, .widget, .quote-card, .journal-card, .memory-list, .mem-cat-list, .sheet, .thought-sheet, .picker-sheet, .journal-sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .chat-empty)::before {
-    opacity: calc(var(--lens-opacity, .8) * .55);
-  }
-  /* toast is a passing whisper, not a surface to bend: its text
-     wraps to the pill's edge, where the ring would sit on glyphs */
-  [data-material="refract"] .toast::before { display: none; }
-  /* perf + header priority (XS Max): the chat header paints
-     first and never joins the texture/filter stack — its glass
-     back button drops the ripple layer, the couple pair drops
-     its drop-shadow filter, and the row gets its own small
-     composited layer so a busy frame below can't evict it.
-     Bubbles carry no drop-shadow filter in any material now (it
-     haloed the tail tip), the infinite shine sweep and the
-     full-screen blend-mode grain stand down in this material,
-     and page switches land instantly instead of animating a
-     full-screen transform over every surface. */
-  [data-material="refract"] .chat-top { transform: translateZ(0); }
-  [data-material="refract"] .chat-top .glass::before { display: none; }
-  [data-material="refract"] .couple-avatars { }
-  [data-material="refract"] .bubble { }
-  [data-material="refract"] :is(.status-card, .chat-list, .widget, .quote-card, .journal-card, .bubble)::after { display: none; }
-  [data-material="refract"] .bg-grain { display: none; }
-  [data-material="refract"] .view.active { animation: none; }
-  /* thick-glass caustics: soft light gathered at every wall,
-     strongest along the top, no hard rectangle lines */
-  [data-material="refract"] .glass {
+  /* toast is a passing whisper, not a surface to lustre: its
+     text wraps to the pill's edge */
+  [data-material="pearl"] .toast::before { display: none; }
+  /* perf + header priority (XS Max), kept from refract: the
+     chat header paints first and never joins the sheen stack —
+     its glass back button drops the layer, the couple pair
+     drops its drop-shadow filter, the row gets its own small
+     composited layer. The full-screen blend-mode grain stands
+     down too: it dusted the sheen and cost a blend pass. */
+  [data-material="pearl"] .chat-top { transform: translateZ(0); }
+  [data-material="pearl"] .chat-top .glass::before { display: none; }
+  [data-material="pearl"] :is(.status-card, .chat-list, .widget, .quote-card, .journal-card, .bubble)::after { display: none; }
+  [data-material="pearl"] .bg-grain { display: none; }
+  [data-material="pearl"] .view.active { animation: none; }
+  /* soft bright edge: light gathered along the top wall, a
+     quieter return at the foot — pearl's rounded lustre, not
+     thick-glass caustics and no outer shadow on bubbles */
+  [data-material="pearl"] .glass {
     box-shadow:
       inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
       inset 1px 0 0 var(--spec-soft), inset -1px 0 0 var(--spec-soft),
-      inset 0 18px 26px -12px var(--spec), inset 0 -18px 28px -14px var(--rim-low),
-      inset 18px 0 28px -16px var(--spec-soft), inset -18px 0 28px -16px var(--spec-soft),
+      inset 0 14px 22px -12px var(--spec), inset 0 -14px 24px -16px var(--rim-low),
       var(--shadow);
   }
-  /* caustics pulled in from the walls: at 14px the side and bottom
-     glows stacked in the tail corner, brightening the tip's edge
-     while the wedge above it stayed dark — the tail read longer
-     and blacker than matte's identical geometry. Narrower, weaker
-     foot/side glows keep the thick-glass gather without pooling
-     on the wedge; the rim likewise drops to frosted's weight. */
-  html[data-material="refract"] .msg .bubble {
-    /* top caustic only: bottom/side glows pooled in the tail wedge
-       (grey film in light, bright wedge in dark) — same fix as the
-       other glass tiers above; texture + rim carry the thickness */
-    box-shadow: inset 0 12px 18px -10px var(--spec);
-  }
-  [data-material="refract"] .bubble-rim { opacity: .68; }
-  /* no tail-corner mask on the ripple/scrim layer either: masking
-     the texture out around the corner was another patch edge (the
-     wedge went flat while the body beside it kept its water), so
-     scrim, sheen and ripple now run into the wedge in the same
-     coordinates as the body, like every other material's fill. */
+  [data-material="pearl"] .bubble-rim { opacity: .8; }
   /* hard-coded blur components follow, same as 清透: drawers and
      menus keep a breath of blur, sticky bars likewise, backdrops
      go fully clear */
-  [data-material="refract"] :is(.thought-sheet, .picker-sheet, .journal-sheet) {
+  [data-material="pearl"] :is(.thought-sheet, .picker-sheet, .journal-sheet) {
     box-shadow: inset 0 1px 0 var(--rim), 0 -12px 32px rgba(0,0,0,.18);
   }
-  [data-material="refract"] .more-menu {
+  [data-material="pearl"] .more-menu {
   }
-  [data-material="refract"] :is(.set-head, .cat-tabs) {
+  [data-material="pearl"] :is(.set-head, .cat-tabs) {
   }
-  [data-material="refract"] :is(.set-head, .cat-tabs)::after {
+  [data-material="pearl"] :is(.set-head, .cat-tabs)::after {
   }
-  [data-material="refract"] :is(.sheet-backdrop, .conv-dialog-backdrop) {
+  [data-material="pearl"] :is(.sheet-backdrop, .conv-dialog-backdrop) {
   }
-  /* perf: the ripple texture already sits over the fill, so the
+  /* perf: the sheen already sits over the fill, so the
      saturate/brightness backdrop readback every glass/bubble
      inherited was pure cost — each surface re-rastered its
      backdrop on every view switch and scroll frame. Drop it in
-     refract only; fill + texture keep the look, and the drawers/
-     menus/sticky bars above keep their breath of blur. isolation
-     keeps the texture ::before (z-index -1) above the fill now
+     pearl only; fill + sheen keep the look, and the drawers/
+     menus/sticky bars keep their breath of blur. isolation
+     keeps the sheen ::before (z-index -1) above the fill now
      that backdrop-filter no longer makes the stacking context. */
-  [data-material="refract"] :is(.glass, .bubble, .thought-sheet, .picker-sheet, .journal-sheet) { isolation: isolate; }
-  [data-material="refract"] :is(.glass, .bubble):not(.sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .toast, .conv-dialog, .error-card) {
+  [data-material="pearl"] :is(.glass, .bubble, .thought-sheet, .picker-sheet, .journal-sheet) { isolation: isolate; }
+  [data-material="pearl"] :is(.glass, .bubble):not(.sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .toast, .conv-dialog, .error-card) {
   }
-
-  /* ===== Material grading (GPT refinement): one texture, tiered
-     strength — bubbles carry the full ripple (thickest glass, the
-     conversation's focus), generic glass a step down, cards and
-     drawers fainter still so rows never fight crests, the composer
-     quieter again with its right-wall caustic pulled back (optical
-     glass, no melted edge), and the bottom nav the calmest layer
-     of all under its pearl-white selected capsule. Static texture
-     only — nothing here adds a filter or a repaint cost. ===== */
-  [data-material="refract"] .glass::before {
-    opacity: calc(var(--lens-opacity, .8) * .62);
-  }
-  [data-material="refract"] :is(.studio, .settings-list, .status-card, .chat-list, .widget, .quote-card, .journal-card, .memory-list, .mem-cat-list, .sheet, .thought-sheet, .picker-sheet, .journal-sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .chat-empty)::before {
-    opacity: calc(var(--lens-opacity, .8) * .36);
-  }
-  [data-material="refract"] :is(.composer, .composer-plus, .preview .pv-input)::before {
-    opacity: calc(var(--lens-opacity, .8) * .42);
-  }
-  [data-material="refract"] :is(.bottom-nav, .cat-tabs)::before {
-    opacity: calc(var(--lens-opacity, .8) * .26);
-  }
-  /* composer caustics: top rim keeps the light, side walls — the
-     right one especially — go nearly silent */
-  [data-material="refract"] .composer {
+  /* composer + nav: same restraint in the shadow stack; the
+     selected nav capsule keeps its solid fill untouched */
+  [data-material="pearl"] .composer {
     box-shadow:
       inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
       inset 0 12px 18px -12px var(--spec),
-      inset 10px 0 16px -14px var(--spec-soft),
-      inset -8px 0 14px -14px var(--spec-soft),
       var(--shadow);
   }
-  [data-material="refract"] .composer:focus-within {
+  [data-material="pearl"] .composer:focus-within {
     box-shadow:
       inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
       inset 0 12px 18px -11px var(--spec),
-      inset 10px 0 16px -14px var(--spec-soft),
-      inset -8px 0 14px -14px var(--spec-soft),
       var(--shadow);
   }
-  /* nav: same restraint in the shadow stack; the selected capsule
-     keeps its pearl fill untouched */
-  [data-material="refract"] .bottom-nav {
+  [data-material="pearl"] .bottom-nav {
     box-shadow:
       inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
       inset 0 10px 16px -12px var(--spec-soft),
@@ -4521,15 +4439,15 @@
         the surviving tokens — generic glass --blur, bubbles
         --blur-ai/--blur-me, composer --blur-input, bars
         --blur-bar, drawers/menus a breath (max(--blur-bar, 6px)
-        so clear/refract, whose bar token is 0, still get one),
-        sticky heads --blur-bar, backdrops 6px (clear/refract:
+        so clear/pearl, whose bar token is 0, still get one),
+        sticky heads --blur-bar, backdrops 6px (clear/pearl:
         fully clear, per their material notes; matte: a breath).
-        Refract glass/bubbles keep NO readback (its ripple
-        texture carries the look; drawers/menus/sticky excepted),
+        Pearl glass/bubbles keep NO readback (its painted sheen
+        carries the look; drawers/menus/sticky excepted),
         bare surfaces (header peer, iOS plus/back, his bubble-off
         body) get none either — a blurred rectangle behind bare
         text is not glass. The rim hairline mask and the sticky
-        scrim mask are back; refract's texture layer un-masks.
+        scrim mask are back; pearl's sheen layer un-masks.
         The experiment's denser compensation fills are gone with
         the block they lived in — the original translucent tokens
         above stand again. kb-anim still switches all of it off
@@ -4597,11 +4515,11 @@
     -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 58%, transparent 100%);
     mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 58%, transparent 100%);
   }
-  /* clear / matte / refract sticky bars + backdrops follow their
+  /* clear / matte / pearl sticky bars + backdrops follow their
      material notes: breath of blur on the bars; backdrops fully
-     clear in clear/refract, a breath in matte */
+     clear in clear/pearl, a breath in matte */
   [data-material="clear"] :is(.set-head, .cat-tabs).glass,
-  [data-material="refract"] :is(.set-head, .cat-tabs).glass {
+  [data-material="pearl"] :is(.set-head, .cat-tabs).glass {
     -webkit-backdrop-filter: blur(6px) saturate(var(--sat));
     backdrop-filter: blur(6px) saturate(var(--sat));
   }
@@ -4610,7 +4528,7 @@
     backdrop-filter: blur(4px);
   }
   [data-material="clear"] :is(.sheet-backdrop, .conv-dialog-backdrop),
-  [data-material="refract"] :is(.sheet-backdrop, .conv-dialog-backdrop) {
+  [data-material="pearl"] :is(.sheet-backdrop, .conv-dialog-backdrop) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -4618,14 +4536,14 @@
     -webkit-backdrop-filter: blur(3px);
     backdrop-filter: blur(3px);
   }
-  /* refract: no readback on glass/bubbles (ripple texture only),
-     drawers/menus/sticky above excepted; texture layer un-masked
+  /* pearl: no readback on glass/bubbles (painted sheen only),
+     drawers/menus/sticky above excepted; sheen layer un-masked
      so it is not clipped to the rim hairline's 1px ring */
-  [data-material="refract"] :is(.glass, .bubble):not(.sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .toast, .conv-dialog, .error-card, .set-head, .cat-tabs) {
+  [data-material="pearl"] :is(.glass, .bubble):not(.sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .toast, .conv-dialog, .error-card, .set-head, .cat-tabs) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  [data-material="refract"] :is(.glass, .bubble, .thought-sheet, .picker-sheet, .journal-sheet)::before {
+  [data-material="pearl"] :is(.glass, .thought-sheet, .picker-sheet, .journal-sheet)::before {
     -webkit-mask: none;
     mask: none;
   }
@@ -4659,11 +4577,11 @@
     filter: grayscale(.92) brightness(1.3) contrast(.8) blur(.5px);
   }
   /* couple pair: one soft shadow from the combined silhouette;
-     refract's header drops it (perf, see its block) */
+     pearl's header drops it (perf, see its block) */
   .couple-avatars, .shape-spec.header-spec .pair {
     filter: drop-shadow(0 6px 14px var(--couple-shadow));
   }
-  [data-material="refract"] .couple-avatars { filter: none; }
+  [data-material="pearl"] .couple-avatars { filter: none; }
   /* caption chip over the background preview: glass again, the
      experiment's denser fill stands down */
   .bg-preview .cap {
@@ -4716,7 +4634,7 @@
      --rim-ai/--rim-me on top, --rim-line down the walls,
      --rim-foot/--rim-low at the foot, scaled by --rim-a to
      the opacity each material gave the stroke (liquid .88,
-     frosted .72, clear .76, refract .68; matte keeps no rim).
+     frosted .72, clear .76, pearl .80; matte keeps no rim).
      The speaker-wall gradient stops ~10px short of the tail
      edge on the tail-carrying bubble, so no line runs through
      the butt into the scoop — the wedge stays fill alone,
@@ -4727,7 +4645,7 @@
   html { --rim-a: 88%; }
   html[data-material="frosted"] { --rim-a: 72%; }
   html[data-material="clear"] { --rim-a: 76%; }
-  html[data-material="refract"] { --rim-a: 68%; }
+  html[data-material="pearl"] { --rim-a: 80%; }
   :is(.messages, .preview) .msg .bubble {
     --rim-wall: color-mix(in srgb, var(--rim-line) var(--rim-a), transparent);
     --rim-foot-c: color-mix(in srgb, var(--rim-foot, var(--rim-low)) var(--rim-a), transparent);
@@ -4753,8 +4671,8 @@
   html[data-material="clear"] :is(.messages, .preview) .msg .bubble {
     --glow: inset 0 10px 16px -10px var(--spec);
   }
-  html[data-material="refract"] :is(.messages, .preview) .msg .bubble {
-    --glow: inset 0 12px 18px -10px var(--spec);
+  html[data-material="pearl"] :is(.messages, .preview) .msg .bubble {
+    --glow: inset 0 10px 16px -10px var(--spec);
   }
   /* speaker wall stops short of the scoop on the tail carrier:
      bottom tail = group's last bubble, top tail = group's
@@ -4837,45 +4755,68 @@
   html.kb-fit .composer-zone {
     padding-bottom: var(--composer-pad, var(--kb-pad, 54px));
   }
-/* 气泡去掉水纹，只留玻璃高光 */
-[data-material="refract"] .msg .bubble::before { display: none; }
-/* ===== Round thirty: refract bubbles 装厚 (Claude's thick-glass
-   fake): a bright edge top-left, a softer one bottom-right, a
-   4px inner ring and a 14px inner glow, so the wall reads like
-   the cut edge of thick glass and refract finally parts from
-   clear at a glance. No outer shadow (it fringes the tail) and
-   no backdrop readback — refract bubbles deliberately run
-   backdrop-filter:none for the XS Max, so the thickness is
-   painted, not filtered. Round twenty-seven's version of this
-   rule (html[data-material="refract"] .msg .bubble, 0-3-1)
-   never beat round eighteen's rim stack (0-5-1) and silently
-   did nothing; the body in the selector lifts this to 0-5-2
-   so it truly replaces that stack, chat and preview only.
-   Round eighteen's hairlines and top caustic stay in the stack
-   under the new edges; his bubble-off body keeps its
-   !important shadow:none. Light alphas run lower so the edge
-   doesn't smear into a white frame. ===== */
-html[data-material="refract"] body :is(.messages, .preview) .msg.ai .bubble,
-html[data-material="refract"] body :is(.messages, .preview) .msg.me .bubble {
-  --thick-hi: rgba(255, 255, 255, .50);
-  --thick-lo: rgba(255, 255, 255, .28);
-  --thick-ring: rgba(255, 255, 255, .05);
-  --thick-glow: rgba(255, 255, 255, .14);
-  box-shadow:
-    inset 1.5px 1.5px 1px -1px var(--thick-hi),
-    inset -1.5px -1.5px 1px -1px var(--thick-lo),
-    inset 0 1px 0 var(--rim-top),
-    inset 0 -1px 0 var(--rim-foot-c),
-    inset 0 0 0 4px var(--thick-ring),
-    inset 0 0 14px 4px var(--thick-glow),
-    var(--glow);
+/* ===== Round thirty-one: pearl bubbles. The diagonal sheen
+   rides --spec-grad, one of the bubble's own fill layers
+   (round eighteen's stack: wall hairlines, then this), so it
+   paints with the bubble in the same layer, runs into the
+   tail wedge in the body's own gradient coordinates, and can
+   never repaint a frame behind the fill through the keyboard
+   slide. No ::before texture on bubbles, no thick-glass ring
+   (round thirty's 装厚 retired with refract), no outer shadow
+   to fringe the tip. Selector carries [data-mode] + body so
+   it beats the light-mode --spec-grad rules (0-5-0) in both
+   modes, chat and preview alike. His bubble-off body keeps
+   its !important shadow:none and bare background. ===== */
+[data-material="pearl"] .msg .bubble::before { display: none; }
+html[data-material="pearl"][data-mode] body :is(.messages, .preview) .msg.ai .bubble {
+  --spec-grad: var(--pearl-sheen);
 }
-html[data-mode="light"][data-material="refract"] body :is(.messages, .preview) .msg.ai .bubble,
-html[data-mode="light"][data-material="refract"] body :is(.messages, .preview) .msg.me .bubble {
-  --thick-hi: rgba(255, 255, 255, .32);
-  --thick-lo: rgba(255, 255, 255, .18);
-  --thick-ring: rgba(255, 255, 255, .04);
-  --thick-glow: rgba(255, 255, 255, .09);
+html[data-material="pearl"][data-mode] body :is(.messages, .preview) .msg.me .bubble {
+  --spec-grad: var(--pearl-sheen-me);
+}
+/* voice pill + transcript are bubble surfaces too: same fill,
+   same sheen, so a voice row never reads as another material */
+html[data-material="pearl"] .msg.ai :is(.voice-pill, .voice-transcript) {
+  background: var(--pearl-sheen), var(--bubble-ai);
+}
+html[data-material="pearl"] .msg.me :is(.voice-pill, .voice-transcript) {
+  background: var(--pearl-sheen-me), var(--bubble-me);
+}
+
+/* ===== Round thirty-one addendum: 文字颜色 黑 / 白. Default
+   auto = the mode's own ink (dark white, light black), exactly
+   as before; old data without the field lands on auto and
+   nothing changes. Picking black or white re-points the ink
+   tokens in BOTH modes — chat body, names, stamps, composer,
+   preview, settings text all read these tokens, so one
+   override covers every surface at once. Secondary text keeps
+   its hierarchy as the same colour at lower alpha (muted /
+   faint / placeholder), never one flat concentration. Filled
+   capsules keep their contrast pair (--solid / --solid-ink:
+   selected nav pill, primary buttons) and avatars keep theirs
+   — those are fills with text on them, not page text. No
+   readability guard: black on a dark bubble is her choice,
+   applied as chosen. [data-mode] in the selector lifts these
+   over the mode+material token blocks (0-2-0). ===== */
+html[data-text-color="black"][data-mode] {
+  --ink: #101216;
+  --ink-soft: rgba(16, 18, 22, .88);
+  --muted: rgba(16, 18, 22, .68);
+  --faint: rgba(16, 18, 22, .52);
+  --placeholder: rgba(16, 18, 22, .48);
+  --bubble-ai-ink: #101216;
+  --bubble-me-ink: #101216;
+  --think-ink: rgba(16, 18, 22, .82);
+}
+html[data-text-color="white"][data-mode] {
+  --ink: #f7f8f9;
+  --ink-soft: rgba(247, 248, 249, .90);
+  --muted: rgba(247, 248, 249, .70);
+  --faint: rgba(247, 248, 249, .54);
+  --placeholder: rgba(247, 248, 249, .50);
+  --bubble-ai-ink: #f7f8f9;
+  --bubble-me-ink: #f7f8f9;
+  --think-ink: rgba(247, 248, 249, .84);
 }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
@@ -4967,7 +4908,9 @@ html[data-mode="light"][data-material="refract"] body :is(.messages, .preview) .
 <!-- Background layer at body level, before .app (round twenty-eight):
      inside .app, WebKit clipped this fixed layer at the container's
      852 bottom and the strip under the nav stayed flat page colour.
-     Body-level fixed paints to the physical bottom, like the splash. -->
+     Round thirty-one: body spans --bg-h too — at --app-h it was the
+     same clip one level up and the band survived. Now the photo
+     paints to the physical bottom, like the splash. -->
 <div class="bg-layer" aria-hidden="true">
   <div class="bg-photo" id="bgPhoto"></div>
   <div class="bg-veil"></div>
@@ -5435,12 +5378,18 @@ html[data-mode="light"][data-material="refract"] body :is(.messages, .preview) .
               <span class="choice-desc">压实 · 无亮边</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
-            <button class="choice-card" data-material-pick="refract" aria-pressed="false">
-              <span class="mat-spec refract"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
-              <span class="choice-name">折射玻璃</span>
-              <span class="choice-desc">水波纹漫过整片 · 厚玻璃</span>
+            <button class="choice-card" data-material-pick="pearl" aria-pressed="false">
+              <span class="mat-spec pearl"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
+              <span class="choice-name">珍珠</span>
+              <span class="choice-desc">珠光 · 斜向虹彩柔光</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
+          </div>
+          <div class="seg-label">文字颜色</div>
+          <div class="seg" role="group" aria-label="文字颜色">
+            <button data-text-color-pick="auto" aria-pressed="true">跟随昼夜</button>
+            <button data-text-color-pick="black" aria-pressed="false">黑</button>
+            <button data-text-color-pick="white" aria-pressed="false">白</button>
           </div>
         </div>
 
@@ -6786,10 +6735,15 @@ html[data-mode="light"][data-material="refract"] body :is(.messages, .preview) .
   if (mq.addEventListener) mq.addEventListener('change', resolveMode);
   resolveMode();
 
-  /* Material: 液态 / 半磨砂 / 清透 / 哑光磨砂 / 折射玻璃. Unknown
-     or missing values (old schemes) fall back to 液态. */
+  /* Material: 液态 / 半磨砂 / 清透 / 哑光磨砂 / 珍珠. Round
+     thirty-one retired 折射玻璃: a saved 'refract' (old state,
+     old scheme, imported backup) migrates to pearl — never an
+     error, never a fall-back to another material. Unknown or
+     missing values still fall back to 液态. Every entry point
+     (picker, applyTheme, state restore) passes through here. */
   function normalizeMaterial(v) {
-    return (v === 'frosted' || v === 'clear' || v === 'matte' || v === 'refract') ? v : 'liquid';
+    if (v === 'refract') return 'pearl';
+    return (v === 'frosted' || v === 'clear' || v === 'matte' || v === 'pearl') ? v : 'liquid';
   }
   document.querySelectorAll('[data-material-pick]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -6801,8 +6755,35 @@ html[data-mode="light"][data-material="refract"] body :is(.messages, .preview) .
       toast(v === 'liquid' ? '液态玻璃 · 柔光，背景透出来，边缘有光。'
         : v === 'clear' ? '清透玻璃 · 不模糊了，蛛网水珠透过气泡还是锐利的。'
         : v === 'matte' ? '哑光磨砂 · 填充压实，没有亮边，只有一层软影。'
-        : v === 'refract' ? '折射玻璃 · 水波纹漫过整片玻璃，边缘聚光，厚玻璃的水感。'
+        : v === 'pearl' ? '珍珠 · 奶白烟灰的珠光，斜着一层虹彩柔光。'
         : '半磨砂 · 更密，字更稳。');
+    });
+  });
+
+  /* 文字颜色: 跟随昼夜 (default) / 黑 / 白. Only black and
+     white — no colour palette. auto keeps each mode's own ink;
+     black/white re-point the ink tokens in both modes (CSS at
+     the end of the stylesheet). Missing/invalid values (old
+     data, old schemes) land on auto, changing nothing. */
+  function normalizeTextColor(v) {
+    return (v === 'black' || v === 'white') ? v : 'auto';
+  }
+  function setTextColor(v) {
+    var value = normalizeTextColor(v);
+    root.setAttribute('data-text-color', value);
+    syncSeg('data-text-color-pick', value);
+    /* a chosen bubble colour writes its ink inline; re-apply so
+       it follows the text colour instead of its contrast flip */
+    if (typeof bubbleChosen !== 'undefined' && bubbleChosen) {
+      applyBubbleColor('ai', bubbleChosen.ai);
+      applyBubbleColor('me', bubbleChosen.me);
+    }
+  }
+  document.querySelectorAll('[data-text-color-pick]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-text-color-pick');
+      setTextColor(v);
+      toast(v === 'black' ? '文字颜色 · 黑。' : v === 'white' ? '文字颜色 · 白。' : '文字颜色 · 跟随昼夜。');
     });
   });
 
@@ -7622,6 +7603,9 @@ html[data-mode="light"][data-material="refract"] body :is(.messages, .preview) .
       'occ ' + m.occ +
         ' appH ' + (kbAppH === null ? '-' : kbAppH) +
         ' appTop ' + (kbAppTop === null ? '-' : kbAppTop) + '\n' +
+      'bgH ' + (root.style.getPropertyValue('--bg-h') || '-') +
+        ' bodyH ' + document.body.offsetHeight +
+        ' scrH ' + window.screen.height + '\n' +
       'topSeq ' + (kbTopSeq.length ? kbTopSeq.join('>') : '-') + '\n' +
       'bodyST ' + document.body.scrollTop +
         ' winY ' + window.scrollY +
@@ -7930,7 +7914,7 @@ html[data-mode="light"][data-material="refract"] body :is(.messages, .preview) .
        outer ~2px under 0.8px tall, so the tip rendered as a
        coverage ramp (bg 126 -> 129/145/161/169/174 -> body 177
        across five columns) — a separate grey triangle in every
-       material, deepest in refract where the centre scrim never
+       material, deepest in pearl where the sheen never
        reached the corner. The first control now sits higher and
        a step inboard (landing ~19° sharp, ~33° round at
        presets), the second stands slightly off the wall, so
@@ -8264,10 +8248,14 @@ html[data-mode="light"][data-material="refract"] body :is(.messages, .preview) .
        contrast, matte pressed almost opaque like its default fill */
     var material = root.getAttribute('data-material');
     var dense = material === 'frosted' || material === 'matte';
-    var alpha = material === 'matte' ? '.96' : material === 'frosted' ? '.78' : material === 'clear' ? '.20' : material === 'refract' ? '.26' : '.32';
+    var alpha = material === 'matte' ? '.96' : material === 'frosted' ? '.78' : material === 'clear' ? '.20' : material === 'pearl' ? '.38' : '.32';
     root.style.setProperty(vars[0], 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + alpha + ')');
     var ink;
-    if (dense) {
+    var textColor = root.getAttribute('data-text-color');
+    if (textColor === 'black' || textColor === 'white') {
+      /* her explicit 黑/白 wins over the contrast flip */
+      ink = textColor === 'black' ? '#101216' : '#f7f8f9';
+    } else if (dense) {
       var lum = luminance(rgb);
       var vsDark = (lum + 0.05) / (luminance(hexRgb('#1b1e23')) + 0.05);
       var vsLight = (luminance(hexRgb('#f4f5f6')) + 0.05) / (lum + 0.05);
@@ -8668,12 +8656,13 @@ html[data-mode="light"][data-material="refract"] body :is(.messages, .preview) .
   var DEFAULT_BG = 'bg.webp';
   var bgUrl = null;
 
-  /* 折射玻璃 needs no JS: its ripple texture is static CSS
-     gradients at a fixed phase. (The old lens alignment measured
-     every surface and rewrote CSS vars on scroll/tap/input,
-     repainting displacement-filtered layers each time — that was
-     the nav-switch stutter and the vanishing couple header on
-     her XS Max. All removed.) */
+  /* 珍珠 needs no JS: its sheen is a static CSS gradient.
+     (Refract's old lens alignment measured every surface and
+     rewrote CSS vars on scroll/tap/input, repainting
+     displacement-filtered layers each time — that was the
+     nav-switch stutter and the vanishing couple header on her
+     XS Max. All removed, and refract itself retired in round
+     thirty-one.) */
   function setBg(url) {
     bgPhoto.style.backgroundImage = 'url("' + url + '")';
     pvBg.style.backgroundImage = 'url("' + url + '")';
@@ -8738,10 +8727,10 @@ html[data-mode="light"][data-material="refract"] body :is(.messages, .preview) .
        pressed-solid surfaces sit on a quiet ground like Aru */
     'light-matte':   { blur: 2,   gray: 1,   bright: 1.32, contrast: .80, rawGray: .92, rawBright: 1.22, rawContrast: .92 },
     'dark-matte':    { blur: 1.2, gray: .96, bright: .82,  contrast: .88, rawGray: .88, rawBright: .96,  rawContrast: .98 },
-    /* 折射玻璃: photo well present and crisp under the ripple
-       texture, like fig.2's water */
-    'light-refract': { blur: 0.35, gray: .98, bright: 1.30, contrast: .88, rawGray: .92, rawBright: 1.22, rawContrast: .92 },
-    'dark-refract':  { blur: 0.2, gray: .94, bright: .86,  contrast: 1.0, rawGray: .88, rawBright: .94,  rawContrast: .98 }
+    /* 珍珠: photo present under the luminous fill, a step
+       calmer than 清透 so the sheen stays the brightest thing */
+    'light-pearl': { blur: 1.0, gray: .98, bright: 1.32, contrast: .84, rawGray: .92, rawBright: 1.22, rawContrast: .92 },
+    'dark-pearl':  { blur: 0.5, gray: .95, bright: .80,  contrast: .94, rawGray: .88, rawBright: .94,  rawContrast: .98 }
   };
   var bgOpacity = 100;
   var bgBlur = null;
@@ -13170,6 +13159,7 @@ html[data-mode="light"][data-material="refract"] body :is(.messages, .preview) .
       name: 'ME&YOU 我的方案',
       appearance: root.getAttribute('data-appearance'),
       material: root.getAttribute('data-material'),
+      textColor: normalizeTextColor(root.getAttribute('data-text-color')),
       layout: root.getAttribute('data-layout'),
       avatarShape: root.getAttribute('data-avatar-shape'),
       avatarAiShow: root.getAttribute('data-avatar-ai-show'),
@@ -13232,6 +13222,9 @@ html[data-mode="light"][data-material="refract"] body :is(.messages, .preview) .
     var material = normalizeMaterial(t.material);
     root.setAttribute('data-material', material);
     syncSeg('data-material-pick', material);
+    /* old schemes/backups have no textColor: leave the current
+       choice (auto on a fresh install) untouched */
+    if (t.textColor !== undefined) setTextColor(t.textColor);
     if (t.layout) {
       /* old schemes may name a removed layout: fall back to ME&YOU */
       var layout = normalizeLayout(t.layout);
@@ -13317,9 +13310,9 @@ html[data-mode="light"][data-material="refract"] body :is(.messages, .preview) .
     return true;
   }
   var schemes = {
-    damp:  { label: '阴湿蛛网', appearance: 'system', material: 'liquid', layout: 'meyou', avatarShape: 'round', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'top', tailFreq: 'last', tailRoundness: 70, bubbleAi: '', bubbleMe: '' },
-    pearl: { label: '珍珠灰', appearance: 'light', material: 'frosted', layout: 'meyou', avatarShape: 'square', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'top', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 85, bubbleAi: '', bubbleMe: '' },
-    mist:  { label: '雾紫短信', appearance: 'dark', material: 'liquid', layout: 'ios', avatarShape: 'round', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 70, bubbleAi: '#7a7288', bubbleMe: '#9a7378' }
+    damp:  { label: '阴湿蛛网', appearance: 'system', material: 'liquid', textColor: 'auto', layout: 'meyou', avatarShape: 'round', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'top', tailFreq: 'last', tailRoundness: 70, bubbleAi: '', bubbleMe: '' },
+    pearl: { label: '珍珠灰', appearance: 'light', material: 'frosted', textColor: 'auto', layout: 'meyou', avatarShape: 'square', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'top', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 85, bubbleAi: '', bubbleMe: '' },
+    mist:  { label: '雾紫短信', appearance: 'dark', material: 'liquid', textColor: 'auto', layout: 'ios', avatarShape: 'round', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 70, bubbleAi: '#7a7288', bubbleMe: '#9a7378' }
   };
   document.querySelectorAll('[data-scheme-pick]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -15228,7 +15221,7 @@ html[data-mode="light"][data-material="refract"] body :is(.messages, .preview) .
       'data-avatar-ai-show', 'data-avatar-me-show', 'data-avatar-edge-show', 'data-avatar-pos', 'data-header-avatar',
       'data-composer-placeholder', 'data-name-show', 'data-name-pos',
       'data-stamp-ai-show', 'data-stamp-me-show', 'data-stamp-pos', 'data-receipt', 'data-token-show', 'data-model-show',
-      'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show', 'data-bg-fit'
+      'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show', 'data-bg-fit', 'data-text-color'
     ] });
   window.addEventListener('beforeunload', function () { saveState(); });
   window.addEventListener('offline', function () {
