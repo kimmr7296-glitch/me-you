@@ -4818,6 +4818,219 @@ html[data-text-color="white"][data-mode] {
   --bubble-me-ink: #f7f8f9;
   --think-ink: rgba(247, 248, 249, .84);
 }
+
+/* ===== Round thirty-two: nav-under black band, third attempt +
+   material separation. Her 21:53-21:55 screenshots: pearl read
+   as liquid, 半磨砂 as 哑光 (one brighter, one darker), and the
+   ~52pt solid band under the nav survived round thirty-one.
+
+   BLACK BAND — layer by layer. Geometry: XS Max physical
+   414x896, status bar 44, innerHeight 852, nav capsule bottom
+   ~844 in screenshot points, band 844->896. Round 28 moved
+   .bg-layer out of .app (852, overflow hidden) to body level;
+   round 31 stretched body (fixed, overflow hidden) from
+   --app-h to --bg-h (896). Neither painted the strip. The one
+   layer never stretched is html itself: no height, so the
+   root box is the 852 layout viewport, and it is the last
+   clip box standing between the fixed bg-layer and the
+   physical bottom. The splash "painting full screen" was
+   never proof otherwise — its colour IS the page colour, so
+   a splash clipped at 852 over an 852-clipped canvas looks
+   identical to a full-height one. Three painters now cover
+   the strip, any one of which suffices, none of which moves
+   nav/composer/--safe-b/keyboard geometry (.app stays 852):
+   1. html joins body at the physical height (--bg-h) with
+      overflow hidden, so no ancestor box ends at 852.
+   2. .bg-layer (and the splash, same positioning) overscans
+      one --app-short (44 on her phone, 0 where innerHeight
+      already reaches the physical bottom) past --bg-h, so
+      even a height resolved against the short viewport still
+      ends below the physical edge. Cover re-crop is bounded
+      to phones with a shortfall, where the band was.
+   3. The photo also paints on the root canvas (setBg feeds
+      --canvas-bg; a mode veil gradient approximates the
+      photo filter + veil the layer applies). The canvas
+      demonstrably reaches the strip — it is what paints it
+      solid page colour today, pearl in light mode, obsidian
+      in dark — so if WebKit clips fixed layers at the layout
+      viewport regardless of ancestor heights, the strip
+      shows the web, toned, instead of a band. Where the
+      bg-layer paints, its opaque backing covers the canvas
+      exactly; contain fit stands the canvas photo down (the
+      letterbox stays page colour, as round 29 chose).
+   Debug readout keeps bgH/bodyH/scrH and adds htmlH/bgBot/
+   appBot, so one screenshot settles which painter landed.
+
+   MATERIALS — solidity belongs to the material, not to her
+   scheme. Her pink/grey chosen colours were painted at
+   frosted .78 / pearl .38 alpha (applyBubbleColor), dense
+   enough to swallow the blur and the sheen whole. Now:
+   pearl mixes her hue toward milk at .82 with a real diagonal
+   bright band (bright + milky vs liquid's dark + transparent;
+   liquid/clear untouched as the reference pair), frosted
+   drops to .40 chosen / ~.34-.46 default fills with medium
+   blur (web visible through the bubble, blurred — 半透, not
+   merely brighter), matte goes fully opaque and flat (no
+   gradient, no rim, no sheen, soft shadow on glass only;
+   bubbles keep no outer shadow so the tail tip never fringes).
+   Bubble ink flips where the fill turned light (pearl both
+   modes); the 文字颜色 black/white override still outranks
+   these tokens, and chosen colours flip ink in JS. Composer,
+   nav and the specimen pills take the same fills/sheens.
+   Token selectors stay (0,2,0) so the text-colour block
+   above keeps winning the ink tokens. ===== */
+@media (max-width: 639px) {
+  html {
+    height: var(--bg-h, var(--app-h, 100lvh));
+    overflow: hidden;
+    /* overlay alpha tracks the sliders: photo coefficient on the
+       canvas = --bg-opacity * (1 - veil * --bg-veil-scale), the
+       same product the bg-layer paints, so lowering 不透明度
+       fades the strip toward page colour with the rest (the
+       blur slider cannot reach a canvas background; at heavy
+       blur the strip stays a step sharper, under the nav) */
+    background-image: linear-gradient(color-mix(in srgb, var(--canvas-c, transparent) calc((1 - var(--bg-opacity, 1) * (1 - var(--canvas-v, 0) * var(--bg-veil-scale, 1))) * 100%), transparent), color-mix(in srgb, var(--canvas-c, transparent) calc((1 - var(--bg-opacity, 1) * (1 - var(--canvas-v, 0) * var(--bg-veil-scale, 1))) * 100%), transparent)), var(--canvas-bg, none);
+    background-size: cover;
+    background-position: center 38%;
+    background-repeat: no-repeat;
+  }
+  html[data-bg-fit="contain"] { background-image: none; }
+  .bg-layer, #splash {
+    height: calc(var(--bg-h, 100lvh) + var(--app-short, 0px));
+  }
+}
+[data-mode="dark"] { --canvas-c: rgb(5, 6, 8); --canvas-v: .40; }
+[data-mode="light"] { --canvas-c: rgb(240, 241, 243); --canvas-v: .46; }
+[data-mode="dark"][data-material="frosted"] { --canvas-v: .46; }
+[data-mode="light"][data-material="frosted"] { --canvas-v: .52; }
+
+/* --- 珍珠: bright and milky, one obvious diagonal band --- */
+[data-mode="light"][data-material="pearl"] {
+  --glass: rgba(255, 255, 255, .52);
+  --glass-strong: rgba(255, 255, 255, .64);
+  --glass-bar: rgba(253, 252, 249, .62);
+  --glass-input: rgba(253, 252, 249, .64);
+  --glass-input-focus: rgba(255, 255, 255, .74);
+  --bubble-ai: rgba(253, 252, 249, .82);
+  --bubble-ai-ink: #171a1f;
+  --bubble-me: rgba(226, 228, 232, .84);
+  --bubble-me-ink: #171a1f;
+  --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.72) 0%, rgba(244,214,228,.50) 24%, rgba(198,220,244,.54) 44%, rgba(255,255,255,.06) 62%, rgba(236,234,230,.30) 82%, rgba(255,255,255,.60) 100%);
+  --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.62) 0%, rgba(244,214,228,.42) 24%, rgba(198,220,244,.46) 44%, rgba(255,255,255,.04) 62%, rgba(255,255,255,.48) 100%);
+}
+[data-mode="dark"][data-material="pearl"] {
+  --glass: rgba(176, 182, 190, .40);
+  --glass-strong: rgba(188, 194, 202, .50);
+  --glass-bar: rgba(168, 174, 182, .48);
+  --glass-input: rgba(176, 182, 190, .50);
+  --glass-input-focus: rgba(190, 196, 204, .58);
+  --bubble-ai: rgba(206, 211, 217, .80);
+  --bubble-ai-ink: #171a1f;
+  --bubble-me: rgba(182, 188, 196, .82);
+  --bubble-me-ink: #171a1f;
+  --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.58) 0%, rgba(238,214,228,.40) 24%, rgba(196,216,240,.44) 44%, rgba(255,255,255,.07) 62%, rgba(220,224,230,.30) 82%, rgba(255,255,255,.50) 100%);
+  --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.48) 0%, rgba(238,214,228,.34) 24%, rgba(196,216,240,.38) 44%, rgba(255,255,255,.05) 62%, rgba(255,255,255,.40) 100%);
+}
+/* sheen at full strength on chrome; big surfaces a step up too */
+[data-material="pearl"] :is(.glass, .thought-sheet, .picker-sheet, .journal-sheet)::before { opacity: 1; }
+[data-material="pearl"] :is(.studio, .settings-list, .status-card, .chat-list, .widget, .quote-card, .journal-card, .memory-list, .mem-cat-list, .sheet, .thought-sheet, .picker-sheet, .journal-sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .chat-empty)::before { opacity: .6; }
+[data-material="pearl"] :is(.composer, .composer-plus, .preview .pv-input)::before { opacity: .85; }
+[data-material="pearl"] :is(.bottom-nav, .cat-tabs)::before { opacity: .8; }
+
+/* --- 半磨砂: clearly semi-transparent, medium blur, soft edge --- */
+[data-material="frosted"] { --blur: 12px; }
+[data-mode="light"][data-material="frosted"] {
+  --veil: rgba(246, 244, 240, .50);
+  --veil-top: rgba(248, 246, 242, .62);
+  --glass: rgba(255, 255, 255, .32);
+  --glass-strong: rgba(255, 255, 255, .44);
+  --glass-bar: rgba(255, 255, 255, .36);
+  --glass-input: rgba(255, 255, 255, .38);
+  --glass-input-focus: rgba(255, 255, 255, .50);
+  --sheet: rgba(255, 255, 255, .56);
+  --head-bg: rgba(248, 248, 249, .74);
+  --head-scrim: rgba(243, 243, 244, .80);
+  --rim: rgba(255,255,255,.30); --rim-line: rgba(255,255,255,.14);
+  --bubble-ai: rgba(252, 252, 250, .34);
+  --bubble-me: rgba(43, 46, 52, .46);
+  --blur-bubble: 10px; --blur-ai: 11px; --blur-me: 9px; --blur-input: 12px; --blur-bar: 14px;
+}
+[data-mode="dark"][data-material="frosted"] {
+  --veil: rgba(5, 6, 8, .32);
+  --veil-top: rgba(5, 6, 8, .42);
+  --glass: rgba(26, 29, 34, .28);
+  --glass-strong: rgba(32, 35, 41, .40);
+  --glass-bar: rgba(24, 27, 32, .34);
+  --glass-input: rgba(28, 31, 37, .36);
+  --glass-input-focus: rgba(36, 39, 46, .46);
+  --sheet: rgba(24, 27, 33, .58);
+  --head-bg: rgba(20, 22, 27, .72);
+  --head-scrim: rgba(13, 15, 18, .78);
+  --rim: rgba(255,255,255,.22); --rim-line: rgba(255,255,255,.08);
+  --bubble-ai: rgba(70, 76, 84, .34);
+  --bubble-me: rgba(38, 42, 48, .44);
+  --blur-bubble: 10px; --blur-ai: 11px; --blur-me: 9px; --blur-input: 12px; --blur-bar: 14px;
+}
+
+/* --- 哑光磨砂: fully opaque, flat, no light anywhere --- */
+[data-material="matte"] { --blur: 0px; }
+[data-mode="light"][data-material="matte"] {
+  --glass: rgb(244, 244, 245);
+  --glass-strong: rgb(247, 247, 248);
+  --glass-bar: rgb(240, 240, 241);
+  --glass-input: rgb(243, 243, 244);
+  --glass-input-focus: rgb(248, 248, 249);
+  --sheet: rgb(247, 247, 248);
+  --head-bg: rgb(245, 245, 246);
+  --head-scrim: rgb(242, 242, 243);
+  --bubble-ai: rgb(227, 228, 230);
+  --bubble-me: rgb(154, 157, 162);
+  --blur-bubble: 0px; --blur-ai: 0px; --blur-me: 0px; --blur-input: 0px; --blur-bar: 0px;
+}
+[data-mode="dark"][data-material="matte"] {
+  --glass: rgb(56, 60, 67);
+  --glass-strong: rgb(64, 68, 76);
+  --glass-bar: rgb(50, 54, 61);
+  --glass-input: rgb(58, 62, 69);
+  --glass-input-focus: rgb(66, 70, 78);
+  --sheet: rgb(44, 48, 55);
+  --head-bg: rgb(42, 46, 53);
+  --head-scrim: rgb(34, 38, 44);
+  --bubble-ai: rgb(84, 89, 97);
+  --bubble-me: rgb(140, 146, 154);
+  --blur-bubble: 0px; --blur-ai: 0px; --blur-me: 0px; --blur-input: 0px; --blur-bar: 0px;
+}
+/* flat means flat: voice surfaces lose their specular wash too
+   (spec-soft is already transparent in matte; this drops the
+   inset highlight stack the pill/transcript carry) */
+[data-material="matte"] :is(.voice-pill, .voice-transcript) { box-shadow: none; }
+
+/* --- specimen pills read the same as the real surfaces --- */
+[data-mode="light"] {
+  --pill-frosted: rgba(255, 255, 255, .36);
+  --pill-matte: rgb(228, 229, 231);
+  --pill-pearl: linear-gradient(118deg, rgba(255,255,255,.98), rgba(244,214,228,.94) 26%, rgba(198,220,244,.94) 46%, rgba(250,249,246,.96) 64%, rgba(255,255,255,.98));
+}
+[data-mode="dark"] {
+  --pill-frosted: rgba(30, 33, 40, .38);
+  --pill-matte: rgb(84, 89, 97);
+  --pill-pearl: linear-gradient(118deg, rgba(232,235,239,.97), rgba(226,206,220,.95) 26%, rgba(196,216,240,.95) 46%, rgba(214,218,224,.96) 64%, rgba(236,238,241,.97));
+}
+.mat-spec.frosted .mat-pill {
+  -webkit-backdrop-filter: blur(10px) saturate(1.08);
+  backdrop-filter: blur(10px) saturate(1.08);
+}
+.mat-spec.matte .mat-pill {
+  border-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-mode="dark"] .mat-spec.pearl .mat-pill { color: #22262c; }
+/* dark pearl chrome turned milky, so its words flip dark with
+   the bubbles (nav labels, composer text, header icons, toast);
+   the selected nav capsule keeps its own contrast pair */
+[data-mode="dark"][data-material="pearl"] :is(.bottom-nav .nav-item:not(.active), .composer textarea, .preview .pv-input, .composer-plus, .chat-top .icon-btn, .toast) { color: #262a31; }
+[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { color: rgba(38, 42, 49, .55); }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -5363,7 +5576,7 @@ html[data-text-color="white"][data-mode] {
             <button class="choice-card" data-material-pick="frosted" aria-pressed="false">
               <span class="mat-spec frosted"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
               <span class="choice-name">半磨砂</span>
-              <span class="choice-desc">更密 · 字更稳</span>
+              <span class="choice-desc">半透 · 蛛网糊着透出来</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
             <button class="choice-card" data-material-pick="clear" aria-pressed="false">
@@ -5375,13 +5588,13 @@ html[data-text-color="white"][data-mode] {
             <button class="choice-card" data-material-pick="matte" aria-pressed="false">
               <span class="mat-spec matte"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
               <span class="choice-name">哑光磨砂</span>
-              <span class="choice-desc">压实 · 无亮边</span>
+              <span class="choice-desc">完全不透 · 纯平无亮边</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
             <button class="choice-card" data-material-pick="pearl" aria-pressed="false">
               <span class="mat-spec pearl"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
               <span class="choice-name">珍珠</span>
-              <span class="choice-desc">珠光 · 斜向虹彩柔光</span>
+              <span class="choice-desc">亮而奶 · 斜向珠光亮带</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
           </div>
@@ -6754,9 +6967,9 @@ html[data-text-color="white"][data-mode] {
       applyBubbleColor('me', bubbleChosen.me);
       toast(v === 'liquid' ? '液态玻璃 · 柔光，背景透出来，边缘有光。'
         : v === 'clear' ? '清透玻璃 · 不模糊了，蛛网水珠透过气泡还是锐利的。'
-        : v === 'matte' ? '哑光磨砂 · 填充压实，没有亮边，只有一层软影。'
-        : v === 'pearl' ? '珍珠 · 奶白烟灰的珠光，斜着一层虹彩柔光。'
-        : '半磨砂 · 更密，字更稳。');
+        : v === 'matte' ? '哑光磨砂 · 完全不透，纯平，没有亮边。'
+        : v === 'pearl' ? '珍珠 · 亮而奶，斜着一道珠光亮带。'
+        : '半磨砂 · 半透，蛛网透过气泡看得见但糊。');
     });
   });
 
@@ -7606,6 +7819,9 @@ html[data-text-color="white"][data-mode] {
       'bgH ' + (root.style.getPropertyValue('--bg-h') || '-') +
         ' bodyH ' + document.body.offsetHeight +
         ' scrH ' + window.screen.height + '\n' +
+      'htmlH ' + document.documentElement.offsetHeight +
+        ' bgBot ' + kbDebugNum(document.querySelector('.bg-layer').getBoundingClientRect().bottom, 0) +
+        ' appBot ' + kbDebugNum(app.getBoundingClientRect().bottom, 0) + '\n' +
       'topSeq ' + (kbTopSeq.length ? kbTopSeq.join('>') : '-') + '\n' +
       'bodyST ' + document.body.scrollTop +
         ' winY ' + window.scrollY +
@@ -8242,13 +8458,25 @@ html[data-text-color="white"][data-mode] {
       return;
     }
     var rgb = hexRgb(hex);
-    /* liquid: the chosen color is only a translucent tint over clear
-       glass, so ink follows light/dark mode, not the tint; frosted
-       and matte sit dense enough that ink flips by the color's
-       contrast, matte pressed almost opaque like its default fill */
+    /* Round thirty-two: the material, not the chosen colour, owns
+       solidity — her pink/grey scheme at the old alphas (frosted
+       .78, pearl .38) flattened every material into the same
+       solid tint, which is why pearl read as liquid and 半磨砂
+       as 哑光. Hue is hers, untouched; only alpha / milk changes:
+       matte fully opaque (1), frosted clearly semi-transparent
+       (.40, web shows through blurred), pearl mixes the hue
+       toward milk (bright, near-solid .82, sheen on top), liquid
+       and clear keep their old tints exactly. Ink: matte/pearl
+       are dense enough to flip by the painted colour's contrast;
+       frosted now sits translucent over the page, so its ink
+       follows light/dark mode like liquid. */
     var material = root.getAttribute('data-material');
-    var dense = material === 'frosted' || material === 'matte';
-    var alpha = material === 'matte' ? '.96' : material === 'frosted' ? '.78' : material === 'clear' ? '.20' : material === 'pearl' ? '.38' : '.32';
+    var dense = material === 'matte' || material === 'pearl';
+    var alpha = material === 'matte' ? '1' : material === 'frosted' ? '.40' : material === 'clear' ? '.20' : material === 'pearl' ? '.82' : '.32';
+    if (material === 'pearl') {
+      var milk = root.getAttribute('data-mode') === 'dark' ? [226, 229, 233] : [250, 249, 246];
+      rgb = rgb.map(function (v, i) { return Math.round(v * .52 + milk[i] * .48); });
+    }
     root.style.setProperty(vars[0], 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + alpha + ')');
     var ink;
     var textColor = root.getAttribute('data-text-color');
@@ -8666,6 +8894,15 @@ html[data-text-color="white"][data-mode] {
   function setBg(url) {
     bgPhoto.style.backgroundImage = 'url("' + url + '")';
     pvBg.style.backgroundImage = 'url("' + url + '")';
+    /* Round thirty-two: the same photo on the root canvas (CSS
+       at the end of the stylesheet, phone widths only). The
+       canvas is the one painter that already reaches the strip
+       under the nav — it paints that strip page colour today —
+       so if WebKit still clips every fixed layer at the 852
+       layout viewport, the canvas carries the photo into the
+       strip instead of a solid band. Where the bg-layer does
+       paint, it covers the canvas exactly. */
+    root.style.setProperty('--canvas-bg', 'url("' + url + '")');
   }
   setBg(DEFAULT_BG);
   /* The settings thumbnail and the material specimen read the same
