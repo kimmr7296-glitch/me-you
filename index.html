@@ -4839,11 +4839,43 @@
   }
 /* 气泡去掉水纹，只留玻璃高光 */
 [data-material="refract"] .msg .bubble::before { display: none; }
-html[data-material="refract"] .msg .bubble {
+/* ===== Round thirty: refract bubbles 装厚 (Claude's thick-glass
+   fake): a bright edge top-left, a softer one bottom-right, a
+   4px inner ring and a 14px inner glow, so the wall reads like
+   the cut edge of thick glass and refract finally parts from
+   clear at a glance. No outer shadow (it fringes the tail) and
+   no backdrop readback — refract bubbles deliberately run
+   backdrop-filter:none for the XS Max, so the thickness is
+   painted, not filtered. Round twenty-seven's version of this
+   rule (html[data-material="refract"] .msg .bubble, 0-3-1)
+   never beat round eighteen's rim stack (0-5-1) and silently
+   did nothing; the body in the selector lifts this to 0-5-2
+   so it truly replaces that stack, chat and preview only.
+   Round eighteen's hairlines and top caustic stay in the stack
+   under the new edges; his bubble-off body keeps its
+   !important shadow:none. Light alphas run lower so the edge
+   doesn't smear into a white frame. ===== */
+html[data-material="refract"] body :is(.messages, .preview) .msg.ai .bubble,
+html[data-material="refract"] body :is(.messages, .preview) .msg.me .bubble {
+  --thick-hi: rgba(255, 255, 255, .50);
+  --thick-lo: rgba(255, 255, 255, .28);
+  --thick-ring: rgba(255, 255, 255, .05);
+  --thick-glow: rgba(255, 255, 255, .14);
   box-shadow:
-    inset 0 1px 0 var(--rim),
-    inset 0 12px 18px -10px var(--spec),
-    inset 0 -8px 14px -10px var(--spec-soft);
+    inset 1.5px 1.5px 1px -1px var(--thick-hi),
+    inset -1.5px -1.5px 1px -1px var(--thick-lo),
+    inset 0 1px 0 var(--rim-top),
+    inset 0 -1px 0 var(--rim-foot-c),
+    inset 0 0 0 4px var(--thick-ring),
+    inset 0 0 14px 4px var(--thick-glow),
+    var(--glow);
+}
+html[data-mode="light"][data-material="refract"] body :is(.messages, .preview) .msg.ai .bubble,
+html[data-mode="light"][data-material="refract"] body :is(.messages, .preview) .msg.me .bubble {
+  --thick-hi: rgba(255, 255, 255, .32);
+  --thick-lo: rgba(255, 255, 255, .18);
+  --thick-ring: rgba(255, 255, 255, .04);
+  --thick-glow: rgba(255, 255, 255, .09);
 }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
