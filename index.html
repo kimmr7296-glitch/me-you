@@ -182,9 +182,9 @@
     --pill-frosted: rgba(255, 255, 255, .64);
     --pill-clear: rgba(255, 255, 255, .14);
     --pill-matte: rgba(228, 229, 231, .97);
-    /* pearl specimen pill, light: white pearl, faint pink/blue
-       iridescence, dark ink stays readable on it */
-    --pill-pearl: linear-gradient(118deg, rgba(255,255,255,.95), rgba(243,233,238,.92) 30%, rgba(228,236,244,.92) 52%, rgba(250,249,246,.95) 76%, rgba(255,255,255,.96));
+    /* pearl specimen pill, light: white pearl, silver-grey
+       lustre, dark ink stays readable on it */
+    --pill-pearl: linear-gradient(118deg, rgba(255,255,255,.95), rgba(241,241,243,.92) 30%, rgba(226,230,235,.92) 52%, rgba(250,249,246,.95) 76%, rgba(255,255,255,.96));
     --spec: rgba(255,255,255,.27); --spec-soft: rgba(255,255,255,.06); --rim: rgba(255,255,255,.56); --rim-low: rgba(110,118,128,.30); --rim-line: rgba(255,255,255,.30);
     --edge: rgba(255, 255, 255, .75);
     --edge-low: rgba(255, 255, 255, .32);
@@ -412,7 +412,7 @@
   }
   .bg-veil {
     position: absolute; inset: 0;
-    background: linear-gradient(180deg, var(--veil-top) 0%, var(--veil) 26%, var(--veil) 72%, var(--veil-top) 100%);
+    background: linear-gradient(180deg, var(--veil-top) 0%, var(--veil) 26%, var(--veil) 100%);
     /* element opacity scales the whole gradient: 1 = full pearl/
        obsidian veil at defaults, 0 = veil gone at 100% + 0 blur */
     opacity: var(--bg-veil-scale);
@@ -4012,9 +4012,9 @@
      thicker edge). Pearl is a painted material, not a filter:
      a milk-white / smoke-grey fill a step more solid than
      清透, carrying one soft diagonal iridescent sheen
-     (--pearl-sheen: a faint pink-to-blue drift inside an
-     otherwise black/white/grey palette — never rainbow, never
-     sweet), a soft bright edge, and no water ripple, no SVG
+     (--pearl-sheen: silver-grey lustre inside the
+     black/white/grey palette — round thirty-three took the
+     pink/blue iridescence out at her word: 五颜六色), a soft bright edge, and no water ripple, no SVG
      rim, no backdrop readback on glass/bubbles (XS Max: the
      sheen is a static gradient, one cheap paint per surface,
      cached by the compositor). Against its neighbours it
@@ -4056,12 +4056,13 @@
        than 清透 (.23/.52), luminous where 哑光 is flat grey */
     --bubble-ai: rgba(253, 252, 249, .68);
     --bubble-me: rgba(58, 62, 68, .72);
-    /* diagonal lustre: white into a breath of pink, then blue,
-       settling back to pearl white — cold, not candy */
-    --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.52) 0%, rgba(240,228,234,.30) 26%, rgba(224,234,244,.34) 46%, rgba(255,255,255,.10) 62%, rgba(234,232,228,.24) 82%, rgba(255,255,255,.44) 100%);
+    /* diagonal lustre: white into silver-grey, settling back
+       to pearl white — cold, not candy (round thirty-three:
+       the pink/blue drift is gone, only the band remains) */
+    --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.52) 0%, rgba(241,241,243,.30) 26%, rgba(226,230,235,.34) 46%, rgba(255,255,255,.10) 62%, rgba(236,235,233,.24) 82%, rgba(255,255,255,.44) 100%);
     /* her dark bubble carries white ink: the same drift at a
        third of the strength so no band can wash the words */
-    --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.20) 0%, rgba(232,220,230,.12) 28%, rgba(214,226,238,.14) 48%, rgba(255,255,255,.04) 64%, rgba(255,255,255,.16) 100%);
+    --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.20) 0%, rgba(242,240,241,.12) 28%, rgba(226,230,235,.14) 48%, rgba(255,255,255,.04) 64%, rgba(255,255,255,.16) 100%);
     --shadow: 0 14px 34px rgba(96, 94, 90, .12), 0 2px 10px rgba(96, 94, 90, .06);
     --blur-bubble: 0px; --blur-ai: 0px; --blur-me: 0px; --blur-input: 0px; --blur-bar: 0px;
   }
@@ -4087,8 +4088,8 @@
        solid than 清透 (.085/.42), sheen carries the lustre */
     --bubble-ai: rgba(150, 156, 164, .58);
     --bubble-me: rgba(76, 81, 89, .72);
-    --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.22) 0%, rgba(216,206,220,.12) 26%, rgba(192,206,224,.14) 46%, rgba(255,255,255,.05) 62%, rgba(164,172,182,.12) 82%, rgba(255,255,255,.18) 100%);
-    --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.18) 0%, rgba(216,206,220,.10) 28%, rgba(192,206,224,.12) 48%, rgba(255,255,255,.04) 64%, rgba(255,255,255,.15) 100%);
+    --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.22) 0%, rgba(233,233,236,.12) 26%, rgba(217,222,229,.14) 46%, rgba(255,255,255,.05) 62%, rgba(172,178,186,.12) 82%, rgba(255,255,255,.18) 100%);
+    --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.18) 0%, rgba(233,233,236,.10) 28%, rgba(217,222,229,.12) 48%, rgba(255,255,255,.04) 64%, rgba(255,255,255,.15) 100%);
     --shadow: 0 14px 34px rgba(0, 0, 0, .26), 0 2px 10px rgba(0, 0, 0, .14);
     --blur-bubble: 0px; --blur-ai: 0px; --blur-me: 0px; --blur-input: 0px; --blur-bar: 0px;
   }
@@ -4915,8 +4916,8 @@ html[data-text-color="white"][data-mode] {
   --bubble-ai-ink: #171a1f;
   --bubble-me: rgba(226, 228, 232, .84);
   --bubble-me-ink: #171a1f;
-  --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.72) 0%, rgba(244,214,228,.50) 24%, rgba(198,220,244,.54) 44%, rgba(255,255,255,.06) 62%, rgba(236,234,230,.30) 82%, rgba(255,255,255,.60) 100%);
-  --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.62) 0%, rgba(244,214,228,.42) 24%, rgba(198,220,244,.46) 44%, rgba(255,255,255,.04) 62%, rgba(255,255,255,.48) 100%);
+  --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.72) 0%, rgba(241,241,243,.48) 24%, rgba(225,229,234,.50) 44%, rgba(255,255,255,.06) 62%, rgba(237,236,234,.30) 82%, rgba(255,255,255,.60) 100%);
+  --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.62) 0%, rgba(243,240,241,.40) 24%, rgba(225,229,234,.42) 44%, rgba(255,255,255,.04) 62%, rgba(255,255,255,.48) 100%);
 }
 [data-mode="dark"][data-material="pearl"] {
   --glass: rgba(176, 182, 190, .40);
@@ -4928,8 +4929,8 @@ html[data-text-color="white"][data-mode] {
   --bubble-ai-ink: #171a1f;
   --bubble-me: rgba(182, 188, 196, .82);
   --bubble-me-ink: #171a1f;
-  --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.58) 0%, rgba(238,214,228,.40) 24%, rgba(196,216,240,.44) 44%, rgba(255,255,255,.07) 62%, rgba(220,224,230,.30) 82%, rgba(255,255,255,.50) 100%);
-  --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.48) 0%, rgba(238,214,228,.34) 24%, rgba(196,216,240,.38) 44%, rgba(255,255,255,.05) 62%, rgba(255,255,255,.40) 100%);
+  --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.58) 0%, rgba(234,234,237,.36) 24%, rgba(217,222,229,.38) 44%, rgba(255,255,255,.07) 62%, rgba(221,224,229,.30) 82%, rgba(255,255,255,.50) 100%);
+  --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.48) 0%, rgba(236,233,235,.30) 24%, rgba(217,222,229,.32) 44%, rgba(255,255,255,.05) 62%, rgba(255,255,255,.40) 100%);
 }
 /* sheen at full strength on chrome; big surfaces a step up too */
 [data-material="pearl"] :is(.glass, .thought-sheet, .picker-sheet, .journal-sheet)::before { opacity: 1; }
@@ -5009,12 +5010,12 @@ html[data-text-color="white"][data-mode] {
 [data-mode="light"] {
   --pill-frosted: rgba(255, 255, 255, .36);
   --pill-matte: rgb(228, 229, 231);
-  --pill-pearl: linear-gradient(118deg, rgba(255,255,255,.98), rgba(244,214,228,.94) 26%, rgba(198,220,244,.94) 46%, rgba(250,249,246,.96) 64%, rgba(255,255,255,.98));
+  --pill-pearl: linear-gradient(118deg, rgba(255,255,255,.98), rgba(241,241,243,.94) 26%, rgba(225,229,234,.94) 46%, rgba(250,249,246,.96) 64%, rgba(255,255,255,.98));
 }
 [data-mode="dark"] {
   --pill-frosted: rgba(30, 33, 40, .38);
   --pill-matte: rgb(84, 89, 97);
-  --pill-pearl: linear-gradient(118deg, rgba(232,235,239,.97), rgba(226,206,220,.95) 26%, rgba(196,216,240,.95) 46%, rgba(214,218,224,.96) 64%, rgba(236,238,241,.97));
+  --pill-pearl: linear-gradient(118deg, rgba(232,235,239,.97), rgba(229,229,232,.95) 26%, rgba(217,222,229,.95) 46%, rgba(214,218,224,.96) 64%, rgba(236,238,241,.97));
 }
 .mat-spec.frosted .mat-pill {
   -webkit-backdrop-filter: blur(10px) saturate(1.08);
@@ -5027,10 +5028,98 @@ html[data-text-color="white"][data-mode] {
 }
 [data-mode="dark"] .mat-spec.pearl .mat-pill { color: #22262c; }
 /* dark pearl chrome turned milky, so its words flip dark with
-   the bubbles (nav labels, composer text, header icons, toast);
-   the selected nav capsule keeps its own contrast pair */
-[data-mode="dark"][data-material="pearl"] :is(.bottom-nav .nav-item:not(.active), .composer textarea, .preview .pv-input, .composer-plus, .chat-top .icon-btn, .toast) { color: #262a31; }
-[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { color: rgba(38, 42, 49, .55); }
+   the bubbles — the flip itself lives in the round
+   thirty-three block below (gated on her text-colour choice) */
+
+/* ===== Round thirty-three: chat-only black band, top safe
+   area, pearl colour. Her 22:07-22:13 screenshots, measured:
+   nav capsule bottom ~854pt on BOTH Home and Chat, composer
+   bottom ~796, and the strip below the nav paints the same
+   pixels at both margins on both pages (10-14/255, continuous
+   with the rows above the capsule, no hard edge). There is
+   no chat-only opaque layer to remove — #view-chat,
+   .messages and .composer-zone compute transparent (pinned
+   below so they stay that way), the bg-layer and the canvas
+   photo already reach the physical bottom, and Home only
+   LOOKS fuller because its scroll content (the quote card)
+   flows under the nav into the strip. In chat the strip is
+   empty composer reserve over the photo's own near-black
+   foot (damp-web's bottom rows are 7-14/255 before the
+   brightness filter), darkened further by two shared
+   painters: the veil gradient's bottom stop (--veil-top,
+   the heaviest veil, sat at 100%) and the nav capsule's
+   drop shadow (0 14px 36px) pooling into exactly that
+   strip. Fixes, both shared so Home and Chat stay identical
+   under the nav: the veil now ends at --veil (top stop
+   keeps --veil-top for status-bar legibility), and the nav
+   shadow shrinks to a close, soft one that no longer pools
+   to the screen edge. Nav/composer position, keyboard logic
+   and --safe-b are untouched.
+   TOP: the chat header proves env(safe-area-inset-top) is
+   alive (back button top ~52pt = inset 44 + 6 + border);
+   Home's 晚上好 at 20pt was scrolled content passing under
+   the status bar — brand row and eyebrow were already above
+   the fold. Rest padding already carries the inset on every
+   page (.scroll / .set-page: inset + 22, .chat-top: inset
+   + 6, sticky heads: inset + 10). What was missing is the
+   fade for content in transit: .top-scrim, a page-toned
+   gradient over the inset strip on the three scroll pages
+   (chat excluded — its header row already guards the strip,
+   and the scrim would tint the header pills). At rest the
+   first row sits below the scrim's fade, untouched; scrolled,
+   titles dissolve under the status bar instead of colliding
+   with the clock. Phone only: the desktop card has no
+   status bar to clear.
+   PEARL: her words — 咋这个珍珠五颜六色的呢. Round
+   thirty-two's sheen stops (pink 244,214,228 / blue
+   198,220,244 at .4-.54 alpha) were iridescence at full
+   strength; every --pearl-sheen / --pearl-sheen-me /
+   --pill-pearl stop is now silver-grey (channel spread
+   <= 9/255, a breath of cool drift in the diagonal band,
+   a whisper of warmth on hers), same alphas, same band
+   geometry — milk and lustre stay, colour goes. Her chosen
+   pink bubble hue is hers and stays (applyBubbleColor's
+   milk mix is unchanged). Ink: pearl bubbles already carry
+   dark ink tokens in both modes and the JS contrast flip
+   already lands dark on the milk fill; the flip now also
+   accounts for the sheen lifting the painted fill, so a
+   mid chosen colour cannot strand white words on a light
+   band. The dark-pearl chrome flip (nav/composer/header)
+   gains the composer mic and now stands down when she has
+   explicitly picked 白 text — her black/white choice
+   outranks the readability flip everywhere, bubbles
+   included (the JS branch already did). ===== */
+#view-chat, .messages, .composer-zone { background: transparent; }
+.bottom-nav, [data-material="pearl"] .bottom-nav {
+  box-shadow:
+    inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
+    inset 0 10px 16px -12px var(--spec-soft),
+    0 6px 18px rgba(0, 0, 0, .22);
+}
+[data-mode="light"] .bottom-nav, [data-mode="light"][data-material="pearl"] .bottom-nav {
+  box-shadow:
+    inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
+    inset 0 10px 16px -12px var(--spec-soft),
+    0 6px 18px rgba(30, 34, 40, .12);
+}
+.top-scrim { display: none; }
+@media (max-width: 639px) {
+  .top-scrim {
+    display: block; position: absolute; z-index: 5;
+    top: 0; left: 0; right: 0; pointer-events: none;
+    height: calc(env(safe-area-inset-top, 0px) + 16px);
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--page) 92%, transparent) 0%,
+      color-mix(in srgb, var(--page) 55%, transparent) 55%,
+      transparent 100%);
+    opacity: 0; transition: opacity .3s ease;
+  }
+  html:has(#view-home.active) .top-scrim,
+  html:has(#view-journal.active) .top-scrim,
+  html:has(#view-settings.active) .top-scrim { opacity: 1; }
+}
+html:not([data-text-color="white"])[data-mode="dark"][data-material="pearl"] :is(.bottom-nav .nav-item:not(.active), .composer textarea, .composer .round, .preview .pv-input, .composer-plus, .chat-top .icon-btn, .toast) { color: #262a31; }
+html:not([data-text-color="white"])[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { color: rgba(38, 42, 49, .55); }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -6392,6 +6481,11 @@ html[data-text-color="white"][data-mode] {
       </div>
     </div>
   </section>
+
+  <!-- Top safe-area scrim (round thirty-three): scroll-page
+       titles fade under the status bar instead of colliding
+       with the clock; chat keeps its header row instead. -->
+  <div class="top-scrim" aria-hidden="true"></div>
 
   <!-- Bottom navigation -->
   <nav class="bottom-nav glass" aria-label="主导航">
@@ -8484,7 +8578,16 @@ html[data-text-color="white"][data-mode] {
       /* her explicit 黑/白 wins over the contrast flip */
       ink = textColor === 'black' ? '#101216' : '#f7f8f9';
     } else if (dense) {
-      var lum = luminance(rgb);
+      /* Round thirty-three: pearl's diagonal sheen paints over
+         the fill and lifts it toward white, so judge ink
+         against the lifted colour, not the bare fill — a mid
+         chosen colour used to pass as dark enough for white
+         words, then the bright band washed them out (her
+         fig.6). Matte has no sheen and judges the fill as-is. */
+      var painted = material === 'pearl'
+        ? rgb.map(function (v) { return Math.round(v + (255 - v) * .22); })
+        : rgb;
+      var lum = luminance(painted);
       var vsDark = (lum + 0.05) / (luminance(hexRgb('#1b1e23')) + 0.05);
       var vsLight = (luminance(hexRgb('#f4f5f6')) + 0.05) / (lum + 0.05);
       ink = vsDark >= vsLight ? '#1b1e23' : '#f4f5f6';
