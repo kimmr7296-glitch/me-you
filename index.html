@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last">
+<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -333,7 +333,12 @@
     height: var(--app-h, 100lvh);
     margin: 0 auto;
     overflow: hidden;
-    background: #101215;
+    /* Round twenty-eight: transparent, not #101215. The background
+       layer now lives at body level BEFORE .app (see .bg-layer),
+       and .app — positioned, z-index auto, later in tree order —
+       would paint an opaque background straight over it. The
+       layer's own --page backing is the fallback colour now. */
+    background: transparent;
     transition: color .5s ease;
   }
   @media (min-width: 640px) {
@@ -348,26 +353,45 @@
   /* ===== One global background, full-bleed ===== */
   /* page colour sits under the photo so lowering 背景不透明度 fades
      the image toward pearl in light mode, obsidian in dark */
-  .bg-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: var(--page); transition: background .5s ease; }
-  /* Phone widths: pin the background to the screen itself, not the app
-     box, so the photo always reaches the physical bottom edge even if
-     a host reports a short viewport height (iOS standalone did — the
-     strip below the app box showed as a pure-black band). Desktop
-     keeps the layer inside the centered app card.
-     The height is an explicit full-screen pixel value (--bg-h, set
-     once at init from screen.height / the no-keyboard baseline and
-     re-pinned only on rotation — round four's height lock), NOT
-     inset: 0 — a fixed
-     layer stretched between top and bottom edges of the visual
-     viewport shrinks when the iOS keyboard rises, and cover sizing
-     then re-crops the photo: the background visibly moved, the glass
-     over it flashed, and the strip exposed under the shrunken app
-     box showed page colour for a frame. Pinned to the screen, the
-     photo does not move, re-crop or repaint across keyboard
-     open/close, and it already fills the area the keyboard slides
-     over, so no flash band can appear. */
+  /* Round twenty-eight: the layer is a BODY-level sibling before
+     .app, not a child of it. It was fixed at the physical height
+     (--bg-h 896) inside .app for rounds, on the theory that fixed
+     escapes the overflow:hidden clip — her screenshots (Claude
+     spotted it too, both themes) proved WebKit clips it at the
+     container's bottom anyway: the 44px below the 852 box showed
+     flat page colour under the nav, a solid band the photo never
+     reached. The splash is body-level fixed at the same --bg-h
+     and does paint to the physical bottom, so the layer moves
+     out to where the splash sits. Geometry is unchanged: phone =
+     full physical screen, desktop = the app card's box replicated
+     (same top/width/height/radius as .app's desktop rule).
+     pointer-events none: it now spans areas no view covers.
+     The height stays an explicit full-screen pixel value (--bg-h,
+     set once at init from screen.height / the no-keyboard baseline
+     and re-pinned only on rotation — round four's height lock),
+     NOT inset: 0 — a fixed layer stretched between top and bottom
+     edges of the visual viewport shrinks when the iOS keyboard
+     rises, and cover sizing then re-crops the photo: the
+     background visibly moved, the glass over it flashed, and the
+     strip exposed under the shrunken app box showed page colour
+     for a frame. Pinned to the screen, the photo does not move,
+     re-crop or repaint across keyboard open/close, and it already
+     fills the area the keyboard slides over, so no flash band can
+     appear. Nav/composer geometry is untouched: --safe-b still
+     stops the double-count (round twenty-three), only the photo
+     now continues under them to the screen's bottom edge. */
+  .bg-layer {
+    position: fixed; z-index: 0; overflow: hidden; pointer-events: none;
+    top: 20px; left: 50%; transform: translateX(-50%);
+    width: min(430px, 100%); height: calc(var(--app-h, 100lvh) - 44px);
+    border-radius: 46px;
+    background: var(--page); transition: background .5s ease;
+  }
   @media (max-width: 639px) {
-    .bg-layer { position: fixed; top: 0; left: 0; right: 0; height: var(--bg-h, 100lvh); }
+    .bg-layer {
+      top: 0; left: 0; right: 0; width: auto; transform: none;
+      height: var(--bg-h, 100lvh); border-radius: 0;
+    }
   }
   .bg-photo {
     /* overscan past the edges so a heavy slider blur never fringes.
@@ -383,6 +407,19 @@
        block below (it overrides this fallback) */
     filter: grayscale(var(--bg-gray)) brightness(var(--bg-bright)) contrast(var(--bg-contrast)) blur(var(--bg-blur));
     transition: filter .18s ease, opacity .18s ease;
+  }
+  /* Round twenty-nine: 填充方式 完整显示. Contain must drop the -7%
+     overscan: contained inside a 114% box, the whole image would
+     still spill past the screen edges and .bg-layer's overflow
+     would crop it — the opposite of 整图可见. At inset: 0 the image
+     fits the layer exactly, never stretched, and the letterbox
+     bands show the layer's --page backing (pearl / obsidian),
+     with veil + grain still over them like the rest of the page.
+     铺满 (cover, the default) keeps the overscan rule above. */
+  [data-bg-fit="contain"] .bg-photo {
+    inset: 0;
+    background-size: contain; background-position: center;
+    background-repeat: no-repeat;
   }
   .bg-veil {
     position: absolute; inset: 0;
@@ -1385,6 +1422,8 @@
     background: var(--page);
   }
   .preview .pv-bg { position: absolute; inset: -14% -9%; background-size: cover; background-position: center 40%; opacity: var(--bg-opacity); filter: grayscale(var(--pv-gray)) brightness(var(--pv-bright)) contrast(var(--pv-contrast)) blur(var(--bg-blur)); transition: filter .18s ease, opacity .18s ease; }
+  /* 完整显示: preview drops its overscan too, same reason as .bg-photo */
+  [data-bg-fit="contain"] .preview .pv-bg { inset: 0; background-size: contain; background-position: center; background-repeat: no-repeat; }
   .preview .pv-veil { position: absolute; inset: 0; background: var(--veil); opacity: var(--bg-veil-scale); transition: opacity .18s ease; }
   .preview > *:not(.pv-bg):not(.pv-veil) { position: relative; z-index: 1; }
   .preview .msg { max-width: 72%; animation: none; }
@@ -1429,6 +1468,7 @@
     border: 1px solid var(--line-soft); background: var(--page);
   }
   .bg-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); opacity: var(--bg-opacity); filter: grayscale(.6) blur(var(--bg-blur)); transition: filter .18s ease, opacity .18s ease; }
+  [data-bg-fit="contain"] .bg-preview img { object-fit: contain; transform: none; }
   .bg-preview .cap {
     position: absolute; left: 12px; bottom: 12px; z-index: 1;
     font-size: 11px; letter-spacing: .14em; color: #fff;
@@ -3156,9 +3196,11 @@
         as each container write; scrolled-up reading is never
         yanked. Quote/attach bars are in flow and ride along.
      7. Background: .bg-layer stays fixed at the pinned full
-        height; with no transform on .app it is no longer
-        clipped or carried by the container, so the photo
-        never moves or re-crops across the slide. ===== */
+        height; since round twenty-eight it is body-level
+        (inside .app, WebKit clipped it at the container's
+        bottom — the flat band under the nav), so the photo
+        never moves or re-crops across the slide and reaches
+        the physical bottom edge. ===== */
   /* fitKb writes height/top inline. .app never transitions
      them (base rule: color only). Round twenty-one added a
      kb-anim height transition (.25s) to ride with the keys;
@@ -4890,12 +4932,16 @@ html[data-material="refract"] .msg .bubble {
     setTimeout(fadeOut, 6500);
   })();
 </script>
+<!-- Background layer at body level, before .app (round twenty-eight):
+     inside .app, WebKit clipped this fixed layer at the container's
+     852 bottom and the strip under the nav stayed flat page colour.
+     Body-level fixed paints to the physical bottom, like the splash. -->
+<div class="bg-layer" aria-hidden="true">
+  <div class="bg-photo" id="bgPhoto"></div>
+  <div class="bg-veil"></div>
+  <div class="bg-grain"></div>
+</div>
 <div class="app" id="app">
-  <div class="bg-layer" aria-hidden="true">
-    <div class="bg-photo" id="bgPhoto"></div>
-    <div class="bg-veil"></div>
-    <div class="bg-grain"></div>
-  </div>
 
   <!-- ============ HOME ============ -->
   <section class="view active" id="view-home" aria-label="首页">
@@ -5368,7 +5414,7 @@ html[data-material="refract"] .msg .bubble {
 
         <div class="studio glass">
           <h3>背景图</h3>
-          <p class="sub">一张图铺满所有页面。默认是这张潮湿蛛网，换成你自己的也行。</p>
+          <p class="sub">一张图作所有页面的背景。默认是这张潮湿蛛网，换成你自己的也行。</p>
           <div class="bg-preview">
             <!-- src is set from DEFAULT_BG in JS (one reference to the
                  big photo in the whole file, not one per use) -->
@@ -5402,10 +5448,15 @@ html[data-material="refract"] .msg .bubble {
               <span class="slider-end">模糊</span>
             </div>
           </div>
+          <div class="seg-label">填充方式</div>
+          <div class="seg" role="group" aria-label="背景填充方式">
+            <button data-bg-fit-pick="cover" aria-pressed="true">铺满</button>
+            <button data-bg-fit-pick="contain" aria-pressed="false">完整显示</button>
+          </div>
           <div class="bg-actions">
             <button class="btn ghost" id="bgToneReset">不透明度与模糊恢复默认</button>
           </div>
-          <p class="hint">拖动滑杆立刻生效，所有页面和上面的预览一起变。自定义背景图只在当前页面预览、不保存；不透明度和模糊会保存，也随美化方案导出。</p>
+          <p class="hint">拖动滑杆、切换填充方式立刻生效，所有页面和上面的预览一起变。完整显示不裁图，留白处是页面底色。自定义背景图只在当前页面预览、不保存；不透明度、模糊和填充方式会保存，也随美化方案导出。</p>
         </div>
 
         <div class="studio glass">
@@ -8609,7 +8660,7 @@ html[data-material="refract"] .msg .bubble {
     bgPreviewImg.src = bgUrl;
     bgCap.textContent = '自定义 · 全局共用';
     bgRestore.disabled = false;
-    toast('背景已铺满全局，所有页面一起换。');
+    toast('背景已换好，所有页面一起换。');
     e.target.value = '';
   });
   bgRestore.addEventListener('click', function () {
@@ -8662,6 +8713,26 @@ html[data-material="refract"] .msg .bubble {
   };
   var bgOpacity = 100;
   var bgBlur = null;
+  /* 填充方式 (round twenty-nine): cover 铺满 (default, the look she
+     already has) or contain 完整显示. The data-bg-fit attribute on
+     root drives the body-level .bg-layer photo and both previews;
+     anything that is not exactly 'contain' — old schemes/backups
+     without the field included — lands on cover. */
+  var bgFit = 'cover';
+  function applyBgFit(v) {
+    bgFit = v === 'contain' ? 'contain' : 'cover';
+    root.setAttribute('data-bg-fit', bgFit);
+    syncSeg('data-bg-fit-pick', bgFit);
+  }
+  document.querySelectorAll('[data-bg-fit-pick]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      applyBgFit(b.getAttribute('data-bg-fit-pick'));
+      haptic(6);
+      toast(bgFit === 'contain'
+        ? '背景完整显示，整图不裁，留白是页面底色。'
+        : '背景铺满整屏，导航下方也铺到。');
+    });
+  });
   var bgOpacityRange = document.getElementById('bgOpacityRange');
   var bgOpacityVal = document.getElementById('bgOpacityVal');
   var bgBlurRange = document.getElementById('bgBlurRange');
@@ -13097,6 +13168,7 @@ html[data-material="refract"] .msg .bubble {
       bgOpacity: bgOpacity,
       /* null = blur still follows each mode/material default */
       bgBlur: bgBlur,
+      bgFit: bgFit,
       bubbleAi: bubbleChosen.ai,
       bubbleMe: bubbleChosen.me,
       replyMode: replyMode,
@@ -13198,6 +13270,8 @@ html[data-material="refract"] .msg .bubble {
     if (t.bgBlur === null) bgBlur = null;
     else if (typeof t.bgBlur === 'number') bgBlur = Math.max(0, Math.min(20, t.bgBlur));
     if (typeof t.bgOpacity === 'number' || t.bgBlur === null || typeof t.bgBlur === 'number') applyBgTone();
+    /* missing/invalid in old data -> 铺满 (applyBgFit defaults) */
+    applyBgFit(t.bgFit);
     if (t.bubbleAi !== undefined) { applyBubbleColor('ai', t.bubbleAi || ''); syncSwatches('ai', t.bubbleAi || ''); }
     if (t.bubbleMe !== undefined) { applyBubbleColor('me', t.bubbleMe || ''); syncSwatches('me', t.bubbleMe || ''); }
     if (t.replyMode) { replyMode = t.replyMode; syncSeg('data-reply-mode-pick', replyMode); }
@@ -15122,7 +15196,7 @@ html[data-material="refract"] .msg .bubble {
       'data-avatar-ai-show', 'data-avatar-me-show', 'data-avatar-edge-show', 'data-avatar-pos', 'data-header-avatar',
       'data-composer-placeholder', 'data-name-show', 'data-name-pos',
       'data-stamp-ai-show', 'data-stamp-me-show', 'data-stamp-pos', 'data-receipt', 'data-token-show', 'data-model-show',
-      'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show'
+      'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show', 'data-bg-fit'
     ] });
   window.addEventListener('beforeunload', function () { saveState(); });
   window.addEventListener('offline', function () {
