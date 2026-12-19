@@ -5133,6 +5133,21 @@ html[data-text-color="white"][data-ai-bubble-show="off"] :is(.messages, .preview
    applies, white bubble text included. */
 html[data-mode="dark"][data-material="pearl"] :is(.bottom-nav .nav-item:not(.active), .composer textarea, .composer .round, .preview .pv-input, .composer-plus, .chat-top .icon-btn, .toast) { color: #262a31; }
 html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { color: rgba(38, 42, 49, .55); }
+
+/* ===== Round thirty-four: bottom nav capsule widened to the
+   composer row. Her 12-18 arrows: the capsule (min(340px,
+   100% - 44px), ~26.5px margins on her 393pt phone) sat
+   noticeably narrower than the input row above it. The
+   composer zone pads 12px each side (plus button's left edge
+   and the input pill's right edge), so the capsule now spans
+   calc(100% - 24px) and its outer edges line up with that
+   row's. Width only: bottom offset, --safe-b, keyboard
+   hiding, icon size and item spacing logic are untouched —
+   the flex:1 items simply take the extra room. Mode- and
+   page-independent, so light/dark and Home/Chat/Journal/
+   Settings all widen identically; nothing paints below the
+   capsule that did not before. ===== */
+.bottom-nav { width: calc(100% - 24px); }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
