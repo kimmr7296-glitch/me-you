@@ -4784,41 +4784,48 @@ html[data-material="pearl"] .msg.me :is(.voice-pill, .voice-transcript) {
   background: var(--pearl-sheen-me), var(--bubble-me);
 }
 
-/* ===== Round thirty-one addendum: 文字颜色 黑 / 白. Default
-   auto = the mode's own ink (dark white, light black), exactly
-   as before; old data without the field lands on auto and
-   nothing changes. Picking black or white re-points the ink
-   tokens in BOTH modes — chat body, names, stamps, composer,
-   preview, settings text all read these tokens, so one
-   override covers every surface at once. Secondary text keeps
-   its hierarchy as the same colour at lower alpha (muted /
-   faint / placeholder), never one flat concentration. Filled
-   capsules keep their contrast pair (--solid / --solid-ink:
-   selected nav pill, primary buttons) and avatars keep theirs
-   — those are fills with text on them, not page text. No
-   readability guard: black on a dark bubble is her choice,
-   applied as chosen. [data-mode] in the selector lifts these
-   over the mode+material token blocks (0-2-0). ===== */
+/* ===== 文字颜色 黑 / 白 — bubble body only. Default auto =
+   the mode's own ink, exactly as before; old data without the
+   field lands on auto and nothing changes. Round thirty-one
+   re-pointed the global ink tokens, so picking 白 then
+   switching to light mode washed the whole interface white
+   (her 12-18 report); her fix, adopted here: black/white
+   touches ONLY message body text — chat and preview bubbles
+   (both sides, both layouts) via the bubble ink tokens, which
+   the voice pill / transcript already read. Page, Home, nav,
+   settings, composer, header, names, stamps and Thinking keep
+   following light/dark mode (--ink / --ink-soft / --muted /
+   --faint / --placeholder / --think-ink are no longer
+   overridden). No readability guard inside the bubble: white
+   on a light bubble is her choice, applied as chosen.
+   [data-mode] in the selector lifts these over the
+   mode+material token blocks (0-2-0); a chosen bubble colour
+   writes its ink inline and applyBubbleColor already honours
+   the black/white pick there. ===== */
 html[data-text-color="black"][data-mode] {
-  --ink: #101216;
-  --ink-soft: rgba(16, 18, 22, .88);
-  --muted: rgba(16, 18, 22, .68);
-  --faint: rgba(16, 18, 22, .52);
-  --placeholder: rgba(16, 18, 22, .48);
   --bubble-ai-ink: #101216;
   --bubble-me-ink: #101216;
-  --think-ink: rgba(16, 18, 22, .82);
 }
 html[data-text-color="white"][data-mode] {
-  --ink: #f7f8f9;
-  --ink-soft: rgba(247, 248, 249, .90);
-  --muted: rgba(247, 248, 249, .70);
-  --faint: rgba(247, 248, 249, .54);
-  --placeholder: rgba(247, 248, 249, .50);
   --bubble-ai-ink: #f7f8f9;
   --bubble-me-ink: #f7f8f9;
-  --think-ink: rgba(247, 248, 249, .84);
 }
+/* Markdown secondary text inside a bubble (quote, list marker)
+   reads the interface tokens by default; under an explicit
+   black/white pick it follows the bubble body at lower alpha
+   instead of stranding dark words in a white-text bubble (or
+   the reverse). Auto is untouched. */
+html[data-text-color="black"] :is(.messages, .preview) .bubble .md-body blockquote { color: rgba(16, 18, 22, .88); }
+html[data-text-color="black"] :is(.messages, .preview) .bubble .md-body li::marker { color: rgba(16, 18, 22, .52); }
+html[data-text-color="white"] :is(.messages, .preview) .bubble .md-body blockquote { color: rgba(247, 248, 249, .90); }
+html[data-text-color="white"] :is(.messages, .preview) .bubble .md-body li::marker { color: rgba(247, 248, 249, .54); }
+/* 他的正文气泡 off: the body sits bare on the background and
+   reads --ink, but it is still message body text, so an
+   explicit black/white pick applies to it (and its voice
+   transcript) exactly as it does inside a bubble. His name
+   and stamp stay interface text and follow the mode. */
+html[data-text-color="black"][data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai :is(.bubble, .voice-transcript) { color: #101216; }
+html[data-text-color="white"][data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai :is(.bubble, .voice-transcript) { color: #f7f8f9; }
 
 /* ===== Round thirty-two: nav-under black band, third attempt +
    material separation. Her 21:53-21:55 screenshots: pearl read
@@ -5029,7 +5036,8 @@ html[data-text-color="white"][data-mode] {
 [data-mode="dark"] .mat-spec.pearl .mat-pill { color: #22262c; }
 /* dark pearl chrome turned milky, so its words flip dark with
    the bubbles — the flip itself lives in the round
-   thirty-three block below (gated on her text-colour choice) */
+   thirty-three block below (always on: 黑/白 scopes to bubble
+   body text only and never reaches chrome) */
 
 /* ===== Round thirty-three: chat-only black band, top safe
    area, pearl colour. Her 22:07-22:13 screenshots, measured:
@@ -5085,10 +5093,11 @@ html[data-text-color="white"][data-mode] {
    accounts for the sheen lifting the painted fill, so a
    mid chosen colour cannot strand white words on a light
    band. The dark-pearl chrome flip (nav/composer/header)
-   gains the composer mic and now stands down when she has
-   explicitly picked 白 text — her black/white choice
-   outranks the readability flip everywhere, bubbles
-   included (the JS branch already did). ===== */
+   gains the composer mic. (It originally stood down when she
+   picked 白 text; since 黑/白 was re-scoped to bubble body
+   text only, chrome always follows the mode and the flip
+   always applies — see the rules at the end of this block.)
+   ===== */
 #view-chat, .messages, .composer-zone { background: transparent; }
 .bottom-nav, [data-material="pearl"] .bottom-nav {
   box-shadow:
@@ -5118,8 +5127,12 @@ html[data-text-color="white"][data-mode] {
   html:has(#view-journal.active) .top-scrim,
   html:has(#view-settings.active) .top-scrim { opacity: 1; }
 }
-html:not([data-text-color="white"])[data-mode="dark"][data-material="pearl"] :is(.bottom-nav .nav-item:not(.active), .composer textarea, .composer .round, .preview .pv-input, .composer-plus, .chat-top .icon-btn, .toast) { color: #262a31; }
-html:not([data-text-color="white"])[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { color: rgba(38, 42, 49, .55); }
+/* No text-colour gate here any more: 黑/白 now scopes to bubble
+   body text only, so chrome always follows the mode — and on
+   dark pearl's milky chrome that means this dark flip always
+   applies, white bubble text included. */
+html[data-mode="dark"][data-material="pearl"] :is(.bottom-nav .nav-item:not(.active), .composer textarea, .composer .round, .preview .pv-input, .composer-plus, .chat-top .icon-btn, .toast) { color: #262a31; }
+html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { color: rgba(38, 42, 49, .55); }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -7069,9 +7082,10 @@ html:not([data-text-color="white"])[data-mode="dark"][data-material="pearl"] .co
 
   /* 文字颜色: 跟随昼夜 (default) / 黑 / 白. Only black and
      white — no colour palette. auto keeps each mode's own ink;
-     black/white re-point the ink tokens in both modes (CSS at
-     the end of the stylesheet). Missing/invalid values (old
-     data, old schemes) land on auto, changing nothing. */
+     black/white re-point only the bubble ink tokens in both
+     modes (CSS near the end of the stylesheet) — interface
+     text always follows light/dark. Missing/invalid values
+     (old data, old schemes) land on auto, changing nothing. */
   function normalizeTextColor(v) {
     return (v === 'black' || v === 'white') ? v : 'auto';
   }
