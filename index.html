@@ -5146,8 +5146,21 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
    the flex:1 items simply take the extra room. Mode- and
    page-independent, so light/dark and Home/Chat/Journal/
    Settings all widen identically; nothing paints below the
-   capsule that did not before. ===== */
-.bottom-nav { width: calc(100% - 24px); }
+   capsule that did not before.
+   Round thirty-five: her 07:52 screenshot on the XS Max
+   (414pt) still showed the old capsule — measured off the
+   shot, ~340pt wide with ~37pt margins, i.e. the retired
+   min(340px, ...) cap, while the composer row sat at its
+   12pt margins; the phone was running a stale copy. The
+   capsule is a direct child of .app (max-width 430, no
+   padding, fixed left/right 0 on phones), so the percentage
+   width was already exact — but anchoring both edges at
+   the composer zone's own 12px inset makes the alignment
+   definitional instead of arithmetic: left/right 12px,
+   width auto, no centring transform, at 414, 390 and the
+   430 desktop card alike. Horizontal geometry only; bottom
+   offset, --safe-b, keyboard hiding and icons untouched. ===== */
+.bottom-nav { left: 12px; right: 12px; width: auto; transform: none; }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
