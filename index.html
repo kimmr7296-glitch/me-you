@@ -5824,6 +5824,186 @@ html[data-tail][data-mode]:not([data-material="matte"]) body :is(.messages, .pre
   background-repeat: no-repeat;
 }
 
+/* ===== Round fifty-two (her 11:40 verdict: 液态 / 半磨砂 / 珍珠
+   看起来材质好像差不多) =====
+   Measured off her three screenshots, the three had converged:
+   chosen colours painted liquid at .32 alpha and frosted at
+   .40 with bubble blur 6/3px vs 11/9px over an already dark,
+   veiled web — same tinted slab, blur difference invisible —
+   and pearl's .94 smoke slab differed only in brightness.
+   The three are now pulled apart on every axis at once, in
+   preview and chat alike (same tokens), light and dark:
+   - 液态玻璃: faintest fill (chosen .18, defaults .08/.30
+     dark), bubble blur 2px so web strands stay sharp through
+     the bubble, veil lifted so the photo itself is clearer,
+     and the material reads by its edge instead — rim / spec /
+     top glow all stepped up, glass::before at full strength.
+   - 半磨砂: medium fill (chosen .54, defaults ~.5), bubble
+     and glass blur 16px so the web shows through as soft
+     ghosts, never strands; rim and spec stepped down, edge
+     diffuse, veil heavier. Semi-transparent and blurred is
+     the whole read.
+   - 珍珠: near-solid (.98 chosen, .98 defaults, glass .96+),
+     almost no background through it, hue kept (smoke mix
+     .28 -> .15 in JS) so her pink and his grey stay theirs,
+     one monotonic vertical top light (no diagonal, no black
+     anywhere — rounds forty-eight to fifty-one stand), white
+     ink.
+   清透 and 哑光 are untouched: every rule below is scoped to
+   liquid / frosted / pearl, and the specimen pills (shown in
+   every material) take the same three reads. The occasional
+   diagonal shine sweep leaves liquid/frosted bubbles too —
+   no slanted band in any of the three. ===== */
+
+/* --- 液态玻璃: most transparent, sharp web, wet edge --- */
+html[data-material="liquid"] { --blur: 1px; --sat: 1.45; }
+html[data-mode="dark"][data-material="liquid"] {
+  --veil: rgba(5, 6, 8, .20); --veil-top: rgba(5, 6, 8, .32);
+  --canvas-v: .26;
+  --glass: rgba(255, 255, 255, .045); --glass-strong: rgba(255, 255, 255, .07);
+  --glass-bar: rgba(18, 20, 24, .20); --glass-input: rgba(22, 24, 29, .22);
+  --glass-input-focus: rgba(30, 33, 39, .30); --sheet: rgba(16, 19, 24, .30);
+  --glass-border: rgba(255, 255, 255, .38);
+  --spec: rgba(255,255,255,.36); --spec-soft: rgba(255,255,255,.14);
+  --rim: rgba(255,255,255,.55); --rim-low: rgba(255,255,255,.18);
+  --rim-line: rgba(255,255,255,.28); --rim-ai: rgba(255,255,255,.46);
+  --rim-me: rgba(255,255,255,.36); --rim-foot: rgba(255,255,255,.20);
+  --edge: rgba(255, 255, 255, .55); --edge-low: rgba(255, 255, 255, .16);
+  --bubble-ai: rgba(214, 218, 224, .08);
+  --bubble-me: rgba(58, 63, 70, .30);
+  --blur-bubble: 2px; --blur-ai: 2px; --blur-me: 2px;
+  --blur-input: 5px; --blur-bar: 7px;
+  --glass-bright: 1.08;
+}
+html[data-mode="light"][data-material="liquid"] {
+  --veil: rgba(246, 244, 240, .40); --veil-top: rgba(248, 246, 242, .52);
+  --canvas-v: .34;
+  --glass: rgba(255, 255, 255, .16); --glass-strong: rgba(255, 255, 255, .24);
+  --glass-bar: rgba(255, 255, 255, .20); --glass-input: rgba(255, 255, 255, .22);
+  --glass-input-focus: rgba(255, 255, 255, .34); --sheet: rgba(255, 255, 255, .34);
+  --glass-border: rgba(255, 255, 255, .55);
+  --spec: rgba(255,255,255,.30); --spec-soft: rgba(255,255,255,.14);
+  --rim: rgba(255,255,255,.62); --rim-low: rgba(110,118,128,.22);
+  --rim-line: rgba(255,255,255,.34); --rim-ai: rgba(255,255,255,.48);
+  --rim-me: rgba(255,255,255,.32); --rim-foot: rgba(255,255,255,.26);
+  --edge: rgba(255, 255, 255, .62); --edge-low: rgba(255, 255, 255, .26);
+  --bubble-ai: rgba(252, 252, 250, .22);
+  --bubble-me: rgba(43, 46, 52, .36); --bubble-me-ink: #1d1f22;
+  --blur-bubble: 2px; --blur-ai: 2px; --blur-me: 2px;
+  --blur-input: 5px; --blur-bar: 7px;
+}
+html[data-material="liquid"] .glass::before { opacity: 1; }
+html[data-material="liquid"] :is(.messages, .preview) .msg .bubble {
+  --glow: inset 0 10px 18px -10px rgba(255,255,255,.38);
+}
+
+/* --- 半磨砂: medium fill, blur you can see, diffuse edge --- */
+html[data-material="frosted"] { --blur: 16px; --sat: 1.04; }
+html[data-mode="dark"][data-material="frosted"] {
+  --veil: rgba(5, 6, 8, .40); --veil-top: rgba(5, 6, 8, .52);
+  --canvas-v: .54;
+  --glass: rgba(26, 29, 34, .42); --glass-strong: rgba(32, 35, 41, .54);
+  --glass-bar: rgba(24, 27, 32, .48); --glass-input: rgba(28, 31, 37, .50);
+  --glass-input-focus: rgba(36, 39, 46, .60); --sheet: rgba(24, 27, 33, .68);
+  --glass-border: rgba(255, 255, 255, .16);
+  --spec: rgba(255,255,255,.12); --spec-soft: rgba(255,255,255,.10);
+  --rim: rgba(255,255,255,.26); --rim-low: rgba(255,255,255,.10);
+  --rim-line: rgba(255,255,255,.08); --rim-ai: rgba(255,255,255,.20);
+  --rim-me: rgba(255,255,255,.14); --rim-foot: rgba(255,255,255,.10);
+  --edge: rgba(255, 255, 255, .22); --edge-low: rgba(255, 255, 255, .06);
+  --bubble-ai: rgba(84, 90, 98, .48);
+  --bubble-me: rgba(44, 48, 54, .56); --bubble-me-ink: #f4f5f7;
+  --blur-bubble: 16px; --blur-ai: 16px; --blur-me: 14px;
+  --blur-input: 18px; --blur-bar: 20px;
+  --glass-bright: 1.02;
+}
+html[data-mode="light"][data-material="frosted"] {
+  --veil: rgba(246, 244, 240, .58); --veil-top: rgba(248, 246, 242, .70);
+  --canvas-v: .60;
+  --glass: rgba(255, 255, 255, .46); --glass-strong: rgba(255, 255, 255, .58);
+  --glass-bar: rgba(255, 255, 255, .52); --glass-input: rgba(255, 255, 255, .54);
+  --glass-input-focus: rgba(255, 255, 255, .66); --sheet: rgba(255, 255, 255, .70);
+  --glass-border: rgba(255, 255, 255, .34);
+  --spec: rgba(255,255,255,.14); --spec-soft: rgba(255,255,255,.12);
+  --rim: rgba(255,255,255,.38); --rim-low: rgba(120,124,128,.14);
+  --rim-line: rgba(255,255,255,.16); --rim-ai: rgba(255,255,255,.30);
+  --rim-me: rgba(255,255,255,.18); --rim-foot: rgba(255,255,255,.16);
+  --edge: rgba(255, 255, 255, .36); --edge-low: rgba(255, 255, 255, .14);
+  --bubble-ai: rgba(252, 252, 250, .52);
+  --bubble-me: rgba(43, 46, 52, .58); --bubble-me-ink: #f6f7f8;
+  --blur-bubble: 16px; --blur-ai: 16px; --blur-me: 14px;
+  --blur-input: 18px; --blur-bar: 20px;
+}
+html[data-material="frosted"] .glass::before { opacity: .35; }
+html[data-material="frosted"] :is(.messages, .preview) .msg .bubble {
+  --glow: inset 0 8px 16px -12px rgba(255,255,255,.14);
+}
+
+/* --- 珍珠: most solid, milky, top soft light, white ink --- */
+html[data-mode][data-material="pearl"] {
+  --veil: rgba(6, 7, 9, .30); --veil-top: rgba(6, 7, 9, .44);
+  --glass: rgba(60, 66, 74, .96); --glass-strong: rgba(72, 78, 86, .97);
+  --glass-bar: rgba(54, 59, 66, .97); --glass-input: rgba(58, 63, 70, .97);
+  --glass-input-focus: rgba(68, 74, 82, .98);
+  --sheet: rgba(46, 50, 56, .98); --menu-bg: rgba(40, 44, 50, .99);
+  --head-bg: rgba(38, 42, 48, .96); --head-scrim: rgba(28, 31, 36, .96);
+  --glass-border: rgba(255, 255, 255, .34);
+  --spec: rgba(255,255,255,.30); --spec-soft: rgba(255,255,255,.12);
+  --rim: rgba(255,255,255,.60); --rim-low: rgba(255,255,255,.14);
+  --rim-line: rgba(255,255,255,.30); --rim-ai: rgba(255,255,255,.50);
+  --rim-me: rgba(255,255,255,.40); --rim-foot: rgba(255,255,255,.12);
+  --bubble-ai: rgba(74, 80, 88, .98); --bubble-ai-ink: #f5f6f8;
+  --bubble-me: rgba(48, 53, 60, .98); --bubble-me-ink: #f5f6f8;
+  /* monotonic vertical top light, stronger than round fifty's
+     whisper, still no black and no angle */
+  --pearl-sheen: linear-gradient(180deg,
+    rgba(255,255,255,.24) 0%, rgba(255,255,255,.15) 32%,
+    rgba(255,255,255,.05) 60%, rgba(255,255,255,0) 85%);
+  --pearl-sheen-me: linear-gradient(180deg,
+    rgba(255,255,255,.20) 0%, rgba(255,255,255,.12) 32%,
+    rgba(255,255,255,.04) 60%, rgba(255,255,255,0) 85%);
+  --pill-pearl: linear-gradient(180deg, #8a929c 0%, #646c76 55%, #454b54 100%);
+}
+html[data-material="pearl"] :is(.messages, .preview) .msg .bubble {
+  --rim-foot-c: rgba(255,255,255,.12);
+  --glow: inset 0 9px 18px -11px rgba(255,255,255,.28);
+}
+
+/* no diagonal shine sweep on liquid / frosted bubbles
+   (pearl already runs without it; clear keeps its own) */
+html[data-material="liquid"] :is(.messages, .preview) .msg .bubble::after,
+html[data-material="frosted"] :is(.messages, .preview) .msg .bubble::after {
+  display: none !important;
+}
+
+/* specimen pills: the comparison card reads the same three
+   ways whatever material is active */
+html[data-mode="dark"] {
+  --pill-liquid: rgba(255, 255, 255, .04);
+  --pill-frosted: rgba(44, 48, 54, .54);
+  --pill-pearl: linear-gradient(180deg, #8a929c 0%, #646c76 55%, #454b54 100%);
+}
+html[data-mode="light"] {
+  --pill-liquid: rgba(255, 255, 255, .14);
+  --pill-frosted: rgba(255, 255, 255, .52);
+  --pill-pearl: linear-gradient(180deg, #8a929c 0%, #646c76 55%, #454b54 100%);
+}
+.mat-spec.liquid .mat-pill {
+  -webkit-backdrop-filter: blur(1px) saturate(1.45);
+  backdrop-filter: blur(1px) saturate(1.45);
+  border-color: rgba(255,255,255,.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.65), inset 0 -1px 0 rgba(255,255,255,.18),
+    inset 0 8px 14px -8px rgba(255,255,255,.38), 0 6px 16px rgba(0,0,0,.18);
+}
+.mat-spec.frosted .mat-pill {
+  -webkit-backdrop-filter: blur(16px) saturate(1.04);
+  backdrop-filter: blur(16px) saturate(1.04);
+  border-color: rgba(255,255,255,.22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.26), inset 0 -1px 0 rgba(255,255,255,.10),
+    0 6px 16px rgba(0,0,0,.16);
+}
+html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
+
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -6346,7 +6526,7 @@ html[data-tail][data-mode]:not([data-material="matte"]) body :is(.messages, .pre
             <button class="choice-card" data-material-pick="liquid" aria-pressed="true">
               <span class="mat-spec liquid"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
               <span class="choice-name">液态玻璃</span>
-              <span class="choice-desc">柔光 · 背景透出来</span>
+              <span class="choice-desc">最透 · 蛛网看得清，边缘水光</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
             <button class="choice-card" data-material-pick="frosted" aria-pressed="false">
@@ -6370,7 +6550,7 @@ html[data-tail][data-mode]:not([data-material="matte"]) body :is(.messages, .pre
             <button class="choice-card" data-material-pick="pearl" aria-pressed="false">
               <span class="mat-spec pearl"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
               <span class="choice-name">珍珠</span>
-              <span class="choice-desc">暗底烟灰 · 顶部柔光的珠光</span>
+              <span class="choice-desc">最实 · 奶润实色，顶部柔光</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
           </div>
@@ -7768,10 +7948,10 @@ html[data-tail][data-mode]:not([data-material="matte"]) body :is(.messages, .pre
       syncSeg('data-material-pick', v);
       applyBubbleColor('ai', bubbleChosen.ai);
       applyBubbleColor('me', bubbleChosen.me);
-      toast(v === 'liquid' ? '液态玻璃 · 柔光，背景透出来，边缘有光。'
+      toast(v === 'liquid' ? '液态玻璃 · 最透，蛛网透过气泡看得清，边缘水光。'
         : v === 'clear' ? '清透玻璃 · 不模糊了，蛛网水珠透过气泡还是锐利的。'
         : v === 'matte' ? '哑光磨砂 · 完全不透，纯平，没有亮边。'
-        : v === 'pearl' ? '珍珠 · 暗底烟灰，顶部柔光的珠光，白字直接读。'
+        : v === 'pearl' ? '珍珠 · 最实，奶润实色，顶部柔光，白字直接读。'
         : '半磨砂 · 半透，蛛网透过气泡看得见但糊。');
     });
   });
@@ -9616,12 +9796,19 @@ html[data-tail][data-mode]:not([data-material="matte"]) body :is(.messages, .pre
        follows light/dark mode like liquid. */
     var material = root.getAttribute('data-material');
     var dense = material === 'matte' || material === 'pearl';
-    var alpha = material === 'matte' ? '1' : material === 'frosted' ? '.40' : material === 'clear' ? '.20' : material === 'pearl' ? '.94' : '.32';
+    /* Round fifty-two: the three alphas are pulled far apart —
+       liquid .18 (faint wash, web sharp through it), frosted
+       .54 (medium fill over 16px blur, web blurred), pearl .98
+       (near-solid). At .32/.40/.94 the three read as one slab
+       on her phone. Clear (.20) and matte (1) are unchanged. */
+    var alpha = material === 'matte' ? '1' : material === 'frosted' ? '.54' : material === 'clear' ? '.20' : material === 'pearl' ? '.98' : '.18';
     if (material === 'pearl') {
       /* dark pearl (round thirty-seven): the chosen hue is
-         deepened toward smoke, never milked toward white */
+         deepened toward smoke, never milked toward white.
+         Round fifty-two eases the mix .28 -> .15 so her pink
+         and his grey stay recognisably theirs at .98 alpha. */
       var smoke = [52, 57, 64];
-      rgb = rgb.map(function (v, i) { return Math.round(v * .72 + smoke[i] * .28); });
+      rgb = rgb.map(function (v, i) { return Math.round(v * .85 + smoke[i] * .15); });
     }
     root.style.setProperty(vars[0], 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + alpha + ')');
     var ink;
@@ -9640,9 +9827,16 @@ html[data-tail][data-mode]:not([data-material="matte"]) body :is(.messages, .pre
         ? rgb.map(function (v) { return Math.round(v + (255 - v) * .08); })
         : rgb;
       var lum = luminance(painted);
-      var vsDark = (lum + 0.05) / (luminance(hexRgb('#1b1e23')) + 0.05);
-      var vsLight = (luminance(hexRgb('#f4f5f6')) + 0.05) / (lum + 0.05);
-      ink = vsDark >= vsLight ? '#1b1e23' : '#f4f5f6';
+      if (material === 'pearl') {
+        /* pearl reads white-on-solid (round fifty-two): white
+           ink unless the chosen colour is genuinely pale, so a
+           mid pink/grey never flips to dark words */
+        ink = lum > .50 ? '#1b1e23' : '#f4f5f6';
+      } else {
+        var vsDark = (lum + 0.05) / (luminance(hexRgb('#1b1e23')) + 0.05);
+        var vsLight = (luminance(hexRgb('#f4f5f6')) + 0.05) / (lum + 0.05);
+        ink = vsDark >= vsLight ? '#1b1e23' : '#f4f5f6';
+      }
     } else {
       ink = root.getAttribute('data-mode') === 'dark' ? '#f4f5f6' : '#1d1f22';
     }
@@ -10107,10 +10301,13 @@ html[data-tail][data-mode]:not([data-material="matte"]) body :is(.messages, .pre
      (blur back to null) restores the full veil. Same logic both
      modes; only the rows differ. */
   var BG_TONE = {
-    'light-liquid':  { blur: 1.7, gray: 1,   bright: 1.38, contrast: .74, rawGray: .92, rawBright: 1.22, rawContrast: .92 },
-    'light-frosted': { blur: 2,   gray: 1,   bright: 1.35, contrast: .78, rawGray: .92, rawBright: 1.22, rawContrast: .92 },
-    'dark-liquid':   { blur: 0.8, gray: .96, bright: .74,  contrast: .88, rawGray: .88, rawBright: .94,  rawContrast: .98 },
-    'dark-frosted':  { blur: 1.2, gray: .96, bright: .70,  contrast: .86, rawGray: .88, rawBright: .94,  rawContrast: .98 },
+    /* round fifty-two: liquid's ground is sharper and clearer
+       (web strands survive to be seen through the faint fill),
+       frosted's is hazier and calmer under its blurred fill */
+    'light-liquid':  { blur: 1.0, gray: .98, bright: 1.34, contrast: .82, rawGray: .92, rawBright: 1.22, rawContrast: .92 },
+    'light-frosted': { blur: 2.6, gray: 1,   bright: 1.30, contrast: .76, rawGray: .92, rawBright: 1.22, rawContrast: .92 },
+    'dark-liquid':   { blur: 0.4, gray: .94, bright: .82,  contrast: .94, rawGray: .88, rawBright: .94,  rawContrast: .98 },
+    'dark-frosted':  { blur: 1.6, gray: .96, bright: .66,  contrast: .84, rawGray: .88, rawBright: .94,  rawContrast: .98 },
     /* 清透: the photo itself sits closer to raw and sharper, so the
        web stays crisp through the unblurred glass */
     'light-clear':   { blur: 0.9, gray: .98, bright: 1.30, contrast: .82, rawGray: .92, rawBright: 1.22, rawContrast: .92 },
