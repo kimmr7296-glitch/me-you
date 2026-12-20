@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-text-color="auto">
+<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-text-color="auto" data-nav-show="on">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -41,6 +41,121 @@
   #splash.force-dark { background: #060708; color: #e8eaed; }
   #splash.force-light { background: #c9ccd0; color: #22252a; }
   @media (prefers-reduced-motion: reduce) { #splash img { animation: none; } #splash { transition: none; } }
+
+  /* ===== Round thirty-seven: Home B 蛛网极简 =====
+     Her global background (photo/opacity/blur settings) stays
+     exactly as set; only the furniture changes: overlapping
+     couple avatars + names over the web, three hairline index
+     rows, recent chats as plain lines below. No cards. Ink
+     tokens carry both modes, so light stays readable. */
+  #view-home .scroll.home-b {
+    display: flex; flex-direction: column;
+    padding-left: 36px; padding-right: 36px;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 40px);
+  }
+  .home-b-inner {
+    flex: 1 0 auto; display: flex; flex-direction: column;
+    width: 100%; max-width: 560px; margin: 0 auto;
+  }
+  .home-b-avatars { display: flex; justify-content: center; }
+  .avatar.home-face {
+    width: 64px; height: 64px; font-size: 25px; border-radius: 50% !important;
+    border: 1px solid var(--line);
+    box-shadow: 0 12px 28px rgba(0,0,0,.35), inset 0 1px 0 var(--edge);
+  }
+  .avatar.home-face:first-child { margin-right: -14px; z-index: 1; }
+  .home-b-names { margin-top: 20px; text-align: center; }
+  .home-b-names .names {
+    font-size: 21.5px; font-weight: 500; letter-spacing: .24em;
+    text-indent: .24em; color: var(--ink); white-space: nowrap;
+    text-shadow: 0 1px 16px var(--page);
+  }
+  .home-b-names .me {
+    margin-top: 10px; font-size: 10.5px; letter-spacing: .58em;
+    text-indent: .58em; color: var(--muted);
+  }
+  .home-b-greet {
+    margin: 16px auto 0; max-width: 300px; font-size: 12.5px;
+    line-height: 1.9; letter-spacing: .06em; color: var(--ink-soft);
+    text-shadow: 0 1px 12px var(--page);
+  }
+  .home-b-spacer { flex: 1; min-height: 24px; }
+  .home-b-row {
+    width: 100%; display: flex; align-items: baseline; gap: 12px;
+    padding: 19px 2px 17px; min-height: 62px; text-align: left;
+    background: none; border: none; color: var(--ink);
+    border-top: 1px solid var(--line);
+    transition: background .35s ease, padding-left .35s ease;
+  }
+  .home-b-row:last-child { border-bottom: 1px solid var(--line); }
+  .home-b-row:active { background: linear-gradient(90deg, var(--glass-strong), transparent 78%); padding-left: 10px; }
+  .home-b-row .main { font-size: 19px; font-weight: 500; letter-spacing: .22em; }
+  .home-b-row .main.serif { font-size: 23px; letter-spacing: .26em; line-height: 1; }
+  .home-b-row .sub { font-style: italic; font-size: 13.5px; letter-spacing: .16em; color: var(--muted); }
+  .home-b-row .arrow { margin-left: auto; font-size: 19px; color: var(--muted); }
+  .home-b-recent-head {
+    margin: 22px 2px 4px; display: flex; align-items: baseline;
+    justify-content: space-between;
+  }
+  .home-b-recent-head h2 {
+    margin: 0; font-size: 11px; font-weight: 500;
+    letter-spacing: .34em; color: var(--muted);
+  }
+  .home-b .new-chat-btn {
+    background: none; border: none; padding: 6px 0 6px 12px;
+    font-size: 12px; letter-spacing: .18em; color: var(--ink-soft);
+  }
+  .home-b .chat-list { border-radius: 0; padding: 0; }
+  .home-b .chat-swipe { border-radius: 14px; }
+  .home-b .chat-swipe + .chat-swipe { border-top: 1px solid var(--line-soft); border-radius: 0 0 14px 14px; }
+  .home-b .chat-row { padding: 13px 2px; border-radius: 14px; }
+  .home-b .chat-row .avatar { width: 38px; height: 38px; font-size: 16px; }
+  .home-b .chat-row-name { font-size: 14.5px; font-weight: 500; letter-spacing: .04em; }
+  .home-b .chat-row-preview { font-size: 12.5px; }
+  @media (max-width: 360px) {
+    #view-home .scroll.home-b { padding-left: 26px; padding-right: 26px; }
+    .home-b-names .names { font-size: 19px; }
+  }
+
+  /* Home contents rows in sample A's serif directory style */
+  .home-b-contents-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding-bottom: 12px; border-bottom: 1px solid var(--line);
+    font-size: 11.5px; letter-spacing: .42em; color: var(--muted);
+    text-transform: uppercase;
+  }
+  .home-b-row {
+    align-items: baseline; gap: 14px; padding: 13px 2px 11px;
+    min-height: 50px; border-top: none;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .home-b-row:last-child { border-bottom: 1px solid var(--line-soft); }
+  .home-b-row .no {
+    font-size: 12.5px; letter-spacing: .2em; color: var(--muted);
+    width: 26px; flex: none;
+  }
+  .home-b-row .word {
+    font-size: 25px; font-weight: 500; letter-spacing: .3em; line-height: 1;
+    transition: letter-spacing .45s cubic-bezier(.2,.8,.2,1);
+  }
+  .home-b-row .dots {
+    flex: 1; border-bottom: 1px dotted var(--line);
+    transform: translateY(-4px);
+  }
+  .home-b-row .zh { font-size: 12px; letter-spacing: .34em; color: var(--muted); }
+  .home-b-row:active .word { letter-spacing: .4em; }
+  .home-b-row:active .no, .home-b-row:active .zh { color: var(--ink); }
+
+  /* pearl is a dark scene in both modes: wx / wechat peer
+     bubbles stay dark-grey even when mode is light */
+  html[data-material="pearl"] :is(.messages.wx, .preview.wx) .msg.ai .bubble {
+    background: #333338; color: #f5f5f7;
+  }
+  html[data-material="pearl"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .bubble,
+  html[data-material="pearl"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .voice-pill,
+  html[data-material="pearl"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .voice-transcript {
+    background: #2c2c2c; color: #f5f5f7;
+  }
 </style>
 <script>
   /* First-frame height, set before the app markup is even parsed.
@@ -3308,8 +3423,13 @@
      specificity alone cannot override. Typing-time
      candidate-strip changes happen after kb-anim is gone,
      so they never transition. */
+  /* Round thirty-seven: no pad transition of its own. The pad
+     is computed from the same frame's displayed shrink, so it
+     must land in that frame; the old .25s pad curve lagged the
+     height write and the composer dipped/rise a second time —
+     one of the layers she saw bounce. */
   html.kb-anim .composer-zone {
-    transition: padding-bottom .25s cubic-bezier(.2, .8, .2, 1) !important;
+    transition: none !important;
   }
   @media (prefers-reduced-motion: reduce) {
     html.kb-anim .composer-zone { transition: none !important; }
@@ -5194,6 +5314,252 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
 .messages:has(> .msg-actions)::after {
   content: ''; flex: none; height: 16px; margin-top: -6px;
 }
+/* ===== Round thirty-seven (her 12-20 merge: the whole queue in
+   one deploy) =====
+   1. Actions / voice reveal is JS (post-animation measure).
+   2. Bottom nav can slide away and be recalled by its handle;
+      composer reserve follows with the same glide, so nothing
+      jumps. The wx layout hides the nav in chat only.
+   3. Chat header floats over the message list; a masked
+      backdrop-blur stack fades in as messages scroll under it
+      (progressive: stronger toward the top edge), name/avatar
+      stay sharp above it. No opaque band: the tint is a
+      page-toned gradient that reaches zero.
+   4. Pearl redone dark: smoke-grey base, one narrow lustre
+      band, darkened edges, white ink in both modes. The scene
+      tokens flip with it so chrome and bubbles are one pearl.
+   6/7/8. Third layout (wx), hook tail, WeChat bubble style. */
+
+/* --- 2. nav hide / recall --- */
+.bottom-nav {
+  transition: transform .55s var(--spring), opacity .35s ease, visibility 0s;
+}
+html[data-nav-show="off"] .bottom-nav,
+html[data-layout="wx"]:has(#view-chat.active) .bottom-nav {
+  transform: translateY(calc(100% + 26px));
+  opacity: 0; pointer-events: none; visibility: hidden;
+  transition: transform .5s cubic-bezier(.3,.7,.3,1), opacity .3s ease, visibility 0s .5s;
+}
+html.kb-open .bottom-nav { transition: none; }
+.nav-recall {
+  position: absolute; z-index: 11; left: 50%;
+  bottom: calc(7px + var(--safe-b));
+  width: 52px; height: 24px; border-radius: 999px;
+  display: none; place-items: center; color: var(--ink-soft);
+}
+@keyframes navRecallIn {
+  from { transform: translate(-50%, 30px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+.nav-recall svg { width: 16px; height: 16px; }
+html[data-nav-show="off"] .nav-recall {
+  display: grid; animation: navRecallIn .5s var(--spring);
+}
+html[data-layout="wx"]:has(#view-chat.active) .nav-recall,
+html.kb-open .nav-recall { display: none !important; }
+/* composer reserve glides with the nav instead of snapping;
+   during a keyboard session fitKb owns --composer-pad and
+   kb-anim freezes this transition, so the two never stack */
+.composer-zone { transition: padding-bottom .5s cubic-bezier(.3,.7,.3,1); }
+html[data-nav-show="off"] .composer-zone,
+html[data-layout="wx"]:has(#view-chat.active) .composer-zone {
+  padding-bottom: var(--composer-pad, calc(12px + var(--safe-b)));
+}
+html[data-nav-show="off"] .scroll { padding-bottom: calc(56px + var(--safe-b)); }
+html[data-nav-show="off"] .to-latest { bottom: calc(84px + var(--safe-b)); }
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav, .nav-recall, .composer-zone { transition: none; }
+}
+
+/* --- 3. floating header + scroll-edge blur --- */
+#view-chat .chat-top {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 6;
+}
+#view-chat .messages {
+  padding-top: calc(var(--chat-top-h, calc(env(safe-area-inset-top, 0px) + 46px)) + 12px);
+}
+.chat-top-blur {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+  height: calc(var(--chat-top-h, calc(env(safe-area-inset-top, 0px) + 46px)) + 38px);
+  pointer-events: none; opacity: 0;
+}
+.chat-top-blur span {
+  position: absolute; inset: 0; display: block;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--page) 30%, transparent) 0%,
+    color-mix(in srgb, var(--page) 12%, transparent) 55%,
+    transparent 100%);
+}
+/* three masked layers: blur grows toward the top edge, each
+   mask reaches zero before the next band starts, so a message
+   dissolves progressively instead of hitting a blur wall */
+.chat-top-blur .b1 {
+  -webkit-backdrop-filter: blur(2px) saturate(1.1);
+  backdrop-filter: blur(2px) saturate(1.1);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
+}
+.chat-top-blur .b2 {
+  -webkit-backdrop-filter: blur(6px) saturate(1.12);
+  backdrop-filter: blur(6px) saturate(1.12);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 38%, transparent 72%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 38%, transparent 72%);
+}
+.chat-top-blur .b3 {
+  -webkit-backdrop-filter: blur(13px) saturate(1.15);
+  backdrop-filter: blur(13px) saturate(1.15);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 20%, transparent 48%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 20%, transparent 48%);
+}
+/* keyboard slide: backdrop readback stands down (the tint
+   stays), same rule as every other glass in kb-anim */
+html.kb-anim .chat-top-blur span {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+
+/* --- 4. pearl, dark base (both modes) --- */
+html[data-mode][data-material="pearl"] {
+  color-scheme: dark;
+  --ink: #f0f1f3; --ink-soft: #dde1e7; --muted: #b7bec8; --faint: #98a0ab;
+  --placeholder: rgba(226, 231, 238, .55);
+  --line: rgba(235, 238, 242, .20); --line-soft: rgba(235, 238, 242, .11);
+  --page: #0b0c0e;
+  --veil: rgba(6, 7, 9, .34); --veil-top: rgba(6, 7, 9, .48);
+  --glass: rgba(56, 61, 68, .88); --glass-strong: rgba(68, 74, 82, .92);
+  --glass-border: rgba(255, 255, 255, .30);
+  --glass-bar: rgba(50, 55, 62, .92); --glass-input: rgba(54, 59, 66, .92);
+  --glass-input-focus: rgba(64, 70, 78, .94);
+  --sheet: rgba(42, 46, 52, .96); --menu-bg: rgba(36, 40, 46, .97);
+  --head-bg: rgba(34, 38, 44, .88); --head-scrim: rgba(24, 27, 32, .92);
+  --bubble-ai: rgba(62, 68, 76, .94); --bubble-ai-ink: #f5f6f8;
+  --bubble-me: rgba(38, 42, 48, .96); --bubble-me-ink: #f5f6f8;
+  --spec: rgba(255,255,255,.34); --spec-soft: rgba(255,255,255,.10);
+  --rim: rgba(255,255,255,.55); --rim-low: rgba(0,0,0,.42);
+  --rim-line: rgba(255,255,255,.26); --rim-ai: rgba(255,255,255,.46);
+  --rim-me: rgba(255,255,255,.34); --rim-foot: rgba(0,0,0,.38);
+  --edge: rgba(255,255,255,.5); --edge-low: rgba(255,255,255,.14);
+  --solid: #eceef1; --solid-ink: #191c20;
+  --seg-track: rgba(235, 238, 242, .12); --seg-on: rgba(240, 242, 245, .94);
+  --think-ink: #c3c9d2; --dot: #a7adb6;
+  --shadow: 0 14px 34px rgba(0, 0, 0, .34), 0 2px 10px rgba(0, 0, 0, .18);
+  /* one narrow lustre band across a dark body: bright only
+     between ~38-52% of the diagonal, transparent elsewhere,
+     edges fall back to the smoke base (depth, not colour) */
+  --pearl-sheen: linear-gradient(118deg,
+    rgba(255,255,255,0) 0%, rgba(255,255,255,.05) 30%,
+    rgba(255,255,255,.30) 43%, rgba(255,255,255,.38) 48%,
+    rgba(255,255,255,.10) 56%, rgba(255,255,255,0) 68%,
+    rgba(255,255,255,.06) 100%);
+  --pearl-sheen-me: linear-gradient(118deg,
+    rgba(255,255,255,0) 0%, rgba(255,255,255,.04) 30%,
+    rgba(255,255,255,.24) 43%, rgba(255,255,255,.30) 48%,
+    rgba(255,255,255,.08) 56%, rgba(255,255,255,0) 68%,
+    rgba(255,255,255,.05) 100%);
+  --pill-pearl: linear-gradient(118deg, #454b54 0%, #565e68 38%, #7d858f 48%, #4a5058 58%, #33383f 100%);
+}
+/* pearl surfaces: darkened foot edge so the body reads curved,
+   bright top hairline; sheen layer at full strength on chrome,
+   turned down on big cards */
+[data-material="pearl"] .glass {
+  box-shadow:
+    inset 0 1px 0 var(--rim), inset 0 -1px 0 rgba(0,0,0,.45),
+    inset 1px 0 0 var(--spec-soft), inset -1px 0 0 var(--spec-soft),
+    inset 0 14px 22px -12px var(--spec),
+    inset 0 -18px 26px -14px rgba(0,0,0,.55),
+    var(--shadow);
+}
+[data-material="pearl"] :is(.glass, .thought-sheet, .picker-sheet, .journal-sheet)::before { opacity: 1; }
+[data-material="pearl"] :is(.studio, .settings-list, .status-card, .chat-list, .widget, .quote-card, .journal-card, .memory-list, .mem-cat-list, .sheet, .thought-sheet, .picker-sheet, .journal-sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .chat-empty)::before { opacity: .55; }
+[data-material="pearl"] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
+[data-material="pearl"] .nav-item.active {
+  background: radial-gradient(130% 140% at 50% -30%, rgba(255,255,255,.35), transparent 60%), rgba(226,229,233,.92);
+  color: #1b1e23;
+}
+/* the old milky-chrome dark-ink flip is retired with the milk */
+html[data-mode="dark"][data-material="pearl"] :is(.bottom-nav .nav-item:not(.active), .composer textarea, .composer .round, .preview .pv-input, .composer-plus, .chat-top .icon-btn, .toast) { color: var(--ink); }
+html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { color: var(--placeholder); }
+
+/* --- 6. third layout: 仿微信/iMessage (wx) --- */
+html[data-layout="wx"] .chat-top { align-items: flex-start; }
+html[data-layout="wx"] .chat-top .chat-peer.glass {
+  height: auto; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; padding: 1px 0 2px;
+  background: none; border-color: transparent; box-shadow: none;
+}
+html[data-layout="wx"] .chat-peer::before { display: none; }
+html[data-layout="wx"] .couple-avatars { display: none !important; }
+html[data-layout="wx"] .chat-peer .peer-single { display: grid; width: 38px; height: 38px; font-size: 16px; }
+html[data-layout="wx"] .chat-peer .who { text-align: center; line-height: 1.2; }
+html[data-layout="wx"] .chat-peer .who .name { display: block; font-size: 13px; font-weight: 600; }
+html[data-layout="wx"] .couple-name { display: none !important; }
+html[data-layout="wx"] .chat-peer .sub, html[data-layout="wx"] .chat-peer .chev { display: none; }
+:is(.messages.wx, .preview.wx) { gap: 3px; }
+:is(.messages.wx, .preview.wx) .msg { max-width: 72%; }
+:is(.messages.wx, .preview.wx) .msg.group-start { margin-top: 16px; }
+:is(.messages.wx, .preview.wx) .msg > .avatar,
+:is(.messages.wx, .preview.wx) .msg .sender { display: none; }
+:is(.messages.wx, .preview.wx) .bubble { --bubble-r: 18px; border-radius: var(--bubble-r); }
+:is(.messages.wx, .preview.wx) .msg.ai .bubble {
+  background: #333338; color: #f5f5f7;
+  border-bottom-left-radius: var(--tail-corner);
+}
+:is(.messages.wx, .preview.wx) .msg.me .bubble {
+  background: #0a84ff; color: #ffffff;
+  border-bottom-right-radius: var(--tail-corner);
+}
+html[data-mode="light"] :is(.messages.wx, .preview.wx) .msg.ai .bubble {
+  background: #e5e5ea; color: #14161a;
+}
+:is(.messages.wx, .preview.wx) .msg:has(+ .msg.cont) .bubble { border-radius: var(--bubble-r); }
+:is(.messages.wx, .preview.wx) .bubble { --has-tail: 0; }
+:is(.messages.wx, .preview.wx) .msg:not(:has(+ .msg.cont)) .bubble { --has-tail: 1; }
+html[data-tail="none"] :is(.messages.wx, .preview.wx) .bubble { --has-tail: 0; border-radius: var(--bubble-r); }
+/* time rides beside the bubble in this layout, whatever the
+   shared stamp-position setting says; dual switches still apply */
+:is(.messages.wx, .preview.wx) .bubble-wrap { position: relative; }
+:is(.messages.wx, .preview.wx) .stamp {
+  position: absolute; bottom: 3px; margin: 0; white-space: nowrap;
+}
+:is(.messages.wx, .preview.wx) .msg.ai .stamp { left: calc(100% + 9px); }
+:is(.messages.wx, .preview.wx) .msg.me .stamp { right: calc(100% + 9px); }
+:is(.messages.wx, .preview.wx) .meta-inline { display: none !important; }
+:is(.messages.wx, .preview.wx) .thinking-block { margin-left: 2px; }
+:is(.messages.wx, .preview.wx) .token-line { margin-left: 4px; }
+.messages.wx .msg-actions { margin-left: var(--tail-strip); }
+.messages.wx .msg-actions.me { margin-left: 0; margin-right: var(--tail-strip); }
+html[data-layout="wx"] .composer { border-radius: 22px; }
+html[data-layout="wx"] .composer-plus { background: none; border-color: transparent; box-shadow: none; }
+html[data-layout="wx"] .composer-plus::before { display: none; }
+
+/* --- 7. hook tail: wider strip for the longer reach --- */
+html[data-tail="hook"] { --tail-strip: 12px; }
+
+/* --- 8. WeChat bubble style (tail pick "wechat") --- */
+html[data-tail="wechat"] :is(.messages, .preview) .msg .bubble {
+  --has-tail: 1; --bubble-r: 6px; border-radius: 6px;
+}
+html[data-tail="wechat"] :is(.messages, .preview) .msg.me .bubble,
+html[data-tail="wechat"] :is(.messages, .preview) .msg.me .voice-pill,
+html[data-tail="wechat"] :is(.messages, .preview) .msg.me .voice-transcript {
+  background: #95ec69; color: #101216;
+}
+html[data-mode="dark"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .bubble,
+html[data-mode="dark"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .voice-pill,
+html[data-mode="dark"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .voice-transcript {
+  background: #2c2c2c; color: #f5f5f7;
+}
+html[data-mode="light"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .bubble,
+html[data-mode="light"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .voice-pill,
+html[data-mode="light"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .voice-transcript {
+  background: #ffffff; color: #101216;
+}
+html[data-tail="wechat"] :is(.messages, .preview) .voice-transcript { border-radius: 6px; }
+html[data-tail="wechat"] .msg.me .receipt-icon { background: #95ec69; color: #101216; }
+.tail-seg button { flex: 1 1 0; font-size: 12.5px; padding: 0 2px; letter-spacing: .01em; }
+
+/* file chip inside a bubble (round thirty-seven file send) */
+.bubble .file-row + * { margin-top: 8px; }
+
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -5296,55 +5662,36 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
 
   <!-- ============ HOME ============ -->
   <section class="view active" id="view-home" aria-label="首页">
-    <div class="scroll">
-      <div class="home-top">
-        <div class="brand-row">
-          <div class="app-icon home-mark" aria-hidden="true"><img src="icon.webp" alt="" /></div>
-          <div>
-            <div class="brand serif">ME&amp;YOU</div>
-            <div class="brand-sub">A private space for two</div>
-          </div>
+    <div class="scroll home-b">
+      <div class="home-b-inner">
+        <div class="home-b-avatars" aria-hidden="true">
+          <div class="avatar home-face">T</div>
+          <div class="avatar home-face me">N</div>
         </div>
-        <button class="icon-btn glass" data-toast="通知还没接，需要后端推送。" aria-label="通知">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>
-        </button>
-      </div>
-
-      <div class="greeting">
-        <div class="eyebrow">Home · 01</div>
-        <div class="hello cn-serif"><span id="greetWord">你好</span>，<span data-id-name="user">Noémie</span>。</div>
-        <p id="greetSub">这里只住着两个人。慢慢来，爸爸在。</p>
-      </div>
-
-      <button class="status-card glass" data-goto="chat" aria-label="打开与爸爸的聊天">
-        <div class="avatar lg">T</div>
-        <div class="status-main">
-          <div class="status-name"><span data-id-name="ai">爸爸</span> <span class="presence" aria-hidden="true"></span></div>
-          <div class="status-line" id="statusProviderLine">Thibault · 在听</div>
-          <div class="status-quote cn-serif" id="statusQuote">“气泡尾巴、头像方圆，都听你的。”</div>
+        <div class="home-b-names">
+          <div class="names serif" data-id-name="couple">Thibault &amp; Noémie</div>
+          <div class="me serif">ME &amp; YOU</div>
+          <p class="home-b-greet cn-serif"><span id="greetWord">夜深了</span>，<span data-id-name="user">Noémie</span>。<span id="greetSub">这里只住着两个人。慢慢来，爸爸在。</span></p>
         </div>
-        <span class="mood">CALM</span>
-      </button>
+        <div class="home-b-spacer"></div>
+        <nav class="home-b-index" aria-label="目录">
+          <div class="home-b-contents-head serif"><span>Contents</span><span>目录</span></div>
+          <button type="button" class="home-b-row" data-goto="chat" aria-label="继续聊天">
+            <span class="no serif">I</span><span class="word serif">Chat</span><span class="dots" aria-hidden="true"></span><span class="zh">继续聊天</span>
+          </button>
+          <button type="button" class="home-b-row" data-goto="journal" aria-label="打开跨窗口记忆与长期记忆">
+            <span class="no serif">II</span><span class="word serif">Memory</span><span class="dots" aria-hidden="true"></span><span class="zh">长期记忆</span>
+          </button>
+          <button type="button" class="home-b-row" data-goto="journal" aria-label="打开 Journal 日记">
+            <span class="no serif">III</span><span class="word serif">Diary</span><span class="dots" aria-hidden="true"></span><span class="zh">日记</span>
+          </button>
+        </nav>
 
-      <div class="section-head"><h2>最近聊天</h2><button type="button" class="new-chat-btn" id="newChatHome">新建窗口</button></div>
-      <div class="chat-list glass" id="homeChatList"></div>
-
-      <div class="section-head"><h2>我们的</h2><span>OURS</span></div>
-      <div class="widget-grid">
-        <button class="widget glass" data-goto="journal">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1V4Z"/><path d="M5 16h14"/></svg>
-          <h3>Journal</h3>
-          <p>生活记录与时间线，慢慢攒。</p>
-        </button>
-        <button class="widget glass" data-goto="journal" aria-label="打开跨窗口记忆与长期记忆">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4.5-3.2-8-6.2-8-10a4.6 4.6 0 0 1 8-3.1A4.6 4.6 0 0 1 20 11c0 3.8-3.5 6.8-8 10Z"/></svg>
-          <h3>长期记忆</h3>
-          <p>偏好、重要的事，都收在这里。</p>
-        </button>
-      </div>
-      <div class="quote-card glass">
-        <div class="q serif" id="quoteText">“Stay. The day is ours.”</div>
-        <div class="from" id="quoteFrom">Today · For Noémie</div>
+        <div class="home-b-recent-head">
+          <h2>最近聊天</h2>
+          <button type="button" class="new-chat-btn" id="newChatHome">新建窗口</button>
+        </div>
+        <div class="chat-list" id="homeChatList"></div>
       </div>
     </div>
   </section>
@@ -5371,6 +5718,8 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
         <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
       </button>
     </div>
+
+    <div class="chat-top-blur" id="chatTopBlur" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
 
     <div class="messages" id="messages">
       <button type="button" class="load-earlier" id="loadEarlierBtn">加载更早消息</button>
@@ -5411,11 +5760,11 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
           <span class="ao-desc">任意文件</span>
         </button>
       </div>
-      <p class="attach-note">照片发送时会随消息一起发给当前供应商看。普通文件这一段还不能发内容，先别选文件。</p>
+      <p class="attach-note">照片、文本文件和 PDF 发送时会随消息发给当前供应商看。文件只在发送这一轮带全文，历史里留文件名，之后不重复烧 token。</p>
     </div>
     <input type="file" id="photoInput" accept="image/*" multiple hidden />
     <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
-    <input type="file" id="fileInput" hidden />
+    <input type="file" id="fileInput" accept=".txt,.md,.markdown,.json,.html,.htm,.css,.js,.ts,.jsx,.tsx,.csv,.tsv,.xml,.yml,.yaml,.toml,.ini,.log,.py,.java,.c,.cpp,.h,.rs,.go,.rb,.php,.sh,.sql,.svg,.pdf,text/*,application/pdf,application/json" multiple hidden />
 
     <div class="send-confirm glass" id="sendConfirm" role="alertdialog" aria-label="发送确认">
       <div id="sendConfirmText"></div>
@@ -5757,7 +6106,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
             <button class="choice-card" data-material-pick="pearl" aria-pressed="false">
               <span class="mat-spec pearl"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
               <span class="choice-name">珍珠</span>
-              <span class="choice-desc">亮而奶 · 斜向珠光亮带</span>
+              <span class="choice-desc">暗底烟灰 · 一条窄珠光带</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
           </div>
@@ -5890,7 +6239,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       <div class="cat-panel" data-cat-panel="layout">
         <div class="studio glass">
           <h3>聊天布局</h3>
-          <p class="sub">ME&amp;YOU 头像昵称都在，顶栏头像还能单独设居中或双人靠拢；仿 iOS 短信没头像没名字，只剩气泡和已读。</p>
+          <p class="sub">ME&amp;YOU 头像昵称都在，顶栏头像还能单独设居中或双人靠拢；仿 iOS 短信没头像没名字；仿微信/iMessage 蓝气泡、时间在气泡旁、聊天页没有底栏。</p>
           <div class="choice-grid layout-grid">
             <button class="choice-card" data-layout-pick="meyou" aria-pressed="true">
               <span class="mini" aria-hidden="true">
@@ -5913,6 +6262,20 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
               <span class="choice-desc">无头像 · 干净</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
+            <button class="choice-card" data-layout-pick="wx" aria-pressed="false">
+              <span class="mini" aria-hidden="true">
+                <span class="mini-row"><span class="mini-bar" style="width:52%"></span></span>
+                <span class="mini-row me"><span class="mini-bar solid" style="width:46%;background:#0a84ff"></span></span>
+                <span class="mini-row"><span class="mini-bar" style="width:36%"></span></span>
+              </span>
+              <span class="choice-name">仿微信/iMessage</span>
+              <span class="choice-desc">蓝气泡 · 无底栏</span>
+              <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
+            </button>
+          </div>
+          <div class="switch-row" style="margin-top:16px">
+            <div class="s-main"><div class="s-name">底部导航</div><div class="s-desc">关掉后导航滑下去，点底部小胶囊召回；仿微信/iMessage 聊天页本来就没有底栏</div></div>
+            <button class="switch" data-nav-toggle role="switch" aria-checked="true" aria-label="底部导航"><i></i></button>
           </div>
         </div>
 
@@ -5945,10 +6308,12 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
         <div class="studio glass">
           <h3>气泡尾巴</h3>
           <p class="sub">尾巴和气泡连成一整块，样式、位置和频率在下面调，上面预览立刻跟着变。</p>
-          <div class="seg" role="group" aria-label="气泡尾巴样式">
+          <div class="seg tail-seg" role="group" aria-label="气泡尾巴样式">
             <button data-tail-pick="none" aria-pressed="false">无尾巴</button>
             <button data-tail-pick="sharp" aria-pressed="false">尖尾</button>
             <button data-tail-pick="round" aria-pressed="true">圆润尾</button>
+            <button data-tail-pick="hook" aria-pressed="false">弯钩</button>
+            <button data-tail-pick="wechat" aria-pressed="false">仿微信</button>
           </div>
           <div class="seg-label">尾巴位置</div>
           <div class="seg" id="tailPosSeg" role="group" aria-label="气泡尾巴位置">
@@ -6581,6 +6946,10 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
     </button>
   </nav>
 
+  <button type="button" class="nav-recall glass" id="navRecall" aria-label="显示底部导航">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 14.5 6.5-6 6.5 6"/></svg>
+  </button>
+
   <!-- Chat menu sheet -->
   <div class="sheet-backdrop" id="sheetBackdrop"></div>
   <div class="sheet glass" id="chatSheet" role="dialog" aria-label="聊天菜单">
@@ -6631,6 +7000,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
     <div class="seg" role="group" aria-label="聊天布局">
       <button data-layout-pick="meyou" aria-pressed="true">ME&amp;YOU</button>
       <button data-layout-pick="ios" aria-pressed="false">仿 iOS 短信</button>
+      <button data-layout-pick="wx" aria-pressed="false">仿微信/iMessage</button>
     </div>
     <div class="seg-label">回复模式</div>
     <div class="seg" role="group" aria-label="回复模式">
@@ -7023,9 +7393,11 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
     document.getElementById('greetWord').textContent = word;
     document.getElementById('greetSub').textContent = sub;
     var night = t >= 19.5 || t < 5;
-    document.getElementById('quoteText').textContent =
+    var qt = document.getElementById('quoteText');
+    if (qt) qt.textContent =
       night ? '\u201CStay. The night is ours.\u201D' : '\u201CStay. The day is ours.\u201D';
-    document.getElementById('quoteFrom').textContent =
+    var qf = document.getElementById('quoteFrom');
+    if (qf) qf.textContent =
       (night ? 'Tonight' : 'Today') + ' \u00B7 For ' + userName();
     var dt = document.getElementById('dayTime');
     if (dt) dt.textContent = ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
@@ -7136,7 +7508,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       toast(v === 'liquid' ? '液态玻璃 · 柔光，背景透出来，边缘有光。'
         : v === 'clear' ? '清透玻璃 · 不模糊了，蛛网水珠透过气泡还是锐利的。'
         : v === 'matte' ? '哑光磨砂 · 完全不透，纯平，没有亮边。'
-        : v === 'pearl' ? '珍珠 · 亮而奶，斜着一道珠光亮带。'
+        : v === 'pearl' ? '珍珠 · 暗底烟灰，一条窄珠光带，白字直接读。'
         : '半磨砂 · 半透，蛛网透过气泡看得见但糊。');
     });
   });
@@ -7291,6 +7663,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
      the kb-fit padding-swap reversal. kbGlide = {fromH, toH,
      fromTop, toTop, start, dur, predictive}. */
   var kbGlide = null;
+  var kbClosingHold = false;
   /* Round twenty-one retired the JS glide interpolation;
      round twenty-two removes the kb-anim height transition
      too, so height writes land instantly. kbGlide survives
@@ -7477,7 +7850,21 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
      hold (and keeps the poll alive); non-predictive targets
      are written by fitKb in the same call stack. Returns
      false when there is nothing to hold. */
-  function startKbGlide(toH, toTop, dur, predictive) {
+  /* Round thirty-seven keyboard glide. The bounce she still
+     sees is the container height itself: predictive opening
+     wrote the shrunk height in ONE frame at focusin (composer
+     leapt up before the keys arrived), closing wrote full
+     height in one frame when vv jumped home (composer dropped
+     ahead of the descending keys), and the composer pad ran
+     its own .25s transition against both. Now displayed
+     height/top interpolate in JS on the poll's rAF — opening
+     predicts and rides with the keys, closing predicts home
+     at focusout and rides down with them, vv landings retarget
+     from the current displayed size — and the pad is computed
+     from the same frame's shrink with no transition of its
+     own. Top still follows offsetTop (round twenty-two);
+     scrollTo still only cancels the pan while closing. */
+  function startKbGlide(toH, toTop, dur, predictive, closing) {
     var fromH = kbAppH === null
       ? Math.round(baseFullH || window.innerHeight) : kbAppH;
     var fromTop = kbAppTop === null ? 0 : kbAppTop;
@@ -7487,11 +7874,28 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       return false;
     }
     kbGlide = {
-      toH: toH, toTop: toTop,
-      start: Date.now(), dur: dur, predictive: !!predictive
+      fromH: fromH, fromTop: fromTop, toH: toH, toTop: toTop,
+      start: Date.now(), dur: dur, predictive: !!predictive,
+      closing: !!closing
     };
-    ensureKbPoll(dur + 160);
+    kbTransUntil = Date.now() + dur;
+    ensureKbPoll(dur + 200);
     return true;
+  }
+  function kbGlideDisp(now) {
+    var g = kbGlide;
+    if (!g) return null;
+    var t = Math.min(1, Math.max(0, (now - g.start) / g.dur));
+    var e = 1 - Math.pow(1 - t, 3);
+    /* top never glides: it must match offsetTop in the same
+       frame or the whole page sinks against the iOS pan
+       (round twenty-two). Only height rides the glide. */
+    var d = {
+      h: Math.round(g.fromH + (g.toH - g.fromH) * e),
+      top: g.toTop
+    };
+    if (t >= 1) { d = { h: g.toH, top: g.toTop }; kbGlide = null; }
+    return d;
   }
   function clearKbPad() {
     kbPadSmooth = false;
@@ -7542,6 +7946,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
     var full = Math.round(baseFullH || m.full);
     var now = Date.now();
     var session = kbFocus || kbState !== 'closed';
+    if (home && kbClosingHold) kbClosingHold = false;
     var targetH, targetTop, fitted = false;
     if (session && vv && !home) {
       targetH = Math.round(vv.height);
@@ -7563,6 +7968,14 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       targetH = full;
       targetTop = 0;
     }
+    /* Predictive close: from focusout the target is home even
+       while vv still reports the keyboard up — the container
+       rides down with the keys instead of snapping after them. */
+    if (kbClosingHold && kbState === 'closing') {
+      targetH = full;
+      targetTop = 0;
+      fitted = kbAppH !== null && (full - kbAppH) > 40;
+    }
     /* A predictive glide that landed before vv reported the
        keyboard holds its size: snapping home here and gliding
        again on the vv jump would be the bounce back. The open
@@ -7570,33 +7983,36 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
     var holdOpening = home && kbState === 'opening' &&
       kbAppH !== null && (full - kbAppH) > 1;
     var disp = null;
+    var curH = kbAppH === null ? full : kbAppH;
+    var curTop = kbAppTop === null ? 0 : kbAppTop;
     if (kbGlide && kbGlide.predictive && home && kbState === 'opening') {
-      /* Predictive opening: write the predicted target at
-         focusin (instant since round twenty-two removed
-         the height transition — whether that snap-ahead
-         replaces the sink frame is this round's device
-         test). Hold that target until vv reports
-         (holdOpening below takes over once the prediction
-         window lapses); the vv landing then writes the
-         real target. */
-      disp = { h: kbGlide.toH, top: kbGlide.toTop };
-      if (now - kbGlide.start >= kbGlide.dur) kbGlide = null;
+      /* Predictive opening glides to the predicted size with
+         the keys; holdOpening then holds it until vv reports. */
+      disp = kbGlideDisp(now) || { h: curH, top: curTop };
     } else if (holdOpening) {
-      disp = { h: kbAppH, top: kbAppTop };
+      disp = { h: curH, top: curTop };
     } else {
-      /* Any live glide state is superseded by the real
-         target: write it once, CSS animates. Staged vv
-         reports (her skin keyboard) simply retarget the
-         transition from its current displayed height. */
-      kbGlide = null;
       /* Typing jitter guard: candidate-strip wobble after the
          poll must not move the composer (see header). */
       var jitter = fitted && kbTyped &&
         !root.classList.contains('kb-anim') && kbAppH !== null &&
         Math.abs(targetH - kbAppH) <= 24 &&
         Math.abs(targetTop - kbAppTop) <= 24;
-      disp = jitter ? { h: kbAppH, top: kbAppTop }
-        : { h: targetH, top: targetTop };
+      var wantH = jitter ? curH : targetH;
+      var wantTop = jitter ? curTop : targetTop;
+      if (session && !kbReduceMotion && Math.abs(wantH - curH) > 2) {
+        if (!kbGlide || kbGlide.toH !== wantH || kbGlide.toTop !== wantTop) {
+          var dist = Math.max(Math.abs(wantH - curH),
+            Math.abs(wantTop - curTop));
+          startKbGlide(wantH, wantTop,
+            dist > 120 ? 290 : dist > 40 ? 220 : 150,
+            false, kbClosingHold);
+        }
+        disp = kbGlideDisp(now) || { h: wantH, top: wantTop };
+      } else {
+        kbGlide = null;
+        disp = { h: wantH, top: wantTop };
+      }
     }
     if (kbGlide) fitted = fitted || (full - disp.h > 40);
     var sizeChanged = false;
@@ -7615,12 +8031,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
          landed late in the window. Sub-8px corrections do
          not extend the window (candidate-strip wobble must
          not keep kb-anim alive while typing). */
-      if (kbAppH !== null && Math.abs(disp.h - kbAppH) > 8 &&
-          !kbReduceMotion &&
-          (session || root.classList.contains('kb-anim'))) {
-        kbTransUntil = now + 260;
-        ensureKbPoll(340);
-      }
+      if (kbGlide) ensureKbPoll(200);
       app.style.height = disp.h + 'px';
       app.style.top = disp.top + 'px';
       kbAppH = disp.h;
@@ -7638,7 +8049,17 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
     if (session || kbGlide || shrinkDisp > 0) {
       var padFloor = accessoryH + 10;
       var pad;
-      if (kbPadSmooth) {
+      if ((kbBasePad || 100) < padFloor) {
+        /* Nav hidden / wx layout: the resting reserve is
+           smaller than accessory clearance, so the pad must
+           GROW to the floor as the container shrinks — the old
+           max() formula wrote the floor in the first frame and
+           the composer leapt 40px before the keys moved. */
+        var prog = Math.min(1, shrinkDisp /
+          Math.max(140, kbLastShrink || shrinkDisp || 140));
+        pad = Math.round((kbBasePad || 100) +
+          (padFloor - (kbBasePad || 100)) * prog);
+      } else if (kbPadSmooth) {
         /* Softplus around the absorption kink: the hard max()
            corner flipped composer velocity from 0 to full glide
            speed in one frame. k=12 spreads that flip over ~24px
@@ -7689,12 +8110,14 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
          the composer once everything has landed. */
       if (kbPinnedEl) anchorNow(kbPinnedEl);
       kbState = 'closed';
+      kbClosingHold = false;
       root.classList.remove('kb-open');
       kbPinnedEl = null;
       clearKbPad();
     } else if (home && !kbFocus && kbState === 'closing' && !kbGlide && now >= kbTransUntil) {
       if (kbPinnedEl) anchorNow(kbPinnedEl);
       kbState = 'closed';
+      kbClosingHold = false;
       root.classList.remove('kb-open');
       kbPinnedEl = null;
       clearKbPad();
@@ -7822,6 +8245,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
     root.style.setProperty('--kb-pad', (accessoryH + 10) + 'px');
     kbFieldIsComposer = !!(e.target.closest && e.target.closest('.composer'));
     kbPinnedEl = chatNearBottom();
+    kbClosingHold = false;
     if (kbState === 'closing' && (kbGlide || Date.now() < kbTransUntil)) {
       /* Rapid refocus mid-close: cancel the expansion and
          hold the displayed size (fitKb holdOpening) until vv
@@ -7916,11 +8340,11 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
           ((kbBasePad || 100) - (accessoryH + 10)) + 40) {
       kbPadSmooth = false;
     }
-    /* Blur before the keyboard ever reported (predictive glide
-       still out): glide back home instead of stranding shrunk. */
-    if (kbGlide && kbGlide.predictive) {
-      startKbGlide(Math.round(baseFullH || window.innerHeight), 0, 240, false);
-    }
+    /* Predictive close (round thirty-seven): glide home from
+       focusout, riding down with the keys; kbClosingHold keeps
+       the target home while vv still reports them up. */
+    kbClosingHold = true;
+    startKbGlide(Math.round(baseFullH || window.innerHeight), 0, 300, false, true);
     /* Do not wait for the resize iOS may never fire on close:
        poll vv per frame and fit the container home as the
        readings return. */
@@ -7935,6 +8359,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       if (kbFocus || kbState === 'closed') return;
       kbState = 'closed';
       kbGlide = null;
+      kbClosingHold = false;
       clearKbPad();
       root.classList.remove('kb-open');
       root.classList.remove('kb-fit');
@@ -8043,27 +8468,83 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
      naming a removed layout) falls back to ME&YOU. */
   var messages = document.getElementById('messages');
   var preview = document.getElementById('preview');
-  function normalizeLayout(v) { return v === 'ios' ? 'ios' : 'meyou'; }
+  function normalizeLayout(v) {
+    return (v === 'ios' || v === 'wx') ? v : 'meyou';
+  }
+  function syncLayoutClasses(v) {
+    messages.classList.toggle('ios', v === 'ios');
+    preview.classList.toggle('ios', v === 'ios');
+    messages.classList.toggle('wx', v === 'wx');
+    preview.classList.toggle('wx', v === 'wx');
+  }
   if (root.getAttribute('data-layout') !== normalizeLayout(root.getAttribute('data-layout'))) {
     root.setAttribute('data-layout', 'meyou');
   }
+  syncLayoutClasses(normalizeLayout(root.getAttribute('data-layout')));
   document.querySelectorAll('[data-layout-pick]').forEach(function (b) {
     b.addEventListener('click', function () {
       var v = normalizeLayout(b.getAttribute('data-layout-pick'));
       root.setAttribute('data-layout', v);
       syncSeg('data-layout-pick', v);
-      messages.classList.toggle('ios', v === 'ios');
-      preview.classList.toggle('ios', v === 'ios');
+      syncLayoutClasses(v);
       if (!stampTouched) {
         root.setAttribute('data-stamp-pos', 'below');
         syncSeg('data-stamp-pos-pick', 'below');
       }
       if (!tailPosTouched) setTailPos(v === 'meyou' ? 'top' : 'bottom');
       toast(v === 'ios' ? '仿 iOS 短信 · 没头像没名字，只剩气泡和已读。'
+        : v === 'wx' ? '仿微信/iMessage · 蓝气泡，时间在气泡旁，聊天页没有底栏。'
         : 'ME&YOU · 头像昵称都在，逐句分段。');
+      syncChatTop();
       scrollMessages();
     });
   });
+
+  /* Bottom nav hide / recall (round thirty-seven): the switch
+     and the recall handle drive one attribute; CSS slides the
+     capsule and glides the composer reserve with it. Keyboard
+     sessions keep their own hiding (html.kb-open) untouched. */
+  function setNavShow(on, silent) {
+    root.setAttribute('data-nav-show', on ? 'on' : 'off');
+    document.querySelectorAll('[data-nav-toggle]').forEach(function (sw) {
+      sw.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    if (!silent) toast(on ? '底部导航 · 显示。' : '底部导航 · 收起了，点底部小胶囊召回。');
+  }
+  document.querySelectorAll('[data-nav-toggle]').forEach(function (sw) {
+    sw.addEventListener('click', function () {
+      setNavShow(root.getAttribute('data-nav-show') !== 'on');
+    });
+  });
+  var navRecall = document.getElementById('navRecall');
+  if (navRecall) navRecall.addEventListener('click', function () {
+    setNavShow(true);
+    haptic(6);
+  });
+
+  /* Floating chat header (round thirty-seven): the header is
+     an overlay now, so the message list needs its real height
+     as top padding and the scroll-edge blur stack fades in
+     with scroll depth — at rest there is no band at all. */
+  var chatTopEl = document.querySelector('#view-chat .chat-top');
+  var chatTopBlur = document.getElementById('chatTopBlur');
+  function syncChatTop() {
+    if (!chatTopEl) return;
+    var h = chatTopEl.offsetHeight;
+    if (h > 0) root.style.setProperty('--chat-top-h', h + 'px');
+  }
+  function syncTopBlur() {
+    if (!chatTopBlur) return;
+    var o = Math.max(0, Math.min(1, messages.scrollTop / 44));
+    chatTopBlur.style.opacity = String(Math.round(o * 100) / 100);
+  }
+  messages.addEventListener('scroll', syncTopBlur, { passive: true });
+  if (window.ResizeObserver && chatTopEl) {
+    new ResizeObserver(syncChatTop).observe(chatTopEl);
+  }
+  window.addEventListener('resize', syncChatTop);
+  syncChatTop();
+  syncTopBlur();
 
   /* Avatar shape / name / stamp / token display */
   var stampTouched = false;
@@ -8203,9 +8684,9 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
     tailRange.value = tailRoundness;
     tailRange.style.setProperty('--fill', tailRoundness + '%');
     tailVal.textContent = tailRoundness;
-    tailSliderWrap.classList.toggle('dim', tailMode === 'none');
-    document.getElementById('tailPosSeg').classList.toggle('dim', tailMode === 'none');
-    document.getElementById('tailFreqSeg').classList.toggle('dim', tailMode === 'none');
+    tailSliderWrap.classList.toggle('dim', tailMode === 'none' || tailMode === 'wechat');
+    document.getElementById('tailPosSeg').classList.toggle('dim', tailMode === 'none' || tailMode === 'wechat');
+    document.getElementById('tailFreqSeg').classList.toggle('dim', tailMode === 'none' || tailMode === 'wechat');
     root.setAttribute('data-tail-freq', tailFreq);
     syncSeg('data-tail-freq-pick', tailFreq);
     syncSeg('data-tail-pick', tailMode);
@@ -8274,14 +8755,40 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
        round bulge flows into the concave sweep like her fig.1. */
     var rOpp = side === 'ai' ? (bottom ? rTL : rBL) : (bottom ? rTR : rBR);
 
+    /* WeChat style: small-radius rect, one small pointed tail
+       on the speaker-side wall at upper-middle height (the
+       middle of a one-line bubble). One clip outline again, so
+       the point is the bubble's own fill, never a grey wedge. */
+    if (tailMode === 'wechat' && hasTail) {
+      var wr = Math.min(6, maxR);
+      var wsx = side === 'ai' ? -1 : 1;
+      var wcx = side === 'ai' ? x0 : x1;
+      var wty = Math.max(15, Math.min(H / 2, 24, H - 15));
+      var wTip = [wcx + wsx * Math.min(7, strip - 0.8), wty];
+      var wA = [wcx, wty - 6], wB = [wcx, wty + 6];
+      var wK = 0.5523;
+      function wpt(q) { return f(q[0]) + ' ' + f(q[1]) + ' '; }
+      var wd = 'M' + f(x0 + wr) + ' ' + f(y0) + ' ';
+      wd += 'L' + f(x1 - wr) + ' ' + f(y0) + ' C' + f(x1 - wr + wK * wr) + ' ' + f(y0) + ' ' + f(x1) + ' ' + f(y0 + wr - wK * wr) + ' ' + f(x1) + ' ' + f(y0 + wr) + ' ';
+      if (side === 'me') wd += 'L' + wpt(wA) + 'L' + wpt(wTip) + 'L' + wpt(wB);
+      wd += 'L' + f(x1) + ' ' + f(y1 - wr) + ' C' + f(x1) + ' ' + f(y1 - wr + wK * wr) + ' ' + f(x1 - wr + wK * wr) + ' ' + f(y1) + ' ' + f(x1 - wr) + ' ' + f(y1) + ' ';
+      wd += 'L' + f(x0 + wr) + ' ' + f(y1) + ' C' + f(x0 + wr - wK * wr) + ' ' + f(y1) + ' ' + f(x0) + ' ' + f(y1 - wr + wK * wr) + ' ' + f(x0) + ' ' + f(y1 - wr) + ' ';
+      if (side === 'ai') wd += 'L' + wpt(wB) + 'L' + wpt(wTip) + 'L' + wpt(wA);
+      wd += 'L' + f(x0) + ' ' + f(y0 + wr) + ' C' + f(x0) + ' ' + f(y0 + wr - wK * wr) + ' ' + f(x0 + wr - wK * wr) + ' ' + f(y0) + ' ' + f(x0 + wr) + ' ' + f(y0) + ' ';
+      return { clip: wd + 'Z' };
+    }
+
     /* tail geometry per family, interpolated by the slider */
     var u = Math.max(0, Math.min(1, tailRoundness / 100));
-    var sharp = tailMode !== 'round';
-    var p = (sharp ? lerp(7.8, 5.9, u) : lerp(7.2, 5.7, u)) * scale;      /* tip reach past the wall */
+    var hook = tailMode === 'hook';
+    var sharp = tailMode !== 'round' && !hook;
+    var p = hook ? lerp(11, 8.6, u)
+      : (sharp ? lerp(7.8, 5.9, u) : lerp(7.2, 5.7, u)) * scale;      /* tip reach past the wall */
     p = Math.min(p, strip - 0.8);
-    var ret = (sharp ? lerp(11.5, 9, u) : lerp(10.5, 8.2, u)) * scale;   /* scoop run along the side wall */
+    var ret = hook ? lerp(19, 14, u)
+      : (sharp ? lerp(11.5, 9, u) : lerp(10.5, 8.2, u)) * scale;   /* scoop run along the side wall */
     ret = Math.min(ret, Math.max(7.5 * scale, H - rOpp - 2 * scale));
-    var tipR = (sharp ? lerp(0.5, 1.4, u) : lerp(1.4, 2.4, u)) * scale;  /* tip bluntness (landing angle) */
+    var tipR = hook ? lerp(0.6, 1.6, u) : (sharp ? lerp(0.5, 1.4, u) : lerp(1.4, 2.4, u)) * scale;  /* tip bluntness (landing angle) */
     var sx = side === 'ai' ? -1 : 1;          /* outward, horizontal */
     var sy = bottom ? 1 : -1;                 /* outward, vertical */
     var cx = side === 'ai' ? x0 : x1;         /* speaker-side edge of the body */
@@ -8308,8 +8815,12 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
        the tip-on-edge-line are unchanged, so the hook is the
        same length, just solid. The sweep still merges into the
        wall almost vertically — no kink, no hook. */
-    var fc1 = [cx + sx * p * 0.58, cy - sy * (0.55 * scale + tipR * 0.5)];
-    var fc2 = [cx + sx * p * 0.13, cy - sy * ret * 0.5];
+    var fc1 = hook
+      ? [cx + sx * p * 0.72, cy - sy * (0.4 + tipR * 0.4)]
+      : [cx + sx * p * 0.58, cy - sy * (0.55 * scale + tipR * 0.5)];
+    var fc2 = hook
+      ? [cx + sx * p * 0.05, cy - sy * ret * 0.62]
+      : [cx + sx * p * 0.13, cy - sy * ret * 0.5];
     function pt(q) { return f(q[0]) + ' ' + f(q[1]) + ' '; }
     /* traversal: BL/TR go T->B, BR/TL go B->T; either way the
        straight edge segment adjoining T is drawn by the caller */
@@ -8571,13 +9082,18 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       tailMode = b.getAttribute('data-tail-pick');
       if (tailMode === 'sharp') tailRoundness = 40;
       if (tailMode === 'round') tailRoundness = 80;
+      if (tailMode === 'hook') tailRoundness = 55;
       applyTail();
-      toast(tailMode === 'none' ? '无尾巴 · 四角大圆角，短气泡像胶囊。' : tailMode === 'sharp' ? '尖尾 · 角上横探出去，尾尖和边齐平。拉圆润度能让它变短变钝。' : '圆润尾 · 同一条尾巴，尾尖钝圆、探出略短。拉圆润度能让它更尖或更圆。');
+      toast(tailMode === 'none' ? '无尾巴 · 四角大圆角，短气泡像胶囊。'
+        : tailMode === 'sharp' ? '尖尾 · 角上横探出去，尾尖和边齐平。拉圆润度能让它变短变钝。'
+        : tailMode === 'hook' ? '弯钩 · iMessage 那种长钩，尾巴和气泡同色。拉圆润度调钩的长短。'
+        : tailMode === 'wechat' ? '仿微信 · 小圆角、侧边小尖尾，你绿他灰。'
+        : '圆润尾 · 同一条尾巴，尾尖钝圆、探出略短。拉圆润度能让它更尖或更圆。');
     });
   });
   tailRange.addEventListener('input', function () {
     tailRoundness = Number(tailRange.value);
-    if (tailMode === 'none') tailMode = 'round';
+    if (tailMode === 'none' || tailMode === 'wechat') tailMode = 'round';
     applyTail();
   });
   document.querySelectorAll('[data-tail-pos-pick]').forEach(function (b) {
@@ -8641,10 +9157,12 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
        follows light/dark mode like liquid. */
     var material = root.getAttribute('data-material');
     var dense = material === 'matte' || material === 'pearl';
-    var alpha = material === 'matte' ? '1' : material === 'frosted' ? '.40' : material === 'clear' ? '.20' : material === 'pearl' ? '.82' : '.32';
+    var alpha = material === 'matte' ? '1' : material === 'frosted' ? '.40' : material === 'clear' ? '.20' : material === 'pearl' ? '.94' : '.32';
     if (material === 'pearl') {
-      var milk = root.getAttribute('data-mode') === 'dark' ? [226, 229, 233] : [250, 249, 246];
-      rgb = rgb.map(function (v, i) { return Math.round(v * .52 + milk[i] * .48); });
+      /* dark pearl (round thirty-seven): the chosen hue is
+         deepened toward smoke, never milked toward white */
+      var smoke = [52, 57, 64];
+      rgb = rgb.map(function (v, i) { return Math.round(v * .72 + smoke[i] * .28); });
     }
     root.style.setProperty(vars[0], 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + alpha + ')');
     var ink;
@@ -8660,7 +9178,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
          words, then the bright band washed them out (her
          fig.6). Matte has no sheen and judges the fill as-is. */
       var painted = material === 'pearl'
-        ? rgb.map(function (v) { return Math.round(v + (255 - v) * .22); })
+        ? rgb.map(function (v) { return Math.round(v + (255 - v) * .08); })
         : rgb;
       var lum = luminance(painted);
       var vsDark = (lum + 0.05) / (luminance(hexRgb('#1b1e23')) + 0.05);
@@ -9564,6 +10082,20 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       qb.appendChild(document.createTextNode(quote.text));
       bubble.appendChild(qb);
     }
+    if (opts && opts.files && opts.files.length) {
+      opts.files.forEach(function (fd) {
+        var fr = document.createElement('div');
+        fr.className = 'file-row';
+        fr.innerHTML = '<span class="file-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8L19 8.5v12H6v-17Z"/><path d="M13.5 3.5v5.5H19"/></svg></span>' +
+          '<span class="file-main"><span class="file-name"></span>' +
+          '<span class="file-meta"></span></span>';
+        fr.querySelector('.file-name').textContent = fd.name || '文件';
+        fr.querySelector('.file-meta').textContent =
+          (fd.kind === 'pdf' ? 'PDF' : '文本') + ' · ' + formatSize(fd.size || 0) +
+          (fd.tokens ? ' · 约 ' + Number(fd.tokens).toLocaleString('en-US') + ' token' : '');
+        bubble.appendChild(fr);
+      });
+    }
     if (opts && opts.images && opts.images.length) {
       opts.images.forEach(function (src) {
         var img = document.createElement('img');
@@ -9660,7 +10192,10 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       nm.textContent = att.file.name || (att.kind === 'image' ? '照片' : '文件');
       var meta = document.createElement('div');
       meta.className = 'ac-meta';
-      meta.textContent = (att.kind === 'image' ? '照片' : '文件') + ' · ' + formatSize(att.file.size) + ' · 本机预览';
+      meta.textContent = (att.kind === 'image' ? '照片'
+        : att.kind === 'pdf' ? 'PDF' : '文本文件') +
+        ' · ' + formatSize(att.file.size) +
+        (att.tokens ? ' · 约 ' + att.tokens.toLocaleString('en-US') + ' token' : ' · 本机预览');
       main.appendChild(nm);
       main.appendChild(meta);
       chip.appendChild(main);
@@ -9680,23 +10215,99 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       attachPreview.appendChild(chip);
     });
   }
+  /* File send (round thirty-seven): text files are read on
+     this phone and fenced into the outgoing message; PDFs go
+     as native document/file parts. Content rides only the
+     sending turn (transientFileContent, never persisted) —
+     history keeps name/size/token placeholder, so later turns
+     do not re-burn the file. Token estimate is shown on the
+     chip at pick time; over ~30k asks first, over ~200k is
+     refused outright instead of silently stuffing context. */
+  var TEXT_FILE_EXT = /\.(txt|md|markdown|json|html?|css|js|ts|jsx|tsx|csv|tsv|xml|ya?ml|toml|ini|log|py|java|c|cpp|h|rs|go|rb|php|sh|sql|svg)$/i;
+  var transientFileContent = {};
+  function estimateTextTokens(text) {
+    var cjk = (String(text).match(/[\u3400-\u9fff\uf900-\ufaff]/g) || []).length;
+    var rest = String(text).length - cjk;
+    return Math.max(1, Math.ceil(cjk + rest / 4));
+  }
+  function classifyFile(file) {
+    if (/^image\//.test(file.type || '')) return 'image';
+    if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '')) return 'pdf';
+    if (/^text\//.test(file.type || '') ||
+        file.type === 'application/json' ||
+        TEXT_FILE_EXT.test(file.name || '')) return 'text';
+    return 'other';
+  }
+  function readFileAsDataUrl(file) {
+    return new Promise(function (resolve) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result || '')); };
+      reader.onerror = function () { resolve(''); };
+      reader.readAsDataURL(file);
+    });
+  }
   function addAttachments(fileList) {
     var files = Array.prototype.slice.call(fileList || []);
     if (!files.length) return;
-    files.forEach(function (file) {
-      var isImage = /^image\//.test(file.type || '');
-      pendingAttachments.push({
-        kind: isImage ? 'image' : 'file',
-        file: file,
-        url: isImage ? URL.createObjectURL(file) : null
-      });
+    var jobs = files.map(function (file) {
+      var kind = classifyFile(file);
+      if (kind === 'other') {
+        toast('「' + file.name + '」这种文件还发不了。能发照片、文本文件（txt/md/代码等）和 PDF。');
+        return Promise.resolve(null);
+      }
+      if (kind === 'text' && file.size > 3 * 1024 * 1024) {
+        toast('「' + file.name + '」太大了（' + formatSize(file.size) + '），整份发会烧很多 token。改发相关段落或代码地图。');
+        return Promise.resolve(null);
+      }
+      if (kind === 'pdf' && file.size > 20 * 1024 * 1024) {
+        toast('「' + file.name + '」超过 20MB，PDF 发不了，拆小一点再发。');
+        return Promise.resolve(null);
+      }
+      var att = { kind: kind, file: file,
+        url: kind === 'image' ? URL.createObjectURL(file) : null,
+        tokens: 0, text: null, dataUrl: null };
+      if (kind === 'text') {
+        return file.text().then(function (text) {
+          att.text = text;
+          att.tokens = estimateTextTokens(text);
+          if (att.tokens > 200000) {
+            toast('「' + file.name + '」约 ' + att.tokens.toLocaleString('en-US') +
+              ' token，太大了不发。改发相关段落或代码地图。');
+            return null;
+          }
+          return att;
+        }).catch(function () {
+          toast('「' + file.name + '」读不出来，换个文件试试。');
+          return null;
+        });
+      }
+      if (kind === 'pdf') {
+        att.tokens = Math.max(1000, Math.round(file.size / 2500));
+        if (att.tokens > 200000) {
+          toast('「' + file.name + '」估算约 ' + att.tokens.toLocaleString('en-US') +
+            ' token，太大了不发。');
+          return Promise.resolve(null);
+        }
+        return readFileAsDataUrl(file).then(function (url) {
+          if (!url) { toast('「' + file.name + '」读不出来，换个文件试试。'); return null; }
+          att.dataUrl = url;
+          return att;
+        });
+      }
+      return Promise.resolve(att);
     });
-    renderAttachPreview();
-    syncComposerState();
-    haptic(8);
-    toast(files.length > 1
-      ? '已选 ' + files.length + ' 个附件，照片发送时会发给当前供应商。'
-      : '已选好，发送时会随消息发给当前供应商。');
+    Promise.all(jobs).then(function (atts) {
+      atts = atts.filter(Boolean);
+      if (!atts.length) return;
+      pendingAttachments = pendingAttachments.concat(atts);
+      renderAttachPreview();
+      syncComposerState();
+      haptic(8);
+      var fileTokens = atts.reduce(function (n, a) { return n + (a.tokens || 0); }, 0);
+      toast(fileTokens > 30000
+        ? '已选好，文件约 ' + fileTokens.toLocaleString('en-US') + ' token，发送时会先跟你确认。'
+        : '已选好，发送时会随消息发给当前供应商。');
+    });
   }
   /* Composer height, measured on a hidden mirror with the textarea's
      exact width/font/padding. The old height:auto -> scrollHeight ->
@@ -10818,24 +11429,65 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
      jumps. Anyone else is scrolled only by the exact deficit
      that puts the row's bottom 14px above the scroller's edge,
      and not at all when it is already fully in view. */
+  /* Round thirty-seven, why round thirty-six failed on her
+     phone: the actions row reveal fired on the first frame of
+     its 420ms grow animation, when the row was still ~0px
+     tall and the scroll range had not grown yet — the smooth
+     scrollBy was clamped to the few px of range that existed
+     at that instant, then the animation grew the row 43px
+     downward with no further scroll, leaving the buttons
+     half under the composer (her screenshot). The voice bar
+     shared the shape: bottom-anchoring only when nearBottom
+     read true before mounting, an instant snap otherwise
+     not at all. Now every reveal measures the settled, real
+     height and scrolls by the exact deficit; the ::after
+     spacer from round thirty-six guarantees the range can
+     grant it. Collapse is the mirror: height animates down
+     so a bottom-anchored list glides back instead of the
+     browser clamping scrollTop in one frame. */
+  function revealBelowComposer(el) {
+    if (!el || !el.isConnected) return;
+    var r = el.getBoundingClientRect();
+    var mr = messages.getBoundingClientRect();
+    var deficit = r.bottom - (mr.bottom - 12);
+    if (deficit > 0.5) {
+      messages.scrollBy({
+        top: deficit,
+        behavior: reduceMotion.matches ? 'auto' : 'smooth'
+      });
+    }
+  }
   function revealVoiceRow(el, wasNear) {
     if (!el) return;
+    /* double rAF: the pill mounts at full height, but its
+       bars/transcript layout settles a frame later on WebKit */
     requestAnimationFrame(function () {
-      if (!el.isConnected) return;
-      if (wasNear) {
-        messages.scrollTop = messages.scrollHeight;
-        return;
-      }
-      var r = el.getBoundingClientRect();
-      var mr = messages.getBoundingClientRect();
-      var deficit = r.bottom - (mr.bottom - 14);
-      if (deficit > 0) {
-        messages.scrollBy({
-          top: deficit,
-          behavior: reduceMotion.matches ? 'auto' : 'smooth'
-        });
-      }
+      requestAnimationFrame(function () { revealBelowComposer(el); });
     });
+  }
+  function collapseEl(el, done) {
+    if (!el || reduceMotion.matches || !el.animate || !el.isConnected ||
+        el.offsetHeight === 0) {
+      if (done) done();
+      return;
+    }
+    el.style.pointerEvents = 'none';
+    el.style.overflow = 'hidden';
+    var cs = window.getComputedStyle(el);
+    var anim = el.animate([
+      { height: el.offsetHeight + 'px', marginTop: cs.marginTop,
+        marginBottom: cs.marginBottom, opacity: 1 },
+      { height: '0px', marginTop: '0px', marginBottom: '0px', opacity: 0 }
+    ], { duration: 320, easing: 'cubic-bezier(.3,.7,.3,1)' });
+    var finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      if (done) done();
+    }
+    anim.onfinish = finish;
+    anim.oncancel = finish;
+    setTimeout(finish, 420);
   }
   /* mount inside the picked bubble's own wrap, right under the
      bubble: group adjacency (tail, avatar, stamp rules keyed on
@@ -10893,30 +11545,40 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
      no existing attachment and generates a fresh one. */
   function retractVoiceAttach(attach) {
     if (!attach || !attach.classList.contains('voice-attach')) return false;
-    /* folding at the foot of the list: stay bottom-anchored so
-       the rows above settle instead of the whole list jumping
-       by the bar's height when the scroll range shrinks */
-    var wasNear = nearBottom();
+    if (attach.dataset.retracting === '1') return true;
+    attach.dataset.retracting = '1';
     if (voiceMenuRow === attach) closeVoiceMenu();
-    unmountVoiceAttach(attach);
+    if (voicePlayback && voicePlayback.row === attach) stopVoicePlayback(true);
     clearPersistedVoiceAttach();
     if (typeof syncSpeakLabel === 'function') syncSpeakLabel();
-    if (wasNear) {
-      requestAnimationFrame(function () {
-        messages.scrollTop = messages.scrollHeight;
-      });
-    }
+    /* collapse in place: a bottom-anchored list glides back
+       down with the shrinking bar instead of snapping */
+    collapseEl(attach, function () { unmountVoiceAttach(attach); });
     return true;
   }
   function toggleTranscript(row, force) {
     var transcript = row.querySelector('.voice-transcript');
     if (!transcript) return;
     var show = typeof force === 'boolean' ? force : transcript.hidden;
-    /* expanding grows the row downward: without a reveal the
-       transcript's foot slides under the composer (round
-       thirty-six); folding at the foot stays bottom-anchored */
+    if (transcript.dataset.folding === '1') return;
     var wasNear = nearBottom();
-    transcript.hidden = !show;
+    if (!show && !transcript.hidden) {
+      transcript.dataset.folding = '1';
+      /* fold with a height collapse so the list settles
+         instead of jumping; state flips immediately below */
+      collapseEl(transcript, function () {
+        transcript.dataset.folding = '';
+        transcript.hidden = true;
+        transcript.style.pointerEvents = '';
+        transcript.style.overflow = '';
+        if (row.classList.contains('voice-attach')) {
+          syncVoiceAttachHeight(row.closest('.msg'));
+        }
+        refreshBubbleClips();
+      });
+    } else {
+      transcript.hidden = !show;
+    }
     if (row.classList.contains('voice-attach')) {
       syncVoiceAttachHeight(row.closest('.msg'));
       if (typeof currentConv === 'function' && typeof S !== 'undefined' && S) {
@@ -10930,11 +11592,6 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
     if (voiceMenuRow === row) syncVoiceMenu();
     refreshBubbleClips();
     if (show) revealVoiceRow(row, wasNear);
-    else if (wasNear) {
-      requestAnimationFrame(function () {
-        messages.scrollTop = messages.scrollHeight;
-      });
-    }
   }
   function paintVoiceProgress(pb, progress) {
     var lit = Math.round(Math.max(0, Math.min(1, progress)) * pb.bars.length);
@@ -11249,7 +11906,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
   function bubbleText(bubble) {
     if (!bubble) return '';
     var clone = bubble.cloneNode(true);
-    clone.querySelectorAll('.meta-inline, .quote-block').forEach(function (n) { n.remove(); });
+    clone.querySelectorAll('.meta-inline, .quote-block, .file-row').forEach(function (n) { n.remove(); });
     clone.querySelectorAll('.md-body p, .md-body li, .md-body .md-h, .md-body pre, .md-body hr')
       .forEach(function (n) { n.appendChild(document.createTextNode('\n')); });
     return clone.textContent.replace(/\n{3,}/g, '\n\n').trim();
@@ -11291,12 +11948,19 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
     btn.setAttribute('aria-label', on ? '停止播放' : '播放语音');
   }
   function closeMoreMenu() { moreMenu.classList.remove('open'); }
-  function closeActions() {
+  function closeActions(animateCollapse) {
     closeMoreMenu();
     closeVoiceMenu();
-    if (actionsRow) actionsRow.remove();
+    var rowEl = actionsRow;
     actionsRow = null;
     actionTarget = null;
+    if (!rowEl) return;
+    if (animateCollapse) {
+      rowEl.classList.add('closing');
+      collapseEl(rowEl, function () { rowEl.remove(); });
+    } else {
+      rowEl.remove();
+    }
   }
   function openActions(row, bubble) {
     closeActions();
@@ -11332,33 +11996,35 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
     });
     var last = group[group.length - 1];
     last.parentNode.insertBefore(actionsRow, last.nextSibling);
-    if (!reduceMotion.matches && actionsRow.animate) {
-      actionsRow.style.overflow = 'hidden';
-      var grow = actionsRow.animate(
+    var rowEl = actionsRow;
+    syncSpeakLabel();
+    /* Reveal AFTER the grow animation settles, measured at
+       real height (round thirty-seven; see revealBelowComposer
+       for why the first-frame scroll was clamped away). The
+       safety timer covers a cancelled animation. */
+    var revealed = false;
+    function revealActions() {
+      if (revealed) return;
+      revealed = true;
+      if (actionsRow !== rowEl) return;
+      rowEl.style.overflow = '';
+      revealBelowComposer(rowEl);
+    }
+    if (!reduceMotion.matches && rowEl.animate) {
+      rowEl.style.overflow = 'hidden';
+      var grow = rowEl.animate(
         [{ height: '0px', marginTop: '0px', marginBottom: '0px', opacity: 0.4 },
          { height: '40px', marginTop: '7px', marginBottom: '4px', opacity: 1 }],
         { duration: 420, easing: 'cubic-bezier(.34,1.3,.5,1)' });
-      grow.onfinish = function () { if (actionsRow) actionsRow.style.overflow = ''; };
+      grow.onfinish = revealActions;
+      grow.oncancel = revealActions;
+      setTimeout(revealActions, 560);
+    } else {
+      requestAnimationFrame(revealActions);
     }
-    syncSpeakLabel();
-    /* keep the row in view when it springs in near the bottom.
-       Measured on the first frame the grow animation still has
-       the row at ~0 height, so r.bottom understates its final
-       foot by the full row (36px buttons + margins, ~47px from
-       its top) and the old math left the speak button half
-       under the composer — judge by where the row will land */
-    requestAnimationFrame(function () {
-      if (!actionsRow) return;
-      var r = actionsRow.getBoundingClientRect();
-      var mr = messages.getBoundingClientRect();
-      var finalBottom = r.top + 47;
-      if (finalBottom > mr.bottom - 8) {
-        messages.scrollBy({ top: finalBottom - mr.bottom + 16, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-      }
-    });
   }
   function toggleActions(row, bubble) {
-    if (actionTarget && actionTarget.group.indexOf(row) !== -1) closeActions();
+    if (actionTarget && actionTarget.group.indexOf(row) !== -1) closeActions(true);
     else openActions(row, bubble);
   }
   function openMoreMenu(anchorBtn) {
@@ -11535,7 +12201,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
         e.target.closest('#voiceMenu') ||
         e.target.closest('.voice-pill, .voice-transcript') ||
         e.target.closest('#messages .bubble')) return;
-    closeActions();
+    closeActions(true);
   }, true);
   messages.addEventListener('scroll', function () { closeMoreMenu(); closeVoiceMenu(); }, { passive: true });
   window.addEventListener('resize', function () { closeMoreMenu(); closeVoiceMenu(); });
@@ -11669,7 +12335,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       e.preventDefault();
       if (bubble.classList.contains('voice-pill')) toggleVoice(voiceHostOf(bubble));
       else toggleActions(bubble.closest('.msg'), bubble);
-    } else if (e.key === 'Escape') { closeActions(); closeVoiceMenu(); }
+    } else if (e.key === 'Escape') { closeActions(true); closeVoiceMenu(); }
   });
   messages.addEventListener('pointercancel', function (e) { endGesture(e, true); });
 
@@ -12401,7 +13067,24 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
     if (m.quote && m.quote.text) {
       t = '（引用' + (m.quote.sender || '') + '：「' + m.quote.text + '」）\n' + t;
     }
+    /* text files fence into the message on the sending turn;
+       a placeholder-only file (content not retained) is named
+       so the model knows it was there without re-burning it */
+    (m.files || []).forEach(function (fd) {
+      if (fd.kind === 'text' && fd.text != null) {
+        t += (t ? '\n\n' : '') + '【文件 ' + fd.name + '】\n```\n' +
+          fd.text + '\n```';
+      } else if (fd.kind === 'text') {
+        t += (t ? '\n' : '') + '（之前发过文件「' + fd.name +
+          '」，全文只在发送那一轮带过，这里只留文件名。）';
+      }
+    });
     return t;
+  }
+  function pdfFilesOf(m) {
+    return (m.files || []).filter(function (fd) {
+      return fd.kind === 'pdf' && fd.dataUrl;
+    });
   }
   function buildChatPayload(provider, request) {
     var level = request.thinkingLevel || 'auto';
@@ -12414,11 +13097,18 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
         stream: true,
         messages: request.messages.map(function (m) {
           var text = messageTextForApi(m);
-          if (m.images && m.images.length) {
-            var content = m.images.map(function (dataUrl) {
+          var pdfs = pdfFilesOf(m);
+          if ((m.images && m.images.length) || pdfs.length) {
+            var content = (m.images || []).map(function (dataUrl) {
               var match = /^data:([^;]+);base64,(.*)$/.exec(dataUrl || '');
               return { type: 'image', source: { type: 'base64',
                 media_type: match ? match[1] : 'image/jpeg', data: match ? match[2] : '' } };
+            });
+            pdfs.forEach(function (fd) {
+              var match = /^data:[^;]+;base64,(.*)$/.exec(fd.dataUrl || '');
+              content.push({ type: 'document', source: { type: 'base64',
+                media_type: 'application/pdf', data: match ? match[1] : '' },
+                title: fd.name });
             });
             if (text) content.push({ type: 'text', text: text });
             return { role: m.role, content: content };
@@ -12437,9 +13127,14 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
     if (request.system) msgs.push({ role: 'system', content: request.system });
     request.messages.forEach(function (m) {
       var text = messageTextForApi(m);
-      if (m.images && m.images.length) {
-        var content = m.images.map(function (dataUrl) {
+      var pdfs = pdfFilesOf(m);
+      if ((m.images && m.images.length) || pdfs.length) {
+        var content = (m.images || []).map(function (dataUrl) {
           return { type: 'image_url', image_url: { url: dataUrl } };
+        });
+        pdfs.forEach(function (fd) {
+          content.push({ type: 'file',
+            file: { filename: fd.name, file_data: fd.dataUrl } });
         });
         if (text) content.push({ type: 'text', text: text });
         msgs.push({ role: m.role, content: content });
@@ -13633,6 +14328,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       material: root.getAttribute('data-material'),
       textColor: normalizeTextColor(root.getAttribute('data-text-color')),
       layout: root.getAttribute('data-layout'),
+      navShow: root.getAttribute('data-nav-show') || 'on',
       avatarShape: root.getAttribute('data-avatar-shape'),
       avatarAiShow: root.getAttribute('data-avatar-ai-show'),
       avatarMeShow: root.getAttribute('data-avatar-me-show'),
@@ -13702,8 +14398,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       var layout = normalizeLayout(t.layout);
       root.setAttribute('data-layout', layout);
       syncSeg('data-layout-pick', layout);
-      messages.classList.toggle('ios', layout === 'ios');
-      preview.classList.toggle('ios', layout === 'ios');
+      syncLayoutClasses(layout);
     }
     if (t.avatarShape) { root.setAttribute('data-avatar-shape', t.avatarShape); syncSeg('data-avatar-pick', t.avatarShape); }
     if (t.avatarPos) { root.setAttribute('data-avatar-pos', t.avatarPos); syncSeg('data-avatar-pos-pick', t.avatarPos); }
@@ -13758,7 +14453,8 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
     syncAvatarPosDim();
     document.getElementById('namePosSeg').classList.toggle('dim', root.getAttribute('data-name-show') === 'off');
     syncStampPosDim();
-    if (t.tail) tailMode = t.tail;
+    if (t.tail) tailMode = ['none','sharp','round','hook','wechat'].indexOf(t.tail) !== -1 ? t.tail : 'round';
+    if (t.navShow === 'on' || t.navShow === 'off') setNavShow(t.navShow === 'on', true);
     if (t.tailFreq === 'every' || t.tailFreq === 'last') tailFreq = t.tailFreq;
     if (typeof t.tailRoundness === 'number') tailRoundness = Math.max(0, Math.min(100, t.tailRoundness));
     if (t.tail || t.tailFreq || typeof t.tailRoundness === 'number') applyTail();
@@ -14536,7 +15232,8 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
                   replyMode === 'short'),
                 liked: !!msg.liked,
                 streaming: streaming,
-                images: i === 0 ? msg.images : null
+                images: i === 0 ? msg.images : null,
+                files: i === 0 ? msg.files : null
               });
           }
           rows.push(row);
@@ -14601,6 +15298,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
         }
         return previewText.replace(/\s+/g, ' ').trim().slice(0, 60);
       }
+      if (m.files && m.files.length) return '[文件] ' + m.files[0].name;
       if (m.images && m.images.length) return '[照片]';
       if (m.status === 'failed') return '发送失败，点进去重试';
     }
@@ -15118,15 +15816,24 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       var m = conv.messages[i];
       if (m.id === uptoMsgId) break;
       if (m.role === 'assistant' && !m.text) continue;
-      if (m.role === 'user' && !m.text && !(m.images && m.images.length)) continue;
+      if (m.role === 'user' && !m.text && !(m.images && m.images.length) &&
+          !(m.files && m.files.length)) continue;
       /* request-only time prefix; bubbles keep showing the raw text.
          Image-only messages get the bare stamp as their text part.
          His own text is de-stamped first, so a parroted prefix in
          an old reply does not stack a second one and teach itself. */
       var raw = m.role === 'assistant' ? stripTimePrefix(m.text || '') : (m.text || '');
       var text = (stamp ? msgTimePrefix(m.ts) : '') + raw;
+      var files = (m.files || []).map(function (fd) {
+        var live = (transientFileContent[m.id] || []).filter(function (x) {
+          return x.name === fd.name;
+        })[0];
+        return { name: fd.name, kind: fd.kind,
+          text: live ? live.text : null,
+          dataUrl: live ? live.dataUrl : null };
+      });
       list.push({ role: m.role, text: text.trim() ? text : '', quote: m.quote || null,
-        images: m.images || [] });
+        images: m.images || [], files: files });
     }
     while (list.length && list[0].role === 'assistant') list.shift();
     var merged = [];
@@ -15135,9 +15842,11 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       if (last && last.role === m.role) {
         last.text = [last.text, m.text].filter(Boolean).join('\n\n');
         last.images = last.images.concat(m.images);
+        last.files = (last.files || []).concat(m.files || []);
         if (m.quote && !last.quote) last.quote = m.quote;
       } else {
-        merged.push({ role: m.role, text: m.text, quote: m.quote, images: m.images.slice() });
+        merged.push({ role: m.role, text: m.text, quote: m.quote,
+          images: m.images.slice(), files: (m.files || []).slice() });
       }
     });
     return merged;
@@ -15377,15 +16086,31 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
   }
   function doSubmit(text, attachments, quote) {
     var conv = currentConv();
-    Promise.all(attachments.map(function (att) {
+    var imageAtts = attachments.filter(function (a) { return a.kind === 'image'; });
+    var fileAtts = attachments.filter(function (a) { return a.kind !== 'image'; });
+    Promise.all(imageAtts.map(function (att) {
       return fileToImageDataUrl(att.file);
     })).then(function (images) {
       images = images.filter(Boolean);
       var now = Date.now();
       var userMsg = {
         id: uid('msg'), role: 'user', text: text, quote: quote || null,
-        images: images, ts: now, status: 'completed', liked: false
+        images: images,
+        /* placeholder only in history; full content lives in
+           transientFileContent for this turn (and same-session
+           retry/regenerate), never persisted */
+        files: fileAtts.map(function (a) {
+          return { name: a.file.name, size: a.file.size,
+            kind: a.kind, tokens: a.tokens || 0 };
+        }),
+        ts: now, status: 'completed', liked: false
       };
+      if (fileAtts.length) {
+        transientFileContent[userMsg.id] = fileAtts.map(function (a) {
+          return { name: a.file.name, kind: a.kind,
+            text: a.text, dataUrl: a.dataUrl };
+        });
+      }
       var assistantMsg = {
         id: uid('msg'), role: 'assistant', text: '', thinking: '',
         ts: now, status: 'sending', liked: false, usage: null, error: null
@@ -15395,6 +16120,8 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       if ((conv.title === '新窗口' || conv.title === '爸爸') && text) {
         var firstUser = conv.messages.filter(function (m) { return m.role === 'user'; }).length === 1;
         if (firstUser && conv.title === '新窗口') conv.title = text.slice(0, 18);
+      } else if (conv.title === '新窗口' && fileAtts.length) {
+        conv.title = fileAtts[0].file.name.slice(0, 18);
       }
       conv.updatedAt = now;
       clearQuote();
@@ -15420,10 +16147,6 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
     var text = (textRaw || '').trim();
     attachments = attachments || [];
     if (!text && !attachments.length) return;
-    if (attachments.some(function (a) { return a.kind !== 'image'; })) {
-      toast('普通文件这一段还不能发内容，先移除文件，只发照片和文字。');
-      return;
-    }
     var provider = currentProvider();
     try {
       validateProvider(provider, true);
@@ -15434,18 +16157,44 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       gotoModelSettings(false);
       return;
     }
-    if (S.settings.expensiveReminder && /fable/i.test(provider.model)) {
-      pendingSubmit = { text: text, attachments: attachments, quote: quote };
+    var proceed = function () {
+      if (S.settings.expensiveReminder && /fable/i.test(provider.model)) {
+        pendingSubmit = { text: text, attachments: attachments, quote: quote };
+        document.getElementById('sendConfirmText').textContent =
+          '当前是「' + provider.name + '」· ' + provider.model +
+          '，这个模型贵。确定就用它发这一句？';
+        document.getElementById('sendConfirmNever').style.display = '';
+        document.getElementById('sendConfirm').classList.add('open');
+        return;
+      }
+      doSubmit(text, attachments, quote);
+    };
+    /* big-file guard: estimate first, confirm before any of it
+       is stuffed into the request */
+    var fileTokens = attachments.reduce(function (n2, a) {
+      return n2 + (a.tokens || 0);
+    }, 0);
+    if (fileTokens > 30000) {
+      pendingConfirmAction = proceed;
       document.getElementById('sendConfirmText').textContent =
-        '当前是「' + provider.name + '」· ' + provider.model +
-        '，这个模型贵。确定就用它发这一句？';
+        '这个文件约 ' + fileTokens.toLocaleString('en-US') +
+        ' token，这一轮会整份发给「' + provider.name + '」· ' + provider.model +
+        '，历史里只留文件名、之后不重复烧。确定发？';
+      document.getElementById('sendConfirmNever').style.display = 'none';
       document.getElementById('sendConfirm').classList.add('open');
       return;
     }
-    doSubmit(text, attachments, quote);
+    proceed();
   }
+  var pendingConfirmAction = null;
   document.getElementById('sendConfirmYes').addEventListener('click', function () {
     document.getElementById('sendConfirm').classList.remove('open');
+    if (pendingConfirmAction) {
+      var act = pendingConfirmAction;
+      pendingConfirmAction = null;
+      act();
+      return;
+    }
     if (!pendingSubmit) return;
     var p = pendingSubmit;
     pendingSubmit = null;
@@ -15454,6 +16203,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
   document.getElementById('sendConfirmNo').addEventListener('click', function () {
     document.getElementById('sendConfirm').classList.remove('open');
     pendingSubmit = null;
+    pendingConfirmAction = null;
     toast('先不发，这句还留在输入框里。');
   });
   document.getElementById('sendConfirmNever').addEventListener('click', function () {
@@ -15591,6 +16341,9 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
         (m.model ? ' · ' + [m.providerName, m.model].filter(Boolean).join(' · ') : ''));
       if (m.quote && m.quote.text) lines.push('> 引用' + (m.quote.sender || '') + '：' + m.quote.text);
       if (m.images && m.images.length) lines.push('[照片 ' + m.images.length + ' 张，文本导出不含图片]');
+      if (m.files && m.files.length) m.files.forEach(function (fd) {
+        lines.push('[文件 ' + fd.name + ' · ' + formatSize(fd.size || 0) + '，全文未保留]');
+      });
       if (m.text) lines.push(m.text);
       if (m.thinking) lines.push('', 'Thinking:', m.thinking);
       lines.push('');
@@ -15693,7 +16446,7 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       'data-avatar-ai-show', 'data-avatar-me-show', 'data-avatar-edge-show', 'data-avatar-pos', 'data-header-avatar',
       'data-composer-placeholder', 'data-name-show', 'data-name-pos',
       'data-stamp-ai-show', 'data-stamp-me-show', 'data-stamp-pos', 'data-receipt', 'data-token-show', 'data-model-show',
-      'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show', 'data-bg-fit', 'data-text-color'
+      'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show', 'data-bg-fit', 'data-text-color', 'data-nav-show'
     ] });
   window.addEventListener('beforeunload', function () { saveState(); });
   window.addEventListener('offline', function () {
