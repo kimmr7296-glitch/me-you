@@ -5603,6 +5603,109 @@ html[data-text-color="white"][data-mode][data-material] {
 html[data-text-color="black"] :is(.messages, .preview) .msg :is(.bubble, .voice-pill, .voice-transcript) { color: #101216; }
 html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-pill, .voice-transcript) { color: #f7f8f9; }
 
+/* ===== Round forty-eight (her 09:52 fig.1 / 09:53 fig.2) =====
+   1. 小黑线: the pearl diagonal band fell from .38 alpha at
+      48% to .10 at 56% — that cliff edge read as a dark line
+      laid across the bubble (Mach band against the bright
+      core). The sheen is redrawn as a wide, cosine-like bell:
+      peak a touch lower (.32 / .26 hers), spread over most of
+      the diagonal, no stop-to-stop drop steeper than a third
+      of the old cliff. Lustre stays, hard edge goes. The same
+      feathering is applied to the other materials' diagonal /
+      radial light so no material keeps a hard band edge:
+      liquid / frosted / clear get a multi-stop falloff on the
+      radial spec and on the shine-sweep band (its old
+      42/50/58% core was the same cliff in motion); matte's
+      spec tokens are transparent, so it never had an edge;
+      pearl's sweep is already display:none. The specimen
+      pill's solid pearl gradient gets intermediate stops too,
+      so the comparison swatch matches the feathered material.
+   2. 微信小三角分裂: the triangle was already one clip
+      outline with the body, same fill, same gradient
+      coordinates — what split it was the speaker-wall rim
+      hairline (round eighteen's 1px wall gradient) running
+      straight through the triangle's base, drawing a seam
+      where the point meets the body, its dark foot stop
+      ticking below the base in pearl. In wechat tail mode
+      the speaker wall is now two segments that stop 8px
+      short of the triangle centre (JS writes --wx-tail-y
+      from the same wty that draws the point) and fade out
+      over their last stretch, so the rim melts into the
+      root and the point is visibly the same material as the
+      body — left and right, her pink and his grey, every
+      material (matte keeps no rim at all, as before). Fill
+      colour and the spec / sheen layer already paint the
+      whole box including the tail strip, so the gradient
+      continues into the point untouched. */
+html[data-mode][data-material="pearl"] {
+  --pearl-sheen: linear-gradient(118deg,
+    rgba(255,255,255,0) 0%, rgba(255,255,255,.015) 14%,
+    rgba(255,255,255,.06) 26%, rgba(255,255,255,.14) 36%,
+    rgba(255,255,255,.24) 44%, rgba(255,255,255,.30) 50%,
+    rgba(255,255,255,.32) 55%, rgba(255,255,255,.27) 61%,
+    rgba(255,255,255,.18) 69%, rgba(255,255,255,.09) 78%,
+    rgba(255,255,255,.035) 88%, rgba(255,255,255,.02) 100%);
+  --pearl-sheen-me: linear-gradient(118deg,
+    rgba(255,255,255,0) 0%, rgba(255,255,255,.012) 14%,
+    rgba(255,255,255,.05) 26%, rgba(255,255,255,.11) 36%,
+    rgba(255,255,255,.19) 44%, rgba(255,255,255,.24) 50%,
+    rgba(255,255,255,.26) 55%, rgba(255,255,255,.21) 61%,
+    rgba(255,255,255,.14) 69%, rgba(255,255,255,.07) 78%,
+    rgba(255,255,255,.03) 88%, rgba(255,255,255,.015) 100%);
+  --pill-pearl: linear-gradient(118deg, #454b54 0%, #4d545e 22%, #5d656f 38%, #6d757f 47%, #7d858f 52%, #6a727c 60%, #545b64 72%, #424852 86%, #33383f 100%);
+}
+/* liquid / frosted / clear: radial spec falloff feathered —
+   same peak, same reach, no linear-ramp ring at the edge.
+   Pearl is excluded (its spec layer is the sheen above) and
+   matte's spec is transparent. */
+html:not([data-material="pearl"]):not([data-material="matte"]) :is(.messages, .preview) .msg.ai .bubble {
+  --spec-grad: radial-gradient(110% 60% at 12% -16%, var(--spec-soft) 0%, color-mix(in srgb, var(--spec-soft) 55%, transparent) 26%, color-mix(in srgb, var(--spec-soft) 20%, transparent) 42%, transparent 60%);
+}
+html:not([data-material="pearl"]):not([data-material="matte"]) :is(.messages, .preview) .msg.me .bubble {
+  --spec-grad: radial-gradient(110% 60% at 88% -16%, var(--spec-soft) 0%, color-mix(in srgb, var(--spec-soft) 55%, transparent) 26%, color-mix(in srgb, var(--spec-soft) 20%, transparent) 42%, transparent 60%);
+}
+html[data-mode="light"]:not([data-material="pearl"]):not([data-material="matte"]) :is(.messages, .preview) .msg.ai .bubble {
+  --spec-grad: radial-gradient(90% 26% at 12% -12%, var(--spec-soft) 0%, color-mix(in srgb, var(--spec-soft) 55%, transparent) 30%, color-mix(in srgb, var(--spec-soft) 20%, transparent) 52%, transparent 76%);
+}
+html[data-mode="light"]:not([data-material="pearl"]):not([data-material="matte"]) :is(.messages, .preview) .msg.me .bubble {
+  --spec-grad: radial-gradient(90% 26% at 88% -12%, var(--spec-soft) 0%, color-mix(in srgb, var(--spec-soft) 55%, transparent) 30%, color-mix(in srgb, var(--spec-soft) 20%, transparent) 52%, transparent 76%);
+}
+/* shine sweep (dark only; light's is already a whisper with no
+   core): the band's bell is spread across the whole sweep
+   element instead of a narrow 42-58% core, peak eased to
+   compensate for the wider lit area. */
+html[data-mode="dark"]:not([data-material="pearl"]):not([data-material="matte"]) :is(.messages, .preview) .msg:not(:has(+ .msg.cont)) .bubble::after {
+  background: linear-gradient(100deg,
+    transparent 0%,
+    color-mix(in srgb, var(--spec) 10%, transparent) 16%,
+    color-mix(in srgb, var(--spec) 30%, transparent) 30%,
+    color-mix(in srgb, var(--spec) 58%, transparent) 42%,
+    color-mix(in srgb, var(--spec) 78%, transparent) 50%,
+    color-mix(in srgb, var(--spec) 58%, transparent) 58%,
+    color-mix(in srgb, var(--spec) 30%, transparent) 70%,
+    color-mix(in srgb, var(--spec) 10%, transparent) 84%,
+    transparent 100%);
+}
+/* wechat point: speaker-wall rim in two fading segments that
+   never cross the triangle's base (see header note 2).
+   --wx-tail-y is written per bubble by paintBubbleClips from
+   bubbleOutline's wty; 20px is the one-line default. */
+html[data-tail="wechat"]:not([data-material="matte"]) :is(.messages, .preview) .msg .bubble {
+  --wx-y: var(--wx-tail-y, 20px);
+  --wall-seg-top: linear-gradient(180deg, var(--rim-top) 0%, var(--rim-wall) 55%, var(--rim-wall) 78%, transparent 100%);
+  --wall-seg-bot: linear-gradient(180deg, transparent 0%, var(--rim-wall) 15%, var(--rim-wall) 72%, var(--rim-foot-c) 92%, var(--rim-foot-c) 100%);
+}
+html[data-tail="wechat"]:not([data-material="matte"]) :is(.messages, .preview) .msg.ai .bubble {
+  background-image: var(--wall-seg-top), var(--wall-seg-bot), var(--wall-grad), var(--spec-grad);
+  background-size: 1px calc(var(--wx-y) - 8px), 1px calc(100% - var(--wx-y) - 8px), 1px 100%, auto;
+  background-position: var(--tail-strip) 0, var(--tail-strip) calc(var(--wx-y) + 8px), 100% 0, 0 0;
+}
+html[data-tail="wechat"]:not([data-material="matte"]) :is(.messages, .preview) .msg.me .bubble {
+  background-image: var(--wall-seg-top), var(--wall-seg-bot), var(--wall-grad), var(--spec-grad);
+  background-size: 1px calc(var(--wx-y) - 8px), 1px calc(100% - var(--wx-y) - 8px), 1px 100%, auto;
+  background-position: calc(100% - var(--tail-strip)) 0, calc(100% - var(--tail-strip)) calc(var(--wx-y) + 8px), 0 0, 0 0;
+}
+
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -8828,7 +8931,10 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
       wd += 'L' + f(x0 + wr) + ' ' + f(y1) + ' C' + f(x0 + wr - wK * wr) + ' ' + f(y1) + ' ' + f(x0) + ' ' + f(y1 - wr + wK * wr) + ' ' + f(x0) + ' ' + f(y1 - wr) + ' ';
       if (side === 'ai') wd += 'L' + wpt(wB) + 'L' + wpt(wTip) + 'L' + wpt(wA);
       wd += 'L' + f(x0) + ' ' + f(y0 + wr) + ' C' + f(x0) + ' ' + f(y0 + wr - wK * wr) + ' ' + f(x0 + wr - wK * wr) + ' ' + f(y0) + ' ' + f(x0 + wr) + ' ' + f(y0) + ' ';
-      return { clip: wd + 'Z' };
+      /* tailY feeds --wx-tail-y: the speaker-wall rim segments
+         stop short of this centre so no seam line crosses the
+         point's base (round forty-eight) */
+      return { clip: wd + 'Z', tailY: wty };
     }
 
     /* Hook tail (round forty-one, her fig.1 vs fig.2 a third
@@ -9177,6 +9283,13 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
       }
       var o = bubbleOutline(b);
       if (!o) return;
+      /* wechat point centre for the rim-segment gap (round
+         forty-eight); cached like the clip so the kb-slide
+         repaint stays a true no-op when nothing moved */
+      if (o.tailY != null && b.__tailY !== o.tailY) {
+        b.__tailY = o.tailY;
+        b.style.setProperty('--wx-tail-y', o.tailY + 'px');
+      }
       /* Round thirteen, second half: compare against our own
          cached string, never b.style.clipPath read back — the
          browser reserializes clip-path (spacing/quotes), so the
