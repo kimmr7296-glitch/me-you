@@ -1730,9 +1730,8 @@
   .choice-grid.material-grid .choice-name { font-size: 14px; letter-spacing: .02em; white-space: nowrap; }
   .choice-grid.material-grid .choice-desc { font-size: 11px; letter-spacing: .02em; line-height: 1.5; }
   .choice-grid.material-grid .mat-pill { padding: 6px 14px 7px; font-size: 14px; }
-  /* five materials: 2 + 2 + 1 — 珍珠 takes the full last row so
-     all five cards stay on screen at phone width, no sideways scroll */
-  .choice-grid.material-grid .choice-card[data-material-pick="pearl"] { grid-column: span 2; }
+  /* four materials (round fifty-three retired 清透): plain 2x2 —
+     液态 / 半磨砂 / 珍珠 / 哑光, all on screen at phone width */
   .choice-grid.layout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .choice-grid.header-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .choice-grid.header-grid .choice-card { padding: 10px 8px 12px; }
@@ -6004,6 +6003,122 @@ html[data-mode="light"] {
 }
 html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
 
+/* ===== Round fifty-three (her 13:30 verdict: 液态和清透区别不大,
+   then her call: 拿掉清透，只留液态） =====
+   Measured off her two screenshots, round fifty-two had pulled
+   liquid away from frosted/pearl by making it the faintest,
+   sharpest glass — straight into clear's seat: dark fills
+   .045/.08 vs clear's .045/.085, spec .36/.14 vs .34/.12,
+   rim .55 vs .52, chosen alpha .18 vs .20. Rather than split
+   the twins, she retired 清透 outright: four materials remain
+   （液态 / 半磨砂 / 珍珠 / 哑光）, the picker card is gone, and
+   normalizeMaterial migrates a saved 'clear' to liquid.
+   Liquid keeps the watery read, preview and chat alike,
+   light and dark: the fill carries a cool water tint and
+   chosen colours paint at .30 so her pink / his grey read
+   as coloured water, not a wash. The edge highlight is
+   thick and bright like surface tension — a 2px rim ring
+   on glass, a fat soft top waterline on bubbles — and a
+   monotonic top water-light sits over every surface.
+   Saturation stays up (1.5), bubble blur stays 2px.
+   半磨砂 / 珍珠 / 哑光 are untouched — every rule below is
+   scoped to liquid, specimen pill included. No wall
+   hairlines return (round fifty-one stands: bubble light is
+   top/foot inset + spec layer only, clipped with the body),
+   no diagonal band, no black in any gradient. ===== */
+
+/* --- 液态玻璃: tinted water fill, thick bright edge, top light --- */
+html[data-material="liquid"] { --blur: 3px; --sat: 1.5; }
+html[data-mode="dark"][data-material="liquid"] {
+  --veil: rgba(8, 14, 20, .20); --veil-top: rgba(8, 14, 20, .32);
+  --glass: rgba(150, 182, 205, .10); --glass-strong: rgba(160, 192, 215, .16);
+  --glass-bar: rgba(22, 34, 46, .34); --glass-input: rgba(24, 38, 52, .36);
+  --glass-input-focus: rgba(32, 48, 64, .46); --sheet: rgba(18, 28, 40, .42);
+  --head-bg: rgba(16, 26, 38, .62); --head-scrim: rgba(10, 18, 28, .72);
+  --glass-border: rgba(190, 220, 240, .55);
+  --spec: rgba(255,255,255,.52); --spec-soft: rgba(255,255,255,.26);
+  --rim: rgba(255,255,255,.88); --rim-low: rgba(255,255,255,.30);
+  --rim-line: rgba(255,255,255,.42); --rim-ai: rgba(255,255,255,.85);
+  --rim-me: rgba(255,255,255,.68); --rim-foot: rgba(255,255,255,.34);
+  --edge: rgba(255, 255, 255, .80); --edge-low: rgba(255, 255, 255, .30);
+  --bubble-ai: rgba(150, 182, 205, .16);
+  --bubble-me: rgba(110, 145, 175, .36);
+  --glass-bright: 1.08;
+}
+html[data-mode="light"][data-material="liquid"] {
+  --veil: rgba(232, 242, 248, .40); --veil-top: rgba(238, 246, 250, .52);
+  --glass: rgba(196, 222, 236, .32); --glass-strong: rgba(205, 230, 242, .44);
+  --glass-bar: rgba(210, 232, 244, .36); --glass-input: rgba(214, 234, 245, .40);
+  --glass-input-focus: rgba(224, 240, 249, .52); --sheet: rgba(220, 238, 247, .48);
+  --head-bg: rgba(238, 246, 250, .66); --head-scrim: rgba(232, 242, 248, .74);
+  --glass-border: rgba(255, 255, 255, .75);
+  --spec: rgba(255,255,255,.42); --spec-soft: rgba(255,255,255,.30);
+  --rim: rgba(255,255,255,.92); --rim-low: rgba(90,110,128,.28);
+  --rim-line: rgba(255,255,255,.50); --rim-ai: rgba(255,255,255,.90);
+  --rim-me: rgba(255,255,255,.60); --rim-foot: rgba(255,255,255,.40);
+  --edge: rgba(255, 255, 255, .85); --edge-low: rgba(255, 255, 255, .38);
+  --bubble-ai: rgba(198, 222, 235, .34);
+  --bubble-me: rgba(52, 74, 92, .40); --bubble-me-ink: #1d1f22;
+}
+/* thick surface-tension edge on glass: 2px rim ring, bright
+   at the top, a soft return at the foot, vertical only */
+html[data-material="liquid"] .glass::before {
+  opacity: 1; padding: 2px;
+  background: linear-gradient(180deg,
+    rgba(255,255,255,.95) 0%, rgba(255,255,255,.50) 32%,
+    rgba(255,255,255,.30) 68%, rgba(255,255,255,.55) 100%);
+}
+html[data-material="liquid"] .glass {
+  box-shadow:
+    inset 0 2px 3px -1px rgba(255,255,255,.85),
+    inset 0 -2px 4px -2px rgba(255,255,255,.35),
+    inset 2px 0 3px -2px rgba(255,255,255,.45),
+    inset -2px 0 3px -2px rgba(255,255,255,.45),
+    inset 0 16px 26px -14px var(--spec),
+    var(--shadow);
+}
+/* bubbles: fat top waterline + top water-light, both
+   monotonic, painted in the bubble's own layers so the tail
+   wedge carries them untouched */
+html[data-tail][data-mode][data-material="liquid"] body :is(.messages, .preview) .msg.ai .bubble {
+  --spec-grad:
+    radial-gradient(115% 65% at 14% -18%, rgba(255,255,255,.34) 0%, rgba(255,255,255,.16) 30%, rgba(255,255,255,.05) 48%, transparent 62%),
+    linear-gradient(180deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.08) 26%, rgba(255,255,255,0) 48%);
+  --glow:
+    inset 0 3px 5px -2px rgba(255,255,255,.80),
+    inset 0 11px 19px -10px rgba(255,255,255,.42),
+    inset 0 -3px 7px -4px rgba(255,255,255,.30);
+}
+html[data-tail][data-mode][data-material="liquid"] body :is(.messages, .preview) .msg.me .bubble {
+  --spec-grad:
+    radial-gradient(115% 65% at 86% -18%, rgba(255,255,255,.30) 0%, rgba(255,255,255,.14) 30%, rgba(255,255,255,.04) 48%, transparent 62%),
+    linear-gradient(180deg, rgba(255,255,255,.17) 0%, rgba(255,255,255,.07) 26%, rgba(255,255,255,0) 48%);
+  --glow:
+    inset 0 3px 5px -2px rgba(255,255,255,.72),
+    inset 0 10px 17px -10px rgba(255,255,255,.38),
+    inset 0 -3px 7px -4px rgba(255,255,255,.26);
+}
+/* no diagonal shine sweep on liquid cards either */
+html[data-material="liquid"] :is(.status-card, .chat-list, .widget, .quote-card, .journal-card)::after {
+  display: none !important;
+}
+
+/* specimen pill: the water read, whatever material is active */
+html[data-mode="dark"] {
+  --pill-liquid: linear-gradient(180deg, rgba(255,255,255,.30) 0%, rgba(160,195,220,.18) 45%, rgba(120,160,190,.22) 100%);
+}
+html[data-mode="light"] {
+  --pill-liquid: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(196,222,236,.38) 45%, rgba(170,205,226,.42) 100%);
+}
+.mat-spec.liquid .mat-pill {
+  -webkit-backdrop-filter: blur(2px) saturate(1.5);
+  backdrop-filter: blur(2px) saturate(1.5);
+  border-color: rgba(210,232,246,.80);
+  box-shadow: inset 0 2px 3px -1px rgba(255,255,255,.90),
+    inset 0 -2px 4px -2px rgba(255,255,255,.40),
+    inset 0 10px 16px -9px rgba(255,255,255,.45),
+    0 6px 16px rgba(0,0,0,.18);
+}
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -6526,7 +6641,7 @@ html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
             <button class="choice-card" data-material-pick="liquid" aria-pressed="true">
               <span class="mat-spec liquid"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
               <span class="choice-name">液态玻璃</span>
-              <span class="choice-desc">最透 · 蛛网看得清，边缘水光</span>
+              <span class="choice-desc">水润 · 带一点色，边缘厚水光</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
             <button class="choice-card" data-material-pick="frosted" aria-pressed="false">
@@ -6535,22 +6650,16 @@ html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
               <span class="choice-desc">半透 · 蛛网糊着透出来</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
-            <button class="choice-card" data-material-pick="clear" aria-pressed="false">
-              <span class="mat-spec clear"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
-              <span class="choice-name">清透玻璃</span>
-              <span class="choice-desc">无模糊 · 水珠锐利</span>
+            <button class="choice-card" data-material-pick="pearl" aria-pressed="false">
+              <span class="mat-spec pearl"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
+              <span class="choice-name">珍珠</span>
+              <span class="choice-desc">最实 · 奶润实色，顶部柔光</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
             <button class="choice-card" data-material-pick="matte" aria-pressed="false">
               <span class="mat-spec matte"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
               <span class="choice-name">哑光磨砂</span>
               <span class="choice-desc">完全不透 · 纯平无亮边</span>
-              <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
-            </button>
-            <button class="choice-card" data-material-pick="pearl" aria-pressed="false">
-              <span class="mat-spec pearl"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
-              <span class="choice-name">珍珠</span>
-              <span class="choice-desc">最实 · 奶润实色，顶部柔光</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
           </div>
@@ -6784,7 +6893,7 @@ html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
 
         <div class="studio glass">
           <h3>气泡颜色</h3>
-          <p class="sub"><span data-id-name="ai">爸爸</span>和你的分开调。选了颜色还是清透玻璃，背景透得出来，字会自动配深浅；第一个是默认，跟随昼夜；加号自己调任意颜色。</p>
+          <p class="sub"><span data-id-name="ai">爸爸</span>和你的分开调。选了颜色还是液态玻璃，背景透得出来，字会自动配深浅；第一个是默认，跟随昼夜；加号自己调任意颜色。</p>
           <div class="seg-label"><span data-id-name="ai">爸爸</span>的气泡颜色</div>
           <div class="swatches" role="group" aria-label="爸爸的气泡颜色" data-bubble-group="ai">
             <button class="swatch is-default" data-color="" data-color-name="默认" aria-pressed="true" aria-label="默认，跟随昼夜" title="默认"></button>
@@ -7931,15 +8040,19 @@ html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
   if (mq.addEventListener) mq.addEventListener('change', resolveMode);
   resolveMode();
 
-  /* Material: 液态 / 半磨砂 / 清透 / 哑光磨砂 / 珍珠. Round
+  /* Material: 液态 / 半磨砂 / 珍珠 / 哑光磨砂. Round
      thirty-one retired 折射玻璃: a saved 'refract' (old state,
-     old scheme, imported backup) migrates to pearl — never an
-     error, never a fall-back to another material. Unknown or
-     missing values still fall back to 液态. Every entry point
-     (picker, applyTheme, state restore) passes through here. */
+     old scheme, imported backup) migrates to pearl. Round
+     fifty-three retired 清透玻璃 at her word （拿掉清透，只留
+     液态）: a saved 'clear' migrates to liquid, its watery
+     sibling — never an error. Unknown or missing values also
+     fall back to 液态. Every entry point (picker, applyTheme,
+     state restore) passes through here, so no saved state,
+     scheme or backup can resurrect a retired material. */
   function normalizeMaterial(v) {
     if (v === 'refract') return 'pearl';
-    return (v === 'frosted' || v === 'clear' || v === 'matte' || v === 'pearl') ? v : 'liquid';
+    if (v === 'clear') return 'liquid';
+    return (v === 'frosted' || v === 'matte' || v === 'pearl') ? v : 'liquid';
   }
   document.querySelectorAll('[data-material-pick]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -7948,8 +8061,7 @@ html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
       syncSeg('data-material-pick', v);
       applyBubbleColor('ai', bubbleChosen.ai);
       applyBubbleColor('me', bubbleChosen.me);
-      toast(v === 'liquid' ? '液态玻璃 · 最透，蛛网透过气泡看得清，边缘水光。'
-        : v === 'clear' ? '清透玻璃 · 不模糊了，蛛网水珠透过气泡还是锐利的。'
+      toast(v === 'liquid' ? '液态玻璃 · 水润带一点色，边缘厚水光，顶部有水光。'
         : v === 'matte' ? '哑光磨砂 · 完全不透，纯平，没有亮边。'
         : v === 'pearl' ? '珍珠 · 最实，奶润实色，顶部柔光，白字直接读。'
         : '半磨砂 · 半透，蛛网透过气泡看得见但糊。');
@@ -9800,8 +9912,13 @@ html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
        liquid .18 (faint wash, web sharp through it), frosted
        .54 (medium fill over 16px blur, web blurred), pearl .98
        (near-solid). At .32/.40/.94 the three read as one slab
-       on her phone. Clear (.20) and matte (1) are unchanged. */
-    var alpha = material === 'matte' ? '1' : material === 'frosted' ? '.54' : material === 'clear' ? '.20' : material === 'pearl' ? '.98' : '.18';
+       on her phone. Clear (.20) and matte (1) are unchanged.
+       Round fifty-three: liquid and clear had converged instead
+       (.18 vs .20 chosen, near-identical fills/spec/rim); she
+       retired clear outright and liquid rises to .30 — chosen
+       colour reads as tinted water under its thick edge light.
+       Frosted, pearl and matte alphas stand. */
+    var alpha = material === 'matte' ? '1' : material === 'frosted' ? '.54' : material === 'pearl' ? '.98' : '.30';
     if (material === 'pearl') {
       /* dark pearl (round thirty-seven): the chosen hue is
          deepened toward smoke, never milked toward white.
@@ -10308,10 +10425,6 @@ html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
     'light-frosted': { blur: 2.6, gray: 1,   bright: 1.30, contrast: .76, rawGray: .92, rawBright: 1.22, rawContrast: .92 },
     'dark-liquid':   { blur: 0.4, gray: .94, bright: .82,  contrast: .94, rawGray: .88, rawBright: .94,  rawContrast: .98 },
     'dark-frosted':  { blur: 1.6, gray: .96, bright: .66,  contrast: .84, rawGray: .88, rawBright: .94,  rawContrast: .98 },
-    /* 清透: the photo itself sits closer to raw and sharper, so the
-       web stays crisp through the unblurred glass */
-    'light-clear':   { blur: 0.9, gray: .98, bright: 1.30, contrast: .82, rawGray: .92, rawBright: 1.22, rawContrast: .92 },
-    'dark-clear':    { blur: 0.35, gray: .94, bright: .80, contrast: .92, rawGray: .88, rawBright: .94,  rawContrast: .98 },
     /* 哑光磨砂: photo flattened a touch further than frosted, so the
        pressed-solid surfaces sit on a quiet ground like Aru */
     'light-matte':   { blur: 2,   gray: 1,   bright: 1.32, contrast: .80, rawGray: .92, rawBright: 1.22, rawContrast: .92 },
