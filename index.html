@@ -6006,6 +6006,145 @@ html[data-mode="light"] {
     inset 0 10px 16px -9px rgba(255,255,255,.45),
     0 6px 16px rgba(0,0,0,.18);
 }
+
+/* ===== Round fifty-four (her 13:51 call: 高光白线稍微有点重了) =====
+   Round fifty-three made liquid read by a thick bright edge —
+   rim-ai .85, a .80-alpha top waterline, a .95 glass ring —
+   and on her phone that top highlight sits as a hard white
+   rule across every bubble. This round turns the highlight
+   down and spreads it out, in every material, without
+   flattening the order round fifty-two pulled apart:
+   liquid still carries the brightest edge, pearl next,
+   frosted faintest, matte none. Three moves:
+   1. Highlight tokens (rim / rim-ai / rim-me / rim-line /
+      spec / edge / glass-border) drop roughly a third in
+      liquid, a quarter in pearl, a fifth in frosted, light
+      and dark alike — bubbles, composer, nav and cards all
+      read the same tokens, so the whole chrome softens
+      together and no surface keeps the old bright edge.
+   2. The bubble's top/foot hairlines stop being 1px hard
+      rules: the inset shadows gain blur and a wider spread,
+      so the light feathers into the fill instead of ending
+      at a line. Liquid's top waterline glow and top
+      water-light drop in alpha and widen their falloff the
+      same way; pearl's sheen and frosted's glow follow.
+   3. Liquid's 2px glass ring (composer, nav, cards) keeps
+      its width but loses its glare, and the nav's top inset
+      feathers like the bubbles'. Fills, blur, veil and ink
+      are untouched — only the highlight moves. ===== */
+
+/* --- 1. highlight tokens, stepped down per material --- */
+html[data-mode="dark"][data-material="liquid"] {
+  --glass-border: rgba(190, 220, 240, .38);
+  --spec: rgba(255,255,255,.34); --spec-soft: rgba(255,255,255,.16);
+  --rim: rgba(255,255,255,.56); --rim-low: rgba(255,255,255,.20);
+  --rim-line: rgba(255,255,255,.26); --rim-ai: rgba(255,255,255,.50);
+  --rim-me: rgba(255,255,255,.40); --rim-foot: rgba(255,255,255,.22);
+  --edge: rgba(255, 255, 255, .50); --edge-low: rgba(255, 255, 255, .20);
+}
+html[data-mode="light"][data-material="liquid"] {
+  --glass-border: rgba(255, 255, 255, .52);
+  --spec: rgba(255,255,255,.28); --spec-soft: rgba(255,255,255,.18);
+  --rim: rgba(255,255,255,.60); --rim-low: rgba(90,110,128,.20);
+  --rim-line: rgba(255,255,255,.30); --rim-ai: rgba(255,255,255,.52);
+  --rim-me: rgba(255,255,255,.38); --rim-foot: rgba(255,255,255,.26);
+  --edge: rgba(255, 255, 255, .52); --edge-low: rgba(255, 255, 255, .26);
+}
+html[data-mode="dark"][data-material="frosted"] {
+  --spec: rgba(255,255,255,.09); --spec-soft: rgba(255,255,255,.08);
+  --rim: rgba(255,255,255,.20); --rim-low: rgba(255,255,255,.08);
+  --rim-line: rgba(255,255,255,.06); --rim-ai: rgba(255,255,255,.15);
+  --rim-me: rgba(255,255,255,.11); --rim-foot: rgba(255,255,255,.08);
+  --edge: rgba(255, 255, 255, .18);
+}
+html[data-mode="light"][data-material="frosted"] {
+  --spec: rgba(255,255,255,.10); --spec-soft: rgba(255,255,255,.10);
+  --rim: rgba(255,255,255,.29); --rim-low: rgba(120,124,128,.11);
+  --rim-line: rgba(255,255,255,.12); --rim-ai: rgba(255,255,255,.22);
+  --rim-me: rgba(255,255,255,.14); --rim-foot: rgba(255,255,255,.12);
+  --edge: rgba(255, 255, 255, .28);
+}
+html[data-mode][data-material="pearl"] {
+  --glass-border: rgba(255, 255, 255, .24);
+  --spec: rgba(255,255,255,.20); --spec-soft: rgba(255,255,255,.09);
+  --rim: rgba(255,255,255,.42); --rim-low: rgba(255,255,255,.11);
+  --rim-line: rgba(255,255,255,.20); --rim-ai: rgba(255,255,255,.34);
+  --rim-me: rgba(255,255,255,.27); --rim-foot: rgba(255,255,255,.10);
+  --pearl-sheen: linear-gradient(180deg,
+    rgba(255,255,255,.15) 0%, rgba(255,255,255,.09) 34%,
+    rgba(255,255,255,.03) 62%, rgba(255,255,255,0) 86%);
+  --pearl-sheen-me: linear-gradient(180deg,
+    rgba(255,255,255,.12) 0%, rgba(255,255,255,.07) 34%,
+    rgba(255,255,255,.025) 62%, rgba(255,255,255,0) 86%);
+}
+
+/* --- 2. bubble top/foot light feathers instead of ruling --- */
+html[data-tail][data-mode]:not([data-material="matte"]) body :is(.messages, .preview) .msg .bubble {
+  box-shadow:
+    inset 0 1.5px 3px -1px var(--rim-top),
+    inset 0 -1px 2px -0.5px var(--rim-foot-c),
+    var(--glow);
+}
+html[data-tail][data-mode][data-material="liquid"] body :is(.messages, .preview) .msg.ai .bubble {
+  --spec-grad:
+    radial-gradient(115% 70% at 14% -18%, rgba(255,255,255,.21) 0%, rgba(255,255,255,.10) 32%, rgba(255,255,255,.03) 52%, transparent 66%),
+    linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.05) 30%, rgba(255,255,255,0) 54%);
+  --glow:
+    inset 0 3px 8px -3px rgba(255,255,255,.42),
+    inset 0 12px 24px -12px rgba(255,255,255,.25),
+    inset 0 -3px 9px -5px rgba(255,255,255,.18);
+}
+html[data-tail][data-mode][data-material="liquid"] body :is(.messages, .preview) .msg.me .bubble {
+  --spec-grad:
+    radial-gradient(115% 70% at 86% -18%, rgba(255,255,255,.18) 0%, rgba(255,255,255,.09) 32%, rgba(255,255,255,.025) 52%, transparent 66%),
+    linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.04) 30%, rgba(255,255,255,0) 54%);
+  --glow:
+    inset 0 3px 8px -3px rgba(255,255,255,.37),
+    inset 0 11px 22px -12px rgba(255,255,255,.22),
+    inset 0 -3px 9px -5px rgba(255,255,255,.15);
+}
+html[data-material="frosted"] :is(.messages, .preview) .msg .bubble {
+  --glow: inset 0 9px 20px -13px rgba(255,255,255,.10);
+}
+html[data-material="pearl"] :is(.messages, .preview) .msg .bubble {
+  --glow: inset 0 10px 22px -13px rgba(255,255,255,.17);
+}
+
+/* --- 3. composer / nav bright edges soften with the bubbles --- */
+html[data-material="liquid"] .glass::before {
+  background: linear-gradient(180deg,
+    rgba(255,255,255,.55) 0%, rgba(255,255,255,.30) 32%,
+    rgba(255,255,255,.18) 68%, rgba(255,255,255,.32) 100%);
+}
+html[data-material="liquid"] .glass {
+  box-shadow:
+    inset 0 2px 5px -2px rgba(255,255,255,.45),
+    inset 0 -2px 5px -3px rgba(255,255,255,.22),
+    inset 2px 0 5px -3px rgba(255,255,255,.26),
+    inset -2px 0 5px -3px rgba(255,255,255,.26),
+    inset 0 16px 26px -14px var(--spec),
+    var(--shadow);
+}
+.bottom-nav, [data-material="pearl"] .bottom-nav {
+  box-shadow:
+    inset 0 1.5px 3px -1px var(--rim), inset 0 -1px 2px -0.5px var(--rim-low),
+    inset 0 10px 16px -12px var(--spec-soft),
+    0 6px 18px rgba(0, 0, 0, .22);
+}
+[data-mode="light"] .bottom-nav, [data-mode="light"][data-material="pearl"] .bottom-nav {
+  box-shadow:
+    inset 0 1.5px 3px -1px var(--rim), inset 0 -1px 2px -0.5px var(--rim-low),
+    inset 0 10px 16px -12px var(--spec-soft),
+    0 6px 18px rgba(30, 34, 40, .12);
+}
+/* specimen pill keeps the water read, at the new softer strength */
+.mat-spec.liquid .mat-pill {
+  border-color: rgba(210,232,246,.52);
+  box-shadow: inset 0 2px 5px -2px rgba(255,255,255,.50),
+    inset 0 -2px 5px -3px rgba(255,255,255,.24),
+    inset 0 10px 18px -10px rgba(255,255,255,.27),
+    0 6px 16px rgba(0,0,0,.18);
+}
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -17138,7 +17277,7 @@ html[data-mode="light"] {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
       .then(function (reg) { if (reg.update) reg.update(); })
       .catch(function () {
-        return navigator.serviceWorker.register('data:application/javascript;base64,LyogTUUmWU9VIG9mZmxpbmUgc2hlbGwuIFRoaXMgZmlsZSBsaXZlcyB1bmRlciBhc3NldHMvIGluIHRoZSBzdGF0aWMKICAgYXJ0aWZhY3QgaG9zdCwgc28gaXRzIHNjb3BlIGlzIGFzc2V0cy8gdGhlcmU7IGRlcGxveWVkIGF0IHRoZSBzaXRlCiAgIHJvb3QgYXMgL3N3LmpzIGl0IGNvbnRyb2xzIHRoZSB3aG9sZSBhcHAuIEl0IG9ubHkgY2FjaGVzIHRoZSBhcHAKICAgc2hlbGwgYW5kIHN0YXRpYyBhc3NldHMg4oCUIG5ldmVyIEFQSSByZXF1ZXN0cyBvciBjaGF0IGRhdGEuCgogICBMYXVuY2ggc3BlZWQ6IHRoZSBvbGQgbmV0d29yay1maXJzdCBoYW5kbGVyIG1hZGUgZXZlcnkgaG9tZS1zY3JlZW4KICAgbGF1bmNoIHdhaXQgb24gdGhlIG5ldHdvcmsgZm9yIGluZGV4Lmh0bWwgYmVmb3JlIGFueXRoaW5nIHBhaW50ZWQKICAgKHRoZSB+M3MgYmxhY2sgc2NyZWVuKS4gTm93IGEgbmF2aWdhdGlvbiByYWNlcyB0aGUgbmV0d29yayBhZ2FpbnN0CiAgIGEgc2hvcnQgZ3JhY2UgcGVyaW9kIGFuZCBmYWxscyBiYWNrIHRvIHRoZSBjYWNoZWQgc2hlbGwsIGFuZCBzdGF0aWMKICAgYXNzZXRzIGFyZSBzdGFsZS13aGlsZS1yZXZhbGlkYXRlLCBzbyByZXBlYXQgbGF1bmNoZXMgcGFpbnQgZnJvbQogICBjYWNoZSBpbW1lZGlhdGVseSB3aGlsZSB1cGRhdGVzIGxhbmQgaW4gdGhlIGJhY2tncm91bmQuICovCi8qIHY2OiBmb3VyIG1hdGVyaWFscyBvbmx5IOKAlCBidW1wZWQgc28gcGhvbmVzIHN0aWxsIGhvbGRpbmcgdGhlCiAgIGZpdmUtY2FyZCBzaGVsbCBkcm9wIGl0IG9uIHRoZSBuZXh0IGxhdW5jaCBpbnN0ZWFkIG9mIHNlcnZpbmcKICAgdGhlIHJldGlyZWQgZmlmdGggY2FyZCBmcm9tIGNhY2hlLiAqLwp2YXIgQ0FDSEUgPSAnbWV5b3Utc2hlbGwtdjYnOwovKiBUaGlzIHNhbWUgZmlsZSBpcyByZWdpc3RlcmVkIGZyb20gdHdvIHBsYWNlczogYXNzZXRzL3N3LmpzIGluIHRoZQogICBhcnRpZmFjdCBob3N0IChzY29wZTogYXNzZXRzLykgYW5kIHN3LmpzIGJlc2lkZSBpbmRleC5odG1sIHdoZW4KICAgZGVwbG95ZWQgYXQgYSBzaXRlIHJvb3QgKHNjb3BlOiB0aGUgd2hvbGUgYXBwKS4gRGVyaXZlIHRoZSBzaGVsbAogICBwYXRocyBmcm9tIHdoZXJlIGl0IGFjdHVhbGx5IHNpdHMsIHNvIHRoZSByb290IHJlZ2lzdHJhdGlvbiDigJQKICAgdGhlIG9uZSB0aGF0IGNvbnRyb2xzIHRoZSBwYWdlIOKAlCBjYWNoZXMgdGhlIHJlYWwgaW5kZXggYW5kCiAgIGFzc2V0cyBpbnN0ZWFkIG9mIC4uL2luZGV4Lmh0bWwgYWJvdmUgdGhlIHNpdGUgcm9vdC4gKi8KdmFyIElOX0FTU0VUUyA9IC9cL2Fzc2V0c1wvc3dcLmpzJC8udGVzdChzZWxmLmxvY2F0aW9uLnBhdGhuYW1lKTsKdmFyIFJPT1QgPSBJTl9BU1NFVFMgPyAnLi4vJyA6ICcnOwp2YXIgQVNTRVRTID0gSU5fQVNTRVRTID8gJycgOiAnYXNzZXRzLyc7CnZhciBTSEVMTCA9IFsKICBST09UICsgJ2luZGV4Lmh0bWwnLAogIEFTU0VUUyArICdhcHAtaWNvbi53ZWJwP3Y9NCcsCiAgQVNTRVRTICsgJ2FwcC1pY29uLTUxMi5wbmc/dj00JywKICBBU1NFVFMgKyAnYXBwbGUtdG91Y2gtaWNvbi5wbmc/dj00JywKICBBU1NFVFMgKyAnc3BsYXNoLWljb24ud2VicD92PTEnLAogIEFTU0VUUyArICdkYW1wLXdlYi53ZWJwJywKICBBU1NFVFMgKyAnbWFuaWZlc3Qud2VibWFuaWZlc3Q/dj00JwpdOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2luc3RhbGwnLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7CiAgICByZXR1cm4gUHJvbWlzZS5hbGwoU0hFTEwubWFwKGZ1bmN0aW9uICh1KSB7CiAgICAgIC8qIGNhY2hlOidyZWxvYWQnIOKAlCBhIHBsYWluIGMuYWRkKHUpIGNhbiBiZSBhbnN3ZXJlZCBieSB0aGUKICAgICAgICAgSFRUUCBjYWNoZSwgcmUtY2FjaGluZyB0aGUgdmVyeSBzaGVsbCB0aGlzIHZlcnNpb24gZXhpc3RzCiAgICAgICAgIHRvIHJlcGxhY2UuICovCiAgICAgIHJldHVybiBmZXRjaCh1LCB7IGNhY2hlOiAncmVsb2FkJyB9KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgcmV0dXJuIGMucHV0KHUsIHJlcyk7CiAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyogc2hlbGwgaXRlbSB1bmF2YWlsYWJsZSBoZXJlICovIH0pOwogICAgfSkpOwogIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KSk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2FjdGl2YXRlJywgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbChjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgIHJldHVybiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcihmdW5jdGlvbiAoaykgeyByZXR1cm4gayAhPT0gQ0FDSEU7IH0pCiAgICAgIC5tYXAoZnVuY3Rpb24gKGspIHsgcmV0dXJuIGNhY2hlcy5kZWxldGUoayk7IH0pKTsKICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuY2xpZW50cy5jbGFpbSgpOyB9KSk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2ZldGNoJywgZnVuY3Rpb24gKGUpIHsKICB2YXIgcmVxID0gZS5yZXF1ZXN0OwogIGlmIChyZXEubWV0aG9kICE9PSAnR0VUJykgcmV0dXJuOwogIHZhciB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOwogIGlmICh1cmwub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOyAvKiBBUEkgY2FsbHM6IHVudG91Y2hlZCAqLwoKICBmdW5jdGlvbiBmcm9tTmV0d29yaygpIHsKICAgIHJldHVybiBmZXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dChyZXEsIGNvcHkpOyB9KTsKICAgICAgcmV0dXJuIHJlczsKICAgIH0pOwogIH0KCiAgdmFyIGlzTmF2ID0gcmVxLm1vZGUgPT09ICduYXZpZ2F0ZScgfHwKICAgIC8oXnxcLykoaW5kZXhcLmh0bWwpPyQvLnRlc3QodXJsLnBhdGhuYW1lKTsKICBpZiAoaXNOYXYpIHsKICAgIC8qIEZyZXNoIHBhZ2UgaWYgdGhlIG5ldHdvcmsgYW5zd2VycyBxdWlja2x5OyBjYWNoZWQgc2hlbGwgaWYgaXQKICAgICAgIGlzIHNsb3cgb3IgZ29uZSwgc28gbGF1bmNoIG5ldmVyIHNpdHMgb24gYmxhY2suIFRoZSBuZXR3b3JrCiAgICAgICBjb3B5IHN0aWxsIHVwZGF0ZXMgdGhlIGNhY2hlIGZvciBuZXh0IHRpbWUgZWl0aGVyIHdheS4gKi8KICAgIHZhciBuZXQgPSBmcm9tTmV0d29yaygpOwogICAgZS53YWl0VW50aWwobmV0LmNhdGNoKGZ1bmN0aW9uICgpIHsgLyogb2ZmbGluZTogY2FjaGUgc2VydmVkICovIH0pKTsKICAgIGUucmVzcG9uZFdpdGgoCiAgICAgIGNhY2hlcy5tYXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICAgIHJldHVybiBoaXQgfHwgY2FjaGVzLm1hdGNoKFJPT1QgKyAnaW5kZXguaHRtbCcpOwogICAgICB9KS50aGVuKGZ1bmN0aW9uIChjYWNoZWQpIHsKICAgICAgICBpZiAoIWNhY2hlZCkgcmV0dXJuIG5ldDsKICAgICAgICByZXR1cm4gUHJvbWlzZS5yYWNlKFsKICAgICAgICAgIG5ldC5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBjYWNoZWQ7IH0pLAogICAgICAgICAgbmV3IFByb21pc2UoZnVuY3Rpb24gKHJlc29sdmUpIHsKICAgICAgICAgICAgc2V0VGltZW91dChmdW5jdGlvbiAoKSB7IHJlc29sdmUoY2FjaGVkKTsgfSwgOTAwKTsKICAgICAgICAgIH0pCiAgICAgICAgXSk7CiAgICAgIH0pCiAgICApOwogICAgcmV0dXJuOwogIH0KCiAgLyogU3RhdGljIGFzc2V0cyBvbmx5IOKAlCBhbnl0aGluZyBlbHNlIHNhbWUtb3JpZ2luIChhIHByb3ZpZGVyIHByb3h5CiAgICAgcGF0aCwgc2F5KSBnb2VzIHN0cmFpZ2h0IHRvIHRoZSBuZXR3b3JrLCBuZXZlciB0aGUgY2FjaGUuICovCiAgaWYgKCEvXC4od2VicHxwbmd8anBlP2d8Z2lmfHN2Z3xjc3N8anN8d2VibWFuaWZlc3R8d29mZjI/KSQvLnRlc3QodXJsLnBhdGhuYW1lKSkgcmV0dXJuOwogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChjYWNoZWQpIHsKICAgICAgdmFyIG5ldCA9IGZyb21OZXR3b3JrKCkuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gY2FjaGVkOyB9KTsKICAgICAgZS53YWl0VW50aWwobmV0KTsKICAgICAgcmV0dXJuIGNhY2hlZCB8fCBuZXQ7CiAgICB9KQogICk7Cn0pOwo=', { updateViaCache: 'none' });
+        return navigator.serviceWorker.register('data:application/javascript;base64,LyogTUUmWU9VIG9mZmxpbmUgc2hlbGwuIFRoaXMgZmlsZSBsaXZlcyB1bmRlciBhc3NldHMvIGluIHRoZSBzdGF0aWMKICAgYXJ0aWZhY3QgaG9zdCwgc28gaXRzIHNjb3BlIGlzIGFzc2V0cy8gdGhlcmU7IGRlcGxveWVkIGF0IHRoZSBzaXRlCiAgIHJvb3QgYXMgL3N3LmpzIGl0IGNvbnRyb2xzIHRoZSB3aG9sZSBhcHAuIEl0IG9ubHkgY2FjaGVzIHRoZSBhcHAKICAgc2hlbGwgYW5kIHN0YXRpYyBhc3NldHMg4oCUIG5ldmVyIEFQSSByZXF1ZXN0cyBvciBjaGF0IGRhdGEuCgogICBMYXVuY2ggc3BlZWQ6IHRoZSBvbGQgbmV0d29yay1maXJzdCBoYW5kbGVyIG1hZGUgZXZlcnkgaG9tZS1zY3JlZW4KICAgbGF1bmNoIHdhaXQgb24gdGhlIG5ldHdvcmsgZm9yIGluZGV4Lmh0bWwgYmVmb3JlIGFueXRoaW5nIHBhaW50ZWQKICAgKHRoZSB+M3MgYmxhY2sgc2NyZWVuKS4gTm93IGEgbmF2aWdhdGlvbiByYWNlcyB0aGUgbmV0d29yayBhZ2FpbnN0CiAgIGEgc2hvcnQgZ3JhY2UgcGVyaW9kIGFuZCBmYWxscyBiYWNrIHRvIHRoZSBjYWNoZWQgc2hlbGwsIGFuZCBzdGF0aWMKICAgYXNzZXRzIGFyZSBzdGFsZS13aGlsZS1yZXZhbGlkYXRlLCBzbyByZXBlYXQgbGF1bmNoZXMgcGFpbnQgZnJvbQogICBjYWNoZSBpbW1lZGlhdGVseSB3aGlsZSB1cGRhdGVzIGxhbmQgaW4gdGhlIGJhY2tncm91bmQuICovCi8qIHY3OiBoaWdobGlnaHQgc29mdGVuZWQgKHJvdW5kIGZpZnR5LWZvdXIpIOKAlCBidW1wZWQgc28gcGhvbmVzCiAgIGRyb3AgdGhlIGhhcmQgd2hpdGUgdG9wIGxpbmUgaW5zdGVhZCBvZiBzZXJ2aW5nIGl0IGZyb20gY2FjaGUuICovCnZhciBDQUNIRSA9ICdtZXlvdS1zaGVsbC12Nyc7Ci8qIFRoaXMgc2FtZSBmaWxlIGlzIHJlZ2lzdGVyZWQgZnJvbSB0d28gcGxhY2VzOiBhc3NldHMvc3cuanMgaW4gdGhlCiAgIGFydGlmYWN0IGhvc3QgKHNjb3BlOiBhc3NldHMvKSBhbmQgc3cuanMgYmVzaWRlIGluZGV4Lmh0bWwgd2hlbgogICBkZXBsb3llZCBhdCBhIHNpdGUgcm9vdCAoc2NvcGU6IHRoZSB3aG9sZSBhcHApLiBEZXJpdmUgdGhlIHNoZWxsCiAgIHBhdGhzIGZyb20gd2hlcmUgaXQgYWN0dWFsbHkgc2l0cywgc28gdGhlIHJvb3QgcmVnaXN0cmF0aW9uIOKAlAogICB0aGUgb25lIHRoYXQgY29udHJvbHMgdGhlIHBhZ2Ug4oCUIGNhY2hlcyB0aGUgcmVhbCBpbmRleCBhbmQKICAgYXNzZXRzIGluc3RlYWQgb2YgLi4vaW5kZXguaHRtbCBhYm92ZSB0aGUgc2l0ZSByb290LiAqLwp2YXIgSU5fQVNTRVRTID0gL1wvYXNzZXRzXC9zd1wuanMkLy50ZXN0KHNlbGYubG9jYXRpb24ucGF0aG5hbWUpOwp2YXIgUk9PVCA9IElOX0FTU0VUUyA/ICcuLi8nIDogJyc7CnZhciBBU1NFVFMgPSBJTl9BU1NFVFMgPyAnJyA6ICdhc3NldHMvJzsKdmFyIFNIRUxMID0gWwogIFJPT1QgKyAnaW5kZXguaHRtbCcsCiAgQVNTRVRTICsgJ2FwcC1pY29uLndlYnA/dj00JywKICBBU1NFVFMgKyAnYXBwLWljb24tNTEyLnBuZz92PTQnLAogIEFTU0VUUyArICdhcHBsZS10b3VjaC1pY29uLnBuZz92PTQnLAogIEFTU0VUUyArICdzcGxhc2gtaWNvbi53ZWJwP3Y9MScsCiAgQVNTRVRTICsgJ2RhbXAtd2ViLndlYnAnLAogIEFTU0VUUyArICdtYW5pZmVzdC53ZWJtYW5pZmVzdD92PTQnCl07CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignaW5zdGFsbCcsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsKICAgIHJldHVybiBQcm9taXNlLmFsbChTSEVMTC5tYXAoZnVuY3Rpb24gKHUpIHsKICAgICAgLyogY2FjaGU6J3JlbG9hZCcg4oCUIGEgcGxhaW4gYy5hZGQodSkgY2FuIGJlIGFuc3dlcmVkIGJ5IHRoZQogICAgICAgICBIVFRQIGNhY2hlLCByZS1jYWNoaW5nIHRoZSB2ZXJ5IHNoZWxsIHRoaXMgdmVyc2lvbiBleGlzdHMKICAgICAgICAgdG8gcmVwbGFjZS4gKi8KICAgICAgcmV0dXJuIGZldGNoKHUsIHsgY2FjaGU6ICdyZWxvYWQnIH0pLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSByZXR1cm4gYy5wdXQodSwgcmVzKTsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBzaGVsbCBpdGVtIHVuYXZhaWxhYmxlIGhlcmUgKi8gfSk7CiAgICB9KSk7CiAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMuZmlsdGVyKGZ1bmN0aW9uIChrKSB7IHJldHVybiBrICE9PSBDQUNIRTsgfSkKICAgICAgLm1hcChmdW5jdGlvbiAoaykgeyByZXR1cm4gY2FjaGVzLmRlbGV0ZShrKTsgfSkpOwogIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBmdW5jdGlvbiAoZSkgewogIHZhciByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICdHRVQnKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luKSByZXR1cm47IC8qIEFQSSBjYWxsczogdW50b3VjaGVkICovCgogIGZ1bmN0aW9uIGZyb21OZXR3b3JrKCkgewogICAgcmV0dXJuIGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7IGMucHV0KHJlcSwgY29weSk7IH0pOwogICAgICByZXR1cm4gcmVzOwogICAgfSk7CiAgfQoKICB2YXIgaXNOYXYgPSByZXEubW9kZSA9PT0gJ25hdmlnYXRlJyB8fAogICAgLyhefFwvKShpbmRleFwuaHRtbCk/JC8udGVzdCh1cmwucGF0aG5hbWUpOwogIGlmIChpc05hdikgewogICAgLyogRnJlc2ggcGFnZSBpZiB0aGUgbmV0d29yayBhbnN3ZXJzIHF1aWNrbHk7IGNhY2hlZCBzaGVsbCBpZiBpdAogICAgICAgaXMgc2xvdyBvciBnb25lLCBzbyBsYXVuY2ggbmV2ZXIgc2l0cyBvbiBibGFjay4gVGhlIG5ldHdvcmsKICAgICAgIGNvcHkgc3RpbGwgdXBkYXRlcyB0aGUgY2FjaGUgZm9yIG5leHQgdGltZSBlaXRoZXIgd2F5LiAqLwogICAgdmFyIG5ldCA9IGZyb21OZXR3b3JrKCk7CiAgICBlLndhaXRVbnRpbChuZXQuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBvZmZsaW5lOiBjYWNoZSBzZXJ2ZWQgKi8gfSkpOwogICAgZS5yZXNwb25kV2l0aCgKICAgICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgcmV0dXJuIGhpdCB8fCBjYWNoZXMubWF0Y2goUk9PVCArICdpbmRleC5odG1sJyk7CiAgICAgIH0pLnRoZW4oZnVuY3Rpb24gKGNhY2hlZCkgewogICAgICAgIGlmICghY2FjaGVkKSByZXR1cm4gbmV0OwogICAgICAgIHJldHVybiBQcm9taXNlLnJhY2UoWwogICAgICAgICAgbmV0LmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIGNhY2hlZDsgfSksCiAgICAgICAgICBuZXcgUHJvbWlzZShmdW5jdGlvbiAocmVzb2x2ZSkgewogICAgICAgICAgICBzZXRUaW1lb3V0KGZ1bmN0aW9uICgpIHsgcmVzb2x2ZShjYWNoZWQpOyB9LCA5MDApOwogICAgICAgICAgfSkKICAgICAgICBdKTsKICAgICAgfSkKICAgICk7CiAgICByZXR1cm47CiAgfQoKICAvKiBTdGF0aWMgYXNzZXRzIG9ubHkg4oCUIGFueXRoaW5nIGVsc2Ugc2FtZS1vcmlnaW4gKGEgcHJvdmlkZXIgcHJveHkKICAgICBwYXRoLCBzYXkpIGdvZXMgc3RyYWlnaHQgdG8gdGhlIG5ldHdvcmssIG5ldmVyIHRoZSBjYWNoZS4gKi8KICBpZiAoIS9cLih3ZWJwfHBuZ3xqcGU/Z3xnaWZ8c3ZnfGNzc3xqc3x3ZWJtYW5pZmVzdHx3b2ZmMj8pJC8udGVzdCh1cmwucGF0aG5hbWUpKSByZXR1cm47CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKGNhY2hlZCkgewogICAgICB2YXIgbmV0ID0gZnJvbU5ldHdvcmsoKS5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBjYWNoZWQ7IH0pOwogICAgICBlLndhaXRVbnRpbChuZXQpOwogICAgICByZXR1cm4gY2FjaGVkIHx8IG5ldDsKICAgIH0pCiAgKTsKfSk7Cg==', { updateViaCache: 'none' });
       }).catch(function () { /* preview / host scope limits */ });
   }
 
