@@ -2463,8 +2463,9 @@
   .fetch-btn.fetching svg { animation: fetchSpin .8s linear infinite; }
   @keyframes fetchSpin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .fetch-btn.fetching svg { animation: none; } }
-  .model-search { position: relative; }
-  .model-search > svg {
+  .model-search { display: flex; gap: 8px; align-items: stretch; }
+  .model-search-field { position: relative; flex: 1; min-width: 0; }
+  .model-search-field > svg {
     position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
     width: 16px; height: 16px; color: var(--muted); pointer-events: none;
   }
@@ -2477,6 +2478,32 @@
   }
   .model-search input::placeholder { color: var(--faint); font-family: inherit; }
   .model-search input:focus { border-color: var(--ink-soft); }
+  .model-add-btn {
+    flex: none; padding: 0 19px; border-radius: 16px;
+    background: var(--solid); color: var(--solid-ink);
+    font-size: 14px; font-weight: 600; letter-spacing: .08em;
+    box-shadow: inset 0 1px 0 var(--rim), 0 8px 20px rgba(0,0,0,.18);
+    transition: transform .45s var(--spring), opacity .3s ease;
+  }
+  .model-add-btn:active { transform: scale(.94); }
+  .model-row-wrap { display: flex; gap: 8px; align-items: stretch; }
+  .model-row-wrap .model-row { flex: 1; min-width: 0; width: auto; }
+  .model-manual-tag {
+    flex: none; font-family: inherit; font-size: 10.5px; letter-spacing: .08em;
+    border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px 1px;
+    color: var(--muted); background: var(--glass);
+  }
+  .model-del {
+    flex: none; width: 42px; border-radius: 16px;
+    border: 1px solid var(--line-soft); background: var(--glass);
+    color: var(--muted); display: grid; place-items: center;
+    font-size: 12px; font-weight: 600;
+    box-shadow: inset 0 1px 0 var(--spec-soft);
+    transition: transform .45s var(--spring), color .3s ease, border-color .3s ease;
+  }
+  .model-del svg { width: 15px; height: 15px; }
+  .model-del:active { transform: scale(.93); }
+  .model-del.armed { width: auto; padding: 0 13px; color: #c0504d; border-color: currentColor; }
   .model-list-label {
     display: flex; align-items: baseline; gap: 8px;
     margin: 16px 2px 9px; font-size: 12px; letter-spacing: .14em; color: var(--muted);
@@ -7722,19 +7749,22 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
           </div>
         </div>
         <div class="model-head-row">
-          <label for="modelName">当前模型（手切）</label>
+          <label for="modelName">当前模型（手切 / 手动填）</label>
           <button type="button" class="fetch-btn" id="modelFetchBtn" aria-label="拉取模型列表">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.8 3.6v4h-4"/></svg>
             <span id="modelFetchLabel">拉取</span>
           </button>
         </div>
         <div class="model-search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-          <input id="modelName" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="先拉取，再点一行手切；也可输入后回车" aria-label="当前模型，输入可搜索可选模型" />
+          <div class="model-search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input id="modelName" type="text" inputmode="search" enterkeyhint="done" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="拉不到就手动填，如 claude-opus-4-6" aria-label="当前模型，输入可搜索可选模型；手动填模型名后点添加或回车，加入列表并设为当前模型" />
+          </div>
+          <button type="button" class="model-add-btn" id="modelAddBtn" aria-label="添加手动模型：把输入的模型名加入可选列表，并设为当前模型">添加</button>
         </div>
         <div class="model-list-label"><span>可选模型</span><span class="sample-pill" id="modelListCount">未拉取</span></div>
         <div class="model-list" id="modelList" role="group" aria-label="可选模型列表"></div>
-        <p class="hint" id="modelListHint">还没拉取。填好 Base URL 和 API Key 点「拉取」，列表回来以后点一行切换——不会替你选。</p>
+        <p class="hint" id="modelListHint">点「拉取」拉真实列表，回来点一行切换；拉不到（比如这家挡网页拉取）就手动填模型名，点「添加」或回车，加入列表并设为当前，聊天直接用。</p>
         <div class="bg-actions">
           <button type="button" class="btn primary" id="modelTestBtn">测试连接</button>
         </div>
@@ -13912,16 +13942,16 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
       providers: [
         { id: 'p-anthropic', kind: 'api', channel: 'api', format: 'anthropic', name: 'Anthropic 官方',
           note: '', baseUrl: 'https://api.anthropic.com', apiKey: '', model: '',
-          models: [], modelsReal: false, modelsFetchedAt: 0 },
+          models: [], manualModels: [], modelsReal: false, modelsFetchedAt: 0 },
         { id: 'p-openai', kind: 'api', channel: 'api', format: 'openai', name: 'OpenAI 兼容',
           note: '', baseUrl: 'https://api.openai.com', apiKey: '', model: '',
-          models: [], modelsReal: false, modelsFetchedAt: 0 },
+          models: [], manualModels: [], modelsReal: false, modelsFetchedAt: 0 },
         { id: 'p-lingmou', kind: 'api', channel: 'api', format: 'anthropic', name: '灵眸',
           note: '禁 NSFW，封号风险', baseUrl: '', apiKey: '', model: '',
-          models: [], modelsReal: false, modelsFetchedAt: 0 },
+          models: [], manualModels: [], modelsReal: false, modelsFetchedAt: 0 },
         { id: 'p-relay', kind: 'api', channel: 'api', format: 'anthropic', name: '自定义中转',
           note: '', baseUrl: '', apiKey: '', model: '',
-          models: [], modelsReal: false, modelsFetchedAt: 0 }
+          models: [], manualModels: [], modelsReal: false, modelsFetchedAt: 0 }
       ],
       conversations: [conv],
       whispers: [],
@@ -13971,14 +14001,26 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
     if (!Array.isArray(raw.conversations) || !raw.conversations.length) return null;
     var st = seedState();
     st.providers = raw.providers.filter(function (p) { return p && p.id; }).map(function (p) {
+      var fetched = Array.isArray(p.models)
+        ? p.models.map(function (m) { return String(m).trim(); }).filter(Boolean) : [];
+      var manual = [];
+      (Array.isArray(p.manualModels) ? p.manualModels : []).forEach(function (m) {
+        var v = String(m).trim();
+        if (v && manual.indexOf(v) === -1) manual.push(v);
+      });
+      /* a current model that never came from a fetched list was typed
+         in by hand (older builds set it without listing it) — keep it
+         in the manual list so it stays visible and re-pickable */
+      var cur = String(p.model || '').trim();
+      if (cur && fetched.indexOf(cur) === -1 && manual.indexOf(cur) === -1) manual.push(cur);
       return {
         id: String(p.id), kind: 'api',
         channel: p.channel === 'subscription-reserved' ? 'subscription-reserved' : 'api',
         format: p.format === 'openai' ? 'openai' : 'anthropic',
         name: String(p.name || '未命名供应商'), note: String(p.note || ''),
         baseUrl: String(p.baseUrl || ''), apiKey: String(p.apiKey || ''),
-        model: String(p.model || ''),
-        models: Array.isArray(p.models) ? p.models.map(String) : [],
+        model: cur,
+        models: fetched, manualModels: manual,
         modelsReal: !!p.modelsReal, modelsFetchedAt: Number(p.modelsFetchedAt) || 0
       };
     });
@@ -14177,7 +14219,7 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
         : '这个地址下没有模型列表接口，Base URL 多半填错了。官方填 https://api.anthropic.com，中转填它给的 API 地址——带不带 /v1 都行，这里会自动补上 /v1/models。';
     }
     if (status === 400) {
-      return '供应商说请求不对，常见是模型名不存在、这个模型不支持当前参数（比如 Thinking 强度），或上下文太长。展开原始错误看它点名了什么；先确认模型是刚拉取的列表里手选的那个。';
+      return '供应商说请求不对，常见是模型名不存在、这个模型不支持当前参数（比如 Thinking 强度），或上下文太长。展开原始错误看它点名了什么；先确认模型名没填错——手动添加的尤其核对拼写。';
     }
     if (status === 413) return '这次发的内容太长了，供应商收不下。删掉几条旧消息、换个新窗口，或把图片去掉再发。';
     if (status === 429) {
@@ -14208,11 +14250,13 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
     if (!navigator.onLine) {
       return { kind: 'offline', status: 0, title: '现在没网',
         body: context === 'models'
-          ? '模型列表没拉成。等网络回来，再点刷新拉一次。'
+          ? '模型列表没拉成。等网络回来再拉，或者先手动填模型名点「添加」，设为当前模型。'
           : '这条已经存好了，没有丢。等网络回来点重试，就会重新发。', raw: '' };
     }
     return { kind: 'network', status: 0, title: '连不上供应商',
-      body: '请求没能送到，或者供应商不允许网页直接调用（CORS）——这两种在浏览器里长得一模一样，分不出来。先核对 Base URL 拼写和网络；地址没错还这样，就是这家挡了浏览器直连，换一家中转或等后端转发。',
+      body: context === 'models'
+        ? '模型列表没能拉回来，或者供应商不允许网页拉取（CORS）——这两种在浏览器里长得一模一样，分不出来。先核对 Base URL 拼写；地址没错还这样，不用等它：在上面手动填模型名，点「添加」或回车，设为当前模型后回聊天试发。聊天能通就照常用；聊天也连不上，才是这家把网页调用全挡了，换一家中转或等后端转发。'
+        : '请求没能送到，或者供应商不允许网页直接调用（CORS）——这两种在浏览器里长得一模一样，分不出来。先核对 Base URL 拼写和网络；地址没错还这样，就是这家挡了浏览器直连，换一家中转或等后端转发。',
       raw: scrubKey((url || '') + '\n' + ((err && err.name) || 'Error') + ': ' +
         ((err && err.message) || err), key) };
   }
@@ -14252,7 +14296,7 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
     }
     if (needModel && !provider.model) {
       throw normError('config', '还没选模型',
-        '没有默认模型，你手切一个才发。点聊天页右上角三点，选「选择模型」拉取后点一个。', '');
+        '没有默认模型，你手切一个才发。点聊天页右上角三点，选「选择模型」拉取后点一个，或者去设置里手动填模型名添加。', '');
     }
     return { base: base, host: parsed.host };
   }
@@ -14882,10 +14926,15 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
     modelNameInput.value = p.model || '';
     syncSeg('data-provider-format', p.format);
     renderModelList('');
+    var manualCount = manualModelsOf(p).length;
     setModelHint(p.modelsReal
-      ? '真实列表 · ' + p.name + ' · 共 ' + p.models.length + ' 个。点一行手切，当前是 ' +
-        (p.model || '还没选') + '。'
-      : '还没拉取。填好 Base URL 和 API Key 点「拉取」，列表回来以后点一行切换——不会替你选。');
+      ? '真实列表 · ' + p.name + ' · 共 ' + allModelsOf(p).length + ' 个' +
+        (manualCount ? '（含手动添加 ' + manualCount + ' 个）' : '') +
+        '。点一行手切，当前是 ' + (p.model || '还没选') + '。'
+      : manualCount
+        ? '还没拉取到真实列表，上面是手动添加的 ' + manualCount + ' 个，当前是 ' +
+          (p.model || '还没选') + '，聊天直接用。想加别的，填模型名点「添加」。'
+        : '还没拉取。填好 Base URL 和 API Key 点「拉取」；拉不到就手动填模型名，点「添加」或回车，加入列表并设为当前——不会替你选。');
     syncProviderUI();
   }
   function switchProvider(id, announce) {
@@ -14898,7 +14947,7 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
     if (announce) {
       haptic(8);
       var p = currentProvider();
-      toast('已切到「' + p.name + '」· ' + (p.model || '还没选模型，拉取后手切') +
+      toast('已切到「' + p.name + '」· ' + (p.model || '还没选模型，拉取或手动填一个') +
         (p.note ? ' · ' + p.note : ''));
     }
   }
@@ -14908,7 +14957,8 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
       p.modelsReal = false;
       p.models = [];
       renderModelList('');
-      setModelHint(hintText);
+      setModelHint(hintText + (manualModelsOf(p).length
+        ? ' 手动添加的模型还在列表里，当前模型不变。' : ''));
     }
   }
   document.getElementById('providerName').addEventListener('input', function () {
@@ -14954,7 +15004,7 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
   document.getElementById('newProviderBtn').addEventListener('click', function () {
     var p = { id: uid('provider'), kind: 'api', channel: 'api', format: 'anthropic',
       name: '新供应商', note: '', baseUrl: '', apiKey: '', model: '',
-      models: [], modelsReal: false, modelsFetchedAt: 0 };
+      models: [], manualModels: [], modelsReal: false, modelsFetchedAt: 0 };
     S.providers.push(p);
     switchProvider(p.id, false);
     saveState();
@@ -15002,24 +15052,53 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
     if (open) toast('订阅账号只是预留位置，还没接入，当前继续走 API 渠道。');
   });
 
-  /* Model list: fetched for real from the address she typed. Tapping
-     a row is the only way the current model changes (or typing a name
-     and pressing Enter) — fetching never auto-selects. */
+  /* Model list: fetched for real from the address she typed, plus
+     models she typed in by hand (manualModels) for relays that block
+     the web model-list fetch (CORS). Manual entries persist per
+     provider, survive refetches and address/Key edits, and show in
+     both this list and the chat picker. Tapping a row, or typing a
+     name and pressing Enter / 添加, is the only way the current
+     model changes — fetching never auto-selects. */
   function setModelHint(text) { document.getElementById('modelListHint').textContent = text; }
+  function manualModelsOf(p) {
+    if (!p) return [];
+    if (!Array.isArray(p.manualModels)) p.manualModels = [];
+    return p.manualModels;
+  }
+  function allModelsOf(p) {
+    if (!p) return [];
+    var out = manualModelsOf(p).slice();
+    (p.models || []).forEach(function (m) {
+      if (out.indexOf(m) === -1) out.push(m);
+    });
+    return out;
+  }
+  function isManualModel(p, m) {
+    return !!p && manualModelsOf(p).indexOf(m) !== -1;
+  }
+  function modelCountLabel(p, shownCount, total) {
+    if (!p || !total) return p && p.modelsReal ? '真实列表 · 共 0 个' : '未拉取';
+    var base = p.modelsReal
+      ? (manualModelsOf(p).length ? '真实列表 + 手动' : '真实列表')
+      : '手动添加';
+    return shownCount !== total
+      ? base + ' · 匹配 ' + shownCount + ' / 共 ' + total + ' 个'
+      : base + ' · 共 ' + total + ' 个';
+  }
   function renderModelList(filter) {
     var p = currentProvider();
-    var models = p ? p.models : [];
+    var models = allModelsOf(p);
     var q = (filter || '').trim().toLowerCase();
     var shown = models.filter(function (m) { return !q || m.toLowerCase().indexOf(q) !== -1; });
     modelListEl.innerHTML = '';
     if (!shown.length) {
       var empty = document.createElement('div');
       empty.className = 'model-empty';
-      empty.textContent = !p || !p.modelsReal
-        ? '列表还空着。填好地址和 Key，点上面「拉取」。'
-        : (!models.length
-          ? '供应商返回了空列表，这个分组下没有可用模型。检查这个 Key 的分组权限，再重新拉取。'
-          : '没有匹配的模型，换个关键词试试。');
+      empty.textContent = q && models.length
+        ? '没有匹配的模型。想用上面这个名字，就点「添加」手动加进来，立刻设为当前。'
+        : (!p || !p.modelsReal
+          ? '列表还空着。填好地址和 Key 点「拉取」；拉不到就在上面手动填模型名，点「添加」就能用。'
+          : '供应商返回了空列表，这个分组下没有可用模型。检查这个 Key 的分组权限，再重新拉取；或者手动填模型名点「添加」。');
       modelListEl.appendChild(empty);
     }
     var frag = document.createDocumentFragment();
@@ -15038,16 +15117,33 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
       check.setAttribute('aria-hidden', 'true');
       check.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
       row.appendChild(name);
+      if (isManualModel(p, m)) {
+        var tag = document.createElement('span');
+        tag.className = 'model-manual-tag';
+        tag.textContent = '手动';
+        row.appendChild(tag);
+      }
       row.appendChild(check);
       row.addEventListener('click', function () { selectModel(m, true); });
-      frag.appendChild(row);
+      if (isManualModel(p, m)) {
+        var wrap = document.createElement('div');
+        wrap.className = 'model-row-wrap';
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'model-del';
+        del.setAttribute('aria-label', '删除手动添加的模型 ' + m);
+        del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+        del.addEventListener('click', function () { removeManualModel(m, del); });
+        wrap.appendChild(row);
+        wrap.appendChild(del);
+        frag.appendChild(wrap);
+      } else {
+        frag.appendChild(row);
+      }
     });
     modelListEl.appendChild(frag);
-    document.getElementById('modelListCount').textContent = !p || !p.modelsReal
-      ? '未拉取'
-      : (shown.length !== models.length
-        ? '真实列表 · 匹配 ' + shown.length + ' / 共 ' + models.length + ' 个'
-        : '真实列表 · 共 ' + models.length + ' 个');
+    document.getElementById('modelListCount').textContent =
+      modelCountLabel(p, shown.length, models.length);
   }
   function selectModel(m, announce) {
     var p = currentProvider();
@@ -15061,6 +15157,55 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
       haptic(8);
       toast('当前模型已手切为 ' + m + '（' + p.name + '）。');
     }
+  }
+  function addManualModel(raw) {
+    var p = currentProvider();
+    if (!p) return false;
+    var v = String(raw == null ? '' : raw).trim();
+    if (!v) {
+      toast('先填模型名，比如 claude-opus-4-6，再点「添加」。');
+      modelNameInput.focus();
+      return false;
+    }
+    if (/\s/.test(v)) {
+      toast('模型名里不能有空格，核对一下再添加。');
+      modelNameInput.focus();
+      return false;
+    }
+    var already = allModelsOf(p).indexOf(v) !== -1;
+    if (!already) manualModelsOf(p).push(v);
+    hideModelError();
+    selectModel(v, false);
+    setModelHint('手动添加的 ' + v + ' 已设为当前模型（' + p.name +
+      '），回聊天直接发就行。之后拉取成功，它也会留在列表里。');
+    haptic(8);
+    toast(already
+      ? '当前模型已切为 ' + v + '（' + p.name + '）。'
+      : '已手动添加并切到 ' + v + '，聊天直接用这个。');
+    return true;
+  }
+  function removeManualModel(m, btn) {
+    var p = currentProvider();
+    if (!p) return;
+    if (btn && !btn.classList.contains('armed')) {
+      btn.classList.add('armed');
+      btn.textContent = '删掉？';
+      btn.setAttribute('aria-label', '再点一次，删除手动添加的模型 ' + m);
+      setTimeout(function () { renderModelList(modelNameInput.value === currentModelName() ? '' : modelNameInput.value); }, 3200);
+      return;
+    }
+    p.manualModels = manualModelsOf(p).filter(function (x) { return x !== m; });
+    var cleared = false;
+    if (p.model === m && (p.models || []).indexOf(m) === -1) {
+      p.model = '';
+      modelNameInput.value = '';
+      cleared = true;
+    }
+    renderModelList('');
+    renderProviderList();
+    saveState();
+    haptic(8);
+    toast('手动模型 ' + m + ' 删了。' + (cleared ? '当前模型也一起清了，再选一个。' : ''));
   }
   function hideModelError() {
     document.getElementById('modelErrorCard').classList.remove('open');
@@ -15079,12 +15224,15 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
   modelNameInput.addEventListener('input', function () { renderModelList(modelNameInput.value); });
   modelNameInput.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter') return;
-    var v = modelNameInput.value.trim();
-    if (v && v !== currentModelName()) selectModel(v, true);
-    modelNameInput.blur();
+    e.preventDefault();
+    if (addManualModel(modelNameInput.value)) modelNameInput.blur();
+  });
+  document.getElementById('modelAddBtn').addEventListener('click', function () {
+    if (addManualModel(modelNameInput.value)) modelNameInput.blur();
   });
   modelNameInput.addEventListener('blur', function (e) {
-    if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.model-row')) return;
+    if (e.relatedTarget && e.relatedTarget.closest &&
+        e.relatedTarget.closest('.model-row, .model-del, #modelAddBtn')) return;
     setTimeout(function () {
       if (document.activeElement === modelNameInput) return;
       if (modelNameInput.value.trim() !== currentModelName()) {
@@ -15131,17 +15279,19 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
       renderModelList('');
       renderProviderList();
       saveState();
+      var manualNote = manualModelsOf(p).length
+        ? '手动添加的 ' + manualModelsOf(p).length + ' 个也留在列表里。' : '';
       if (!result.models.length) {
-        setModelHint('真实列表 · ' + result.host + ' · ' + hh + ':' + mm + ' 拉取，共 0 个。这个分组下没有可用模型，检查 Key 的分组权限。');
+        setModelHint('真实列表 · ' + result.host + ' · ' + hh + ':' + mm + ' 拉取，共 0 个。这个分组下没有可用模型，检查 Key 的分组权限；或者手动填模型名点「添加」。' + manualNote);
       } else if (!p.model) {
         setModelHint('真实列表 · ' + result.host + ' · ' + hh + ':' + mm + ' 拉取，共 ' +
-          result.models.length + ' 个。点一行手切你想用的——不会替你选。');
-      } else if (result.models.indexOf(p.model) === -1) {
+          result.models.length + ' 个。点一行手切你想用的——不会替你选。' + manualNote);
+      } else if (allModelsOf(p).indexOf(p.model) === -1) {
         setModelHint('真实列表 · ' + result.host + ' · ' + hh + ':' + mm + ' 拉取，共 ' +
-          result.models.length + ' 个。你之前手选的 ' + p.model + ' 不在这个列表里，点一行换。');
+          result.models.length + ' 个。你之前手选的 ' + p.model + ' 不在这个列表里，点一行换。' + manualNote);
       } else {
         setModelHint('真实列表 · ' + result.host + ' · ' + hh + ':' + mm + ' 拉取，共 ' +
-          result.models.length + ' 个。当前手选 ' + p.model + '，点另一行就换。');
+          result.models.length + ' 个。当前手选 ' + p.model + '，点另一行就换。' + manualNote);
       }
       document.getElementById('modelTestHint').textContent =
         '连接成功 · ' + ms + ' ms · 拉到 ' + result.models.length + ' 个模型。';
@@ -15153,9 +15303,11 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
       var n = normalizeError(err, p, normalizeModelBase(p.baseUrl) + '/v1/models', 'models');
       showModelError(n.title.replace('请求失败', '拉取失败'), n.body, n.raw);
       setModelHint(p.modelsReal
-        ? '这次拉取没成功，上面还是上次拉到的真实列表。'
-        : '这次没拉成，列表还是空的，不是你的真实列表。');
-      toast('拉取失败，原因写在下面了。');
+        ? '这次拉取没成功，上面还是上次拉到的真实列表。也可以手动填模型名点「添加」。'
+        : manualModelsOf(p).length
+          ? '这次没拉成，上面手动添加的模型照常能用；想加新的，填模型名点「添加」。'
+          : '这次没拉成，列表还是空的。别等它——在上面手动填模型名（比如 claude-opus-4-6），点「添加」或回车，就能设为当前模型去聊天。');
+      toast('拉取失败。手动填模型名点「添加」也能用，原因写在下面了。');
     }).then(function () {
       modelFetchBusy = false;
       modelFetchBtn.disabled = false;
@@ -15198,7 +15350,7 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
     if (!q) return true;
     var hay = [p.name, p.note, p.model,
       p.format === 'openai' ? 'openai 兼容' : 'anthropic 格式']
-      .concat(p.models || []).join('\n').toLowerCase();
+      .concat(allModelsOf(p)).join('\n').toLowerCase();
     return hay.indexOf(q) !== -1;
   }
   function renderPickerStatus() {
@@ -15214,12 +15366,13 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
     text.textContent = pickerStatusState ? pickerStatusState.text
       : '正在生成，这条回完再切。正在用的供应商和模型不受影响。';
     pickerStatus.appendChild(text);
-    if (pickerStatusState && pickerStatusState.gotoSettings) {
+    if (pickerStatusState && (pickerStatusState.gotoSettings || pickerStatusState.gotoManual)) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'picker-status-btn';
-      btn.textContent = '去设置填地址和 Key';
+      btn.textContent = pickerStatusState.gotoManual ? '去设置手动填模型' : '去设置填地址和 Key';
       btn.addEventListener('click', function () {
+        if (pickerStatusState.gotoManual) { gotoManualModel(); return; }
         closePicker();
         gotoModelSettings(false);
       });
@@ -15245,7 +15398,7 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
     var pcModel = document.createElement('span');
     pcModel.className = 'pc-model';
     pcModel.style.display = 'block';
-    pcModel.textContent = p && p.model ? p.model : '未选模型，拉取后手切';
+    pcModel.textContent = p && p.model ? p.model : '未选模型，拉取或手动填一个';
     var pcMeta = document.createElement('span');
     pcMeta.className = 'pc-meta';
     var nowPill = document.createElement('span');
@@ -15334,30 +15487,27 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
     /* model grid for the current provider */
     var modelsEl = document.getElementById('pickerModels');
     modelsEl.innerHTML = '';
-    var models = p ? (p.models || []) : [];
+    var models = allModelsOf(p);
     var providerHit = p && q && pickerMatchesProvider(p, q) &&
       [p.name, p.note].join('\n').toLowerCase().indexOf(q) !== -1;
     var shownModels = models.filter(function (m) {
       return !q || providerHit || m.toLowerCase().indexOf(q) !== -1;
     });
-    document.getElementById('pickerModelCount').textContent = !p || !p.modelsReal
-      ? '未拉取'
-      : (shownModels.length !== models.length
-        ? '真实列表 · 匹配 ' + shownModels.length + ' / 共 ' + models.length + ' 个'
-        : '真实列表 · 共 ' + models.length + ' 个');
+    document.getElementById('pickerModelCount').textContent =
+      modelCountLabel(p, shownModels.length, models.length);
     if (!shownModels.length) {
       var empty = document.createElement('div');
       empty.className = 'picker-empty';
       var msg = document.createElement('div');
       var needConfig = p && pickerProviderState(p);
       if (q && models.length) {
-        msg.textContent = '「' + p.name + '」里没有匹配的模型。换个关键词，或在上面切到另一家看看。';
+        msg.textContent = '「' + p.name + '」里没有匹配的模型。换个关键词，在上面切到另一家看看，或者去设置手动填这个模型名添加。';
       } else if (!p || !p.modelsReal) {
         msg.textContent = needConfig
           ? '「' + p.name + '」' + needConfig + '，还拉不了列表。填好以后回来刷新，点一个模型手切。'
-          : '「' + (p ? p.name : '') + '」还没拉取模型列表。点刷新拉回来，再点一个手切——不会替你选。';
+          : '「' + (p ? p.name : '') + '」还没拉取模型列表。点刷新拉回来点一个，或者去设置手动填模型名添加——不会替你选。';
       } else {
-        msg.textContent = '供应商返回了空列表，这个分组下没有可用模型。检查这个 Key 的分组权限，再刷新一次。';
+        msg.textContent = '供应商返回了空列表，这个分组下没有可用模型。检查这个 Key 的分组权限，再刷新一次；或者去设置手动填模型名添加。';
       }
       empty.appendChild(msg);
       var actions = document.createElement('div');
@@ -15381,6 +15531,13 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
           gotoModelSettings(false);
         });
         actions.appendChild(gotoBtn);
+      } else {
+        var manualBtn = document.createElement('button');
+        manualBtn.type = 'button';
+        manualBtn.className = 'btn ghost';
+        manualBtn.textContent = '去设置手动填模型';
+        manualBtn.addEventListener('click', function () { gotoManualModel(); });
+        actions.appendChild(manualBtn);
       }
       if (actions.children.length) empty.appendChild(actions);
       modelsEl.appendChild(empty);
@@ -15397,7 +15554,7 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
       name.textContent = m;
       var prov = document.createElement('span');
       prov.className = 'pm-provider';
-      prov.textContent = p ? p.name : '';
+      prov.textContent = p ? p.name + (isManualModel(p, m) ? ' · 手动添加' : '') : '';
       card.appendChild(name);
       card.appendChild(prov);
       card.insertAdjacentHTML('beforeend', PICKER_CHECK);
@@ -15407,6 +15564,15 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
     pickerRefreshBtn.disabled = !!modelFetchBusy;
     pickerRefreshBtn.classList.toggle('fetching', !!modelFetchBusy);
     syncProviderUI();
+  }
+  function gotoManualModel() {
+    closePicker();
+    gotoModelSettings(false);
+    setTimeout(function () {
+      modelNameInput.scrollIntoView({
+        behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+      modelNameInput.focus();
+    }, 140);
   }
   function pickerPickProvider(id) {
     if (pickerGenerating()) {
@@ -15469,8 +15635,9 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
       saveState();
       pickerStatusState = {
         text: result.models.length
-          ? '已拉取 ' + result.models.length + ' 个模型（' + result.host + '）。点一个手切，不会替你选。'
-          : '拉取成功，但这个分组下没有可用模型。检查这个 Key 的分组权限。',
+          ? '已拉取 ' + result.models.length + ' 个模型（' + result.host + '）。点一个手切，不会替你选。' +
+            (manualModelsOf(p).length ? '手动添加的也留在列表里。' : '')
+          : '拉取成功，但这个分组下没有可用模型。检查这个 Key 的分组权限，或者去设置手动填模型名添加。',
         error: false
       };
       haptic(8);
@@ -15479,7 +15646,8 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
       pickerStatusState = {
         text: n.title.replace('请求失败', '拉取失败') + '。' + n.body +
           (p.modelsReal ? ' 下面还是上次拉到的真实列表。' : ''),
-        error: true, gotoSettings: n.kind === 'config'
+        error: true, gotoSettings: n.kind === 'config',
+        gotoManual: n.kind !== 'config'
       };
     }).then(function () {
       modelFetchBusy = false;
@@ -16493,7 +16661,7 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
       var para = document.createElement('p');
       para.textContent = ready
         ? '当前是「' + p.name + '」· ' + p.model + '。想换模型，点右上角三点选。'
-        : '没有默认模型。去设置里填一家供应商的地址和 Key，再点右上角三点拉取、手切你想用的，回来跟' + aiName() + '说话。';
+        : '没有默认模型。去设置里填一家供应商的地址和 Key，拉取后手切一个，或者手动填模型名添加，回来跟' + aiName() + '说话。';
       empty.appendChild(h);
       empty.appendChild(para);
       if (!ready) {
@@ -18287,7 +18455,7 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
       .then(function (reg) { if (reg.update) reg.update(); })
       .catch(function () {
-        return navigator.serviceWorker.register('data:application/javascript;base64,LyogTUUmWU9VIG9mZmxpbmUgc2hlbGwuIFRoaXMgZmlsZSBsaXZlcyB1bmRlciBhc3NldHMvIGluIHRoZSBzdGF0aWMKICAgYXJ0aWZhY3QgaG9zdCwgc28gaXRzIHNjb3BlIGlzIGFzc2V0cy8gdGhlcmU7IGRlcGxveWVkIGF0IHRoZSBzaXRlCiAgIHJvb3QgYXMgL3N3LmpzIGl0IGNvbnRyb2xzIHRoZSB3aG9sZSBhcHAuIEl0IG9ubHkgY2FjaGVzIHRoZSBhcHAKICAgc2hlbGwgYW5kIHN0YXRpYyBhc3NldHMg4oCUIG5ldmVyIEFQSSByZXF1ZXN0cyBvciBjaGF0IGRhdGEuCgogICBMYXVuY2ggc3BlZWQ6IHRoZSBvbGQgbmV0d29yay1maXJzdCBoYW5kbGVyIG1hZGUgZXZlcnkgaG9tZS1zY3JlZW4KICAgbGF1bmNoIHdhaXQgb24gdGhlIG5ldHdvcmsgZm9yIGluZGV4Lmh0bWwgYmVmb3JlIGFueXRoaW5nIHBhaW50ZWQKICAgKHRoZSB+M3MgYmxhY2sgc2NyZWVuKS4gTm93IGEgbmF2aWdhdGlvbiByYWNlcyB0aGUgbmV0d29yayBhZ2FpbnN0CiAgIGEgc2hvcnQgZ3JhY2UgcGVyaW9kIGFuZCBmYWxscyBiYWNrIHRvIHRoZSBjYWNoZWQgc2hlbGwsIGFuZCBzdGF0aWMKICAgYXNzZXRzIGFyZSBzdGFsZS13aGlsZS1yZXZhbGlkYXRlLCBzbyByZXBlYXQgbGF1bmNoZXMgcGFpbnQgZnJvbQogICBjYWNoZSBpbW1lZGlhdGVseSB3aGlsZSB1cGRhdGVzIGxhbmQgaW4gdGhlIGJhY2tncm91bmQuICovCi8qIHYxMDogd2hpc3BlciBib2FyZCBkZWxldGUgKyBzbW9vdGggc2Nyb2xsIGdsYXNzIGZhZGUg4oCUCiAgIGJ1bXBlZCBzbyBwaG9uZXMgZHJvcCB0aGUgb2xkIHNoZWxsIGluc3RlYWQgb2Ygc2VydmluZyBpdC4gKi8KdmFyIENBQ0hFID0gJ21leW91LXNoZWxsLXYxMCc7Ci8qIFRoaXMgc2FtZSBmaWxlIGlzIHJlZ2lzdGVyZWQgZnJvbSB0d28gcGxhY2VzOiBhc3NldHMvc3cuanMgaW4gdGhlCiAgIGFydGlmYWN0IGhvc3QgKHNjb3BlOiBhc3NldHMvKSBhbmQgc3cuanMgYmVzaWRlIGluZGV4Lmh0bWwgd2hlbgogICBkZXBsb3llZCBhdCBhIHNpdGUgcm9vdCAoc2NvcGU6IHRoZSB3aG9sZSBhcHApLiBEZXJpdmUgdGhlIHNoZWxsCiAgIHBhdGhzIGZyb20gd2hlcmUgaXQgYWN0dWFsbHkgc2l0cywgc28gdGhlIHJvb3QgcmVnaXN0cmF0aW9uIOKAlAogICB0aGUgb25lIHRoYXQgY29udHJvbHMgdGhlIHBhZ2Ug4oCUIGNhY2hlcyB0aGUgcmVhbCBpbmRleCBhbmQKICAgYXNzZXRzIGluc3RlYWQgb2YgLi4vaW5kZXguaHRtbCBhYm92ZSB0aGUgc2l0ZSByb290LiAqLwp2YXIgSU5fQVNTRVRTID0gL1wvYXNzZXRzXC9zd1wuanMkLy50ZXN0KHNlbGYubG9jYXRpb24ucGF0aG5hbWUpOwp2YXIgUk9PVCA9IElOX0FTU0VUUyA/ICcuLi8nIDogJyc7CnZhciBBU1NFVFMgPSBJTl9BU1NFVFMgPyAnJyA6ICdhc3NldHMvJzsKdmFyIFNIRUxMID0gWwogIFJPT1QgKyAnaW5kZXguaHRtbCcsCiAgQVNTRVRTICsgJ2FwcC1pY29uLndlYnA/dj00JywKICBBU1NFVFMgKyAnYXBwLWljb24tNTEyLnBuZz92PTQnLAogIEFTU0VUUyArICdhcHBsZS10b3VjaC1pY29uLnBuZz92PTQnLAogIEFTU0VUUyArICdzcGxhc2gtaWNvbi53ZWJwP3Y9MScsCiAgQVNTRVRTICsgJ2RhbXAtd2ViLndlYnAnLAogIEFTU0VUUyArICdtYW5pZmVzdC53ZWJtYW5pZmVzdD92PTQnCl07CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignaW5zdGFsbCcsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsKICAgIHJldHVybiBQcm9taXNlLmFsbChTSEVMTC5tYXAoZnVuY3Rpb24gKHUpIHsKICAgICAgLyogY2FjaGU6J3JlbG9hZCcg4oCUIGEgcGxhaW4gYy5hZGQodSkgY2FuIGJlIGFuc3dlcmVkIGJ5IHRoZQogICAgICAgICBIVFRQIGNhY2hlLCByZS1jYWNoaW5nIHRoZSB2ZXJ5IHNoZWxsIHRoaXMgdmVyc2lvbiBleGlzdHMKICAgICAgICAgdG8gcmVwbGFjZS4gKi8KICAgICAgcmV0dXJuIGZldGNoKHUsIHsgY2FjaGU6ICdyZWxvYWQnIH0pLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSByZXR1cm4gYy5wdXQodSwgcmVzKTsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBzaGVsbCBpdGVtIHVuYXZhaWxhYmxlIGhlcmUgKi8gfSk7CiAgICB9KSk7CiAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMuZmlsdGVyKGZ1bmN0aW9uIChrKSB7IHJldHVybiBrICE9PSBDQUNIRTsgfSkKICAgICAgLm1hcChmdW5jdGlvbiAoaykgeyByZXR1cm4gY2FjaGVzLmRlbGV0ZShrKTsgfSkpOwogIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBmdW5jdGlvbiAoZSkgewogIHZhciByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICdHRVQnKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luKSByZXR1cm47IC8qIEFQSSBjYWxsczogdW50b3VjaGVkICovCgogIGZ1bmN0aW9uIGZyb21OZXR3b3JrKCkgewogICAgcmV0dXJuIGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7IGMucHV0KHJlcSwgY29weSk7IH0pOwogICAgICByZXR1cm4gcmVzOwogICAgfSk7CiAgfQoKICB2YXIgaXNOYXYgPSByZXEubW9kZSA9PT0gJ25hdmlnYXRlJyB8fAogICAgLyhefFwvKShpbmRleFwuaHRtbCk/JC8udGVzdCh1cmwucGF0aG5hbWUpOwogIGlmIChpc05hdikgewogICAgLyogRnJlc2ggcGFnZSBpZiB0aGUgbmV0d29yayBhbnN3ZXJzIHF1aWNrbHk7IGNhY2hlZCBzaGVsbCBpZiBpdAogICAgICAgaXMgc2xvdyBvciBnb25lLCBzbyBsYXVuY2ggbmV2ZXIgc2l0cyBvbiBibGFjay4gVGhlIG5ldHdvcmsKICAgICAgIGNvcHkgc3RpbGwgdXBkYXRlcyB0aGUgY2FjaGUgZm9yIG5leHQgdGltZSBlaXRoZXIgd2F5LiAqLwogICAgdmFyIG5ldCA9IGZyb21OZXR3b3JrKCk7CiAgICBlLndhaXRVbnRpbChuZXQuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBvZmZsaW5lOiBjYWNoZSBzZXJ2ZWQgKi8gfSkpOwogICAgZS5yZXNwb25kV2l0aCgKICAgICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgcmV0dXJuIGhpdCB8fCBjYWNoZXMubWF0Y2goUk9PVCArICdpbmRleC5odG1sJyk7CiAgICAgIH0pLnRoZW4oZnVuY3Rpb24gKGNhY2hlZCkgewogICAgICAgIGlmICghY2FjaGVkKSByZXR1cm4gbmV0OwogICAgICAgIHJldHVybiBQcm9taXNlLnJhY2UoWwogICAgICAgICAgbmV0LmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIGNhY2hlZDsgfSksCiAgICAgICAgICBuZXcgUHJvbWlzZShmdW5jdGlvbiAocmVzb2x2ZSkgewogICAgICAgICAgICBzZXRUaW1lb3V0KGZ1bmN0aW9uICgpIHsgcmVzb2x2ZShjYWNoZWQpOyB9LCA5MDApOwogICAgICAgICAgfSkKICAgICAgICBdKTsKICAgICAgfSkKICAgICk7CiAgICByZXR1cm47CiAgfQoKICAvKiBTdGF0aWMgYXNzZXRzIG9ubHkg4oCUIGFueXRoaW5nIGVsc2Ugc2FtZS1vcmlnaW4gKGEgcHJvdmlkZXIgcHJveHkKICAgICBwYXRoLCBzYXkpIGdvZXMgc3RyYWlnaHQgdG8gdGhlIG5ldHdvcmssIG5ldmVyIHRoZSBjYWNoZS4gKi8KICBpZiAoIS9cLih3ZWJwfHBuZ3xqcGU/Z3xnaWZ8c3ZnfGNzc3xqc3x3ZWJtYW5pZmVzdHx3b2ZmMj8pJC8udGVzdCh1cmwucGF0aG5hbWUpKSByZXR1cm47CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKGNhY2hlZCkgewogICAgICB2YXIgbmV0ID0gZnJvbU5ldHdvcmsoKS5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBjYWNoZWQ7IH0pOwogICAgICBlLndhaXRVbnRpbChuZXQpOwogICAgICByZXR1cm4gY2FjaGVkIHx8IG5ldDsKICAgIH0pCiAgKTsKfSk7Cg==', { updateViaCache: 'none' });
+        return navigator.serviceWorker.register('data:application/javascript;base64,LyogTUUmWU9VIG9mZmxpbmUgc2hlbGwuIFRoaXMgZmlsZSBsaXZlcyB1bmRlciBhc3NldHMvIGluIHRoZSBzdGF0aWMKICAgYXJ0aWZhY3QgaG9zdCwgc28gaXRzIHNjb3BlIGlzIGFzc2V0cy8gdGhlcmU7IGRlcGxveWVkIGF0IHRoZSBzaXRlCiAgIHJvb3QgYXMgL3N3LmpzIGl0IGNvbnRyb2xzIHRoZSB3aG9sZSBhcHAuIEl0IG9ubHkgY2FjaGVzIHRoZSBhcHAKICAgc2hlbGwgYW5kIHN0YXRpYyBhc3NldHMg4oCUIG5ldmVyIEFQSSByZXF1ZXN0cyBvciBjaGF0IGRhdGEuCgogICBMYXVuY2ggc3BlZWQ6IHRoZSBvbGQgbmV0d29yay1maXJzdCBoYW5kbGVyIG1hZGUgZXZlcnkgaG9tZS1zY3JlZW4KICAgbGF1bmNoIHdhaXQgb24gdGhlIG5ldHdvcmsgZm9yIGluZGV4Lmh0bWwgYmVmb3JlIGFueXRoaW5nIHBhaW50ZWQKICAgKHRoZSB+M3MgYmxhY2sgc2NyZWVuKS4gTm93IGEgbmF2aWdhdGlvbiByYWNlcyB0aGUgbmV0d29yayBhZ2FpbnN0CiAgIGEgc2hvcnQgZ3JhY2UgcGVyaW9kIGFuZCBmYWxscyBiYWNrIHRvIHRoZSBjYWNoZWQgc2hlbGwsIGFuZCBzdGF0aWMKICAgYXNzZXRzIGFyZSBzdGFsZS13aGlsZS1yZXZhbGlkYXRlLCBzbyByZXBlYXQgbGF1bmNoZXMgcGFpbnQgZnJvbQogICBjYWNoZSBpbW1lZGlhdGVseSB3aGlsZSB1cGRhdGVzIGxhbmQgaW4gdGhlIGJhY2tncm91bmQuICovCi8qIHYxMTogbWFudWFsIG1vZGVsIGVudHJ5ICjmt7vliqAgYnV0dG9uICsgbWFudWFsTW9kZWxzKSBmb3IgcmVsYXlzCiAgIHRoYXQgYmxvY2sgdGhlIHdlYiBtb2RlbC1saXN0IGZldGNoIOKAlCBidW1wZWQgc28gcGhvbmVzIGRyb3AgdGhlCiAgIG9sZCBzaGVsbCBpbnN0ZWFkIG9mIHNlcnZpbmcgaXQuICovCnZhciBDQUNIRSA9ICdtZXlvdS1zaGVsbC12MTEnOwovKiBUaGlzIHNhbWUgZmlsZSBpcyByZWdpc3RlcmVkIGZyb20gdHdvIHBsYWNlczogYXNzZXRzL3N3LmpzIGluIHRoZQogICBhcnRpZmFjdCBob3N0IChzY29wZTogYXNzZXRzLykgYW5kIHN3LmpzIGJlc2lkZSBpbmRleC5odG1sIHdoZW4KICAgZGVwbG95ZWQgYXQgYSBzaXRlIHJvb3QgKHNjb3BlOiB0aGUgd2hvbGUgYXBwKS4gRGVyaXZlIHRoZSBzaGVsbAogICBwYXRocyBmcm9tIHdoZXJlIGl0IGFjdHVhbGx5IHNpdHMsIHNvIHRoZSByb290IHJlZ2lzdHJhdGlvbiDigJQKICAgdGhlIG9uZSB0aGF0IGNvbnRyb2xzIHRoZSBwYWdlIOKAlCBjYWNoZXMgdGhlIHJlYWwgaW5kZXggYW5kCiAgIGFzc2V0cyBpbnN0ZWFkIG9mIC4uL2luZGV4Lmh0bWwgYWJvdmUgdGhlIHNpdGUgcm9vdC4gKi8KdmFyIElOX0FTU0VUUyA9IC9cL2Fzc2V0c1wvc3dcLmpzJC8udGVzdChzZWxmLmxvY2F0aW9uLnBhdGhuYW1lKTsKdmFyIFJPT1QgPSBJTl9BU1NFVFMgPyAnLi4vJyA6ICcnOwp2YXIgQVNTRVRTID0gSU5fQVNTRVRTID8gJycgOiAnYXNzZXRzLyc7CnZhciBTSEVMTCA9IFsKICBST09UICsgJ2luZGV4Lmh0bWwnLAogIEFTU0VUUyArICdhcHAtaWNvbi53ZWJwP3Y9NCcsCiAgQVNTRVRTICsgJ2FwcC1pY29uLTUxMi5wbmc/dj00JywKICBBU1NFVFMgKyAnYXBwbGUtdG91Y2gtaWNvbi5wbmc/dj00JywKICBBU1NFVFMgKyAnc3BsYXNoLWljb24ud2VicD92PTEnLAogIEFTU0VUUyArICdkYW1wLXdlYi53ZWJwJywKICBBU1NFVFMgKyAnbWFuaWZlc3Qud2VibWFuaWZlc3Q/dj00JwpdOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2luc3RhbGwnLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7CiAgICByZXR1cm4gUHJvbWlzZS5hbGwoU0hFTEwubWFwKGZ1bmN0aW9uICh1KSB7CiAgICAgIC8qIGNhY2hlOidyZWxvYWQnIOKAlCBhIHBsYWluIGMuYWRkKHUpIGNhbiBiZSBhbnN3ZXJlZCBieSB0aGUKICAgICAgICAgSFRUUCBjYWNoZSwgcmUtY2FjaGluZyB0aGUgdmVyeSBzaGVsbCB0aGlzIHZlcnNpb24gZXhpc3RzCiAgICAgICAgIHRvIHJlcGxhY2UuICovCiAgICAgIHJldHVybiBmZXRjaCh1LCB7IGNhY2hlOiAncmVsb2FkJyB9KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgcmV0dXJuIGMucHV0KHUsIHJlcyk7CiAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyogc2hlbGwgaXRlbSB1bmF2YWlsYWJsZSBoZXJlICovIH0pOwogICAgfSkpOwogIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KSk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2FjdGl2YXRlJywgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbChjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgIHJldHVybiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcihmdW5jdGlvbiAoaykgeyByZXR1cm4gayAhPT0gQ0FDSEU7IH0pCiAgICAgIC5tYXAoZnVuY3Rpb24gKGspIHsgcmV0dXJuIGNhY2hlcy5kZWxldGUoayk7IH0pKTsKICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuY2xpZW50cy5jbGFpbSgpOyB9KSk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2ZldGNoJywgZnVuY3Rpb24gKGUpIHsKICB2YXIgcmVxID0gZS5yZXF1ZXN0OwogIGlmIChyZXEubWV0aG9kICE9PSAnR0VUJykgcmV0dXJuOwogIHZhciB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOwogIGlmICh1cmwub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOyAvKiBBUEkgY2FsbHM6IHVudG91Y2hlZCAqLwoKICBmdW5jdGlvbiBmcm9tTmV0d29yaygpIHsKICAgIHJldHVybiBmZXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dChyZXEsIGNvcHkpOyB9KTsKICAgICAgcmV0dXJuIHJlczsKICAgIH0pOwogIH0KCiAgdmFyIGlzTmF2ID0gcmVxLm1vZGUgPT09ICduYXZpZ2F0ZScgfHwKICAgIC8oXnxcLykoaW5kZXhcLmh0bWwpPyQvLnRlc3QodXJsLnBhdGhuYW1lKTsKICBpZiAoaXNOYXYpIHsKICAgIC8qIEZyZXNoIHBhZ2UgaWYgdGhlIG5ldHdvcmsgYW5zd2VycyBxdWlja2x5OyBjYWNoZWQgc2hlbGwgaWYgaXQKICAgICAgIGlzIHNsb3cgb3IgZ29uZSwgc28gbGF1bmNoIG5ldmVyIHNpdHMgb24gYmxhY2suIFRoZSBuZXR3b3JrCiAgICAgICBjb3B5IHN0aWxsIHVwZGF0ZXMgdGhlIGNhY2hlIGZvciBuZXh0IHRpbWUgZWl0aGVyIHdheS4gKi8KICAgIHZhciBuZXQgPSBmcm9tTmV0d29yaygpOwogICAgZS53YWl0VW50aWwobmV0LmNhdGNoKGZ1bmN0aW9uICgpIHsgLyogb2ZmbGluZTogY2FjaGUgc2VydmVkICovIH0pKTsKICAgIGUucmVzcG9uZFdpdGgoCiAgICAgIGNhY2hlcy5tYXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICAgIHJldHVybiBoaXQgfHwgY2FjaGVzLm1hdGNoKFJPT1QgKyAnaW5kZXguaHRtbCcpOwogICAgICB9KS50aGVuKGZ1bmN0aW9uIChjYWNoZWQpIHsKICAgICAgICBpZiAoIWNhY2hlZCkgcmV0dXJuIG5ldDsKICAgICAgICByZXR1cm4gUHJvbWlzZS5yYWNlKFsKICAgICAgICAgIG5ldC5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBjYWNoZWQ7IH0pLAogICAgICAgICAgbmV3IFByb21pc2UoZnVuY3Rpb24gKHJlc29sdmUpIHsKICAgICAgICAgICAgc2V0VGltZW91dChmdW5jdGlvbiAoKSB7IHJlc29sdmUoY2FjaGVkKTsgfSwgOTAwKTsKICAgICAgICAgIH0pCiAgICAgICAgXSk7CiAgICAgIH0pCiAgICApOwogICAgcmV0dXJuOwogIH0KCiAgLyogU3RhdGljIGFzc2V0cyBvbmx5IOKAlCBhbnl0aGluZyBlbHNlIHNhbWUtb3JpZ2luIChhIHByb3ZpZGVyIHByb3h5CiAgICAgcGF0aCwgc2F5KSBnb2VzIHN0cmFpZ2h0IHRvIHRoZSBuZXR3b3JrLCBuZXZlciB0aGUgY2FjaGUuICovCiAgaWYgKCEvXC4od2VicHxwbmd8anBlP2d8Z2lmfHN2Z3xjc3N8anN8d2VibWFuaWZlc3R8d29mZjI/KSQvLnRlc3QodXJsLnBhdGhuYW1lKSkgcmV0dXJuOwogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChjYWNoZWQpIHsKICAgICAgdmFyIG5ldCA9IGZyb21OZXR3b3JrKCkuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gY2FjaGVkOyB9KTsKICAgICAgZS53YWl0VW50aWwobmV0KTsKICAgICAgcmV0dXJuIGNhY2hlZCB8fCBuZXQ7CiAgICB9KQogICk7Cn0pOwo=', { updateViaCache: 'none' });
       }).catch(function () { /* preview / host scope limits */ });
   }
 
