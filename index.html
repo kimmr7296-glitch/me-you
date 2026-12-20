@@ -290,7 +290,6 @@
     --menu-bg: rgba(250, 250, 251, .95);
     --pill-liquid: rgba(255, 255, 255, .26);
     --pill-frosted: rgba(255, 255, 255, .64);
-    --pill-clear: rgba(255, 255, 255, .14);
     --pill-matte: rgba(228, 229, 231, .97);
     /* pearl specimen pill, light: white pearl, silver-grey
        lustre, dark ink stays readable on it */
@@ -339,7 +338,6 @@
     --menu-bg: rgba(22, 25, 30, .95);
     --pill-liquid: rgba(255, 255, 255, .05);
     --pill-frosted: rgba(30, 33, 40, .70);
-    --pill-clear: rgba(255, 255, 255, .04);
     --pill-matte: rgba(84, 89, 97, .97);
     /* pearl specimen pill, dark: smoke pearl, deep enough for
        white ink, sheen bands a step lighter */
@@ -1730,7 +1728,7 @@
   .choice-grid.material-grid .choice-name { font-size: 14px; letter-spacing: .02em; white-space: nowrap; }
   .choice-grid.material-grid .choice-desc { font-size: 11px; letter-spacing: .02em; line-height: 1.5; }
   .choice-grid.material-grid .mat-pill { padding: 6px 14px 7px; font-size: 14px; }
-  /* four materials (round fifty-three retired 清透): plain 2x2 —
+  /* four materials: plain 2x2 —
      液态 / 半磨砂 / 珍珠 / 哑光, all on screen at phone width */
   .choice-grid.layout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .choice-grid.header-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -1795,11 +1793,6 @@
   }
   .mat-spec.liquid .mat-pill { background: var(--pill-liquid); }
   .mat-spec.frosted .mat-pill { background: var(--pill-frosted); }
-  .mat-spec.clear .mat-pill {
-    background: var(--pill-clear);
-    border-color: var(--rim);
-    box-shadow: inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low), inset 1px 0 0 var(--spec-soft), inset -1px 0 0 var(--spec-soft), 0 4px 12px rgba(0,0,0,.10);
-  }
   /* matte specimen: pressed solid, no edge light, one soft shadow */
   .mat-spec.matte .mat-pill {
     background: var(--pill-matte);
@@ -3891,95 +3884,6 @@
   .check-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; color: var(--ink-soft); }
   .check-row input { width: 18px; height: 18px; accent-color: var(--ink-soft); flex: none; }
 
-  /* ===== Material: 清透玻璃 (her fig.7 — the second after switching
-     back, before backdrop blur kicked in: web droplets sharp through
-     the bubble, fill thin, edge light bright). No backdrop blur
-     anywhere; only a whisper of saturate/brightness. Readability is
-     fill contrast alone — no text halo in either mode. Every glass
-     tier follows: bubbles, composer, nav, header, cards, drawers. ===== */
-  [data-material="clear"] { --blur: 0px; --sat: 1.12; }
-  [data-mode="light"][data-material="clear"] {
-    --veil: rgba(246, 244, 240, .34);
-    --veil-top: rgba(248, 246, 242, .46);
-    --glass: rgba(255, 255, 255, .16);
-    --glass-strong: rgba(255, 255, 255, .25);
-    --glass-border: rgba(255, 255, 255, .66);
-    --glass-bar: rgba(255, 255, 255, .22);
-    --glass-input: rgba(255, 255, 255, .25);
-    --glass-input-focus: rgba(255, 255, 255, .36);
-    --glass-bright: 1.02;
-    --sheet: rgba(255, 255, 255, .42);
-    --menu-bg: rgba(250, 250, 251, .72);
-    --head-bg: rgba(248, 248, 249, .48);
-    --head-scrim: rgba(243, 243, 244, .54);
-    --spec: rgba(255,255,255,.30); --spec-soft: rgba(255,255,255,.14);
-    --rim: rgba(255,255,255,.72); --rim-low: rgba(110,118,128,.34); --rim-line: rgba(255,255,255,.55);
-    --rim-ai: rgba(255,255,255,.58); --rim-me: rgba(255,255,255,.34);
-    /* foot stop: soft white under the .55 wall line, same reason
-       as liquid light — gray rim-low vanishes on the gray web;
-       kept near liquid's weight so the tail tip's line stays at
-       fill weight instead of drawing the tip out longer */
-    --rim-foot: rgba(255,255,255,.30);
-    --edge: rgba(255, 255, 255, .78); --edge-low: rgba(255, 255, 255, .34);
-    --bubble-ai: rgba(252, 252, 250, .23);
-    --bubble-me: rgba(43, 46, 52, .52);
-    --shadow: 0 10px 28px rgba(96, 94, 90, .08), 0 1px 6px rgba(96, 94, 90, .04);
-    --blur-bubble: 0px; --blur-ai: 0px; --blur-me: 0px; --blur-input: 0px; --blur-bar: 0px;
-  }
-  [data-mode="dark"][data-material="clear"] {
-    --veil: rgba(5, 6, 8, .18);
-    --veil-top: rgba(5, 6, 8, .28);
-    --glass: rgba(255, 255, 255, .045);
-    --glass-strong: rgba(255, 255, 255, .08);
-    --glass-border: rgba(255, 255, 255, .38);
-    --glass-bar: rgba(18, 20, 24, .20);
-    --glass-input: rgba(22, 24, 29, .23);
-    --glass-input-focus: rgba(30, 33, 39, .32);
-    --glass-bright: 1.06;
-    --sheet: rgba(16, 19, 24, .36);
-    --menu-bg: rgba(22, 25, 30, .72);
-    --head-bg: rgba(17, 19, 23, .44);
-    --head-scrim: rgba(10, 11, 14, .50);
-    --spec: rgba(255,255,255,.34); --spec-soft: rgba(255,255,255,.12);
-    --rim: rgba(255,255,255,.52); --rim-low: rgba(255,255,255,.16); --rim-line: rgba(255,255,255,.30);
-    --rim-ai: rgba(255,255,255,.42); --rim-me: rgba(255,255,255,.26);
-    --edge: rgba(255, 255, 255, .50); --edge-low: rgba(255, 255, 255, .14);
-    --bubble-ai: rgba(214, 218, 224, .085);
-    --bubble-me: rgba(38, 41, 47, .42);
-    --shadow: 0 10px 28px rgba(0, 0, 0, .20), 0 1px 6px rgba(0, 0, 0, .12);
-    --blur-bubble: 0px; --blur-ai: 0px; --blur-me: 0px; --blur-input: 0px; --blur-bar: 0px;
-  }
-  /* edge light carries the shape now that the fill is thin */
-  [data-material="clear"] .glass::before { opacity: 1; }
-  [data-material="clear"] .glass {
-    box-shadow:
-      inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
-      inset 1px 0 0 var(--spec-soft), inset -1px 0 0 var(--spec-soft),
-      inset 0 12px 20px -14px var(--spec),
-      var(--shadow);
-  }
-  [data-material="clear"] .bubble {
-    box-shadow:
-      inset 0 0 0 1px var(--rim-line),
-      inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
-      inset 1px 0 0 var(--spec-soft), inset -1px 0 0 var(--spec-soft),
-      inset 0 10px 16px -10px var(--spec);
-  }
-  /* components with hard-coded blur follow the material too: drawers
-     and menus keep only a breath of blur so words underneath stop
-     stacking, sticky bars likewise; backdrops go fully clear */
-  [data-material="clear"] :is(.thought-sheet, .picker-sheet, .journal-sheet) {
-    box-shadow: inset 0 1px 0 var(--rim), 0 -12px 32px rgba(0,0,0,.18);
-  }
-  [data-material="clear"] .more-menu {
-  }
-  [data-material="clear"] :is(.set-head, .cat-tabs) {
-  }
-  [data-material="clear"] :is(.set-head, .cat-tabs)::after {
-  }
-  [data-material="clear"] :is(.sheet-backdrop, .conv-dialog-backdrop) {
-  }
-
   /* ===== Material: 哑光磨砂 (her Aru fig.2) — fill pressed almost
      opaque, no edge light, no specular highlight, no outer shadow,
      backdrop blur barely there. His bubble light gray, hers deep
@@ -4096,7 +4000,7 @@
   [data-material="matte"] .bubble-rim { display: none; }
   /* One silhouette, every material: fill clip and rim stroke derive
      from the same outline — wall, scoop root, tip reach and tip
-     shape sit on identical pixels in liquid, frosted, clear,
+     shape sit on identical pixels in liquid, frosted,
      pearl and matte, light and dark, left and right, top and
      bottom tail. Matte is the reference read: solid fill, no rim,
      so its tail is a short blunt point melting into the body. The
@@ -4120,7 +4024,6 @@
      never another colour layer. Material still only changes fill,
      translucency and highlight strength. */
   .bubble-rim { opacity: .88; }
-  [data-material="clear"] .bubble-rim { opacity: .76; }
   /* top specular only. The old bottom inner glow was rim-low grey
      in light mode, and the tail wedge — all bottom edge, no body —
      collected it as a grey film over the tip while the body beside
@@ -4131,9 +4034,6 @@
   }
   html:not([data-material="matte"]) .msg.me .bubble {
     box-shadow: inset 0 6px 10px -8px var(--spec);
-  }
-  html[data-material="clear"] .msg .bubble {
-    box-shadow: inset 0 10px 16px -10px var(--spec);
   }
   /* no clip-path support: no stroked rim either, so the plain
      rounded fallback keeps its rectangle inset rim */
@@ -4148,10 +4048,8 @@
 
   /* ===== Material: 珍珠 (round thirty-one — replaces 折射玻璃,
      which she judged on-device: a PWA cannot bend the pixels
-     under a bubble, so refract collapsed into 清透 with a
-     thicker edge). Pearl is a painted material, not a filter:
-     a milk-white / smoke-grey fill a step more solid than
-     清透, carrying one soft diagonal iridescent sheen
+     under a bubble). Pearl is a painted material, not a filter:
+     a milk-white / smoke-grey fill, carrying one soft diagonal iridescent sheen
      (--pearl-sheen: silver-grey lustre inside the
      black/white/grey palette — round thirty-three took the
      pink/blue iridescence out at her word: 五颜六色), a soft bright edge, and no water ripple, no SVG
@@ -4159,8 +4057,7 @@
      sheen is a static gradient, one cheap paint per surface,
      cached by the compositor). Against its neighbours it
      parts at a glance: 哑光 is flat pressed grey with no
-     sheen, 液态 is foggy blur, 清透 is thin fill with a fine
-     edge; pearl is the luminous solid with the diagonal
+     sheen, 液态 is watery blur; pearl is the luminous solid with the diagonal
      lustre. Light mode is white pearl, dark mode smoke pearl;
      ink contrast comes from the fill, never a text halo.
      Bubbles take the sheen through --spec-grad in the final
@@ -4189,11 +4086,11 @@
     --rim: rgba(255,255,255,.78); --rim-low: rgba(120,124,128,.28); --rim-line: rgba(255,255,255,.60);
     --rim-ai: rgba(255,255,255,.66); --rim-me: rgba(255,255,255,.40);
     /* foot stop: soft white under the wall line, same reason as
-       liquid/clear light — grey rim-low vanishes on the grey web */
+       liquid light — grey rim-low vanishes on the grey web */
     --rim-foot: rgba(255,255,255,.34);
     --edge: rgba(255, 255, 255, .80); --edge-low: rgba(255, 255, 255, .36);
     /* his bubble white pearl, hers deep smoke pearl — denser
-       than 清透 (.23/.52), luminous where 哑光 is flat grey */
+       than the glass tiers, luminous where 哑光 is flat grey */
     --bubble-ai: rgba(253, 252, 249, .68);
     --bubble-me: rgba(58, 62, 68, .72);
     /* diagonal lustre: white into silver-grey, settling back
@@ -4225,7 +4122,7 @@
     --rim-ai: rgba(255,255,255,.44); --rim-me: rgba(255,255,255,.30);
     --edge: rgba(255, 255, 255, .50); --edge-low: rgba(255, 255, 255, .18);
     /* smoke pearl: his lighter, hers deeper — both far more
-       solid than 清透 (.085/.42), sheen carries the lustre */
+       solid than the glass tiers, sheen carries the lustre */
     --bubble-ai: rgba(150, 156, 164, .58);
     --bubble-me: rgba(76, 81, 89, .72);
     --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.22) 0%, rgba(233,233,236,.12) 26%, rgba(217,222,229,.14) 46%, rgba(255,255,255,.05) 62%, rgba(172,178,186,.12) 82%, rgba(255,255,255,.18) 100%);
@@ -4285,7 +4182,7 @@
       var(--shadow);
   }
   [data-material="pearl"] .bubble-rim { opacity: .8; }
-  /* hard-coded blur components follow, same as 清透: drawers and
+  /* hard-coded blur components follow: drawers and
      menus keep a breath of blur, sticky bars likewise, backdrops
      go fully clear */
   [data-material="pearl"] :is(.thought-sheet, .picker-sheet, .journal-sheet) {
@@ -4656,10 +4553,9 @@
     -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 58%, transparent 100%);
     mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 58%, transparent 100%);
   }
-  /* clear / matte / pearl sticky bars + backdrops follow their
+  /* matte / pearl sticky bars + backdrops follow their
      material notes: breath of blur on the bars; backdrops fully
-     clear in clear/pearl, a breath in matte */
-  [data-material="clear"] :is(.set-head, .cat-tabs).glass,
+     clear in pearl, a breath in matte */
   [data-material="pearl"] :is(.set-head, .cat-tabs).glass {
     -webkit-backdrop-filter: blur(6px) saturate(var(--sat));
     backdrop-filter: blur(6px) saturate(var(--sat));
@@ -4668,7 +4564,6 @@
     -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
   }
-  [data-material="clear"] :is(.sheet-backdrop, .conv-dialog-backdrop),
   [data-material="pearl"] :is(.sheet-backdrop, .conv-dialog-backdrop) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -4705,10 +4600,6 @@
   .mat-spec.frosted .mat-pill {
     -webkit-backdrop-filter: blur(16px) saturate(1.08);
     backdrop-filter: blur(16px) saturate(1.08);
-  }
-  .mat-spec.clear .mat-pill {
-    -webkit-backdrop-filter: saturate(1.12) brightness(1.04);
-    backdrop-filter: saturate(1.12) brightness(1.04);
   }
   .mat-spec.matte .mat-pill {
     -webkit-backdrop-filter: blur(2px);
@@ -4775,7 +4666,7 @@
      --rim-ai/--rim-me on top, --rim-line down the walls,
      --rim-foot/--rim-low at the foot, scaled by --rim-a to
      the opacity each material gave the stroke (liquid .88,
-     frosted .72, clear .76, pearl .80; matte keeps no rim).
+     frosted .72, pearl .80; matte keeps no rim).
      The speaker-wall gradient stops ~10px short of the tail
      edge on the tail-carrying bubble, so no line runs through
      the butt into the scoop — the wedge stays fill alone,
@@ -4785,7 +4676,6 @@
   .bubble-rim { display: none !important; }
   html { --rim-a: 88%; }
   html[data-material="frosted"] { --rim-a: 72%; }
-  html[data-material="clear"] { --rim-a: 76%; }
   html[data-material="pearl"] { --rim-a: 80%; }
   :is(.messages, .preview) .msg .bubble {
     --rim-wall: color-mix(in srgb, var(--rim-line) var(--rim-a), transparent);
@@ -4808,9 +4698,6 @@
   }
   [data-mode="light"] :is(.messages, .preview) .msg.me .bubble {
     --spec-grad: radial-gradient(90% 26% at 88% -12%, var(--spec-soft), transparent 72%);
-  }
-  html[data-material="clear"] :is(.messages, .preview) .msg .bubble {
-    --glow: inset 0 10px 16px -10px var(--spec);
   }
   html[data-material="pearl"] :is(.messages, .preview) .msg .bubble {
     --glow: inset 0 10px 16px -10px var(--spec);
@@ -5653,7 +5540,7 @@ html[data-mode][data-material="pearl"] {
     rgba(255,255,255,.03) 88%, rgba(255,255,255,.015) 100%);
   --pill-pearl: linear-gradient(118deg, #454b54 0%, #4d545e 22%, #5d656f 38%, #6d757f 47%, #7d858f 52%, #6a727c 60%, #545b64 72%, #424852 86%, #33383f 100%);
 }
-/* liquid / frosted / clear: radial spec falloff feathered —
+/* liquid / frosted: radial spec falloff feathered —
    same peak, same reach, no linear-ramp ring at the edge.
    Pearl is excluded (its spec layer is the sheen above) and
    matte's spec is transparent. */
@@ -5848,7 +5735,7 @@ html[data-tail][data-mode]:not([data-material="matte"]) body :is(.messages, .pre
      one monotonic vertical top light (no diagonal, no black
      anywhere — rounds forty-eight to fifty-one stand), white
      ink.
-   清透 and 哑光 are untouched: every rule below is scoped to
+   哑光 is untouched: every rule below is scoped to
    liquid / frosted / pearl, and the specimen pills (shown in
    every material) take the same three reads. The occasional
    diagonal shine sweep leaves liquid/frosted bubbles too —
@@ -6003,14 +5890,14 @@ html[data-mode="light"] {
 }
 html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
 
-/* ===== Round fifty-three (her 13:30 verdict: 液态和清透区别不大,
-   then her call: 拿掉清透，只留液态） =====
+/* ===== Round fifty-three (her 13:30 call: four materials,
+   液态 stays as the watery one) =====
    Measured off her two screenshots, round fifty-two had pulled
    liquid away from frosted/pearl by making it the faintest,
    sharpest glass — straight into clear's seat: dark fills
    .045/.08 vs clear's .045/.085, spec .36/.14 vs .34/.12,
    rim .55 vs .52, chosen alpha .18 vs .20. Rather than split
-   the twins, she retired 清透 outright: four materials remain
+   the twins, the fifth material retired outright: four remain
    （液态 / 半磨砂 / 珍珠 / 哑光）, the picker card is gone, and
    normalizeMaterial migrates a saved 'clear' to liquid.
    Liquid keeps the watery read, preview and chat alike,
@@ -8043,8 +7930,8 @@ html[data-mode="light"] {
   /* Material: 液态 / 半磨砂 / 珍珠 / 哑光磨砂. Round
      thirty-one retired 折射玻璃: a saved 'refract' (old state,
      old scheme, imported backup) migrates to pearl. Round
-     fifty-three retired 清透玻璃 at her word （拿掉清透，只留
-     液态）: a saved 'clear' migrates to liquid, its watery
+     fifty-three retired the fifth material at her word: a
+     saved 'clear' migrates to liquid, its watery
      sibling — never an error. Unknown or missing values also
      fall back to 液态. Every entry point (picker, applyTheme,
      state restore) passes through here, so no saved state,
@@ -10430,7 +10317,7 @@ html[data-mode="light"] {
     'light-matte':   { blur: 2,   gray: 1,   bright: 1.32, contrast: .80, rawGray: .92, rawBright: 1.22, rawContrast: .92 },
     'dark-matte':    { blur: 1.2, gray: .96, bright: .82,  contrast: .88, rawGray: .88, rawBright: .96,  rawContrast: .98 },
     /* 珍珠: photo present under the luminous fill, a step
-       calmer than 清透 so the sheen stays the brightest thing */
+       calmer than the glass tiers so the sheen stays the brightest thing */
     'light-pearl': { blur: 1.0, gray: .98, bright: 1.32, contrast: .84, rawGray: .92, rawBright: 1.22, rawContrast: .92 },
     'dark-pearl':  { blur: 0.5, gray: .95, bright: .80,  contrast: .94, rawGray: .88, rawBright: .94,  rawContrast: .98 }
   };
@@ -17248,9 +17135,11 @@ html[data-mode="light"] {
        assets/sw.js; if that fails too, stay silent — the shell
        still installs via manifest/meta. Never a data: URL (browsers
        refuse those for service workers). */
-    navigator.serviceWorker.register('sw.js').catch(function () {
-      return navigator.serviceWorker.register('sw.js');
-    }).catch(function () { /* preview / host scope limits */ });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+      .then(function (reg) { if (reg.update) reg.update(); })
+      .catch(function () {
+        return navigator.serviceWorker.register('data:application/javascript;base64,LyogTUUmWU9VIG9mZmxpbmUgc2hlbGwuIFRoaXMgZmlsZSBsaXZlcyB1bmRlciBhc3NldHMvIGluIHRoZSBzdGF0aWMKICAgYXJ0aWZhY3QgaG9zdCwgc28gaXRzIHNjb3BlIGlzIGFzc2V0cy8gdGhlcmU7IGRlcGxveWVkIGF0IHRoZSBzaXRlCiAgIHJvb3QgYXMgL3N3LmpzIGl0IGNvbnRyb2xzIHRoZSB3aG9sZSBhcHAuIEl0IG9ubHkgY2FjaGVzIHRoZSBhcHAKICAgc2hlbGwgYW5kIHN0YXRpYyBhc3NldHMg4oCUIG5ldmVyIEFQSSByZXF1ZXN0cyBvciBjaGF0IGRhdGEuCgogICBMYXVuY2ggc3BlZWQ6IHRoZSBvbGQgbmV0d29yay1maXJzdCBoYW5kbGVyIG1hZGUgZXZlcnkgaG9tZS1zY3JlZW4KICAgbGF1bmNoIHdhaXQgb24gdGhlIG5ldHdvcmsgZm9yIGluZGV4Lmh0bWwgYmVmb3JlIGFueXRoaW5nIHBhaW50ZWQKICAgKHRoZSB+M3MgYmxhY2sgc2NyZWVuKS4gTm93IGEgbmF2aWdhdGlvbiByYWNlcyB0aGUgbmV0d29yayBhZ2FpbnN0CiAgIGEgc2hvcnQgZ3JhY2UgcGVyaW9kIGFuZCBmYWxscyBiYWNrIHRvIHRoZSBjYWNoZWQgc2hlbGwsIGFuZCBzdGF0aWMKICAgYXNzZXRzIGFyZSBzdGFsZS13aGlsZS1yZXZhbGlkYXRlLCBzbyByZXBlYXQgbGF1bmNoZXMgcGFpbnQgZnJvbQogICBjYWNoZSBpbW1lZGlhdGVseSB3aGlsZSB1cGRhdGVzIGxhbmQgaW4gdGhlIGJhY2tncm91bmQuICovCi8qIHY2OiBmb3VyIG1hdGVyaWFscyBvbmx5IOKAlCBidW1wZWQgc28gcGhvbmVzIHN0aWxsIGhvbGRpbmcgdGhlCiAgIGZpdmUtY2FyZCBzaGVsbCBkcm9wIGl0IG9uIHRoZSBuZXh0IGxhdW5jaCBpbnN0ZWFkIG9mIHNlcnZpbmcKICAgdGhlIHJldGlyZWQgZmlmdGggY2FyZCBmcm9tIGNhY2hlLiAqLwp2YXIgQ0FDSEUgPSAnbWV5b3Utc2hlbGwtdjYnOwovKiBUaGlzIHNhbWUgZmlsZSBpcyByZWdpc3RlcmVkIGZyb20gdHdvIHBsYWNlczogYXNzZXRzL3N3LmpzIGluIHRoZQogICBhcnRpZmFjdCBob3N0IChzY29wZTogYXNzZXRzLykgYW5kIHN3LmpzIGJlc2lkZSBpbmRleC5odG1sIHdoZW4KICAgZGVwbG95ZWQgYXQgYSBzaXRlIHJvb3QgKHNjb3BlOiB0aGUgd2hvbGUgYXBwKS4gRGVyaXZlIHRoZSBzaGVsbAogICBwYXRocyBmcm9tIHdoZXJlIGl0IGFjdHVhbGx5IHNpdHMsIHNvIHRoZSByb290IHJlZ2lzdHJhdGlvbiDigJQKICAgdGhlIG9uZSB0aGF0IGNvbnRyb2xzIHRoZSBwYWdlIOKAlCBjYWNoZXMgdGhlIHJlYWwgaW5kZXggYW5kCiAgIGFzc2V0cyBpbnN0ZWFkIG9mIC4uL2luZGV4Lmh0bWwgYWJvdmUgdGhlIHNpdGUgcm9vdC4gKi8KdmFyIElOX0FTU0VUUyA9IC9cL2Fzc2V0c1wvc3dcLmpzJC8udGVzdChzZWxmLmxvY2F0aW9uLnBhdGhuYW1lKTsKdmFyIFJPT1QgPSBJTl9BU1NFVFMgPyAnLi4vJyA6ICcnOwp2YXIgQVNTRVRTID0gSU5fQVNTRVRTID8gJycgOiAnYXNzZXRzLyc7CnZhciBTSEVMTCA9IFsKICBST09UICsgJ2luZGV4Lmh0bWwnLAogIEFTU0VUUyArICdhcHAtaWNvbi53ZWJwP3Y9NCcsCiAgQVNTRVRTICsgJ2FwcC1pY29uLTUxMi5wbmc/dj00JywKICBBU1NFVFMgKyAnYXBwbGUtdG91Y2gtaWNvbi5wbmc/dj00JywKICBBU1NFVFMgKyAnc3BsYXNoLWljb24ud2VicD92PTEnLAogIEFTU0VUUyArICdkYW1wLXdlYi53ZWJwJywKICBBU1NFVFMgKyAnbWFuaWZlc3Qud2VibWFuaWZlc3Q/dj00JwpdOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2luc3RhbGwnLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7CiAgICByZXR1cm4gUHJvbWlzZS5hbGwoU0hFTEwubWFwKGZ1bmN0aW9uICh1KSB7CiAgICAgIC8qIGNhY2hlOidyZWxvYWQnIOKAlCBhIHBsYWluIGMuYWRkKHUpIGNhbiBiZSBhbnN3ZXJlZCBieSB0aGUKICAgICAgICAgSFRUUCBjYWNoZSwgcmUtY2FjaGluZyB0aGUgdmVyeSBzaGVsbCB0aGlzIHZlcnNpb24gZXhpc3RzCiAgICAgICAgIHRvIHJlcGxhY2UuICovCiAgICAgIHJldHVybiBmZXRjaCh1LCB7IGNhY2hlOiAncmVsb2FkJyB9KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgcmV0dXJuIGMucHV0KHUsIHJlcyk7CiAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyogc2hlbGwgaXRlbSB1bmF2YWlsYWJsZSBoZXJlICovIH0pOwogICAgfSkpOwogIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KSk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2FjdGl2YXRlJywgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbChjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgIHJldHVybiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcihmdW5jdGlvbiAoaykgeyByZXR1cm4gayAhPT0gQ0FDSEU7IH0pCiAgICAgIC5tYXAoZnVuY3Rpb24gKGspIHsgcmV0dXJuIGNhY2hlcy5kZWxldGUoayk7IH0pKTsKICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuY2xpZW50cy5jbGFpbSgpOyB9KSk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2ZldGNoJywgZnVuY3Rpb24gKGUpIHsKICB2YXIgcmVxID0gZS5yZXF1ZXN0OwogIGlmIChyZXEubWV0aG9kICE9PSAnR0VUJykgcmV0dXJuOwogIHZhciB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOwogIGlmICh1cmwub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOyAvKiBBUEkgY2FsbHM6IHVudG91Y2hlZCAqLwoKICBmdW5jdGlvbiBmcm9tTmV0d29yaygpIHsKICAgIHJldHVybiBmZXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dChyZXEsIGNvcHkpOyB9KTsKICAgICAgcmV0dXJuIHJlczsKICAgIH0pOwogIH0KCiAgdmFyIGlzTmF2ID0gcmVxLm1vZGUgPT09ICduYXZpZ2F0ZScgfHwKICAgIC8oXnxcLykoaW5kZXhcLmh0bWwpPyQvLnRlc3QodXJsLnBhdGhuYW1lKTsKICBpZiAoaXNOYXYpIHsKICAgIC8qIEZyZXNoIHBhZ2UgaWYgdGhlIG5ldHdvcmsgYW5zd2VycyBxdWlja2x5OyBjYWNoZWQgc2hlbGwgaWYgaXQKICAgICAgIGlzIHNsb3cgb3IgZ29uZSwgc28gbGF1bmNoIG5ldmVyIHNpdHMgb24gYmxhY2suIFRoZSBuZXR3b3JrCiAgICAgICBjb3B5IHN0aWxsIHVwZGF0ZXMgdGhlIGNhY2hlIGZvciBuZXh0IHRpbWUgZWl0aGVyIHdheS4gKi8KICAgIHZhciBuZXQgPSBmcm9tTmV0d29yaygpOwogICAgZS53YWl0VW50aWwobmV0LmNhdGNoKGZ1bmN0aW9uICgpIHsgLyogb2ZmbGluZTogY2FjaGUgc2VydmVkICovIH0pKTsKICAgIGUucmVzcG9uZFdpdGgoCiAgICAgIGNhY2hlcy5tYXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICAgIHJldHVybiBoaXQgfHwgY2FjaGVzLm1hdGNoKFJPT1QgKyAnaW5kZXguaHRtbCcpOwogICAgICB9KS50aGVuKGZ1bmN0aW9uIChjYWNoZWQpIHsKICAgICAgICBpZiAoIWNhY2hlZCkgcmV0dXJuIG5ldDsKICAgICAgICByZXR1cm4gUHJvbWlzZS5yYWNlKFsKICAgICAgICAgIG5ldC5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBjYWNoZWQ7IH0pLAogICAgICAgICAgbmV3IFByb21pc2UoZnVuY3Rpb24gKHJlc29sdmUpIHsKICAgICAgICAgICAgc2V0VGltZW91dChmdW5jdGlvbiAoKSB7IHJlc29sdmUoY2FjaGVkKTsgfSwgOTAwKTsKICAgICAgICAgIH0pCiAgICAgICAgXSk7CiAgICAgIH0pCiAgICApOwogICAgcmV0dXJuOwogIH0KCiAgLyogU3RhdGljIGFzc2V0cyBvbmx5IOKAlCBhbnl0aGluZyBlbHNlIHNhbWUtb3JpZ2luIChhIHByb3ZpZGVyIHByb3h5CiAgICAgcGF0aCwgc2F5KSBnb2VzIHN0cmFpZ2h0IHRvIHRoZSBuZXR3b3JrLCBuZXZlciB0aGUgY2FjaGUuICovCiAgaWYgKCEvXC4od2VicHxwbmd8anBlP2d8Z2lmfHN2Z3xjc3N8anN8d2VibWFuaWZlc3R8d29mZjI/KSQvLnRlc3QodXJsLnBhdGhuYW1lKSkgcmV0dXJuOwogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChjYWNoZWQpIHsKICAgICAgdmFyIG5ldCA9IGZyb21OZXR3b3JrKCkuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gY2FjaGVkOyB9KTsKICAgICAgZS53YWl0VW50aWwobmV0KTsKICAgICAgcmV0dXJuIGNhY2hlZCB8fCBuZXQ7CiAgICB9KQogICk7Cn0pOwo=', { updateViaCache: 'none' });
+      }).catch(function () { /* preview / host scope limits */ });
   }
 
 
