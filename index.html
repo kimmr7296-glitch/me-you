@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-text-color="auto" data-nav-show="on">
+<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-text-color="auto" data-nav-autohide="on">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -609,6 +609,30 @@
   .avatar.sm { width: 36px; height: 36px; font-size: 16px; }
   .avatar.xs { width: 26px; height: 26px; font-size: 13px; }
   .avatar img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: inherit; }
+  /* 拍一拍 visible feedback (round thirty-nine): iOS Safari/PWA
+     has no navigator.vibrate, so the pat lands silently there.
+     The avatar itself answers instead — a quick wiggle and one
+     ripple ring — on every platform,震不震都看得见。 */
+  .avatar.pat-wiggle { position: relative; animation: patWiggle .45s ease; }
+  .avatar.pat-wiggle::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    border: 1.5px solid var(--ink-soft); pointer-events: none;
+    animation: patRipple .5s ease-out forwards;
+  }
+  @keyframes patWiggle {
+    0% { transform: scale(1) rotate(0); }
+    25% { transform: scale(.9) rotate(-4deg); }
+    55% { transform: scale(1.06) rotate(3deg); }
+    80% { transform: scale(.98) rotate(-1.5deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+  @keyframes patRipple {
+    from { transform: scale(1); opacity: .55; }
+    to { transform: scale(1.55); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .avatar.pat-wiggle, .avatar.pat-wiggle::after { animation: none; }
+  }
   /* 头像与昵称 editor (美化 > 头像, first card) */
   .identity-block { padding: 16px 2px 6px; }
   .identity-block + .identity-block { margin-top: 14px; border-top: 1px solid var(--line-soft); }
@@ -5327,70 +5351,39 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       tokens flip with it so chrome and bubbles are one pearl.
    6/7/8. Third layout (wx), hook tail, WeChat bubble style. */
 
-/* --- 2. nav hide / recall --- */
+/* --- 2. nav auto-hide in chat (round thirty-nine) ---
+   Her verdict: no recall capsule squatting under the composer.
+   With the switch on, entering the chat page slides the nav
+   away and the composer drops to the bottom edge (her fig.3
+   iMessage: input only, nothing under it); leaving chat for
+   Home/Journal/Settings brings the nav back on its own. The
+   way out is the chat header's back button — no resident
+   handle, no peek state. Switch off: the nav simply stays,
+   in every layout (wx no longer force-hides either).
+   Keyboard sessions keep their own hiding (html.kb-open) and
+   fitKb owns --composer-pad, so open/close never jumps. */
 .bottom-nav {
   transition: transform .55s var(--spring), opacity .35s ease, visibility 0s;
 }
-html[data-nav-show="off"] .bottom-nav,
-html[data-layout="wx"]:has(#view-chat.active) .bottom-nav {
+html[data-nav-autohide="on"]:has(#view-chat.active) .bottom-nav {
   transform: translateY(calc(100% + 26px));
   opacity: 0; pointer-events: none; visibility: hidden;
   transition: transform .5s cubic-bezier(.3,.7,.3,1), opacity .3s ease, visibility 0s .5s;
 }
 html.kb-open .bottom-nav { transition: none; }
-.nav-recall {
-  position: absolute; z-index: 11; left: 50%;
-  bottom: calc(7px + var(--safe-b));
-  width: 52px; height: 24px; border-radius: 999px;
-  display: none; place-items: center; color: var(--ink-soft);
-}
-@keyframes navRecallIn {
-  from { transform: translate(-50%, 30px); opacity: 0; }
-  to { transform: translate(-50%, 0); opacity: 1; }
-}
-.nav-recall svg { width: 16px; height: 16px; }
-html[data-nav-show="off"] .nav-recall,
-html[data-layout="wx"]:has(#view-chat.active) .nav-recall {
-  display: grid; animation: navRecallIn .5s var(--spring);
-}
-html.nav-peek .nav-recall,
-html.kb-open .nav-recall { display: none !important; }
-/* Round thirty-eight peek: recalling the nav is a temporary
-   look, not flipping her switch — otherwise ME&YOU chat could
-   never be entered with the nav hidden (recall turned it back
-   on for good, so the chat page always showed it, while wx
-   auto-hid). Peek shows the capsule and lifts the composer
-   reserve with it in every layout; the next page switch (or
-   the keyboard opening) ends the peek and the switch / wx
-   auto-hide takes over again. Specificity must beat the wx
-   :has() hide rule; keyboard hiding beats peek. */
-html.nav-peek[data-layout][data-nav-show]:has(#view-chat) .bottom-nav {
-  transform: none; opacity: 1; visibility: visible; pointer-events: auto;
-  transition: transform .55s var(--spring), opacity .35s ease, visibility 0s;
-}
-html.nav-peek[data-layout][data-nav-show]:has(#view-chat) .composer-zone {
-  padding-bottom: var(--composer-pad, calc(66px + var(--safe-b)));
-}
-html.kb-open.nav-peek[data-layout][data-nav-show]:has(#view-chat) .bottom-nav {
-  visibility: hidden; pointer-events: none;
-}
-html.nav-peek[data-nav-show="off"] .scroll { padding-bottom: 104px; }
-html.nav-peek[data-nav-show="off"] .to-latest { bottom: calc(134px + var(--safe-b)); }
 /* composer reserve glides with the nav instead of snapping;
    during a keyboard session fitKb owns --composer-pad and
-   kb-anim freezes this transition, so the two never stack */
+   kb-anim freezes this transition, so the two never stack.
+   10px, not 36: nothing lives under the composer any more. */
 .composer-zone { transition: padding-bottom .5s cubic-bezier(.3,.7,.3,1); }
-html[data-nav-show="off"] .composer-zone,
-html[data-layout="wx"]:has(#view-chat.active) .composer-zone {
-  /* 36px, not 12: the recall handle lives in this reserve
-     (round thirty-eight recalls inside chat too) and must
-     not sit on the composer pill */
-  padding-bottom: var(--composer-pad, calc(36px + var(--safe-b)));
+html[data-nav-autohide="on"]:has(#view-chat.active) .composer-zone {
+  padding-bottom: var(--composer-pad, calc(10px + var(--safe-b)));
 }
-html[data-nav-show="off"] .scroll { padding-bottom: calc(56px + var(--safe-b)); }
-html[data-nav-show="off"] .to-latest { bottom: calc(84px + var(--safe-b)); }
+html[data-nav-autohide="on"]:has(#view-chat.active) .to-latest {
+  bottom: calc(72px + var(--safe-b));
+}
 @media (prefers-reduced-motion: reduce) {
-  .bottom-nav, .nav-recall, .composer-zone { transition: none; }
+  .bottom-nav, .composer-zone { transition: none; }
 }
 
 /* --- 3. floating header + scroll-edge blur --- */
@@ -5552,7 +5545,10 @@ html[data-layout="wx"] .composer-plus::before { display: none; }
 
 /* --- 7. hook tail: same 8px strip as every other tail; the
    hook itself is short (see bubbleOutline), so the body sits
-   where the other tails put it --- */
+   where the other tails put it. Round thirty-nine: the body
+   itself rounds up too (21px, iMessage-plump) — her fig.2
+   reference is rounder all over, not just at the hook. --- */
+html[data-tail="hook"] :is(.messages, .preview) { --bubble-r: 21px; }
 
 /* --- 8. WeChat bubble style (tail pick "wechat"): shape only.
    Small radius + side point; fill, material and ink are hers
@@ -5590,9 +5586,6 @@ html[data-text-color="white"][data-mode][data-material] {
 }
 html[data-text-color="black"] :is(.messages, .preview) .msg :is(.bubble, .voice-pill, .voice-transcript) { color: #101216; }
 html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-pill, .voice-transcript) { color: #f7f8f9; }
-/* recall handle: left:50% needs its own -50% once the entry
-   animation ends (it used to settle half a handle right) */
-.nav-recall { transform: translateX(-50%); }
 
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
@@ -6308,8 +6301,8 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
             </button>
           </div>
           <div class="switch-row" style="margin-top:16px">
-            <div class="s-main"><div class="s-name">底部导航</div><div class="s-desc">三种布局都能关，ME&amp;YOU 聊天页也一样：关掉后导航滑下去，输入框跟着落到底；点底部小胶囊先召回露面，换页后又按开关收起；仿微信/iMessage 聊天页会自动收起，召回方式相同</div></div>
-            <button class="switch" data-nav-toggle role="switch" aria-checked="true" aria-label="底部导航"><i></i></button>
+            <div class="s-main"><div class="s-name">聊天页收起导航</div><div class="s-desc">打开后，进入聊天页底部导航自动收起，输入框贴到底；退出聊天页，导航自己回来。关掉则导航一直都在。三种布局一样</div></div>
+            <button class="switch" data-nav-toggle role="switch" aria-checked="true" aria-label="聊天页收起导航"><i></i></button>
           </div>
         </div>
 
@@ -6677,7 +6670,7 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
         <div class="switch-row">
           <div class="s-main">
             <div class="s-name">触感反馈</div>
-            <div class="s-desc">右滑引用、拍一拍、发送时震一下。支持的设备才有；iPhone 网页不支持时自动跳过</div>
+            <div class="s-desc">右滑引用、拍一拍、发送时震一下。iPhone 网页版不支持震动（系统不给网页这个权限），震不了时拍一拍改用头像轻晃加一圈涟漪当反馈</div>
           </div>
           <button class="switch" id="hapticsSwitch" role="switch" aria-checked="true" aria-label="触感反馈"><i></i></button>
         </div>
@@ -6979,10 +6972,6 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
       Settings
     </button>
   </nav>
-
-  <button type="button" class="nav-recall glass" id="navRecall" aria-label="显示底部导航">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 14.5 6.5-6 6.5 6"/></svg>
-  </button>
 
   <!-- Chat menu sheet -->
   <div class="sheet-backdrop" id="sheetBackdrop"></div>
@@ -7445,9 +7434,9 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
   /* Navigation */
   var views = { home: 'view-home', chat: 'view-chat', journal: 'view-journal', settings: 'view-settings' };
   function goto(name) {
-    /* a recalled nav peek ends on page switch: the switch
-       (or wx chat auto-hide) decides again on the new page */
-    root.classList.remove('nav-peek');
+    /* nav auto-hide is pure CSS on #view-chat.active (round
+       thirty-nine): entering chat slides it away, leaving
+       brings it back — nothing to reset here. */
     /* Round nineteen: the chat view is pre-rendered (visibility,
        not display:none), so leaving it no longer blurs a focused
        composer by itself — blur explicitly or the keyboard and
@@ -8537,17 +8526,14 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
     });
   });
 
-  /* Bottom nav hide / recall: one switch for every layout,
-     ME&YOU chat included; CSS slides the capsule and glides
-     the composer reserve with it. Round thirty-eight: recall
-     is a peek, not flipping the switch (see the peek CSS) —
-     she can summon the nav inside ME&YOU chat, tap a page,
-     and the nav hides again on arrival if the switch is off;
-     wx chat auto-hide recalls the same way. Keyboard sessions
-     keep their own hiding (html.kb-open) untouched, and
-     opening the keyboard ends a peek so the composer never
-     jumps under a returning capsule. A bottom-pinned list
-     stays pinned through the composer glide either way. */
+  /* Bottom nav auto-hide (round thirty-nine): the switch now
+     means "收起 in chat", not "show/hide everywhere". On:
+     CSS slides the nav away while #view-chat is active and
+     the composer glides to the bottom edge; leaving chat
+     restores it. No recall capsule, no peek — the header
+     back button is the way out, exactly her fig.3. Off: the
+     nav stays put in all three layouts. Keyboard hiding
+     (html.kb-open / fitKb) is untouched. */
   function glidePinChat() {
     var chatActive = document.getElementById('view-chat').classList.contains('active');
     if (!chatActive || typeof nearBottom !== 'function' || !nearBottom()) return;
@@ -8557,29 +8543,20 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
       if (performance.now() - glideStart < 600) requestAnimationFrame(glidePin);
     })();
   }
-  function setNavShow(on, silent) {
+  function setNavAutohide(on, silent) {
     glidePinChat();
-    root.classList.remove('nav-peek');
-    root.setAttribute('data-nav-show', on ? 'on' : 'off');
+    root.setAttribute('data-nav-autohide', on ? 'on' : 'off');
     document.querySelectorAll('[data-nav-toggle]').forEach(function (sw) {
       sw.setAttribute('aria-checked', on ? 'true' : 'false');
     });
-    if (!silent) toast(on ? '底部导航 · 显示。' : '底部导航 · 收起了，聊天页也一样，点底部小胶囊召回。');
+    if (!silent) toast(on
+      ? '聊天页收起导航 · 开。进聊天页它自己收起，出来就回来。'
+      : '聊天页收起导航 · 关。导航一直都在。');
   }
   document.querySelectorAll('[data-nav-toggle]').forEach(function (sw) {
     sw.addEventListener('click', function () {
-      setNavShow(root.getAttribute('data-nav-show') !== 'on');
+      setNavAutohide(root.getAttribute('data-nav-autohide') !== 'on');
     });
-  });
-  var navRecall = document.getElementById('navRecall');
-  if (navRecall) navRecall.addEventListener('click', function () {
-    glidePinChat();
-    root.classList.add('nav-peek');
-    haptic(6);
-    toast('底部导航 · 先露出来，换页后按你的开关收起。');
-  });
-  document.addEventListener('focusin', function (e) {
-    if (e.target && e.target.id === 'composerInput') root.classList.remove('nav-peek');
   });
 
   /* Floating chat header (round thirty-seven): the header is
@@ -8838,35 +8815,36 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
       return { clip: wd + 'Z' };
     }
 
-    /* Hook tail (round thirty-eight, her fig.1 vs fig.2): the
-       old hook was a long wedge — tip ~10px past the wall on
-       the bottom edge line, underside the straight bottom edge
-       dragged out to it. The iMessage hook she pointed at is
-       short and bent: the bottom edge stops short of the
-       corner, scoops UP into a notch inside the body, then
-       curves back down-out to a small tip level with the edge
-       (~6px past the wall at bubble scale); the outer edge
-       leaves the tip steeply and melts into the side wall
-       ~11px up, so the fin hooks outward-down instead of
-       wedging. Drawn once in canonical ai/bottom space and
-       mirrored for me/top, so all four corners are the same
-       hook. The slider only breathes it (reach 7.2->5.4,
-       notch shallower as it rounds); it can never lengthen
-       back into the wedge. One clip outline, body fill
-       throughout — no separate tip colour. */
+    /* Hook tail (round thirty-nine, her fig.1 vs fig.2 again):
+       the thirty-eight hook still read as a shark fin — a
+       pointed tip on the bottom line with a convex outer edge
+       dragging down to it. Her iMessage reference is a
+       CRESCENT: the bottom edge itself scoops up in a concave
+       arc, the tip sits above the bottom line, blunt and
+       slightly upturned, and the outer edge bites inward
+       (concave) before melting into the side wall ~16px up.
+       Both edges are concave curves; nothing convex, no cusp.
+       Drawn once in canonical ai/bottom space and mirrored
+       for me/top, so all four corners are the same hook, and
+       preview and chat share the one outline (same strip,
+       same geometry — scale only breathes with --tail-strip).
+       The slider morphs reach/tip height/bluntness inside a
+       narrow band; it can never sharpen back into the fin.
+       One clip outline, body fill throughout — no grey tip. */
     if (tailMode === 'hook' && hasTail) {
       var hu = Math.max(0, Math.min(1, tailRoundness / 100));
-      var hr = Math.min(Math.max(rTL, rTR, rBR, rBL, 18), maxR);
+      var hr = Math.min(Math.max(rTL, rTR, rBR, rBL, 19), maxR);
       var hx0 = strip, hx1 = W, hy1 = H;
-      var hReach = Math.min(lerp(7.2, 5.4, hu), strip - 0.8);
-      var hNotchIn = lerp(5.2, 6.4, hu);
-      var hNotchUp = lerp(4.6, 3.8, hu);
-      var hBottomRun = Math.min(lerp(12.5, 14.5, hu), Math.max(10, (hx1 - hx0) - hr - 4));
-      var hWallRun = Math.min(lerp(10.5, 9.5, hu), Math.max(8, H - hr - 2));
-      var hT = [hx0 - hReach, hy1];
-      var hN = [hx0 + hNotchIn, hy1 - hNotchUp];
-      var hA = [hx0 + hBottomRun, hy1];
-      var hB = [hx0, hy1 - hWallRun];
+      var hReach = Math.min(lerp(6.4, 5.6, hu) * scale, strip - 0.8);
+      var hTipUp = lerp(4.0, 5.0, hu) * scale;
+      var hBlunt = lerp(1.2, 1.9, hu) * scale;
+      var hBottomRun = Math.min(lerp(17, 19, hu) * scale, Math.max(9 * scale, (hx1 - hx0) - hr - 4));
+      var hWallRun = Math.min(lerp(17, 15, hu) * scale, Math.max(8 * scale, H - hr - 2));
+      var hT = [hx0 - hReach, hy1 - hTipUp];               /* tip centre, above the edge */
+      var hT1 = [hT[0] + hBlunt * 0.95, hT[1] + hBlunt * 0.85]; /* underside end */
+      var hT2 = [hT[0] + hBlunt * 0.8, hT[1] - hBlunt * 1.25];  /* outer start */
+      var hA = [hx0 + hBottomRun, hy1];                    /* scoop leaves the bottom edge */
+      var hB = [hx0, hy1 - hWallRun];                      /* outer edge meets the wall */
       var hK = 0.5523;
       function hpt(q) {
         var x = side === 'ai' ? q[0] : W - q[0];
@@ -8874,16 +8852,16 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
         return f(x) + ' ' + f(y) + ' ';
       }
       /* canonical traversal: TL arc -> top -> TR -> right wall
-         -> BR -> bottom to hA -> scoop up to notch hN -> hook
-         underside down to tip hT -> outer edge up to wall hB
+         -> BR -> bottom to hA -> concave scoop up to hT1 ->
+         blunt tip arc -> concave outer edge up to wall hB
          -> left wall back to the TL arc */
       var hd = 'M' + hpt([hx0 + hr, 0]);
       hd += 'L' + hpt([hx1 - hr, 0]) + 'C' + hpt([hx1 - hr + hK * hr, 0]) + hpt([hx1, hr - hK * hr]) + hpt([hx1, hr]);
       hd += 'L' + hpt([hx1, hy1 - hr]) + 'C' + hpt([hx1, hy1 - hr + hK * hr]) + hpt([hx1 - hr + hK * hr, hy1]) + hpt([hx1 - hr, hy1]);
       hd += 'L' + hpt(hA);
-      hd += 'C' + hpt([hA[0] - 4, hy1]) + hpt([hN[0] + 3.2, hN[1] + 0.8]) + hpt(hN);
-      hd += 'C' + hpt([hN[0] - 2.8, hN[1] + 0.4]) + hpt([hT[0] + 3.2, hy1 - 1.6]) + hpt(hT);
-      hd += 'C' + hpt([hT[0] + 0.8, hy1 - 4.2]) + hpt([hx0 - 1.4, hB[1] + 4]) + hpt(hB);
+      hd += 'C' + hpt([hA[0] - 7 * scale, hy1 - 1.4 * scale]) + hpt([hT1[0] + 5 * scale, hT1[1] + 3.4 * scale]) + hpt(hT1);
+      hd += 'Q' + hpt([hT[0] - 0.9 * scale, hT[1] - 0.2 * scale]) + hpt(hT2);
+      hd += 'C' + hpt([hT2[0] + 3.4 * scale, hT2[1] - 2.6 * scale]) + hpt([hx0 + 1.2 * scale, hB[1] + 5.5 * scale]) + hpt(hB);
       hd += 'L' + hpt([hx0, hr]) + 'C' + hpt([hx0, hr - hK * hr]) + hpt([hx0 + hr - hK * hr, 0]) + hpt([hx0 + hr, 0]);
       return { clip: hd + 'Z' };
     }
@@ -9189,7 +9167,7 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
       applyTail();
       toast(tailMode === 'none' ? '无尾巴 · 四角大圆角，短气泡像胶囊。'
         : tailMode === 'sharp' ? '尖尾 · 角上横探出去，尾尖和边齐平。拉圆润度能让它变短变钝。'
-        : tailMode === 'hook' ? '弯钩 · iMessage 那种小弯钩，短短地勾在角外，尾巴和气泡同色。'
+        : tailMode === 'hook' ? '弯钩 · iMessage 那种内凹小弯钩，钩尖钝钝地微微上翘，尾巴和气泡同色。'
         : tailMode === 'wechat' ? '仿微信 · 只借小圆角和侧边小尖尾，颜色还是你自己的。'
         : '圆润尾 · 同一条尾巴，尾尖钝圆、探出略短。拉圆润度能让它更尖或更圆。');
     });
@@ -12728,11 +12706,20 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
   /* ===== Double-tap avatar: 拍一拍 ===== */
   var patIndex = 0;
   var lastPatAt = 0;
-  function patAvatar(side) {
+  function patAvatar(side, el) {
     var now = Date.now();
     if (now - lastPatAt < 900) return;
     lastPatAt = now;
+    /* vibrate where the platform allows it (Android); iOS
+       Safari/PWA simply has no navigator.vibrate, so the
+       wiggle+ripple below is the feedback she actually gets */
     haptic([12, 40, 12]);
+    if (el) {
+      el.classList.remove('pat-wiggle');
+      void el.offsetWidth;
+      el.classList.add('pat-wiggle');
+      setTimeout(function () { el.classList.remove('pat-wiggle'); }, 560);
+    }
     var pill = document.createElement('div');
     pill.className = 'sys-pill';
     pill.textContent = side === 'me' ? '你拍了拍自己' : '你拍了拍' + aiName();
@@ -12744,7 +12731,7 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
     var last = 0;
     el.addEventListener('pointerup', function () {
       var now = Date.now();
-      if (now - last < 340) { last = 0; patAvatar(sideOf()); }
+      if (now - last < 340) { last = 0; patAvatar(sideOf(), el); }
       else last = now;
     });
   }
@@ -12755,7 +12742,7 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
     var last = Number(av.dataset.lastTap || 0);
     if (now - last < 340) {
       av.dataset.lastTap = '0';
-      patAvatar(av.closest('.msg').classList.contains('me') ? 'me' : 'ai');
+      patAvatar(av.closest('.msg').classList.contains('me') ? 'me' : 'ai', av);
     } else {
       av.dataset.lastTap = String(now);
     }
@@ -14431,7 +14418,9 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
       material: root.getAttribute('data-material'),
       textColor: normalizeTextColor(root.getAttribute('data-text-color')),
       layout: root.getAttribute('data-layout'),
-      navShow: root.getAttribute('data-nav-show') || 'on',
+      navAutohide: root.getAttribute('data-nav-autohide') || 'on',
+      /* legacy mirror for older exports: nav hidden <=> autohide on */
+      navShow: root.getAttribute('data-nav-autohide') === 'on' ? 'off' : 'on',
       avatarShape: root.getAttribute('data-avatar-shape'),
       avatarAiShow: root.getAttribute('data-avatar-ai-show'),
       avatarMeShow: root.getAttribute('data-avatar-me-show'),
@@ -14557,7 +14546,11 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
     document.getElementById('namePosSeg').classList.toggle('dim', root.getAttribute('data-name-show') === 'off');
     syncStampPosDim();
     if (t.tail) tailMode = ['none','sharp','round','hook','wechat'].indexOf(t.tail) !== -1 ? t.tail : 'round';
-    if (t.navShow === 'on' || t.navShow === 'off') setNavShow(t.navShow === 'on', true);
+    /* round thirty-nine: switch flipped meaning. New key wins;
+       old navShow migrates by intent — she had it 'off' (nav
+       hidden) => autohide on, 'on' (nav shown) => autohide off. */
+    if (t.navAutohide === 'on' || t.navAutohide === 'off') setNavAutohide(t.navAutohide === 'on', true);
+    else if (t.navShow === 'on' || t.navShow === 'off') setNavAutohide(t.navShow === 'off', true);
     if (t.tailFreq === 'every' || t.tailFreq === 'last') tailFreq = t.tailFreq;
     if (typeof t.tailRoundness === 'number') tailRoundness = Math.max(0, Math.min(100, t.tailRoundness));
     if (t.tail || t.tailFreq || typeof t.tailRoundness === 'number') applyTail();
@@ -16549,7 +16542,7 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
       'data-avatar-ai-show', 'data-avatar-me-show', 'data-avatar-edge-show', 'data-avatar-pos', 'data-header-avatar',
       'data-composer-placeholder', 'data-name-show', 'data-name-pos',
       'data-stamp-ai-show', 'data-stamp-me-show', 'data-stamp-pos', 'data-receipt', 'data-token-show', 'data-model-show',
-      'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show', 'data-bg-fit', 'data-text-color', 'data-nav-show'
+      'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show', 'data-bg-fit', 'data-text-color', 'data-nav-autohide'
     ] });
   window.addEventListener('beforeunload', function () { saveState(); });
   window.addEventListener('offline', function () {
