@@ -5161,6 +5161,39 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
    430 desktop card alike. Horizontal geometry only; bottom
    offset, --safe-b, keyboard hiding and icons untouched. ===== */
 .bottom-nav { left: 12px; right: 12px; width: auto; transform: none; }
+
+/* ===== Round thirty-six: the voice bar under a bubble was
+   clipped by the composer (her 12-18 screenshot: the bottom
+   chunk of the playback row sat under the input pill).
+   Diagnosis, in order: .messages is a flex-column scroller
+   whose 28px bottom reserve is padding-bottom alone, and
+   WebKit does not count a flex column's bottom padding in
+   the scrollable height — scrolled fully down, the last row
+   ended flush with the scroller's bottom edge, 4px above
+   the composer pill, so the 48px voice capsule's lower rim
+   read as covered by the input glass. The reveal scroll on
+   mounting the bar also asked for 16px of clearance the
+   scroll range could not grant when the bar sat under the
+   last bubble with no stamp/token line below it, and
+   expanding the transcript never scrolled at all.
+   Fix, spacing only: while a voice attachment (or the
+   actions row that leads to it) is in the list, 16px of the
+   bottom reserve becomes a real flex item (::after), which
+   every engine counts in scrollHeight, and padding-bottom
+   drops by the same 16px — engines that counted the padding
+   keep the exact 28px reserve they had, WebKit gains a
+   guaranteed 16px of scroll room under the last row. The
+   mount / transcript / retract handlers in JS pair with
+   this: pinned readers stay bottom-anchored, everyone else
+   is scrolled just enough to clear the composer. Nav width
+   and position, keyboard logic, pearl and the top blur are
+   untouched. ===== */
+.messages:has(> .msg .voice-attach),
+.messages:has(> .msg-actions) { padding-bottom: 12px; }
+.messages:has(> .msg .voice-attach)::after,
+.messages:has(> .msg-actions)::after {
+  content: ''; flex: none; height: 16px; margin-top: -6px;
+}
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -10775,6 +10808,35 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
     if (!attach) return;
     row.style.setProperty('--voice-attach-h', (attach.offsetHeight + 6) + 'px');
   }
+  /* Round thirty-six: keep the whole playback row clear of the
+     composer. The CSS half (a real 16px flex item at the list's
+     foot while a voice bar or the actions row is present)
+     guarantees the scroll range can actually grant clearance;
+     this half spends it. A reader already at the latest message
+     stays bottom-anchored — the list's foot never moves on
+     screen while the bar mounts, expands or folds, so nothing
+     jumps. Anyone else is scrolled only by the exact deficit
+     that puts the row's bottom 14px above the scroller's edge,
+     and not at all when it is already fully in view. */
+  function revealVoiceRow(el, wasNear) {
+    if (!el) return;
+    requestAnimationFrame(function () {
+      if (!el.isConnected) return;
+      if (wasNear) {
+        messages.scrollTop = messages.scrollHeight;
+        return;
+      }
+      var r = el.getBoundingClientRect();
+      var mr = messages.getBoundingClientRect();
+      var deficit = r.bottom - (mr.bottom - 14);
+      if (deficit > 0) {
+        messages.scrollBy({
+          top: deficit,
+          behavior: reduceMotion.matches ? 'auto' : 'smooth'
+        });
+      }
+    });
+  }
   /* mount inside the picked bubble's own wrap, right under the
      bubble: group adjacency (tail, avatar, stamp rules keyed on
      .msg siblings) is untouched, later segments flow below */
@@ -10831,16 +10893,29 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
      no existing attachment and generates a fresh one. */
   function retractVoiceAttach(attach) {
     if (!attach || !attach.classList.contains('voice-attach')) return false;
+    /* folding at the foot of the list: stay bottom-anchored so
+       the rows above settle instead of the whole list jumping
+       by the bar's height when the scroll range shrinks */
+    var wasNear = nearBottom();
     if (voiceMenuRow === attach) closeVoiceMenu();
     unmountVoiceAttach(attach);
     clearPersistedVoiceAttach();
     if (typeof syncSpeakLabel === 'function') syncSpeakLabel();
+    if (wasNear) {
+      requestAnimationFrame(function () {
+        messages.scrollTop = messages.scrollHeight;
+      });
+    }
     return true;
   }
   function toggleTranscript(row, force) {
     var transcript = row.querySelector('.voice-transcript');
     if (!transcript) return;
     var show = typeof force === 'boolean' ? force : transcript.hidden;
+    /* expanding grows the row downward: without a reveal the
+       transcript's foot slides under the composer (round
+       thirty-six); folding at the foot stays bottom-anchored */
+    var wasNear = nearBottom();
     transcript.hidden = !show;
     if (row.classList.contains('voice-attach')) {
       syncVoiceAttachHeight(row.closest('.msg'));
@@ -10854,6 +10929,12 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
     }
     if (voiceMenuRow === row) syncVoiceMenu();
     refreshBubbleClips();
+    if (show) revealVoiceRow(row, wasNear);
+    else if (wasNear) {
+      requestAnimationFrame(function () {
+        messages.scrollTop = messages.scrollHeight;
+      });
+    }
   }
   function paintVoiceProgress(pb, progress) {
     var lit = Math.round(Math.max(0, Math.min(1, progress)) * pb.bars.length);
@@ -11260,12 +11341,19 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       grow.onfinish = function () { if (actionsRow) actionsRow.style.overflow = ''; };
     }
     syncSpeakLabel();
-    /* keep the row in view when it springs in near the bottom */
+    /* keep the row in view when it springs in near the bottom.
+       Measured on the first frame the grow animation still has
+       the row at ~0 height, so r.bottom understates its final
+       foot by the full row (36px buttons + margins, ~47px from
+       its top) and the old math left the speak button half
+       under the composer — judge by where the row will land */
     requestAnimationFrame(function () {
+      if (!actionsRow) return;
       var r = actionsRow.getBoundingClientRect();
       var mr = messages.getBoundingClientRect();
-      if (r.bottom > mr.bottom - 8) {
-        messages.scrollBy({ top: r.bottom - mr.bottom + 16, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      var finalBottom = r.top + 47;
+      if (finalBottom > mr.bottom - 8) {
+        messages.scrollBy({ top: finalBottom - mr.bottom + 16, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
       }
     });
   }
@@ -11389,6 +11477,14 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
       } else if (!pickedText) {
         toast('这句没有文字，生成不了语音。');
       } else {
+        /* judged before the actions row leaves and the bar
+           mounts: at the latest message the list stays
+           bottom-anchored, otherwise it reveals by deficit
+           (round thirty-six — the old smooth scrollBy asked
+           for clearance the scroll range could not grant
+           under the last bubble, so the bar's foot stayed
+           under the composer) */
+        var wasNear = nearBottom();
         var old = messages.querySelector('.voice-attach');
         if (old) unmountVoiceAttach(old);
         var seconds = estimateVoiceSeconds(pickedText);
@@ -11398,14 +11494,8 @@ html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { 
           persistVoiceAttach(target.row, pickedText, seconds);
           toggleVoice(attach);
           toast('语音条贴在这句下面了。点圆钮暂停，点条身收回，长按转文字。');
-          requestAnimationFrame(function () {
-            syncVoiceAttachHeight(target.row);
-            var r = attach.getBoundingClientRect();
-            var mr = messages.getBoundingClientRect();
-            if (r.bottom > mr.bottom - 8) {
-              messages.scrollBy({ top: r.bottom - mr.bottom + 16, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-            }
-          });
+          syncVoiceAttachHeight(target.row);
+          revealVoiceRow(attach, wasNear);
         }
       }
       syncSpeakLabel();
