@@ -5549,6 +5549,22 @@ html[data-layout="wx"] .composer-plus::before { display: none; }
    itself rounds up too (21px, iMessage-plump) — her fig.2
    reference is rounder all over, not just at the hook. --- */
 html[data-tail="hook"] :is(.messages, .preview) { --bubble-r: 21px; }
+/* round forty-one: the hook's outer arc leaves the wall ~13px
+   from the foot, so the speaker-wall rim hairline stops 14px
+   short — the generic 10px stop would run it 3px into the
+   fang as a stray vertical line inside the fill */
+html[data-tail="hook"][data-tail-pos="bottom"]:not([data-tail-freq="every"])
+  :is(.messages, .preview) .msg:not(:has(+ .msg.cont)) .bubble:not(.waiting),
+html[data-tail="hook"][data-tail-pos="bottom"][data-tail-freq="every"]
+  :is(.messages, .preview) .msg .bubble:not(.waiting) {
+  --wall-h: calc(100% - 14px);
+}
+html[data-tail="hook"][data-tail-pos="top"]:not([data-tail-freq="every"])
+  :is(.messages, .preview) .msg:not(.cont) .bubble:not(.waiting),
+html[data-tail="hook"][data-tail-pos="top"][data-tail-freq="every"]
+  :is(.messages, .preview) .msg .bubble:not(.waiting) {
+  --wall-y: 14px; --wall-h: calc(100% - 14px);
+}
 
 /* --- 8. WeChat bubble style (tail pick "wechat"): shape only.
    Small radius + side point; fill, material and ink are hers
@@ -8815,36 +8831,61 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
       return { clip: wd + 'Z' };
     }
 
-    /* Hook tail (round thirty-nine, her fig.1 vs fig.2 again):
-       the thirty-eight hook still read as a shark fin — a
-       pointed tip on the bottom line with a convex outer edge
-       dragging down to it. Her iMessage reference is a
-       CRESCENT: the bottom edge itself scoops up in a concave
-       arc, the tip sits above the bottom line, blunt and
-       slightly upturned, and the outer edge bites inward
-       (concave) before melting into the side wall ~16px up.
-       Both edges are concave curves; nothing convex, no cusp.
-       Drawn once in canonical ai/bottom space and mirrored
-       for me/top, so all four corners are the same hook, and
-       preview and chat share the one outline (same strip,
-       same geometry — scale only breathes with --tail-strip).
-       The slider morphs reach/tip height/bluntness inside a
-       narrow band; it can never sharpen back into the fin.
-       One clip outline, body fill throughout — no grey tip. */
+    /* Hook tail (round forty-one, her fig.1 vs fig.2 a third
+       time — "两模两样"): the round-thirty-nine crescent put
+       the tip ABOVE the bottom line and ran the underside
+       almost flat for ~24px, so on her phone it read as a
+       little horizontal tongue/platform sticking out of the
+       bottom edge. Traced pixel by pixel from her fig.2
+       iMessage bubble, the real hook is the opposite: the
+       side wall runs straight down past where the corner
+       would round off, then bends outward in one CONCAVE arc
+       (hollow side out, never inboard of the wall) to a blunt
+       tip that sits ~1px BELOW the body's bottom line and
+       points out-and-slightly-down; the bottom edge itself
+       rises into a pointed notch ~5px up and ~7px inboard of
+       the wall, then drops back down the fang's underside —
+       steep off the notch, flattening into the tip. No flat
+       run anywhere: the notch cusp + hanging fang is the
+       hook. Drawn once in canonical ai/bottom space and
+       mirrored for me/top, so all four corners are the same
+       hook, and preview and chat share the one outline (same
+       strip, same geometry — scale only breathes with
+       --tail-strip). The slider morphs reach/notch depth/tip
+       bluntness inside a narrow band. One clip outline, body
+       fill throughout — no grey tip.
+       Round forty-two, her circled micro-adjustment against
+       the fig.2 bubble: the outer concave arc bends a little
+       more (its first control reaches further inboard and
+       less steeply, so the fang hooks instead of running
+       straight), the tip closes to a fine point (bluntness
+       roughly halved; the bent arcs diverge fast behind it,
+       so the fang thickens at once and never greys), and
+       the notch where the bottom edge meets the fang is
+       filleted — a short quadratic through the old cusp
+       point replaces the fold angle with a round turn. */
     if (tailMode === 'hook' && hasTail) {
       var hu = Math.max(0, Math.min(1, tailRoundness / 100));
       var hr = Math.min(Math.max(rTL, rTR, rBR, rBL, 19), maxR);
-      var hx0 = strip, hx1 = W, hy1 = H;
-      var hReach = Math.min(lerp(6.4, 5.6, hu) * scale, strip - 0.8);
-      var hTipUp = lerp(4.0, 5.0, hu) * scale;
-      var hBlunt = lerp(1.2, 1.9, hu) * scale;
-      var hBottomRun = Math.min(lerp(17, 19, hu) * scale, Math.max(9 * scale, (hx1 - hx0) - hr - 4));
-      var hWallRun = Math.min(lerp(17, 15, hu) * scale, Math.max(8 * scale, H - hr - 2));
-      var hT = [hx0 - hReach, hy1 - hTipUp];               /* tip centre, above the edge */
-      var hT1 = [hT[0] + hBlunt * 0.95, hT[1] + hBlunt * 0.85]; /* underside end */
-      var hT2 = [hT[0] + hBlunt * 0.8, hT[1] - hBlunt * 1.25];  /* outer start */
-      var hA = [hx0 + hBottomRun, hy1];                    /* scoop leaves the bottom edge */
-      var hB = [hx0, hy1 - hWallRun];                      /* outer edge meets the wall */
+      var hx0 = strip, hx1 = W;
+      var hReach = Math.min(lerp(6.8, 6.0, hu) * scale, strip - 0.8);
+      var hNotchIn = lerp(7.4, 6.4, hu) * scale;
+      var hNotchUp = lerp(4.4, 5.2, hu) * scale;
+      var hWallRun = lerp(13.0, 11.5, hu) * scale;
+      var hBlunt = lerp(0.5, 1.2, hu) * scale;
+      /* body bottom sits a hair above the box foot so the tip,
+         drawn to the foot, hangs just below the bottom line */
+      var hBB = H - 1.0 * scale;
+      var hScoopRun = Math.min(Math.max(hNotchIn + 8 * scale, hr * 0.92),
+        Math.max(hNotchIn + 6 * scale, (hx1 - hx0) - hr - 4));
+      var hA = [hx0 + hScoopRun, hBB];                     /* bottom edge starts rising */
+      var hN = [hx0 + hNotchIn, hBB - hNotchUp];           /* notch peak (fillet control) */
+      var hN1 = [hN[0] + 1.25 * scale, hN[1] + 0.53 * scale]; /* scoop side of the fillet */
+      var hN2 = [hN[0] - 1.1 * scale, hN[1] + 0.56 * scale];  /* fang side of the fillet */
+      var hT = [hx0 - hReach, H];                          /* fine tip, below the line */
+      var hT1 = [hT[0] + hBlunt * 0.9, hT[1] - hBlunt * 0.3];  /* underside end */
+      var hT2 = [hT[0] + hBlunt * 1.05, hT[1] - hBlunt * 1.35]; /* outer start */
+      var hB = [hx0, hBB - hWallRun];                      /* outer arc meets the wall */
       var hK = 0.5523;
       function hpt(q) {
         var x = side === 'ai' ? q[0] : W - q[0];
@@ -8852,16 +8893,19 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
         return f(x) + ' ' + f(y) + ' ';
       }
       /* canonical traversal: TL arc -> top -> TR -> right wall
-         -> BR -> bottom to hA -> concave scoop up to hT1 ->
-         blunt tip arc -> concave outer edge up to wall hB
-         -> left wall back to the TL arc */
+         -> BR -> bottom to hA -> rising scoop to hN1 ->
+         fillet round the notch to hN2 -> fang underside down
+         to hT1 -> fine tip arc -> concave outer arc up to
+         wall hB -> left wall to TL */
       var hd = 'M' + hpt([hx0 + hr, 0]);
       hd += 'L' + hpt([hx1 - hr, 0]) + 'C' + hpt([hx1 - hr + hK * hr, 0]) + hpt([hx1, hr - hK * hr]) + hpt([hx1, hr]);
-      hd += 'L' + hpt([hx1, hy1 - hr]) + 'C' + hpt([hx1, hy1 - hr + hK * hr]) + hpt([hx1 - hr + hK * hr, hy1]) + hpt([hx1 - hr, hy1]);
+      hd += 'L' + hpt([hx1, hBB - hr]) + 'C' + hpt([hx1, hBB - hr + hK * hr]) + hpt([hx1 - hr + hK * hr, hBB]) + hpt([hx1 - hr, hBB]);
       hd += 'L' + hpt(hA);
-      hd += 'C' + hpt([hA[0] - 7 * scale, hy1 - 1.4 * scale]) + hpt([hT1[0] + 5 * scale, hT1[1] + 3.4 * scale]) + hpt(hT1);
-      hd += 'Q' + hpt([hT[0] - 0.9 * scale, hT[1] - 0.2 * scale]) + hpt(hT2);
-      hd += 'C' + hpt([hT2[0] + 3.4 * scale, hT2[1] - 2.6 * scale]) + hpt([hx0 + 1.2 * scale, hB[1] + 5.5 * scale]) + hpt(hB);
+      hd += 'C' + hpt([hx0 + hScoopRun * 0.52, hBB]) + hpt([hN1[0] + 3.9 * scale, hN1[1] + 1.35 * scale]) + hpt(hN1);
+      hd += 'Q' + hpt([hN[0] + 0.05 * scale, hN[1] - 0.18 * scale]) + hpt(hN2);
+      hd += 'C' + hpt([hN2[0] - 2.0 * scale, hN2[1] + 1.55 * scale]) + hpt([hT1[0] + 3.8 * scale, hT1[1] - 0.8 * scale]) + hpt(hT1);
+      hd += 'Q' + hpt([hT[0] - 0.12 * scale, hT[1] - hBlunt * 0.62]) + hpt(hT2);
+      hd += 'C' + hpt([hT2[0] + 3.4 * scale, hT2[1] - 2.0 * scale]) + hpt([hx0 - 0.05 * scale, hB[1] + 4.4 * scale]) + hpt(hB);
       hd += 'L' + hpt([hx0, hr]) + 'C' + hpt([hx0, hr - hK * hr]) + hpt([hx0 + hr - hK * hr, 0]) + hpt([hx0 + hr, 0]);
       return { clip: hd + 'Z' };
     }
@@ -9167,7 +9211,7 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
       applyTail();
       toast(tailMode === 'none' ? '无尾巴 · 四角大圆角，短气泡像胶囊。'
         : tailMode === 'sharp' ? '尖尾 · 角上横探出去，尾尖和边齐平。拉圆润度能让它变短变钝。'
-        : tailMode === 'hook' ? '弯钩 · iMessage 那种内凹小弯钩，钩尖钝钝地微微上翘，尾巴和气泡同色。'
+        : tailMode === 'hook' ? '弯钩 · iMessage 那种内凹小弯钩，底边先挖个小凹口，钩尖细细地垂在底边下边，尾巴和气泡同色。'
         : tailMode === 'wechat' ? '仿微信 · 只借小圆角和侧边小尖尾，颜色还是你自己的。'
         : '圆润尾 · 同一条尾巴，尾尖钝圆、探出略短。拉圆润度能让它更尖或更圆。');
     });
