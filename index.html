@@ -6944,7 +6944,6 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
           <p class="sub">尾巴和气泡连成一整块，样式、位置和频率在下面调，上面预览立刻跟着变。</p>
           <div class="seg tail-seg" role="group" aria-label="气泡尾巴样式">
             <button data-tail-pick="none" aria-pressed="false">无尾巴</button>
-            <button data-tail-pick="sharp" aria-pressed="false">尖尾</button>
             <button data-tail-pick="round" aria-pressed="true">圆润尾</button>
             <button data-tail-pick="hook" aria-pressed="false">弯钩</button>
             <button data-tail-pick="wechat" aria-pressed="false">仿微信</button>
@@ -9307,11 +9306,21 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
     });
   });
 
-  /* Bubble tail: 无尾巴 / 尖尾 / 圆润尾 + roundness slider + 上边/下边.
-     The tail is not an attached shape: each bubble is clipped to ONE
-     outline — a rounded rect whose outer corner sweeps out into a curved
-     iMessage-style swoosh. Sharp vs round and the slider morph how pointed
-     or soft that swoosh is; top/bottom mirrors it vertically. */
+  /* Bubble tail: 无尾巴 / 圆润尾 / 弯钩 / 仿微信 + roundness slider
+     + 上边/下边. The tail is not an attached shape: each bubble is
+     clipped to ONE outline — a rounded rect whose outer corner sweeps
+     out into a curved iMessage-style swoosh. The slider morphs how
+     pointed or soft that swoosh is; top/bottom mirrors it vertically.
+     The pointed variant was retired at her word (it read the same as
+     the round one, which the slider can already sharpen): a saved
+     'sharp' — old state, old scheme, imported backup — migrates to
+     圆润尾, never an error. Unknown values also fall back to 圆润尾.
+     Every entry point (picker, state restore) passes through here,
+     so no saved data can resurrect the retired tail. */
+  function normalizeTail(v) {
+    if (v === 'sharp') return 'round';
+    return (v === 'none' || v === 'hook' || v === 'wechat') ? v : 'round';
+  }
   var tailMode = 'round';
   var tailRoundness = 70;
   /* 每条都带 / 仅组内一句; old saved themes have no field and keep
@@ -9357,12 +9366,10 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
      bubble's own ~19px radius, never squared off for the tail.
      One clip outline for fill, glass and rim, so a bubble can
      only ever carry exactly one tail, same material throughout.
-     尖尾 = crisp tip, reach ~7px at its preset, shallowest
-     landing angle. 圆润尾 = same geometry, reach ~6px, blunter
-     landing. The 圆润度 slider morphs reach, scoop run and tip
-     bluntness together inside a narrow band — longest end under
-     8px, never back to the wedge — 0 = longest/sharpest,
-     100 = shortest/bluntest, families distinct at any value.
+     圆润尾: reach ~6px at its preset, blunt landing. The 圆润度
+     slider morphs reach, scoop run and tip bluntness together
+     inside a narrow band — longest end under 8px, never back to
+     the wedge — 0 = longest/most pointed, 100 = shortest/bluntest.
      In every variant the tip's y is the edge's y: no upturn,
      no droop. Left/right and top/bottom are pure mirrors. */
   var TAIL_STRIP = 8;
@@ -9612,12 +9619,11 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
 
     /* tail geometry per family, interpolated by the slider */
     var u = Math.max(0, Math.min(1, tailRoundness / 100));
-    var sharp = tailMode !== 'round';
-    var p = (sharp ? lerp(7.8, 5.9, u) : lerp(7.2, 5.7, u)) * scale;      /* tip reach past the wall */
+    var p = lerp(7.2, 5.7, u) * scale;      /* tip reach past the wall */
     p = Math.min(p, strip - 0.8);
-    var ret = (sharp ? lerp(11.5, 9, u) : lerp(10.5, 8.2, u)) * scale;   /* scoop run along the side wall */
+    var ret = lerp(10.5, 8.2, u) * scale;   /* scoop run along the side wall */
     ret = Math.min(ret, Math.max(7.5 * scale, H - rOpp - 2 * scale));
-    var tipR = (sharp ? lerp(0.5, 1.4, u) : lerp(1.4, 2.4, u)) * scale;  /* tip bluntness (landing angle) */
+    var tipR = lerp(1.4, 2.4, u) * scale;  /* tip bluntness (landing angle) */
     var sx = side === 'ai' ? -1 : 1;          /* outward, horizontal */
     var sy = bottom ? 1 : -1;                 /* outward, vertical */
     var cx = side === 'ai' ? x0 : x1;         /* speaker-side edge of the body */
@@ -9637,8 +9643,8 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
        across five columns) — a separate grey triangle in every
        material, deepest in pearl where the sheen never
        reached the corner. The first control now sits higher and
-       a step inboard (landing ~19° sharp, ~33° round at
-       presets), the second stands slightly off the wall, so
+       a step inboard (landing ~33° at the preset), the
+       second stands slightly off the wall, so
        the wedge passes 1px tall within ~1.2px of the tip and
        reaches full fill colour almost at once; the reach p and
        the tip-on-edge-line are unchanged, so the hook is the
@@ -9911,15 +9917,13 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
 
   document.querySelectorAll('[data-tail-pick]').forEach(function (b) {
     b.addEventListener('click', function () {
-      tailMode = b.getAttribute('data-tail-pick');
-      if (tailMode === 'sharp') tailRoundness = 40;
+      tailMode = normalizeTail(b.getAttribute('data-tail-pick'));
       if (tailMode === 'round') tailRoundness = 80;
       if (tailMode === 'hook') tailRoundness = 55;
       applyTail();
       toast(tailMode === 'none' ? '无尾巴 · 四角大圆角，短气泡像胶囊。'
-        : tailMode === 'sharp' ? '尖尾 · 角上横探出去，尾尖和边齐平。拉圆润度能让它变短变钝。'
         : tailMode === 'hook' ? '弯钩 · iMessage 那种内凹小弯钩，底边上扬收进尾巴根部，钩尖细细地与底边齐平，尾巴和气泡同色。'
-        : tailMode === 'wechat' ? '仿微信 · 只借小圆角和侧边小尖尾，颜色还是你自己的。'
+        : tailMode === 'wechat' ? '仿微信 · 只借小圆角和侧边小三角，颜色还是你自己的。'
         : '圆润尾 · 同一条尾巴，尾尖钝圆、探出略短。拉圆润度能让它更尖或更圆。');
     });
   });
@@ -15314,7 +15318,7 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
     syncAvatarPosDim();
     document.getElementById('namePosSeg').classList.toggle('dim', root.getAttribute('data-name-show') === 'off');
     syncStampPosDim();
-    if (t.tail) tailMode = ['none','sharp','round','hook','wechat'].indexOf(t.tail) !== -1 ? t.tail : 'round';
+    if (t.tail) tailMode = normalizeTail(t.tail);
     /* round thirty-nine: switch flipped meaning. New key wins;
        old navShow migrates by intent — she had it 'off' (nav
        hidden) => autohide on, 'on' (nav shown) => autohide off. */
@@ -17332,7 +17336,7 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
       .then(function (reg) { if (reg.update) reg.update(); })
       .catch(function () {
-        return navigator.serviceWorker.register('data:application/javascript;base64,LyogTUUmWU9VIG9mZmxpbmUgc2hlbGwuIFRoaXMgZmlsZSBsaXZlcyB1bmRlciBhc3NldHMvIGluIHRoZSBzdGF0aWMKICAgYXJ0aWZhY3QgaG9zdCwgc28gaXRzIHNjb3BlIGlzIGFzc2V0cy8gdGhlcmU7IGRlcGxveWVkIGF0IHRoZSBzaXRlCiAgIHJvb3QgYXMgL3N3LmpzIGl0IGNvbnRyb2xzIHRoZSB3aG9sZSBhcHAuIEl0IG9ubHkgY2FjaGVzIHRoZSBhcHAKICAgc2hlbGwgYW5kIHN0YXRpYyBhc3NldHMg4oCUIG5ldmVyIEFQSSByZXF1ZXN0cyBvciBjaGF0IGRhdGEuCgogICBMYXVuY2ggc3BlZWQ6IHRoZSBvbGQgbmV0d29yay1maXJzdCBoYW5kbGVyIG1hZGUgZXZlcnkgaG9tZS1zY3JlZW4KICAgbGF1bmNoIHdhaXQgb24gdGhlIG5ldHdvcmsgZm9yIGluZGV4Lmh0bWwgYmVmb3JlIGFueXRoaW5nIHBhaW50ZWQKICAgKHRoZSB+M3MgYmxhY2sgc2NyZWVuKS4gTm93IGEgbmF2aWdhdGlvbiByYWNlcyB0aGUgbmV0d29yayBhZ2FpbnN0CiAgIGEgc2hvcnQgZ3JhY2UgcGVyaW9kIGFuZCBmYWxscyBiYWNrIHRvIHRoZSBjYWNoZWQgc2hlbGwsIGFuZCBzdGF0aWMKICAgYXNzZXRzIGFyZSBzdGFsZS13aGlsZS1yZXZhbGlkYXRlLCBzbyByZXBlYXQgbGF1bmNoZXMgcGFpbnQgZnJvbQogICBjYWNoZSBpbW1lZGlhdGVseSB3aGlsZSB1cGRhdGVzIGxhbmQgaW4gdGhlIGJhY2tncm91bmQuICovCi8qIHY3OiBoaWdobGlnaHQgc29mdGVuZWQgKHJvdW5kIGZpZnR5LWZvdXIpIOKAlCBidW1wZWQgc28gcGhvbmVzCiAgIGRyb3AgdGhlIGhhcmQgd2hpdGUgdG9wIGxpbmUgaW5zdGVhZCBvZiBzZXJ2aW5nIGl0IGZyb20gY2FjaGUuICovCnZhciBDQUNIRSA9ICdtZXlvdS1zaGVsbC12Nyc7Ci8qIFRoaXMgc2FtZSBmaWxlIGlzIHJlZ2lzdGVyZWQgZnJvbSB0d28gcGxhY2VzOiBhc3NldHMvc3cuanMgaW4gdGhlCiAgIGFydGlmYWN0IGhvc3QgKHNjb3BlOiBhc3NldHMvKSBhbmQgc3cuanMgYmVzaWRlIGluZGV4Lmh0bWwgd2hlbgogICBkZXBsb3llZCBhdCBhIHNpdGUgcm9vdCAoc2NvcGU6IHRoZSB3aG9sZSBhcHApLiBEZXJpdmUgdGhlIHNoZWxsCiAgIHBhdGhzIGZyb20gd2hlcmUgaXQgYWN0dWFsbHkgc2l0cywgc28gdGhlIHJvb3QgcmVnaXN0cmF0aW9uIOKAlAogICB0aGUgb25lIHRoYXQgY29udHJvbHMgdGhlIHBhZ2Ug4oCUIGNhY2hlcyB0aGUgcmVhbCBpbmRleCBhbmQKICAgYXNzZXRzIGluc3RlYWQgb2YgLi4vaW5kZXguaHRtbCBhYm92ZSB0aGUgc2l0ZSByb290LiAqLwp2YXIgSU5fQVNTRVRTID0gL1wvYXNzZXRzXC9zd1wuanMkLy50ZXN0KHNlbGYubG9jYXRpb24ucGF0aG5hbWUpOwp2YXIgUk9PVCA9IElOX0FTU0VUUyA/ICcuLi8nIDogJyc7CnZhciBBU1NFVFMgPSBJTl9BU1NFVFMgPyAnJyA6ICdhc3NldHMvJzsKdmFyIFNIRUxMID0gWwogIFJPT1QgKyAnaW5kZXguaHRtbCcsCiAgQVNTRVRTICsgJ2FwcC1pY29uLndlYnA/dj00JywKICBBU1NFVFMgKyAnYXBwLWljb24tNTEyLnBuZz92PTQnLAogIEFTU0VUUyArICdhcHBsZS10b3VjaC1pY29uLnBuZz92PTQnLAogIEFTU0VUUyArICdzcGxhc2gtaWNvbi53ZWJwP3Y9MScsCiAgQVNTRVRTICsgJ2RhbXAtd2ViLndlYnAnLAogIEFTU0VUUyArICdtYW5pZmVzdC53ZWJtYW5pZmVzdD92PTQnCl07CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignaW5zdGFsbCcsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsKICAgIHJldHVybiBQcm9taXNlLmFsbChTSEVMTC5tYXAoZnVuY3Rpb24gKHUpIHsKICAgICAgLyogY2FjaGU6J3JlbG9hZCcg4oCUIGEgcGxhaW4gYy5hZGQodSkgY2FuIGJlIGFuc3dlcmVkIGJ5IHRoZQogICAgICAgICBIVFRQIGNhY2hlLCByZS1jYWNoaW5nIHRoZSB2ZXJ5IHNoZWxsIHRoaXMgdmVyc2lvbiBleGlzdHMKICAgICAgICAgdG8gcmVwbGFjZS4gKi8KICAgICAgcmV0dXJuIGZldGNoKHUsIHsgY2FjaGU6ICdyZWxvYWQnIH0pLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSByZXR1cm4gYy5wdXQodSwgcmVzKTsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBzaGVsbCBpdGVtIHVuYXZhaWxhYmxlIGhlcmUgKi8gfSk7CiAgICB9KSk7CiAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMuZmlsdGVyKGZ1bmN0aW9uIChrKSB7IHJldHVybiBrICE9PSBDQUNIRTsgfSkKICAgICAgLm1hcChmdW5jdGlvbiAoaykgeyByZXR1cm4gY2FjaGVzLmRlbGV0ZShrKTsgfSkpOwogIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBmdW5jdGlvbiAoZSkgewogIHZhciByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICdHRVQnKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luKSByZXR1cm47IC8qIEFQSSBjYWxsczogdW50b3VjaGVkICovCgogIGZ1bmN0aW9uIGZyb21OZXR3b3JrKCkgewogICAgcmV0dXJuIGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7IGMucHV0KHJlcSwgY29weSk7IH0pOwogICAgICByZXR1cm4gcmVzOwogICAgfSk7CiAgfQoKICB2YXIgaXNOYXYgPSByZXEubW9kZSA9PT0gJ25hdmlnYXRlJyB8fAogICAgLyhefFwvKShpbmRleFwuaHRtbCk/JC8udGVzdCh1cmwucGF0aG5hbWUpOwogIGlmIChpc05hdikgewogICAgLyogRnJlc2ggcGFnZSBpZiB0aGUgbmV0d29yayBhbnN3ZXJzIHF1aWNrbHk7IGNhY2hlZCBzaGVsbCBpZiBpdAogICAgICAgaXMgc2xvdyBvciBnb25lLCBzbyBsYXVuY2ggbmV2ZXIgc2l0cyBvbiBibGFjay4gVGhlIG5ldHdvcmsKICAgICAgIGNvcHkgc3RpbGwgdXBkYXRlcyB0aGUgY2FjaGUgZm9yIG5leHQgdGltZSBlaXRoZXIgd2F5LiAqLwogICAgdmFyIG5ldCA9IGZyb21OZXR3b3JrKCk7CiAgICBlLndhaXRVbnRpbChuZXQuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBvZmZsaW5lOiBjYWNoZSBzZXJ2ZWQgKi8gfSkpOwogICAgZS5yZXNwb25kV2l0aCgKICAgICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgcmV0dXJuIGhpdCB8fCBjYWNoZXMubWF0Y2goUk9PVCArICdpbmRleC5odG1sJyk7CiAgICAgIH0pLnRoZW4oZnVuY3Rpb24gKGNhY2hlZCkgewogICAgICAgIGlmICghY2FjaGVkKSByZXR1cm4gbmV0OwogICAgICAgIHJldHVybiBQcm9taXNlLnJhY2UoWwogICAgICAgICAgbmV0LmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIGNhY2hlZDsgfSksCiAgICAgICAgICBuZXcgUHJvbWlzZShmdW5jdGlvbiAocmVzb2x2ZSkgewogICAgICAgICAgICBzZXRUaW1lb3V0KGZ1bmN0aW9uICgpIHsgcmVzb2x2ZShjYWNoZWQpOyB9LCA5MDApOwogICAgICAgICAgfSkKICAgICAgICBdKTsKICAgICAgfSkKICAgICk7CiAgICByZXR1cm47CiAgfQoKICAvKiBTdGF0aWMgYXNzZXRzIG9ubHkg4oCUIGFueXRoaW5nIGVsc2Ugc2FtZS1vcmlnaW4gKGEgcHJvdmlkZXIgcHJveHkKICAgICBwYXRoLCBzYXkpIGdvZXMgc3RyYWlnaHQgdG8gdGhlIG5ldHdvcmssIG5ldmVyIHRoZSBjYWNoZS4gKi8KICBpZiAoIS9cLih3ZWJwfHBuZ3xqcGU/Z3xnaWZ8c3ZnfGNzc3xqc3x3ZWJtYW5pZmVzdHx3b2ZmMj8pJC8udGVzdCh1cmwucGF0aG5hbWUpKSByZXR1cm47CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKGNhY2hlZCkgewogICAgICB2YXIgbmV0ID0gZnJvbU5ldHdvcmsoKS5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBjYWNoZWQ7IH0pOwogICAgICBlLndhaXRVbnRpbChuZXQpOwogICAgICByZXR1cm4gY2FjaGVkIHx8IG5ldDsKICAgIH0pCiAgKTsKfSk7Cg==', { updateViaCache: 'none' });
+        return navigator.serviceWorker.register('data:application/javascript;base64,LyogTUUmWU9VIG9mZmxpbmUgc2hlbGwuIFRoaXMgZmlsZSBsaXZlcyB1bmRlciBhc3NldHMvIGluIHRoZSBzdGF0aWMKICAgYXJ0aWZhY3QgaG9zdCwgc28gaXRzIHNjb3BlIGlzIGFzc2V0cy8gdGhlcmU7IGRlcGxveWVkIGF0IHRoZSBzaXRlCiAgIHJvb3QgYXMgL3N3LmpzIGl0IGNvbnRyb2xzIHRoZSB3aG9sZSBhcHAuIEl0IG9ubHkgY2FjaGVzIHRoZSBhcHAKICAgc2hlbGwgYW5kIHN0YXRpYyBhc3NldHMg4oCUIG5ldmVyIEFQSSByZXF1ZXN0cyBvciBjaGF0IGRhdGEuCgogICBMYXVuY2ggc3BlZWQ6IHRoZSBvbGQgbmV0d29yay1maXJzdCBoYW5kbGVyIG1hZGUgZXZlcnkgaG9tZS1zY3JlZW4KICAgbGF1bmNoIHdhaXQgb24gdGhlIG5ldHdvcmsgZm9yIGluZGV4Lmh0bWwgYmVmb3JlIGFueXRoaW5nIHBhaW50ZWQKICAgKHRoZSB+M3MgYmxhY2sgc2NyZWVuKS4gTm93IGEgbmF2aWdhdGlvbiByYWNlcyB0aGUgbmV0d29yayBhZ2FpbnN0CiAgIGEgc2hvcnQgZ3JhY2UgcGVyaW9kIGFuZCBmYWxscyBiYWNrIHRvIHRoZSBjYWNoZWQgc2hlbGwsIGFuZCBzdGF0aWMKICAgYXNzZXRzIGFyZSBzdGFsZS13aGlsZS1yZXZhbGlkYXRlLCBzbyByZXBlYXQgbGF1bmNoZXMgcGFpbnQgZnJvbQogICBjYWNoZSBpbW1lZGlhdGVseSB3aGlsZSB1cGRhdGVzIGxhbmQgaW4gdGhlIGJhY2tncm91bmQuICovCi8qIHY4OiByZXRpcmVkIHRhaWwgb3B0aW9uIHJlbW92ZWQgKGZvdXIgdGFpbHMgbGVmdCkg4oCUIGJ1bXBlZCBzbwogICBwaG9uZXMgZHJvcCB0aGUgZml2ZS1vcHRpb24gc2hlbGwgaW5zdGVhZCBvZiBzZXJ2aW5nIGl0IGZyb20KICAgY2FjaGUuICovCnZhciBDQUNIRSA9ICdtZXlvdS1zaGVsbC12OCc7Ci8qIFRoaXMgc2FtZSBmaWxlIGlzIHJlZ2lzdGVyZWQgZnJvbSB0d28gcGxhY2VzOiBhc3NldHMvc3cuanMgaW4gdGhlCiAgIGFydGlmYWN0IGhvc3QgKHNjb3BlOiBhc3NldHMvKSBhbmQgc3cuanMgYmVzaWRlIGluZGV4Lmh0bWwgd2hlbgogICBkZXBsb3llZCBhdCBhIHNpdGUgcm9vdCAoc2NvcGU6IHRoZSB3aG9sZSBhcHApLiBEZXJpdmUgdGhlIHNoZWxsCiAgIHBhdGhzIGZyb20gd2hlcmUgaXQgYWN0dWFsbHkgc2l0cywgc28gdGhlIHJvb3QgcmVnaXN0cmF0aW9uIOKAlAogICB0aGUgb25lIHRoYXQgY29udHJvbHMgdGhlIHBhZ2Ug4oCUIGNhY2hlcyB0aGUgcmVhbCBpbmRleCBhbmQKICAgYXNzZXRzIGluc3RlYWQgb2YgLi4vaW5kZXguaHRtbCBhYm92ZSB0aGUgc2l0ZSByb290LiAqLwp2YXIgSU5fQVNTRVRTID0gL1wvYXNzZXRzXC9zd1wuanMkLy50ZXN0KHNlbGYubG9jYXRpb24ucGF0aG5hbWUpOwp2YXIgUk9PVCA9IElOX0FTU0VUUyA/ICcuLi8nIDogJyc7CnZhciBBU1NFVFMgPSBJTl9BU1NFVFMgPyAnJyA6ICdhc3NldHMvJzsKdmFyIFNIRUxMID0gWwogIFJPT1QgKyAnaW5kZXguaHRtbCcsCiAgQVNTRVRTICsgJ2FwcC1pY29uLndlYnA/dj00JywKICBBU1NFVFMgKyAnYXBwLWljb24tNTEyLnBuZz92PTQnLAogIEFTU0VUUyArICdhcHBsZS10b3VjaC1pY29uLnBuZz92PTQnLAogIEFTU0VUUyArICdzcGxhc2gtaWNvbi53ZWJwP3Y9MScsCiAgQVNTRVRTICsgJ2RhbXAtd2ViLndlYnAnLAogIEFTU0VUUyArICdtYW5pZmVzdC53ZWJtYW5pZmVzdD92PTQnCl07CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignaW5zdGFsbCcsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsKICAgIHJldHVybiBQcm9taXNlLmFsbChTSEVMTC5tYXAoZnVuY3Rpb24gKHUpIHsKICAgICAgLyogY2FjaGU6J3JlbG9hZCcg4oCUIGEgcGxhaW4gYy5hZGQodSkgY2FuIGJlIGFuc3dlcmVkIGJ5IHRoZQogICAgICAgICBIVFRQIGNhY2hlLCByZS1jYWNoaW5nIHRoZSB2ZXJ5IHNoZWxsIHRoaXMgdmVyc2lvbiBleGlzdHMKICAgICAgICAgdG8gcmVwbGFjZS4gKi8KICAgICAgcmV0dXJuIGZldGNoKHUsIHsgY2FjaGU6ICdyZWxvYWQnIH0pLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSByZXR1cm4gYy5wdXQodSwgcmVzKTsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBzaGVsbCBpdGVtIHVuYXZhaWxhYmxlIGhlcmUgKi8gfSk7CiAgICB9KSk7CiAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMuZmlsdGVyKGZ1bmN0aW9uIChrKSB7IHJldHVybiBrICE9PSBDQUNIRTsgfSkKICAgICAgLm1hcChmdW5jdGlvbiAoaykgeyByZXR1cm4gY2FjaGVzLmRlbGV0ZShrKTsgfSkpOwogIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBmdW5jdGlvbiAoZSkgewogIHZhciByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICdHRVQnKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luKSByZXR1cm47IC8qIEFQSSBjYWxsczogdW50b3VjaGVkICovCgogIGZ1bmN0aW9uIGZyb21OZXR3b3JrKCkgewogICAgcmV0dXJuIGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7IGMucHV0KHJlcSwgY29weSk7IH0pOwogICAgICByZXR1cm4gcmVzOwogICAgfSk7CiAgfQoKICB2YXIgaXNOYXYgPSByZXEubW9kZSA9PT0gJ25hdmlnYXRlJyB8fAogICAgLyhefFwvKShpbmRleFwuaHRtbCk/JC8udGVzdCh1cmwucGF0aG5hbWUpOwogIGlmIChpc05hdikgewogICAgLyogRnJlc2ggcGFnZSBpZiB0aGUgbmV0d29yayBhbnN3ZXJzIHF1aWNrbHk7IGNhY2hlZCBzaGVsbCBpZiBpdAogICAgICAgaXMgc2xvdyBvciBnb25lLCBzbyBsYXVuY2ggbmV2ZXIgc2l0cyBvbiBibGFjay4gVGhlIG5ldHdvcmsKICAgICAgIGNvcHkgc3RpbGwgdXBkYXRlcyB0aGUgY2FjaGUgZm9yIG5leHQgdGltZSBlaXRoZXIgd2F5LiAqLwogICAgdmFyIG5ldCA9IGZyb21OZXR3b3JrKCk7CiAgICBlLndhaXRVbnRpbChuZXQuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBvZmZsaW5lOiBjYWNoZSBzZXJ2ZWQgKi8gfSkpOwogICAgZS5yZXNwb25kV2l0aCgKICAgICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgcmV0dXJuIGhpdCB8fCBjYWNoZXMubWF0Y2goUk9PVCArICdpbmRleC5odG1sJyk7CiAgICAgIH0pLnRoZW4oZnVuY3Rpb24gKGNhY2hlZCkgewogICAgICAgIGlmICghY2FjaGVkKSByZXR1cm4gbmV0OwogICAgICAgIHJldHVybiBQcm9taXNlLnJhY2UoWwogICAgICAgICAgbmV0LmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIGNhY2hlZDsgfSksCiAgICAgICAgICBuZXcgUHJvbWlzZShmdW5jdGlvbiAocmVzb2x2ZSkgewogICAgICAgICAgICBzZXRUaW1lb3V0KGZ1bmN0aW9uICgpIHsgcmVzb2x2ZShjYWNoZWQpOyB9LCA5MDApOwogICAgICAgICAgfSkKICAgICAgICBdKTsKICAgICAgfSkKICAgICk7CiAgICByZXR1cm47CiAgfQoKICAvKiBTdGF0aWMgYXNzZXRzIG9ubHkg4oCUIGFueXRoaW5nIGVsc2Ugc2FtZS1vcmlnaW4gKGEgcHJvdmlkZXIgcHJveHkKICAgICBwYXRoLCBzYXkpIGdvZXMgc3RyYWlnaHQgdG8gdGhlIG5ldHdvcmssIG5ldmVyIHRoZSBjYWNoZS4gKi8KICBpZiAoIS9cLih3ZWJwfHBuZ3xqcGU/Z3xnaWZ8c3ZnfGNzc3xqc3x3ZWJtYW5pZmVzdHx3b2ZmMj8pJC8udGVzdCh1cmwucGF0aG5hbWUpKSByZXR1cm47CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKGNhY2hlZCkgewogICAgICB2YXIgbmV0ID0gZnJvbU5ldHdvcmsoKS5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBjYWNoZWQ7IH0pOwogICAgICBlLndhaXRVbnRpbChuZXQpOwogICAgICByZXR1cm4gY2FjaGVkIHx8IG5ldDsKICAgIH0pCiAgKTsKfSk7Cg==', { updateViaCache: 'none' });
       }).catch(function () { /* preview / host scope limits */ });
   }
 
