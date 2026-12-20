@@ -8863,26 +8863,117 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
        so the fang thickens at once and never greys), and
        the notch where the bottom edge meets the fang is
        filleted — a short quadratic through the old cusp
-       point replaces the fold angle with a round turn. */
+       point replaces the fold angle with a round turn.
+       Round forty-three, her verdict "尾巴开始对味了 拐角
+       又不对了", red circle on the junction: the tail's bend
+       and fine tip stay exactly as round forty-two, only the
+       junction is redrawn. The old notch peaked ~4.8px above
+       the bottom line with steep faces both sides, and the
+       tip hung a full pixel below it, so the bottom edge
+       read as flat, then a little hill, then a step down
+       into the fang. Measured off her fig.2 bubble (css px):
+       bottom line and tip level, the junction peak only
+       ~3px up and ~5.5px inboard of the wall, the bottom
+       edge leaving the line ~13px inboard in one shallow
+       arc. So the peak drops to ~3px, the scoop leaves the
+       bottom tangentially and arrives at the peak shallow,
+       the fang underside leaves it gently and flattens into
+       a tip level with the bottom line — bottom edge to
+       fang one continuous smooth curve, no notch, no step,
+       no fold.
+       Round forty-four, her verdict "尾巴开始对味了 拐角
+       又不对了": round forty-three still folded at the
+       peak — the scoop arrived ~8° above horizontal and
+       the fang left ~19° below it, a ~27° tangent break,
+       so the peak stayed a pointed crest. Now both control
+       points flanking hN sit at exactly hN's own height
+       (3.6*scale inboard on the scoop side, 2.8*scale
+       outboard on the fang side), so the two cubics share
+       one horizontal tangent at the peak: G1-continuous,
+       a rounded crest with no fold and no dip, the scoop
+       face shallower than the fang face like her fig.1.
+       Peak position/height, outer concave arc, tip and
+       bluntness are untouched — bend and sharpness stay
+       as she approved them. Mirroring keeps the shared
+       tangent horizontal in all four corners, and the
+       0.1px coordinate rounding cannot reintroduce a
+       break because both controls round from hN's y.
+       Round forty-five, she circled both junctions again
+       ("还是不对呀"): the smooth crest was still a broad
+       dome — the bottom edge left the flat ~14px inboard
+       of the wall and rose ~3.1px to the peak, so before
+       the hook it sagged into a long shallow dip. Her
+       green reference keeps the bottom flat almost to the
+       tail root, then gathers up into the fang in one
+       shallow arc. So the flat now runs to ~10.5px
+       inboard (scoop run no longer stretched by the
+       corner radius), the peak drops to ~2px up and
+       ~4.4px inboard at the preset, and the flanking
+       controls shorten to 3.2/2.4*scale, still at the
+       peak's own height — shared horizontal tangent
+       kept, but the rise is a shallow root arc with no
+       sag and no dip. Outer concave arc, reach, tip and
+       bluntness untouched: bend and sharpness stay.
+       Round forty-six, she circled the junction a third
+       time ("还是不对！"): the ~2px peak was too low to
+       read, so the root still sagged into a concave dip
+       and the fang looked grown from below the bottom
+       edge. Against her green reference the lower outline
+       is one wave: the bottom edge rises noticeably into
+       a root peak 3-4px ABOVE the bottom line, then falls
+       smoothly to a tip LEVEL with that line. So the peak
+       rises to ~3.6px at the preset, the tip's 0.3px droop
+       goes, and the scoop controls are re-laid monotonic
+       in x (the old first control sat left of the second,
+       folding the rise back on itself): flat tangent where
+       the scoop leaves the bottom, horizontal tangent at
+       the peak shared with the fang underside, fang
+       flattening into the level tip. No point of the lower
+       outline ever drops below the bottom line. Outer
+       concave arc, reach and bluntness untouched: bend
+       and sharpness stay as she approved them.
+       Round forty-seven, she zoomed in and circled the
+       lower junction again ("下边那块还是不对 要圆润一下
+       柔和不生硬的衔接过去"): the rise still started too
+       late and too abruptly — over a ~6px run the foot
+       where the flat bottom turns up had a ~2.5px radius,
+       so it pinched into a small concave notch, and the
+       peak read as a stiff little hillock. Measured off
+       her green reference, the bottom actually starts
+       gathering ~13px inboard of the wall. So the whole
+       lower transition lengthens and softens: the scoop
+       now leaves the bottom ~14.5px inboard (run ~9.5px
+       to a peak ~5px inboard, same ~3.7px height), and
+       both cubics' controls scale with their runs
+       (0.45 of the run at the flat ends, 0.25 at the
+       peak) instead of sitting at fixed short offsets.
+       The foot radius grows to ~7px — the flat bottom
+       melts up into the hook with no pinch — the peak
+       keeps the shared horizontal tangent with a ~2.3px
+       radius (round, never a point, never a flat dome),
+       and the fang underside leaves it on the same
+       tangent and flattens fully into the tip. No cusp,
+       no concave notch, no fold anywhere on the lower
+       outline. Outer concave arc, reach, wall run and
+       bluntness untouched: bend and tip sharpness stay
+       exactly as she approved them. */
     if (tailMode === 'hook' && hasTail) {
       var hu = Math.max(0, Math.min(1, tailRoundness / 100));
       var hr = Math.min(Math.max(rTL, rTR, rBR, rBL, 19), maxR);
       var hx0 = strip, hx1 = W;
       var hReach = Math.min(lerp(6.8, 6.0, hu) * scale, strip - 0.8);
-      var hNotchIn = lerp(7.4, 6.4, hu) * scale;
-      var hNotchUp = lerp(4.4, 5.2, hu) * scale;
+      var hNotchIn = lerp(5.5, 4.8, hu) * scale;
+      var hNotchUp = lerp(3.2, 3.9, hu) * scale;
       var hWallRun = lerp(13.0, 11.5, hu) * scale;
       var hBlunt = lerp(0.5, 1.2, hu) * scale;
-      /* body bottom sits a hair above the box foot so the tip,
-         drawn to the foot, hangs just below the bottom line */
-      var hBB = H - 1.0 * scale;
-      var hScoopRun = Math.min(Math.max(hNotchIn + 8 * scale, hr * 0.92),
-        Math.max(hNotchIn + 6 * scale, (hx1 - hx0) - hr - 4));
+      /* body bottom sits a hair above the box foot; the tip
+         lands essentially level with the bottom line */
+      var hBB = H - 0.4 * scale;
+      var hScoopRun = Math.min(hNotchIn + 9.5 * scale,
+        Math.max(hNotchIn + 5 * scale, (hx1 - hx0) - hr - 4 * scale));
       var hA = [hx0 + hScoopRun, hBB];                     /* bottom edge starts rising */
-      var hN = [hx0 + hNotchIn, hBB - hNotchUp];           /* notch peak (fillet control) */
-      var hN1 = [hN[0] + 1.25 * scale, hN[1] + 0.53 * scale]; /* scoop side of the fillet */
-      var hN2 = [hN[0] - 1.1 * scale, hN[1] + 0.56 * scale];  /* fang side of the fillet */
-      var hT = [hx0 - hReach, H];                          /* fine tip, below the line */
+      var hN = [hx0 + hNotchIn, hBB - hNotchUp];           /* root peak, 3-4px above the line */
+      var hT = [hx0 - hReach, hBB];                        /* fine tip, level with the line */
       var hT1 = [hT[0] + hBlunt * 0.9, hT[1] - hBlunt * 0.3];  /* underside end */
       var hT2 = [hT[0] + hBlunt * 1.05, hT[1] - hBlunt * 1.35]; /* outer start */
       var hB = [hx0, hBB - hWallRun];                      /* outer arc meets the wall */
@@ -8893,17 +8984,29 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
         return f(x) + ' ' + f(y) + ' ';
       }
       /* canonical traversal: TL arc -> top -> TR -> right wall
-         -> BR -> bottom to hA -> rising scoop to hN1 ->
-         fillet round the notch to hN2 -> fang underside down
+         -> BR -> bottom to hA -> shallow scoop up to the low
+         junction peak hN -> fang underside flattening down
          to hT1 -> fine tip arc -> concave outer arc up to
          wall hB -> left wall to TL */
       var hd = 'M' + hpt([hx0 + hr, 0]);
       hd += 'L' + hpt([hx1 - hr, 0]) + 'C' + hpt([hx1 - hr + hK * hr, 0]) + hpt([hx1, hr - hK * hr]) + hpt([hx1, hr]);
       hd += 'L' + hpt([hx1, hBB - hr]) + 'C' + hpt([hx1, hBB - hr + hK * hr]) + hpt([hx1 - hr + hK * hr, hBB]) + hpt([hx1 - hr, hBB]);
       hd += 'L' + hpt(hA);
-      hd += 'C' + hpt([hx0 + hScoopRun * 0.52, hBB]) + hpt([hN1[0] + 3.9 * scale, hN1[1] + 1.35 * scale]) + hpt(hN1);
-      hd += 'Q' + hpt([hN[0] + 0.05 * scale, hN[1] - 0.18 * scale]) + hpt(hN2);
-      hd += 'C' + hpt([hN2[0] - 2.0 * scale, hN2[1] + 1.55 * scale]) + hpt([hT1[0] + 3.8 * scale, hT1[1] - 0.8 * scale]) + hpt(hT1);
+      /* lower transition (round forty-seven): controls scale
+         with each run — long 0.45-run handles at the flat
+         ends (bottom foot, tip) so curvature there is a
+         large gentle radius and the flat edge melts into
+         the rise with no pinch, shorter 0.25-run handles
+         at the peak so it rounds over without flattening
+         into a dome. Controls monotonic in x on both
+         segments; shared horizontal tangent at hN. */
+      var hRunL = hA[0] - hN[0];
+      var hRunR = hN[0] - hT1[0];
+      hd += 'C' + hpt([hA[0] - hRunL * 0.45, hBB]) + hpt([hN[0] + hRunL * 0.25, hN[1]]) + hpt(hN);
+      /* fang underside: leaves the peak on the same horizontal
+         tangent, falls in one smooth wave, flattens fully
+         into the level tip — never below the bottom line */
+      hd += 'C' + hpt([hN[0] - hRunR * 0.25, hN[1]]) + hpt([hT1[0] + hRunR * 0.45, hT1[1]]) + hpt(hT1);
       hd += 'Q' + hpt([hT[0] - 0.12 * scale, hT[1] - hBlunt * 0.62]) + hpt(hT2);
       hd += 'C' + hpt([hT2[0] + 3.4 * scale, hT2[1] - 2.0 * scale]) + hpt([hx0 - 0.05 * scale, hB[1] + 4.4 * scale]) + hpt(hB);
       hd += 'L' + hpt([hx0, hr]) + 'C' + hpt([hx0, hr - hK * hr]) + hpt([hx0 + hr - hK * hr, 0]) + hpt([hx0 + hr, 0]);
@@ -9211,7 +9314,7 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
       applyTail();
       toast(tailMode === 'none' ? '无尾巴 · 四角大圆角，短气泡像胶囊。'
         : tailMode === 'sharp' ? '尖尾 · 角上横探出去，尾尖和边齐平。拉圆润度能让它变短变钝。'
-        : tailMode === 'hook' ? '弯钩 · iMessage 那种内凹小弯钩，底边先挖个小凹口，钩尖细细地垂在底边下边，尾巴和气泡同色。'
+        : tailMode === 'hook' ? '弯钩 · iMessage 那种内凹小弯钩，底边上扬收进尾巴根部，钩尖细细地与底边齐平，尾巴和气泡同色。'
         : tailMode === 'wechat' ? '仿微信 · 只借小圆角和侧边小尖尾，颜色还是你自己的。'
         : '圆润尾 · 同一条尾巴，尾尖钝圆、探出略短。拉圆润度能让它更尖或更圆。');
     });
