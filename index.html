@@ -5795,6 +5795,35 @@ html[data-material="pearl"] :is(.messages, .preview) .msg .bubble::after {
   display: none !important;
 }
 
+/* ===== Round fifty-one (her 10:14 verdict: 黑线还在) =====
+   The line is the side wall itself. Round eighteen painted
+   each bubble wall as a 1px vertical background gradient —
+   speaker wall one tail-strip in, far wall at the box edge.
+   A straight segment cannot follow the rounded corner: it
+   enters the body partway down the curve, runs ruler-
+   straight inside the fill, and stops short of the tail
+   root, so on her phone it reads as a dark vertical rule
+   laid inside the bubble's tail-side edge (left bubbles'
+   left edge, her pink bubble's right edge), whatever the
+   gradient's colours — feathering the sheen (rounds
+   forty-eight to fifty) could never touch it. So both
+   wall hairlines are gone, in every material that had
+   them (liquid, frosted, clear, pearl; matte never did),
+   chat and preview, left and right, every tail shape —
+   including the wechat point's two wall segments, whose
+   seam round forty-eight only faded. The bubble keeps
+   its fill, its spec / sheen layer, the top edge light
+   and the soft top glow; the silhouette's own edge is
+   the only line left, and it curves with the bubble.
+   Selector specificity (0-7-2) sits over round eighteen's
+   wall stack (0-5-1) and the wechat segments (0-6-1). */
+html[data-tail][data-mode]:not([data-material="matte"]) body :is(.messages, .preview) .msg .bubble {
+  background-image: var(--spec-grad);
+  background-size: auto;
+  background-position: 0 0;
+  background-repeat: no-repeat;
+}
+
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
