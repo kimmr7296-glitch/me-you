@@ -144,6 +144,7 @@
     flex: 1; border-bottom: 1px dotted var(--line);
     transform: translateY(-4px);
   }
+  .home-b-row .word, .home-b-row .zh { white-space: nowrap; }
   .home-b-row .zh { font-size: 12px; letter-spacing: .34em; color: var(--muted); }
   .home-b-row:active .word { letter-spacing: .4em; }
   .home-b-row:active .no, .home-b-row:active .zh { color: var(--ink); }
@@ -6209,7 +6210,9 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
       stand down, other layouts untouched.
    2. Whisper: envelope badge + folded corner on the bubble, a
       toggle beside the composer, and a collection page.
-   3. Home shelf: the contents rows gather into a 2x2 serif grid. */
+   3. Home shelf was tried here and taken back out the same
+      afternoon — she wants the serif contents rows, Whisper
+      as the fourth row. */
 :is(.messages.mag, .preview.mag) { gap: 2px; }
 :is(.messages.mag, .preview.mag) .msg { width: 100%; max-width: 100%; }
 :is(.messages.mag, .preview.mag) .msg > .avatar { display: none; }
@@ -6286,29 +6289,6 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
   background: var(--solid); color: var(--solid-ink);
 }
 .composer.whisper-on { box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 var(--edge); }
-
-/* Home shelf */
-.home-shelf {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-  margin-top: 14px;
-}
-.home-tile {
-  border-radius: 22px; padding: 16px 17px 15px;
-  text-align: left; color: var(--ink);
-  transition: transform .35s var(--spring), background .35s ease;
-}
-.home-tile:active { transform: scale(.975); }
-.home-tile .no {
-  display: block; font-size: 10.5px; letter-spacing: .3em; color: var(--muted);
-}
-.home-tile .word {
-  display: block; margin-top: 9px; font-size: 24px; font-weight: 500;
-  letter-spacing: .16em; line-height: 1;
-}
-.home-tile .zh {
-  display: block; margin-top: 10px; font-size: 11.5px;
-  letter-spacing: .3em; color: var(--muted);
-}
 
 /* whisper collection page */
 .whisper-back {
@@ -6456,21 +6436,19 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
         </div>
         <div class="home-b-spacer"></div>
         <nav class="home-b-index" aria-label="目录">
-          <div class="home-b-contents-head serif"><span>Contents</span><span>收纳</span></div>
-          <div class="home-shelf">
-            <button type="button" class="home-tile glass" data-goto="chat" aria-label="继续聊天">
-              <span class="no serif">I</span><span class="word serif">Chat</span><span class="zh">继续聊天</span>
-            </button>
-            <button type="button" class="home-tile glass" data-goto="journal" aria-label="打开跨窗口记忆与长期记忆">
-              <span class="no serif">II</span><span class="word serif">Memory</span><span class="zh">长期记忆</span>
-            </button>
-            <button type="button" class="home-tile glass" data-goto="journal" aria-label="打开 Journal 日记">
-              <span class="no serif">III</span><span class="word serif">Diary</span><span class="zh">日记</span>
-            </button>
-            <button type="button" class="home-tile glass" data-goto="whisper" aria-label="打开悄悄话收集">
-              <span class="no serif">IV</span><span class="word serif">Whisper</span><span class="zh" id="whisperCount">悄悄话</span>
-            </button>
-          </div>
+          <div class="home-b-contents-head serif"><span>Contents</span><span>目录</span></div>
+          <button type="button" class="home-b-row" data-goto="chat" aria-label="继续聊天">
+            <span class="no serif">I</span><span class="word serif">Chat</span><span class="dots" aria-hidden="true"></span><span class="zh">继续聊天</span>
+          </button>
+          <button type="button" class="home-b-row" data-goto="journal" aria-label="打开跨窗口记忆与长期记忆">
+            <span class="no serif">II</span><span class="word serif">Memory</span><span class="dots" aria-hidden="true"></span><span class="zh">长期记忆</span>
+          </button>
+          <button type="button" class="home-b-row" data-goto="journal" aria-label="打开 Journal 日记">
+            <span class="no serif">III</span><span class="word serif">Diary</span><span class="dots" aria-hidden="true"></span><span class="zh">日记</span>
+          </button>
+          <button type="button" class="home-b-row" data-goto="whisper" aria-label="打开悄悄话收集">
+            <span class="no serif">IV</span><span class="word serif">Whisper</span><span class="dots" aria-hidden="true"></span><span class="zh" id="whisperCount">悄悄话</span>
+          </button>
         </nav>
 
         <div class="home-b-recent-head">
