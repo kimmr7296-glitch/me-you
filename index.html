@@ -5749,6 +5749,52 @@ html[data-mode] {
 }
 html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
 
+/* ===== Round fifty (her 10:08 verdict: 聊天页还是有黑线) =====
+   Layer audit of a real chat bubble in pearl, top to bottom:
+   chosen fill (applyBubbleColor writes only an rgba fill + ink,
+   no JS gradient), two 1px wall hairlines, the sheen as
+   --spec-grad, inset top/foot hairlines + top glow. The shine
+   sweep ::after and ::before are display:none in pearl, the
+   SVG bubble-rim is display:none !important, backdrop readback
+   is off. So the diagonal dark band was round forty-nine's own
+   radial sheen: white centre handing off to a black rim
+   (rgba(0,0,0,.13) at 100%) puts an elliptical contour inside
+   the bubble — its flanks cross the corners diagonally, wider
+   chat bubbles show it where the small preview ones hid it,
+   on her pink and his grey alike.
+   Fix: no closed shape, no black anywhere in the sheen. Pearl
+   light is now a plain vertical falloff — a breath of white
+   gathered at the top edge, easing to zero well before the
+   foot — monotonic, so there is no flank for a line to form
+   along at any bubble size. Peak is far under the old .30
+   centre lift; the rim hairline and top glow carry the lustre.
+   The bubble's foot hairline also stops being black in pearl
+   (round thirty-seven's rgba(0,0,0,.38) foot read as a dark
+   rule under every bubble); glass chrome keeps its darkened
+   foot, bubbles get a faint light return instead. Sweep and
+   ::before are re-asserted off at chat specificity so no
+   later rule can resurrect a diagonal band on a bubble. */
+html[data-mode][data-material="pearl"] {
+  --pearl-sheen: linear-gradient(180deg,
+    rgba(255,255,255,.15) 0%, rgba(255,255,255,.09) 30%,
+    rgba(255,255,255,.035) 58%, rgba(255,255,255,0) 82%);
+  --pearl-sheen-me: linear-gradient(180deg,
+    rgba(255,255,255,.12) 0%, rgba(255,255,255,.07) 30%,
+    rgba(255,255,255,.03) 58%, rgba(255,255,255,0) 82%);
+  --pill-pearl: linear-gradient(180deg, #7d858f 0%, #5d656f 52%, #424852 100%);
+}
+html[data-mode] {
+  --pill-pearl: linear-gradient(180deg, #7d858f 0%, #5d656f 52%, #424852 100%);
+}
+html[data-material="pearl"] :is(.messages, .preview) .msg .bubble {
+  --rim-foot-c: rgba(255,255,255,.10);
+  --glow: inset 0 7px 16px -11px rgba(255,255,255,.20);
+}
+html[data-material="pearl"] :is(.messages, .preview) .msg .bubble::before,
+html[data-material="pearl"] :is(.messages, .preview) .msg .bubble::after {
+  display: none !important;
+}
+
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -6295,7 +6341,7 @@ html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
             <button class="choice-card" data-material-pick="pearl" aria-pressed="false">
               <span class="mat-spec pearl"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
               <span class="choice-name">珍珠</span>
-              <span class="choice-desc">暗底烟灰 · 中心微亮的珠光</span>
+              <span class="choice-desc">暗底烟灰 · 顶部柔光的珠光</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
           </div>
@@ -7696,7 +7742,7 @@ html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
       toast(v === 'liquid' ? '液态玻璃 · 柔光，背景透出来，边缘有光。'
         : v === 'clear' ? '清透玻璃 · 不模糊了，蛛网水珠透过气泡还是锐利的。'
         : v === 'matte' ? '哑光磨砂 · 完全不透，纯平，没有亮边。'
-        : v === 'pearl' ? '珍珠 · 暗底烟灰，中心微亮的珠光，白字直接读。'
+        : v === 'pearl' ? '珍珠 · 暗底烟灰，顶部柔光的珠光，白字直接读。'
         : '半磨砂 · 半透，蛛网透过气泡看得见但糊。');
     });
   });
