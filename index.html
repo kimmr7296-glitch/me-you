@@ -63,7 +63,9 @@
     border: 1px solid var(--line);
     box-shadow: 0 12px 28px rgba(0,0,0,.35), inset 0 1px 0 var(--edge);
   }
-  .avatar.home-face:first-child { margin-right: -14px; z-index: 1; }
+  /* round thirty-eight: side by side, edges just kissing —
+     same tangent pair as the chat header, no overlap squeeze */
+  .avatar.home-face:first-child { margin-right: 0; }
   .home-b-names { margin-top: 20px; text-align: center; }
   .home-b-names .names {
     font-size: 21.5px; font-weight: 500; letter-spacing: .24em;
@@ -146,16 +148,9 @@
   .home-b-row:active .word { letter-spacing: .4em; }
   .home-b-row:active .no, .home-b-row:active .zh { color: var(--ink); }
 
-  /* pearl is a dark scene in both modes: wx / wechat peer
-     bubbles stay dark-grey even when mode is light */
-  html[data-material="pearl"] :is(.messages.wx, .preview.wx) .msg.ai .bubble {
-    background: #333338; color: #f5f5f7;
-  }
-  html[data-material="pearl"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .bubble,
-  html[data-material="pearl"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .voice-pill,
-  html[data-material="pearl"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .voice-transcript {
-    background: #2c2c2c; color: #f5f5f7;
-  }
+  /* Round thirty-eight: wx / wechat borrow shape only, never
+     colour — pearl (like every material) paints those bubbles
+     through the same --bubble-* tokens as ME&YOU. */
 </style>
 <script>
   /* First-frame height, set before the app markup is even parsed.
@@ -784,7 +779,7 @@
   html[data-header-avatar="couple"] .chat-peer .who .name { display: none; }
   html[data-header-avatar="couple"] .couple-avatars { display: flex; }
   html[data-header-avatar="couple"] .chat-peer .couple-avatars .avatar {
-    width: 40px; height: 40px; font-size: 17px;
+    width: 42px; height: 42px; font-size: 17px;
   }
   /* Header avatars follow the same 头像边边 toggle as message avatars
      (hidden by default — the old ring read as a black edge in dark mode
@@ -3084,7 +3079,7 @@
   .chat-top { padding: calc(env(safe-area-inset-top, 0px) + 6px) 14px 2px; }
   .chat-peer { height: 40px; }
   .chat-top .icon-btn, .menu-btn { width: 34px; height: 34px; }
-  html[data-header-avatar="couple"] .chat-peer .couple-avatars .avatar { width: 40px; height: 40px; font-size: 17px; }
+  html[data-header-avatar="couple"] .chat-peer .couple-avatars .avatar { width: 42px; height: 42px; font-size: 17px; }
   html[data-header-avatar="couple"] .couple-name { font-size: 13px; }
   [data-layout="ios"] .chat-peer .avatar { width: 36px; height: 36px; font-size: 15px; }
   [data-layout="ios"] .chat-top { padding-top: calc(env(safe-area-inset-top, 0px) + 6px); }
@@ -3161,7 +3156,9 @@
   .chat-peer .name { font-size: 14px; }
   .chat-top .icon-btn, .menu-btn { width: 32px; height: 32px; }
   html[data-header-avatar="couple"] .chat-top .chat-peer.glass { height: auto; gap: 3px; padding: 0 0 1px; }
-  html[data-header-avatar="couple"] .chat-peer .couple-avatars .avatar { width: 38px; height: 38px; font-size: 16px; }
+  /* round thirty-eight: couple pair a touch bigger (38 -> 42);
+     syncChatTop re-measures the header, so name/blur follow */
+  html[data-header-avatar="couple"] .chat-peer .couple-avatars .avatar { width: 42px; height: 42px; font-size: 17px; }
   html[data-header-avatar="couple"] .couple-name { font-size: 12.5px; }
   [data-layout="ios"] .chat-top .chat-peer.glass { height: auto; gap: 3px; padding: 0 0 1px; }
   [data-layout="ios"] .chat-peer .avatar { width: 34px; height: 34px; font-size: 15px; }
@@ -5352,18 +5349,43 @@ html.kb-open .bottom-nav { transition: none; }
   to { transform: translate(-50%, 0); opacity: 1; }
 }
 .nav-recall svg { width: 16px; height: 16px; }
-html[data-nav-show="off"] .nav-recall {
+html[data-nav-show="off"] .nav-recall,
+html[data-layout="wx"]:has(#view-chat.active) .nav-recall {
   display: grid; animation: navRecallIn .5s var(--spring);
 }
-html[data-layout="wx"]:has(#view-chat.active) .nav-recall,
+html.nav-peek .nav-recall,
 html.kb-open .nav-recall { display: none !important; }
+/* Round thirty-eight peek: recalling the nav is a temporary
+   look, not flipping her switch — otherwise ME&YOU chat could
+   never be entered with the nav hidden (recall turned it back
+   on for good, so the chat page always showed it, while wx
+   auto-hid). Peek shows the capsule and lifts the composer
+   reserve with it in every layout; the next page switch (or
+   the keyboard opening) ends the peek and the switch / wx
+   auto-hide takes over again. Specificity must beat the wx
+   :has() hide rule; keyboard hiding beats peek. */
+html.nav-peek[data-layout][data-nav-show]:has(#view-chat) .bottom-nav {
+  transform: none; opacity: 1; visibility: visible; pointer-events: auto;
+  transition: transform .55s var(--spring), opacity .35s ease, visibility 0s;
+}
+html.nav-peek[data-layout][data-nav-show]:has(#view-chat) .composer-zone {
+  padding-bottom: var(--composer-pad, calc(66px + var(--safe-b)));
+}
+html.kb-open.nav-peek[data-layout][data-nav-show]:has(#view-chat) .bottom-nav {
+  visibility: hidden; pointer-events: none;
+}
+html.nav-peek[data-nav-show="off"] .scroll { padding-bottom: 104px; }
+html.nav-peek[data-nav-show="off"] .to-latest { bottom: calc(134px + var(--safe-b)); }
 /* composer reserve glides with the nav instead of snapping;
    during a keyboard session fitKb owns --composer-pad and
    kb-anim freezes this transition, so the two never stack */
 .composer-zone { transition: padding-bottom .5s cubic-bezier(.3,.7,.3,1); }
 html[data-nav-show="off"] .composer-zone,
 html[data-layout="wx"]:has(#view-chat.active) .composer-zone {
-  padding-bottom: var(--composer-pad, calc(12px + var(--safe-b)));
+  /* 36px, not 12: the recall handle lives in this reserve
+     (round thirty-eight recalls inside chat too) and must
+     not sit on the composer pill */
+  padding-bottom: var(--composer-pad, calc(36px + var(--safe-b)));
 }
 html[data-nav-show="off"] .scroll { padding-bottom: calc(56px + var(--safe-b)); }
 html[data-nav-show="off"] .to-latest { bottom: calc(84px + var(--safe-b)); }
@@ -5499,16 +5521,13 @@ html[data-layout="wx"] .chat-peer .sub, html[data-layout="wx"] .chat-peer .chev 
 :is(.messages.wx, .preview.wx) .msg > .avatar,
 :is(.messages.wx, .preview.wx) .msg .sender { display: none; }
 :is(.messages.wx, .preview.wx) .bubble { --bubble-r: 18px; border-radius: var(--bubble-r); }
+/* shape only: fill, material and ink stay hers (the
+   --bubble-* tokens, chosen colours and 文字颜色 included) */
 :is(.messages.wx, .preview.wx) .msg.ai .bubble {
-  background: #333338; color: #f5f5f7;
   border-bottom-left-radius: var(--tail-corner);
 }
 :is(.messages.wx, .preview.wx) .msg.me .bubble {
-  background: #0a84ff; color: #ffffff;
   border-bottom-right-radius: var(--tail-corner);
-}
-html[data-mode="light"] :is(.messages.wx, .preview.wx) .msg.ai .bubble {
-  background: #e5e5ea; color: #14161a;
 }
 :is(.messages.wx, .preview.wx) .msg:has(+ .msg.cont) .bubble { border-radius: var(--bubble-r); }
 :is(.messages.wx, .preview.wx) .bubble { --has-tail: 0; }
@@ -5531,34 +5550,49 @@ html[data-layout="wx"] .composer { border-radius: 22px; }
 html[data-layout="wx"] .composer-plus { background: none; border-color: transparent; box-shadow: none; }
 html[data-layout="wx"] .composer-plus::before { display: none; }
 
-/* --- 7. hook tail: wider strip for the longer reach --- */
-html[data-tail="hook"] { --tail-strip: 12px; }
+/* --- 7. hook tail: same 8px strip as every other tail; the
+   hook itself is short (see bubbleOutline), so the body sits
+   where the other tails put it --- */
 
-/* --- 8. WeChat bubble style (tail pick "wechat") --- */
+/* --- 8. WeChat bubble style (tail pick "wechat"): shape only.
+   Small radius + side point; fill, material and ink are hers
+   exactly as in ME&YOU — no green, no dark-grey peer, and
+   文字颜色 black/white applies here like everywhere else. --- */
 html[data-tail="wechat"] :is(.messages, .preview) .msg .bubble {
   --has-tail: 1; --bubble-r: 6px; border-radius: 6px;
 }
-html[data-tail="wechat"] :is(.messages, .preview) .msg.me .bubble,
-html[data-tail="wechat"] :is(.messages, .preview) .msg.me .voice-pill,
-html[data-tail="wechat"] :is(.messages, .preview) .msg.me .voice-transcript {
-  background: #95ec69; color: #101216;
-}
-html[data-mode="dark"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .bubble,
-html[data-mode="dark"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .voice-pill,
-html[data-mode="dark"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .voice-transcript {
-  background: #2c2c2c; color: #f5f5f7;
-}
-html[data-mode="light"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .bubble,
-html[data-mode="light"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .voice-pill,
-html[data-mode="light"][data-tail="wechat"] :is(.messages, .preview) .msg.ai .voice-transcript {
-  background: #ffffff; color: #101216;
-}
 html[data-tail="wechat"] :is(.messages, .preview) .voice-transcript { border-radius: 6px; }
-html[data-tail="wechat"] .msg.me .receipt-icon { background: #95ec69; color: #101216; }
 .tail-seg button { flex: 1 1 0; font-size: 12.5px; padding: 0 2px; letter-spacing: .01em; }
 
 /* file chip inside a bubble (round thirty-seven file send) */
 .bubble .file-row + * { margin-top: 8px; }
+
+/* ===== Round thirty-eight (her 12-20 verdict on the merge) =====
+   1. Hook tail redrawn in bubbleOutline: short iMessage hook,
+      not the long wedge.
+   2. WeChat tail + wx layout borrow shape/layout only; colour
+      and material are hers (hard-coded fills removed above).
+   3. Nav hide/recall is one switch for every layout, ME&YOU
+      included; the recall handle centres on its own axis.
+   4. 文字颜色 black/white must win in every layout/tail/
+      material: the pearl token block (round thirty-seven)
+      sits after the round thirty-one text-colour tokens at
+      equal specificity and was repainting the ink, and the
+      wx/wechat fills set color directly on the bubble. The
+      fills are gone; these re-assert the ink tokens over
+      every material block and pin body text directly, so no
+      layout can strand her pick again. */
+html[data-text-color="black"][data-mode][data-material] {
+  --bubble-ai-ink: #101216; --bubble-me-ink: #101216;
+}
+html[data-text-color="white"][data-mode][data-material] {
+  --bubble-ai-ink: #f7f8f9; --bubble-me-ink: #f7f8f9;
+}
+html[data-text-color="black"] :is(.messages, .preview) .msg :is(.bubble, .voice-pill, .voice-transcript) { color: #101216; }
+html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-pill, .voice-transcript) { color: #f7f8f9; }
+/* recall handle: left:50% needs its own -50% once the entry
+   animation ends (it used to settle half a handle right) */
+.nav-recall { transform: translateX(-50%); }
 
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
@@ -6239,7 +6273,7 @@ html[data-tail="wechat"] .msg.me .receipt-icon { background: #95ec69; color: #10
       <div class="cat-panel" data-cat-panel="layout">
         <div class="studio glass">
           <h3>聊天布局</h3>
-          <p class="sub">ME&amp;YOU 头像昵称都在，顶栏头像还能单独设居中或双人靠拢；仿 iOS 短信没头像没名字；仿微信/iMessage 蓝气泡、时间在气泡旁、聊天页没有底栏。</p>
+          <p class="sub">ME&amp;YOU 头像昵称都在，顶栏头像还能单独设居中或双人靠拢；仿 iOS 短信没头像没名字；仿微信/iMessage 只借版式，时间在气泡旁、聊天页自动收底栏，气泡颜色材质还是你自己的。</p>
           <div class="choice-grid layout-grid">
             <button class="choice-card" data-layout-pick="meyou" aria-pressed="true">
               <span class="mini" aria-hidden="true">
@@ -6265,16 +6299,16 @@ html[data-tail="wechat"] .msg.me .receipt-icon { background: #95ec69; color: #10
             <button class="choice-card" data-layout-pick="wx" aria-pressed="false">
               <span class="mini" aria-hidden="true">
                 <span class="mini-row"><span class="mini-bar" style="width:52%"></span></span>
-                <span class="mini-row me"><span class="mini-bar solid" style="width:46%;background:#0a84ff"></span></span>
+                <span class="mini-row me"><span class="mini-bar solid" style="width:46%"></span></span>
                 <span class="mini-row"><span class="mini-bar" style="width:36%"></span></span>
               </span>
               <span class="choice-name">仿微信/iMessage</span>
-              <span class="choice-desc">蓝气泡 · 无底栏</span>
+              <span class="choice-desc">时间在旁 · 收底栏</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
           </div>
           <div class="switch-row" style="margin-top:16px">
-            <div class="s-main"><div class="s-name">底部导航</div><div class="s-desc">关掉后导航滑下去，点底部小胶囊召回；仿微信/iMessage 聊天页本来就没有底栏</div></div>
+            <div class="s-main"><div class="s-name">底部导航</div><div class="s-desc">三种布局都能关，ME&amp;YOU 聊天页也一样：关掉后导航滑下去，输入框跟着落到底；点底部小胶囊先召回露面，换页后又按开关收起；仿微信/iMessage 聊天页会自动收起，召回方式相同</div></div>
             <button class="switch" data-nav-toggle role="switch" aria-checked="true" aria-label="底部导航"><i></i></button>
           </div>
         </div>
@@ -7411,6 +7445,9 @@ html[data-tail="wechat"] .msg.me .receipt-icon { background: #95ec69; color: #10
   /* Navigation */
   var views = { home: 'view-home', chat: 'view-chat', journal: 'view-journal', settings: 'view-settings' };
   function goto(name) {
+    /* a recalled nav peek ends on page switch: the switch
+       (or wx chat auto-hide) decides again on the new page */
+    root.classList.remove('nav-peek');
     /* Round nineteen: the chat view is pre-rendered (visibility,
        not display:none), so leaving it no longer blurs a focused
        composer by itself — blur explicitly or the keyboard and
@@ -8493,23 +8530,41 @@ html[data-tail="wechat"] .msg.me .receipt-icon { background: #95ec69; color: #10
       }
       if (!tailPosTouched) setTailPos(v === 'meyou' ? 'top' : 'bottom');
       toast(v === 'ios' ? '仿 iOS 短信 · 没头像没名字，只剩气泡和已读。'
-        : v === 'wx' ? '仿微信/iMessage · 蓝气泡，时间在气泡旁，聊天页没有底栏。'
+        : v === 'wx' ? '仿微信/iMessage · 时间在气泡旁，聊天页自动收底栏，颜色还是你自己的。'
         : 'ME&YOU · 头像昵称都在，逐句分段。');
       syncChatTop();
       scrollMessages();
     });
   });
 
-  /* Bottom nav hide / recall (round thirty-seven): the switch
-     and the recall handle drive one attribute; CSS slides the
-     capsule and glides the composer reserve with it. Keyboard
-     sessions keep their own hiding (html.kb-open) untouched. */
+  /* Bottom nav hide / recall: one switch for every layout,
+     ME&YOU chat included; CSS slides the capsule and glides
+     the composer reserve with it. Round thirty-eight: recall
+     is a peek, not flipping the switch (see the peek CSS) —
+     she can summon the nav inside ME&YOU chat, tap a page,
+     and the nav hides again on arrival if the switch is off;
+     wx chat auto-hide recalls the same way. Keyboard sessions
+     keep their own hiding (html.kb-open) untouched, and
+     opening the keyboard ends a peek so the composer never
+     jumps under a returning capsule. A bottom-pinned list
+     stays pinned through the composer glide either way. */
+  function glidePinChat() {
+    var chatActive = document.getElementById('view-chat').classList.contains('active');
+    if (!chatActive || typeof nearBottom !== 'function' || !nearBottom()) return;
+    var glideStart = performance.now();
+    (function glidePin() {
+      messages.scrollTop = messages.scrollHeight;
+      if (performance.now() - glideStart < 600) requestAnimationFrame(glidePin);
+    })();
+  }
   function setNavShow(on, silent) {
+    glidePinChat();
+    root.classList.remove('nav-peek');
     root.setAttribute('data-nav-show', on ? 'on' : 'off');
     document.querySelectorAll('[data-nav-toggle]').forEach(function (sw) {
       sw.setAttribute('aria-checked', on ? 'true' : 'false');
     });
-    if (!silent) toast(on ? '底部导航 · 显示。' : '底部导航 · 收起了，点底部小胶囊召回。');
+    if (!silent) toast(on ? '底部导航 · 显示。' : '底部导航 · 收起了，聊天页也一样，点底部小胶囊召回。');
   }
   document.querySelectorAll('[data-nav-toggle]').forEach(function (sw) {
     sw.addEventListener('click', function () {
@@ -8518,8 +8573,13 @@ html[data-tail="wechat"] .msg.me .receipt-icon { background: #95ec69; color: #10
   });
   var navRecall = document.getElementById('navRecall');
   if (navRecall) navRecall.addEventListener('click', function () {
-    setNavShow(true);
+    glidePinChat();
+    root.classList.add('nav-peek');
     haptic(6);
+    toast('底部导航 · 先露出来，换页后按你的开关收起。');
+  });
+  document.addEventListener('focusin', function (e) {
+    if (e.target && e.target.id === 'composerInput') root.classList.remove('nav-peek');
   });
 
   /* Floating chat header (round thirty-seven): the header is
@@ -8778,17 +8838,64 @@ html[data-tail="wechat"] .msg.me .receipt-icon { background: #95ec69; color: #10
       return { clip: wd + 'Z' };
     }
 
+    /* Hook tail (round thirty-eight, her fig.1 vs fig.2): the
+       old hook was a long wedge — tip ~10px past the wall on
+       the bottom edge line, underside the straight bottom edge
+       dragged out to it. The iMessage hook she pointed at is
+       short and bent: the bottom edge stops short of the
+       corner, scoops UP into a notch inside the body, then
+       curves back down-out to a small tip level with the edge
+       (~6px past the wall at bubble scale); the outer edge
+       leaves the tip steeply and melts into the side wall
+       ~11px up, so the fin hooks outward-down instead of
+       wedging. Drawn once in canonical ai/bottom space and
+       mirrored for me/top, so all four corners are the same
+       hook. The slider only breathes it (reach 7.2->5.4,
+       notch shallower as it rounds); it can never lengthen
+       back into the wedge. One clip outline, body fill
+       throughout — no separate tip colour. */
+    if (tailMode === 'hook' && hasTail) {
+      var hu = Math.max(0, Math.min(1, tailRoundness / 100));
+      var hr = Math.min(Math.max(rTL, rTR, rBR, rBL, 18), maxR);
+      var hx0 = strip, hx1 = W, hy1 = H;
+      var hReach = Math.min(lerp(7.2, 5.4, hu), strip - 0.8);
+      var hNotchIn = lerp(5.2, 6.4, hu);
+      var hNotchUp = lerp(4.6, 3.8, hu);
+      var hBottomRun = Math.min(lerp(12.5, 14.5, hu), Math.max(10, (hx1 - hx0) - hr - 4));
+      var hWallRun = Math.min(lerp(10.5, 9.5, hu), Math.max(8, H - hr - 2));
+      var hT = [hx0 - hReach, hy1];
+      var hN = [hx0 + hNotchIn, hy1 - hNotchUp];
+      var hA = [hx0 + hBottomRun, hy1];
+      var hB = [hx0, hy1 - hWallRun];
+      var hK = 0.5523;
+      function hpt(q) {
+        var x = side === 'ai' ? q[0] : W - q[0];
+        var y = bottom ? q[1] : H - q[1];
+        return f(x) + ' ' + f(y) + ' ';
+      }
+      /* canonical traversal: TL arc -> top -> TR -> right wall
+         -> BR -> bottom to hA -> scoop up to notch hN -> hook
+         underside down to tip hT -> outer edge up to wall hB
+         -> left wall back to the TL arc */
+      var hd = 'M' + hpt([hx0 + hr, 0]);
+      hd += 'L' + hpt([hx1 - hr, 0]) + 'C' + hpt([hx1 - hr + hK * hr, 0]) + hpt([hx1, hr - hK * hr]) + hpt([hx1, hr]);
+      hd += 'L' + hpt([hx1, hy1 - hr]) + 'C' + hpt([hx1, hy1 - hr + hK * hr]) + hpt([hx1 - hr + hK * hr, hy1]) + hpt([hx1 - hr, hy1]);
+      hd += 'L' + hpt(hA);
+      hd += 'C' + hpt([hA[0] - 4, hy1]) + hpt([hN[0] + 3.2, hN[1] + 0.8]) + hpt(hN);
+      hd += 'C' + hpt([hN[0] - 2.8, hN[1] + 0.4]) + hpt([hT[0] + 3.2, hy1 - 1.6]) + hpt(hT);
+      hd += 'C' + hpt([hT[0] + 0.8, hy1 - 4.2]) + hpt([hx0 - 1.4, hB[1] + 4]) + hpt(hB);
+      hd += 'L' + hpt([hx0, hr]) + 'C' + hpt([hx0, hr - hK * hr]) + hpt([hx0 + hr - hK * hr, 0]) + hpt([hx0 + hr, 0]);
+      return { clip: hd + 'Z' };
+    }
+
     /* tail geometry per family, interpolated by the slider */
     var u = Math.max(0, Math.min(1, tailRoundness / 100));
-    var hook = tailMode === 'hook';
-    var sharp = tailMode !== 'round' && !hook;
-    var p = hook ? lerp(11, 8.6, u)
-      : (sharp ? lerp(7.8, 5.9, u) : lerp(7.2, 5.7, u)) * scale;      /* tip reach past the wall */
+    var sharp = tailMode !== 'round';
+    var p = (sharp ? lerp(7.8, 5.9, u) : lerp(7.2, 5.7, u)) * scale;      /* tip reach past the wall */
     p = Math.min(p, strip - 0.8);
-    var ret = hook ? lerp(19, 14, u)
-      : (sharp ? lerp(11.5, 9, u) : lerp(10.5, 8.2, u)) * scale;   /* scoop run along the side wall */
+    var ret = (sharp ? lerp(11.5, 9, u) : lerp(10.5, 8.2, u)) * scale;   /* scoop run along the side wall */
     ret = Math.min(ret, Math.max(7.5 * scale, H - rOpp - 2 * scale));
-    var tipR = hook ? lerp(0.6, 1.6, u) : (sharp ? lerp(0.5, 1.4, u) : lerp(1.4, 2.4, u)) * scale;  /* tip bluntness (landing angle) */
+    var tipR = (sharp ? lerp(0.5, 1.4, u) : lerp(1.4, 2.4, u)) * scale;  /* tip bluntness (landing angle) */
     var sx = side === 'ai' ? -1 : 1;          /* outward, horizontal */
     var sy = bottom ? 1 : -1;                 /* outward, vertical */
     var cx = side === 'ai' ? x0 : x1;         /* speaker-side edge of the body */
@@ -8815,12 +8922,8 @@ html[data-tail="wechat"] .msg.me .receipt-icon { background: #95ec69; color: #10
        the tip-on-edge-line are unchanged, so the hook is the
        same length, just solid. The sweep still merges into the
        wall almost vertically — no kink, no hook. */
-    var fc1 = hook
-      ? [cx + sx * p * 0.72, cy - sy * (0.4 + tipR * 0.4)]
-      : [cx + sx * p * 0.58, cy - sy * (0.55 * scale + tipR * 0.5)];
-    var fc2 = hook
-      ? [cx + sx * p * 0.05, cy - sy * ret * 0.62]
-      : [cx + sx * p * 0.13, cy - sy * ret * 0.5];
+    var fc1 = [cx + sx * p * 0.58, cy - sy * (0.55 * scale + tipR * 0.5)];
+    var fc2 = [cx + sx * p * 0.13, cy - sy * ret * 0.5];
     function pt(q) { return f(q[0]) + ' ' + f(q[1]) + ' '; }
     /* traversal: BL/TR go T->B, BR/TL go B->T; either way the
        straight edge segment adjoining T is drawn by the caller */
@@ -9086,8 +9189,8 @@ html[data-tail="wechat"] .msg.me .receipt-icon { background: #95ec69; color: #10
       applyTail();
       toast(tailMode === 'none' ? '无尾巴 · 四角大圆角，短气泡像胶囊。'
         : tailMode === 'sharp' ? '尖尾 · 角上横探出去，尾尖和边齐平。拉圆润度能让它变短变钝。'
-        : tailMode === 'hook' ? '弯钩 · iMessage 那种长钩，尾巴和气泡同色。拉圆润度调钩的长短。'
-        : tailMode === 'wechat' ? '仿微信 · 小圆角、侧边小尖尾，你绿他灰。'
+        : tailMode === 'hook' ? '弯钩 · iMessage 那种小弯钩，短短地勾在角外，尾巴和气泡同色。'
+        : tailMode === 'wechat' ? '仿微信 · 只借小圆角和侧边小尖尾，颜色还是你自己的。'
         : '圆润尾 · 同一条尾巴，尾尖钝圆、探出略短。拉圆润度能让它更尖或更圆。');
     });
   });
