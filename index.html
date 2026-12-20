@@ -6321,6 +6321,64 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
   text-align: center; color: var(--ink-soft);
   font-size: 13.5px; line-height: 1.9;
 }
+
+/* ===== Round fifty-seven (her 15:16 screen recording: 美化页
+   快速滑动时抖动/重影) =====
+   No JS runs on the settings scroller, so the jitter is paint,
+   not code. One screen of 美化>外观 carries ~17 backdrop-filter
+   surfaces at once — every .studio card (blur 3px saturate 1.5
+   in liquid, 16px in frosted), the preview bubbles + input,
+   the four material specimen pills (frosted pill alone is
+   blur 10-16px), the background-preview caption, plus the two
+   sticky bars and the bottom nav. backdrop-filter cannot be
+   cached while its backdrop moves: every scroll frame, WebKit
+   re-samples and re-filters the photo behind each surface, on
+   top of the full-screen filtered .bg-photo and the
+   mix-blend grain. On the XS Max (A12) that misses frames and
+   tiles land stale — the ghosting she filmed.
+   The fix keeps the resting look pixel-identical and only
+   stands the expensive parts down while a scroller is moving
+   (.is-scrolling, set by the passive listener at the end of
+   the script, dropped 140ms after the last scroll event):
+   1. In-flow glass/bubbles/specimen pills/caption lose their
+      backdrop-filter mid-scroll; their translucent fills,
+      rims and shadows stay, so the cards still read as glass
+      while moving and the blur returns the moment she stops.
+      The sticky heads, cat bar, bottom nav, composer and the
+      chat top-blur stack keep theirs — they are the chrome
+      that must keep obscuring what passes underneath, and
+      they are few and small next to the card stack.
+   2. The infinite shine sweep pauses mid-scroll instead of
+      keeping its layers repainting against the scroll.
+   3. The background layer gets its own composited layer
+      (translateZ(0)) so backdrop sampling reads a cached
+      texture instead of re-rasterising photo + veil + grain.
+   4. Settings cards get content-visibility: auto so cards
+      far off-screen skip layout/paint entirely while she
+      flings past them; contain-intrinsic-size remembers each
+      card's real height after its first render (the 420px is
+      only the pre-first-render estimate). Browsers without
+      content-visibility ignore this and lose nothing. */
+.bg-layer { transform: translateX(-50%) translateZ(0); }
+@media (max-width: 639px) {
+  .bg-layer { transform: translateZ(0); }
+}
+.scroll, .messages { -webkit-overflow-scrolling: touch; }
+#view-settings .studio, #view-settings .settings-list {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+:is(.scroll, .messages).is-scrolling .glass:not(.set-head):not(.cat-tabs):not(.bottom-nav):not(.composer),
+:is(.scroll, .messages).is-scrolling .bubble,
+:is(.scroll, .messages).is-scrolling .mat-pill,
+:is(.scroll, .messages).is-scrolling .bg-preview .cap {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.scroll.is-scrolling :is(.status-card, .chat-list, .widget, .quote-card, .journal-card)::after,
+:is(.scroll, .messages).is-scrolling .bubble::after {
+  animation-play-state: paused;
+}
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -10795,7 +10853,9 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
     toLatest.classList.toggle('show', unseen > 0);
   }
   messages.addEventListener('scroll', function () {
-    if (nearBottom() && unseen) { unseen = 0; syncLatest(); }
+    /* unseen first: nearBottom() reads layout, and on most
+       scroll frames there is nothing unseen to clear */
+    if (unseen && nearBottom()) { unseen = 0; syncLatest(); }
   }, { passive: true });
   toLatest.addEventListener('click', function () {
     unseen = 0; syncLatest();
@@ -17608,6 +17668,28 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
       }).catch(function () { /* preview / host scope limits */ });
   }
 
+
+  /* Round fifty-seven: mark a scroller while it is moving so
+     the CSS can stand the in-flow backdrop-filters and the
+     shine sweep down mid-scroll (see the round fifty-seven
+     block at the end of the stylesheet — a screenful of
+     glass cards re-sampling the photo every frame is what
+     made 美化 jitter/ghost on her phone). Passive listener,
+     no layout reads, class toggles only on state change,
+     dropped 140ms after the last scroll event so momentum
+     scrolling keeps the calm state until it truly stops. */
+  document.querySelectorAll('.scroll, .messages').forEach(function (el) {
+    var calmTimer = 0;
+    el.addEventListener('scroll', function () {
+      if (!el.classList.contains('is-scrolling')) {
+        el.classList.add('is-scrolling');
+      }
+      window.clearTimeout(calmTimer);
+      calmTimer = window.setTimeout(function () {
+        el.classList.remove('is-scrolling');
+      }, 140);
+    }, { passive: true });
+  });
 
   scrollMessages();
   /* Round nineteen warm paint: the chat view is pre-rendered
