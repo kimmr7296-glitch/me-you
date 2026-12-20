@@ -6568,6 +6568,172 @@ html[data-mode="light"] {
 html[data-mode="light"] .mat-spec.liquid .mat-pill {
   border-color: rgba(255, 255, 255, .52);
 }
+
+/* ===== Round sixty-two (her 01:33 screenshot + 要！: 珍珠材质
+   是默认黑色系吗，没有珠光白色系吗) =====
+   Pearl was smoke in both modes (round thirty-seven's dark
+   base, round fifty-two's near-solid slab): picking 浅色 with
+   珍珠 still gave her a dark grey page, white ink and all.
+   Now pearl follows 昼夜 like every other material:
+   - 浅色珍珠 = 珠光白: milk-white near-solid fills (.96-.98,
+     pearl stays the most solid material), one soft vertical
+     top lustre settling to a whisper of silver-grey at the
+     foot (no diagonal band, no black — rounds forty-eight to
+     fifty-one stand), and dark ink everywhere, bubbles
+     included, so the old white-on-milk unreadability cannot
+     come back. His bubble is the brighter milk, hers a step
+     deeper silver-pearl, so the sides still read apart.
+   - 深色珍珠 is untouched: smoke base, white ink, exactly
+     the round fifty-two/fifty-four values.
+   The whole token set flips, not just the bubbles — ink,
+   veil, page, sheet/menu/head, seg, solid, shadow — because
+   the dark base had claimed all of them for both modes.
+   Chosen bubble colours follow in JS (applyBubbleColor):
+   light pearl milks the hue toward white and keeps dark ink,
+   dark pearl keeps deepening toward smoke. The specimen
+   pill previews whichever pearl the current 昼夜 would give,
+   whatever material is active. Her explicit 文字颜色 黑/白
+   still wins over the bubble ink, as before. */
+html[data-mode="light"][data-material="pearl"] {
+  color-scheme: light;
+  --ink: #1b1e23; --ink-soft: #2a2e35; --muted: #3a4049; --faint: #59616c;
+  --placeholder: rgba(52, 60, 70, .55);
+  --line: rgba(30, 33, 38, .18); --line-soft: rgba(30, 33, 38, .10);
+  --page: #e9eaec;
+  --veil: rgba(244, 244, 246, .46); --veil-top: rgba(248, 248, 250, .58);
+  --canvas-v: .48;
+  --glass: rgba(248, 248, 250, .96); --glass-strong: rgba(255, 255, 255, .97);
+  --glass-border: rgba(120, 126, 134, .28);
+  --glass-bar: rgba(246, 246, 248, .97); --glass-input: rgba(248, 248, 250, .97);
+  --glass-input-focus: rgba(255, 255, 255, .98);
+  --sheet: rgba(250, 250, 251, .98); --menu-bg: rgba(252, 252, 253, .99);
+  --head-bg: rgba(248, 248, 250, .96); --head-scrim: rgba(242, 242, 244, .96);
+  --glass-bright: 1;
+  --bubble-ai: rgba(252, 252, 253, .98); --bubble-ai-ink: #1b1e23;
+  --bubble-me: rgba(228, 230, 234, .98); --bubble-me-ink: #1b1e23;
+  --spec: rgba(255,255,255,.38); --spec-soft: rgba(255,255,255,.16);
+  --rim: rgba(255,255,255,.85); --rim-low: rgba(110,116,124,.22);
+  --rim-line: rgba(255,255,255,.55); --rim-ai: rgba(255,255,255,.70);
+  --rim-me: rgba(255,255,255,.55); --rim-foot: rgba(110,116,124,.18);
+  --edge: rgba(255,255,255,.70); --edge-low: rgba(110,116,124,.18);
+  --solid: #22252a; --solid-ink: #f4f5f6;
+  --seg-track: rgba(30, 33, 38, .10); --seg-on: rgba(255, 255, 255, .94);
+  --think-ink: #272f3a; --dot: #59616c;
+  --avatar-edge: rgba(38, 41, 46, .30);
+  --couple-shadow: rgba(70, 68, 64, .18);
+  --model-sel: rgba(30, 33, 39, .15);
+  --shadow: 0 14px 36px rgba(30, 34, 40, .14), 0 2px 10px rgba(30, 34, 40, .08);
+  /* soft top lustre over milk, settling silver-grey at the
+     foot so the body reads curved; vertical only, feathered */
+  --pearl-sheen: linear-gradient(180deg,
+    rgba(255,255,255,.55) 0%, rgba(255,255,255,.30) 34%,
+    rgba(255,255,255,.08) 62%, rgba(205,210,216,.20) 100%);
+  --pearl-sheen-me: linear-gradient(180deg,
+    rgba(255,255,255,.48) 0%, rgba(255,255,255,.26) 34%,
+    rgba(255,255,255,.06) 62%, rgba(196,202,209,.22) 100%);
+  --pill-pearl: linear-gradient(180deg, #ffffff 0%, #f4f4f6 55%, #e2e5e9 100%);
+}
+/* light pearl surfaces: the dark base's black foot shadow
+   would stripe every milk card; the foot settles soft grey */
+html[data-mode="light"][data-material="pearl"] .glass {
+  box-shadow:
+    inset 0 1px 0 var(--rim), inset 0 -1px 0 rgba(110,116,124,.20),
+    inset 1px 0 0 var(--spec-soft), inset -1px 0 0 var(--spec-soft),
+    inset 0 14px 22px -12px var(--spec),
+    inset 0 -18px 26px -14px rgba(110,116,124,.16),
+    var(--shadow);
+}
+html[data-mode="light"][data-material="pearl"] :is(.messages, .preview) .msg .bubble {
+  --rim-foot-c: rgba(110,116,124,.16);
+  --glow: inset 0 10px 22px -13px rgba(255,255,255,.45);
+}
+/* nav capsule stays milk; the active pill takes the light
+   mode dark capsule so the current tab still pops */
+html[data-mode="light"][data-material="pearl"] .nav-item.active {
+  background: radial-gradient(130% 140% at 50% -30%, rgba(255,255,255,.28), transparent 60%), rgba(43,46,52,.92);
+  color: #f4f5f6;
+}
+/* specimen pill: milk pearl in 浅色, smoke pearl in 深色,
+   whichever material is active; ink flips with the pill */
+html[data-mode="light"] {
+  --pill-pearl: linear-gradient(180deg, #ffffff 0%, #f4f4f6 55%, #e2e5e9 100%);
+}
+html[data-mode="light"] .mat-spec.pearl .mat-pill { color: #23262c; }
+
+/* ===== Round sixty-three (her follow-up: 半磨砂拖拽气泡、切页
+   时模式跟不上，会透明一下再模糊) =====
+   Rounds fifty-seven/fifty-nine stand the in-flow backdrop
+   down while a scroller moves — fade to identity, then none,
+   then fade back on stop. On liquid (faint fill, 2px blur)
+   that reads as a softening; on 半磨砂 (half-opaque fill,
+   16px blur) the identity step is the whole material
+   vanishing: transparent, web sharp through the bubble, then
+   frosted again. Dragging a bubble and switching pages both
+   trip it — a swipe drag scrolls the message list a breath,
+   and goto() re-anchors scrollTop, which fires scroll.
+   半磨砂 and 哑光 now never stand down: their resting
+   backdrop is re-asserted through .is-scrolling and
+   .is-scrolling-deep alike, the .34s backdrop transition
+   leaves these two materials entirely (no fade in either
+   direction, ever), and the scroll listener stops marking
+   scrollers at all while either is active (see the listener
+   at the end of the script), so drags and page switches
+   churn no class and repaint nothing. 哑光's fills are opaque
+   and its blur tokens are 0, so it was only ever flashing
+   through the specimen pills and caption; it rides along for
+   the same stability. Liquid keeps the round fifty-nine
+   stand-down (its flash is a whisper and the XS Max jitter
+   it cured was real), pearl keeps its painted no-readback.
+   Magazine bubbles keep no backdrop in every material, and
+   the bare-surface rules (bubble-off body, header peer)
+   outrank these re-assertions by specificity, untouched. */
+html:is([data-material="frosted"], [data-material="matte"]) :is(.scroll, .messages) .glass:not(.set-head):not(.cat-tabs):not(.bottom-nav):not(.composer) {
+  transition: background .5s ease, border-color .5s ease, transform .45s var(--spring);
+}
+html:is([data-material="frosted"], [data-material="matte"]) :is(.scroll, .messages) .bubble,
+html:is([data-material="frosted"], [data-material="matte"]) :is(.scroll, .messages) .mat-pill,
+html:is([data-material="frosted"], [data-material="matte"]) :is(.scroll, .messages) .bg-preview .cap {
+  transition: background .5s ease;
+}
+html:is([data-material="frosted"], [data-material="matte"]) :is(.scroll, .messages).is-scrolling .glass:not(.set-head):not(.cat-tabs):not(.bottom-nav):not(.composer) {
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat)) brightness(var(--glass-bright)) !important;
+  backdrop-filter: blur(var(--blur)) saturate(var(--sat)) brightness(var(--glass-bright)) !important;
+}
+html:is([data-material="frosted"], [data-material="matte"]) :is(.scroll, .messages).is-scrolling .bubble {
+  -webkit-backdrop-filter: blur(var(--blur-bubble)) saturate(var(--sat)) brightness(var(--glass-bright)) !important;
+  backdrop-filter: blur(var(--blur-bubble)) saturate(var(--sat)) brightness(var(--glass-bright)) !important;
+}
+html:is([data-material="frosted"], [data-material="matte"]) :is(.scroll, .messages).is-scrolling .msg.ai .bubble {
+  -webkit-backdrop-filter: blur(var(--blur-ai)) saturate(var(--sat)) brightness(var(--glass-bright)) !important;
+  backdrop-filter: blur(var(--blur-ai)) saturate(var(--sat)) brightness(var(--glass-bright)) !important;
+}
+html:is([data-material="frosted"], [data-material="matte"]) :is(.scroll, .messages).is-scrolling .msg.me .bubble {
+  -webkit-backdrop-filter: blur(var(--blur-me)) saturate(var(--sat)) brightness(var(--glass-bright)) !important;
+  backdrop-filter: blur(var(--blur-me)) saturate(var(--sat)) brightness(var(--glass-bright)) !important;
+}
+html:is([data-material="frosted"], [data-material="matte"]) :is(.scroll, .messages).is-scrolling .mat-spec.liquid .mat-pill {
+  -webkit-backdrop-filter: blur(3px) saturate(1.35) !important;
+  backdrop-filter: blur(3px) saturate(1.35) !important;
+}
+html:is([data-material="frosted"], [data-material="matte"]) :is(.scroll, .messages).is-scrolling .mat-spec.frosted .mat-pill {
+  -webkit-backdrop-filter: blur(16px) saturate(1.08) !important;
+  backdrop-filter: blur(16px) saturate(1.08) !important;
+}
+html:is([data-material="frosted"], [data-material="matte"]) :is(.scroll, .messages).is-scrolling .mat-spec.matte .mat-pill {
+  -webkit-backdrop-filter: blur(2px) !important;
+  backdrop-filter: blur(2px) !important;
+}
+html:is([data-material="frosted"], [data-material="matte"]) :is(.scroll, .messages).is-scrolling .bg-preview .cap {
+  -webkit-backdrop-filter: blur(8px) saturate(1.2) !important;
+  backdrop-filter: blur(8px) saturate(1.2) !important;
+}
+/* magazine carries no glass in the first place (round
+   fifty-nine): the re-assertions above must not hand it one */
+html:is([data-material="frosted"], [data-material="matte"]) .messages.mag.is-scrolling .bubble,
+html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling .preview.mag .bubble {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -7135,7 +7301,7 @@ html[data-mode="light"] .mat-spec.liquid .mat-pill {
             <button class="choice-card" data-material-pick="pearl" aria-pressed="false">
               <span class="mat-spec pearl"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
               <span class="choice-name">珍珠</span>
-              <span class="choice-desc">最实 · 奶润实色，顶部柔光</span>
+              <span class="choice-desc">最实 · 浅色珠光白，深色烟灰</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
             <button class="choice-card" data-material-pick="matte" aria-pressed="false">
@@ -8559,7 +8725,9 @@ html[data-mode="light"] .mat-spec.liquid .mat-pill {
       applyBubbleColor('me', bubbleChosen.me);
       toast(v === 'liquid' ? '液态玻璃 · 水润，边缘厚水光，顶部有水光。'
         : v === 'matte' ? '哑光磨砂 · 完全不透，纯平，没有亮边。'
-        : v === 'pearl' ? '珍珠 · 最实，奶润实色，顶部柔光，白字直接读。'
+        : v === 'pearl' ? (root.getAttribute('data-mode') === 'light'
+            ? '珍珠 · 珠光白，最实，奶润实色，顶部柔光，深字直接读。'
+            : '珍珠 · 烟灰珍珠，最实，顶部柔光，白字直接读。')
         : '半磨砂 · 半透，蛛网透过气泡看得见但糊。');
     });
   });
@@ -10424,12 +10592,21 @@ html[data-mode="light"] .mat-spec.liquid .mat-pill {
        Frosted, pearl and matte alphas stand. */
     var alpha = material === 'matte' ? '1' : material === 'frosted' ? '.54' : material === 'pearl' ? '.98' : '.30';
     if (material === 'pearl') {
-      /* dark pearl (round thirty-seven): the chosen hue is
-         deepened toward smoke, never milked toward white.
-         Round fifty-two eases the mix .28 -> .15 so her pink
-         and his grey stay recognisably theirs at .98 alpha. */
-      var smoke = [52, 57, 64];
-      rgb = rgb.map(function (v, i) { return Math.round(v * .85 + smoke[i] * .15); });
+      if (root.getAttribute('data-mode') === 'light') {
+        /* 珠光白 pearl (round sixty-two): the chosen hue is
+           milked toward white (.60) so it sits in the milk
+           family at .98 alpha and dark ink always reads —
+           even a black pick lands mid-silver, never smoke. */
+        var milk = [248, 248, 250];
+        rgb = rgb.map(function (v, i) { return Math.round(v * .40 + milk[i] * .60); });
+      } else {
+        /* dark pearl (round thirty-seven): the chosen hue is
+           deepened toward smoke, never milked toward white.
+           Round fifty-two eases the mix .28 -> .15 so her pink
+           and his grey stay recognisably theirs at .98 alpha. */
+        var smoke = [52, 57, 64];
+        rgb = rgb.map(function (v, i) { return Math.round(v * .85 + smoke[i] * .15); });
+      }
     }
     root.style.setProperty(vars[0], 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + alpha + ')');
     var ink;
@@ -10448,10 +10625,16 @@ html[data-mode="light"] .mat-spec.liquid .mat-pill {
         ? rgb.map(function (v) { return Math.round(v + (255 - v) * .08); })
         : rgb;
       var lum = luminance(painted);
-      if (material === 'pearl') {
-        /* pearl reads white-on-solid (round fifty-two): white
-           ink unless the chosen colour is genuinely pale, so a
-           mid pink/grey never flips to dark words */
+      if (material === 'pearl' && root.getAttribute('data-mode') === 'light') {
+        /* 珠光白 pearl (round sixty-two): the fill is milked
+           toward white above, so ink is always dark — the
+           white-on-milk failure she judged years of rounds ago
+           cannot return through a chosen colour either */
+        ink = '#1b1e23';
+      } else if (material === 'pearl') {
+        /* dark pearl reads white-on-solid (round fifty-two):
+           white ink unless the chosen colour is genuinely
+           pale, so a mid pink/grey never flips to dark words */
         ink = lum > .50 ? '#1b1e23' : '#f4f5f6';
       } else {
         var vsDark = (lum + 0.05) / (luminance(hexRgb('#1b1e23')) + 0.05);
@@ -18635,6 +18818,17 @@ html[data-mode="light"] .mat-spec.liquid .mat-pill {
       calmTimer = window.setTimeout(endScroll, 260);
     }
     el.addEventListener('scroll', function () {
+      /* Round sixty-three: 半磨砂 / 哑光 never stand their
+         backdrop down (the identity fade was the transparent
+         flash she saw dragging bubbles and switching pages —
+         goto's scrollTop re-anchor fires scroll too), so the
+         scroller is not even marked while either is active:
+         no class churn, no repaint, nothing to fade back.
+         The CSS re-asserts the resting backdrop for the case
+         where she switches into one mid-scroll with the class
+         already on. Liquid keeps the stand-down. */
+      var mat = root.getAttribute('data-material');
+      if (mat === 'frosted' || mat === 'matte') return;
       gen++;
       if (!el.classList.contains('is-scrolling')) {
         el.classList.add('is-scrolling');
