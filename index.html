@@ -5706,6 +5706,49 @@ html[data-tail="wechat"]:not([data-material="matte"]) :is(.messages, .preview) .
   background-position: calc(100% - var(--tail-strip)) 0, calc(100% - var(--tail-strip)) calc(var(--wx-y) + 8px), 0 0, 0 0;
 }
 
+/* ===== Round forty-nine (her 10:02 verdict: 珍珠还是有黑线) =====
+   Round forty-eight feathered the diagonal band and she still
+   read a dark line across the preview bubbles — a band with a
+   direction always has two flanks, and the eye finds them.
+   So the band is gone entirely. Pearl's lustre is now a
+   directionless radial glow: centre a breath brighter, edges
+   settling darker, the way light sits on a pearl bead. No
+   angle, no flank, nothing for a line to form along — on his
+   grey and her pink alike, since both sheens (and the
+   specimen pill's solid fill) are re-pointed here. Peak lift
+   matches the old band's peak (.30 his / .26 hers) so ink
+   contrast is unchanged; the falloff is spread over the
+   whole surface instead of one diagonal. Other materials
+   untouched. */
+/* One layer per sheen, bright centre and dark rim in the same
+   gradient: the bubble fill stack sizes its layers by list
+   position (wall, wall, spec), so a two-layer sheen would
+   shift the size list and squeeze the rim into a 1px strip —
+   a line again. Premultiplied interpolation carries the
+   white-to-black hand-off through a faint grey, no seam. */
+html[data-mode][data-material="pearl"] {
+  --pearl-sheen: radial-gradient(125% 150% at 50% 40%,
+    rgba(255,255,255,.30) 0%, rgba(255,255,255,.23) 30%,
+    rgba(255,255,255,.14) 55%, rgba(255,255,255,.05) 72%,
+    rgba(0,0,0,.03) 86%, rgba(0,0,0,.13) 100%);
+  --pearl-sheen-me: radial-gradient(125% 150% at 50% 40%,
+    rgba(255,255,255,.26) 0%, rgba(255,255,255,.20) 30%,
+    rgba(255,255,255,.12) 55%, rgba(255,255,255,.04) 72%,
+    rgba(0,0,0,.03) 86%, rgba(0,0,0,.13) 100%);
+  --pill-pearl: radial-gradient(125% 170% at 50% 36%,
+    #7d858f 0%, #646c76 38%, #4a5058 70%, #33383f 100%);
+}
+/* The specimen pill shows pearl even when another material is
+   active, and its root-level token still carried the old
+   diagonal — point it at the same radial smoke (with the
+   white ink the smoke needs) so the swatch never shows a
+   band the real material no longer has. */
+html[data-mode] {
+  --pill-pearl: radial-gradient(125% 170% at 50% 36%,
+    #7d858f 0%, #646c76 38%, #4a5058 70%, #33383f 100%);
+}
+html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
+
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -6252,7 +6295,7 @@ html[data-tail="wechat"]:not([data-material="matte"]) :is(.messages, .preview) .
             <button class="choice-card" data-material-pick="pearl" aria-pressed="false">
               <span class="mat-spec pearl"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
               <span class="choice-name">珍珠</span>
-              <span class="choice-desc">暗底烟灰 · 一条窄珠光带</span>
+              <span class="choice-desc">暗底烟灰 · 中心微亮的珠光</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
           </div>
@@ -7653,7 +7696,7 @@ html[data-tail="wechat"]:not([data-material="matte"]) :is(.messages, .preview) .
       toast(v === 'liquid' ? '液态玻璃 · 柔光，背景透出来，边缘有光。'
         : v === 'clear' ? '清透玻璃 · 不模糊了，蛛网水珠透过气泡还是锐利的。'
         : v === 'matte' ? '哑光磨砂 · 完全不透，纯平，没有亮边。'
-        : v === 'pearl' ? '珍珠 · 暗底烟灰，一条窄珠光带，白字直接读。'
+        : v === 'pearl' ? '珍珠 · 暗底烟灰，中心微亮的珠光，白字直接读。'
         : '半磨砂 · 半透，蛛网透过气泡看得见但糊。');
     });
   });
