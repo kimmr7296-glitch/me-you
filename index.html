@@ -6356,6 +6356,30 @@ html[data-layout="mag"] .composer { border-radius: 22px; }
   text-align: center; color: var(--ink-soft);
   font-size: 13.5px; line-height: 1.9;
 }
+/* Delete (round fifty-nine, her 15:40 call): a quiet pill on
+   every entry and every comment. First tap arms it red
+   （确认删除）, second tap deletes; it disarms itself after a
+   few seconds or when another delete is armed, so a stray
+   tap never takes a whisper with it. */
+.w-del {
+  margin-left: 10px; flex: none;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 9px; border: 1px solid var(--line-soft);
+  border-radius: 999px; background: transparent;
+  color: var(--muted); font-size: 11px; letter-spacing: .1em;
+  cursor: pointer; white-space: nowrap;
+  transition: color .25s ease, border-color .25s ease,
+    background .25s ease, transform .45s var(--spring);
+}
+.w-del svg { width: 12px; height: 12px; flex: none; }
+.w-del:active { transform: scale(.94); }
+.w-del.armed {
+  color: #fff; background: #c0504d; border-color: transparent;
+}
+.w-comment .w-del {
+  margin-left: auto; padding: 3px 8px; font-size: 10.5px;
+}
+.w-comment .w-del svg { width: 11px; height: 11px; }
 
 /* ===== Round fifty-seven (her 15:16 screen recording: 美化页
    快速滑动时抖动/重影) =====
@@ -6413,6 +6437,69 @@ html[data-layout="mag"] .composer { border-radius: 22px; }
 .scroll.is-scrolling :is(.status-card, .chat-list, .widget, .quote-card, .journal-card)::after,
 :is(.scroll, .messages).is-scrolling .bubble::after {
   animation-play-state: paused;
+}
+
+/* ===== Round fifty-nine (her 15:40 recording: 滑动的时候页面
+   还会从透明然后变模糊) =====
+   Round fifty-seven stood the backdrop-filters down with a
+   hard none switch 140ms after the last scroll event, so
+   every fling read transparent -> snap -> frosted, and a
+   finger paused mid-drag let the blur pop back under her
+   thumb, then vanish again on the next move. The stand-down
+   itself stays (the jitter fix), only its edges soften:
+   1. The in-flow surfaces transition backdrop-filter, and
+      the scrolling value is now the identity filter
+      blur(0) saturate(1) brightness(1) — same function list
+      as the resting glass, so the radius/saturation fade
+      instead of snapping, in both directions.
+   2. Once that fade has finished (~340ms into a sustained
+      scroll, .is-scrolling-deep from the listener) the
+      filter drops to none for the rest of the fling, so a
+      long scroll still pays no backdrop readback at all;
+      identity -> none is invisible. On stop the listener
+      lifts deep first, waits two frames, then lifts
+      is-scrolling, so the return fade starts from identity,
+      never from none.
+   3. The listener also holds the calm state while her
+      finger is down and waits 260ms after the last scroll
+      event, so pausing mid-drag no longer flickers.
+   Resting look is untouched: no resting value changes. */
+:is(.scroll, .messages) .glass:not(.set-head):not(.cat-tabs):not(.bottom-nav):not(.composer) {
+  transition: background .5s ease, border-color .5s ease,
+    transform .45s var(--spring),
+    -webkit-backdrop-filter .34s ease, backdrop-filter .34s ease;
+}
+:is(.scroll, .messages) .bubble {
+  transition: background .5s ease,
+    -webkit-backdrop-filter .34s ease, backdrop-filter .34s ease;
+}
+:is(.scroll, .messages) .mat-pill,
+:is(.scroll, .messages) .bg-preview .cap {
+  transition: background .34s ease,
+    -webkit-backdrop-filter .34s ease, backdrop-filter .34s ease;
+}
+/* pearl rests with no backdrop readback at all, so it never
+   enters the identity fade either — nothing to soften */
+html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .glass:not(.set-head):not(.cat-tabs):not(.bottom-nav):not(.composer),
+html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
+:is(.scroll, .messages).is-scrolling .mat-pill,
+:is(.scroll, .messages).is-scrolling .bg-preview .cap {
+  -webkit-backdrop-filter: blur(0px) saturate(1) brightness(1) !important;
+  backdrop-filter: blur(0px) saturate(1) brightness(1) !important;
+}
+/* magazine bubbles carry no glass in the first place; the
+   identity fade must not hand them a backdrop to sample */
+.messages.mag.is-scrolling .bubble,
+.scroll.is-scrolling .preview.mag .bubble {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:is(.scroll, .messages).is-scrolling.is-scrolling-deep .glass:not(.set-head):not(.cat-tabs):not(.bottom-nav):not(.composer),
+:is(.scroll, .messages).is-scrolling.is-scrolling-deep .bubble,
+:is(.scroll, .messages).is-scrolling.is-scrolling-deep .mat-pill,
+:is(.scroll, .messages).is-scrolling.is-scrolling-deep .bg-preview .cap {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
@@ -16611,9 +16698,79 @@ html[data-layout="mag"] .composer { border-radius: 22px; }
     paintAvatar(av, author === 'me' ? 'me' : 'ai');
     return av;
   }
+  /* Delete (round fifty-nine): every entry and every comment
+     carries its own 删除 pill. Two taps, like the voice-profile
+     delete — first tap arms it red and says what goes with it,
+     second tap deletes, and it disarms itself after a few
+     seconds. Deletion writes through saveState() like every
+     other board change, so localStorage and the next backup
+     export both carry it; a deleted marker entry does not
+     come back on reload, because the chat copy carries no
+     whisper flag for the legacy migration to re-import. */
+  var whisperArmedBtn = null;
+  var whisperArmedTimer = 0;
+  var whisperTrashIcon = ICON_TRASH.replace('<svg', '<svg aria-hidden="true"');
+  function disarmWhisperDelete() {
+    window.clearTimeout(whisperArmedTimer);
+    whisperArmedTimer = 0;
+    if (!whisperArmedBtn) return;
+    whisperArmedBtn.classList.remove('armed');
+    whisperArmedBtn.innerHTML = whisperTrashIcon + '<span>删除</span>';
+    whisperArmedBtn.setAttribute('aria-label',
+      whisperArmedBtn.dataset.label || '删除');
+    whisperArmedBtn = null;
+  }
+  function whisperDeleteBtn(label, armToast, onDelete) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'w-del';
+    btn.dataset.label = label;
+    btn.setAttribute('aria-label', label);
+    btn.innerHTML = whisperTrashIcon + '<span>删除</span>';
+    btn.addEventListener('click', function () {
+      if (whisperArmedBtn === btn) {
+        window.clearTimeout(whisperArmedTimer);
+        whisperArmedTimer = 0;
+        whisperArmedBtn = null;
+        onDelete();
+        return;
+      }
+      disarmWhisperDelete();
+      whisperArmedBtn = btn;
+      btn.classList.add('armed');
+      btn.innerHTML = whisperTrashIcon + '<span>确认删除</span>';
+      btn.setAttribute('aria-label', '确认' + label);
+      toast(armToast);
+      whisperArmedTimer = window.setTimeout(disarmWhisperDelete, 3600);
+    });
+    return btn;
+  }
+  function deleteWhisperEntry(entry) {
+    var entries = whisperEntries();
+    var i = entries.indexOf(entry);
+    if (i === -1) return;
+    entries.splice(i, 1);
+    delete whisperDrafts[entry.id];
+    saveState();
+    updateWhisperCount();
+    renderWhisperList();
+    toast('这条悄悄话删掉了。');
+  }
+  function deleteWhisperComment(entry, comment) {
+    var i = entry.comments.indexOf(comment);
+    if (i === -1) return;
+    entry.comments.splice(i, 1);
+    saveState();
+    renderWhisperList();
+    toast('这条留言删掉了。');
+  }
   function renderWhisperList() {
     var list = document.getElementById('whisperList');
     if (!list || typeof S === 'undefined') return;
+    /* the armed button is about to leave the DOM with the list */
+    window.clearTimeout(whisperArmedTimer);
+    whisperArmedTimer = 0;
+    whisperArmedBtn = null;
     list.innerHTML = '';
     var items = whisperEntries();
     if (!items.length) {
@@ -16646,6 +16803,21 @@ html[data-layout="mag"] .composer { border-radius: 22px; }
       count.textContent = entry.comments.length
         ? '留言 ' + entry.comments.length : '还没留言';
       head.appendChild(count);
+      head.appendChild(whisperDeleteBtn(
+        '删除这条悄悄话',
+        entry.comments.length
+          ? '再点一次「确认删除」，这条悄悄话和下面的 ' +
+            entry.comments.length + ' 条留言会一起删掉。'
+          : '再点一次「确认删除」，删掉这条悄悄话。',
+        function () {
+          if (whisperAiBusy && whisperAiBusy.kind === 'comment' &&
+              whisperAiBusy.entryId === entry.id) {
+            toast(aiName() + '正在这条下面写留言，等他写完再删。');
+            renderWhisperList();
+            return;
+          }
+          deleteWhisperEntry(entry);
+        }));
       card.appendChild(head);
       var text = document.createElement('div');
       text.className = 'w-text';
@@ -16678,6 +16850,10 @@ html[data-layout="mag"] .composer { border-radius: 22px; }
         ctime.textContent = fmtDateTime(c.ts);
         meta.appendChild(cname);
         meta.appendChild(ctime);
+        meta.appendChild(whisperDeleteBtn(
+          '删除这条留言',
+          '再点一次「确认删除」，删掉这条留言。',
+          function () { deleteWhisperComment(entry, c); }));
         var ctext = document.createElement('div');
         ctext.className = 'w-c-text';
         ctext.textContent = c.text;
@@ -18111,7 +18287,7 @@ html[data-layout="mag"] .composer { border-radius: 22px; }
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
       .then(function (reg) { if (reg.update) reg.update(); })
       .catch(function () {
-        return navigator.serviceWorker.register('data:application/javascript;base64,LyogTUUmWU9VIG9mZmxpbmUgc2hlbGwuIFRoaXMgZmlsZSBsaXZlcyB1bmRlciBhc3NldHMvIGluIHRoZSBzdGF0aWMKICAgYXJ0aWZhY3QgaG9zdCwgc28gaXRzIHNjb3BlIGlzIGFzc2V0cy8gdGhlcmU7IGRlcGxveWVkIGF0IHRoZSBzaXRlCiAgIHJvb3QgYXMgL3N3LmpzIGl0IGNvbnRyb2xzIHRoZSB3aG9sZSBhcHAuIEl0IG9ubHkgY2FjaGVzIHRoZSBhcHAKICAgc2hlbGwgYW5kIHN0YXRpYyBhc3NldHMg4oCUIG5ldmVyIEFQSSByZXF1ZXN0cyBvciBjaGF0IGRhdGEuCgogICBMYXVuY2ggc3BlZWQ6IHRoZSBvbGQgbmV0d29yay1maXJzdCBoYW5kbGVyIG1hZGUgZXZlcnkgaG9tZS1zY3JlZW4KICAgbGF1bmNoIHdhaXQgb24gdGhlIG5ldHdvcmsgZm9yIGluZGV4Lmh0bWwgYmVmb3JlIGFueXRoaW5nIHBhaW50ZWQKICAgKHRoZSB+M3MgYmxhY2sgc2NyZWVuKS4gTm93IGEgbmF2aWdhdGlvbiByYWNlcyB0aGUgbmV0d29yayBhZ2FpbnN0CiAgIGEgc2hvcnQgZ3JhY2UgcGVyaW9kIGFuZCBmYWxscyBiYWNrIHRvIHRoZSBjYWNoZWQgc2hlbGwsIGFuZCBzdGF0aWMKICAgYXNzZXRzIGFyZSBzdGFsZS13aGlsZS1yZXZhbGlkYXRlLCBzbyByZXBlYXQgbGF1bmNoZXMgcGFpbnQgZnJvbQogICBjYWNoZSBpbW1lZGlhdGVseSB3aGlsZSB1cGRhdGVzIGxhbmQgaW4gdGhlIGJhY2tncm91bmQuICovCi8qIHY5OiBtYWdhemluZSBsYXlvdXQsIHdoaXNwZXIgbW9kZSArIGNvbGxlY3Rpb24sIEhvbWUgc2hlbGYg4oCUCiAgIGJ1bXBlZCBzbyBwaG9uZXMgZHJvcCB0aGUgb2xkIHNoZWxsIGluc3RlYWQgb2Ygc2VydmluZyBpdC4gKi8KdmFyIENBQ0hFID0gJ21leW91LXNoZWxsLXY5JzsKLyogVGhpcyBzYW1lIGZpbGUgaXMgcmVnaXN0ZXJlZCBmcm9tIHR3byBwbGFjZXM6IGFzc2V0cy9zdy5qcyBpbiB0aGUKICAgYXJ0aWZhY3QgaG9zdCAoc2NvcGU6IGFzc2V0cy8pIGFuZCBzdy5qcyBiZXNpZGUgaW5kZXguaHRtbCB3aGVuCiAgIGRlcGxveWVkIGF0IGEgc2l0ZSByb290IChzY29wZTogdGhlIHdob2xlIGFwcCkuIERlcml2ZSB0aGUgc2hlbGwKICAgcGF0aHMgZnJvbSB3aGVyZSBpdCBhY3R1YWxseSBzaXRzLCBzbyB0aGUgcm9vdCByZWdpc3RyYXRpb24g4oCUCiAgIHRoZSBvbmUgdGhhdCBjb250cm9scyB0aGUgcGFnZSDigJQgY2FjaGVzIHRoZSByZWFsIGluZGV4IGFuZAogICBhc3NldHMgaW5zdGVhZCBvZiAuLi9pbmRleC5odG1sIGFib3ZlIHRoZSBzaXRlIHJvb3QuICovCnZhciBJTl9BU1NFVFMgPSAvXC9hc3NldHNcL3N3XC5qcyQvLnRlc3Qoc2VsZi5sb2NhdGlvbi5wYXRobmFtZSk7CnZhciBST09UID0gSU5fQVNTRVRTID8gJy4uLycgOiAnJzsKdmFyIEFTU0VUUyA9IElOX0FTU0VUUyA/ICcnIDogJ2Fzc2V0cy8nOwp2YXIgU0hFTEwgPSBbCiAgUk9PVCArICdpbmRleC5odG1sJywKICBBU1NFVFMgKyAnYXBwLWljb24ud2VicD92PTQnLAogIEFTU0VUUyArICdhcHAtaWNvbi01MTIucG5nP3Y9NCcsCiAgQVNTRVRTICsgJ2FwcGxlLXRvdWNoLWljb24ucG5nP3Y9NCcsCiAgQVNTRVRTICsgJ3NwbGFzaC1pY29uLndlYnA/dj0xJywKICBBU1NFVFMgKyAnZGFtcC13ZWIud2VicCcsCiAgQVNTRVRTICsgJ21hbmlmZXN0LndlYm1hbmlmZXN0P3Y9NCcKXTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbChjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgewogICAgcmV0dXJuIFByb21pc2UuYWxsKFNIRUxMLm1hcChmdW5jdGlvbiAodSkgewogICAgICAvKiBjYWNoZToncmVsb2FkJyDigJQgYSBwbGFpbiBjLmFkZCh1KSBjYW4gYmUgYW5zd2VyZWQgYnkgdGhlCiAgICAgICAgIEhUVFAgY2FjaGUsIHJlLWNhY2hpbmcgdGhlIHZlcnkgc2hlbGwgdGhpcyB2ZXJzaW9uIGV4aXN0cwogICAgICAgICB0byByZXBsYWNlLiAqLwogICAgICByZXR1cm4gZmV0Y2godSwgeyBjYWNoZTogJ3JlbG9hZCcgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHJldHVybiBjLnB1dCh1LCByZXMpOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7IC8qIHNoZWxsIGl0ZW0gdW5hdmFpbGFibGUgaGVyZSAqLyB9KTsKICAgIH0pKTsKICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsgfSkpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdhY3RpdmF0ZScsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoY2FjaGVzLmtleXMoKS50aGVuKGZ1bmN0aW9uIChrZXlzKSB7CiAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5maWx0ZXIoZnVuY3Rpb24gKGspIHsgcmV0dXJuIGsgIT09IENBQ0hFOyB9KQogICAgICAubWFwKGZ1bmN0aW9uIChrKSB7IHJldHVybiBjYWNoZXMuZGVsZXRlKGspOyB9KSk7CiAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGZ1bmN0aW9uIChlKSB7CiAgdmFyIHJlcSA9IGUucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gJ0dFVCcpIHJldHVybjsKICB2YXIgdXJsID0gbmV3IFVSTChyZXEudXJsKTsKICBpZiAodXJsLm9yaWdpbiAhPT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4pIHJldHVybjsgLyogQVBJIGNhbGxzOiB1bnRvdWNoZWQgKi8KCiAgZnVuY3Rpb24gZnJvbU5ldHdvcmsoKSB7CiAgICByZXR1cm4gZmV0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQocmVxLCBjb3B5KTsgfSk7CiAgICAgIHJldHVybiByZXM7CiAgICB9KTsKICB9CgogIHZhciBpc05hdiA9IHJlcS5tb2RlID09PSAnbmF2aWdhdGUnIHx8CiAgICAvKF58XC8pKGluZGV4XC5odG1sKT8kLy50ZXN0KHVybC5wYXRobmFtZSk7CiAgaWYgKGlzTmF2KSB7CiAgICAvKiBGcmVzaCBwYWdlIGlmIHRoZSBuZXR3b3JrIGFuc3dlcnMgcXVpY2tseTsgY2FjaGVkIHNoZWxsIGlmIGl0CiAgICAgICBpcyBzbG93IG9yIGdvbmUsIHNvIGxhdW5jaCBuZXZlciBzaXRzIG9uIGJsYWNrLiBUaGUgbmV0d29yawogICAgICAgY29weSBzdGlsbCB1cGRhdGVzIHRoZSBjYWNoZSBmb3IgbmV4dCB0aW1lIGVpdGhlciB3YXkuICovCiAgICB2YXIgbmV0ID0gZnJvbU5ldHdvcmsoKTsKICAgIGUud2FpdFVudGlsKG5ldC5jYXRjaChmdW5jdGlvbiAoKSB7IC8qIG9mZmxpbmU6IGNhY2hlIHNlcnZlZCAqLyB9KSk7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgICByZXR1cm4gaGl0IHx8IGNhY2hlcy5tYXRjaChST09UICsgJ2luZGV4Lmh0bWwnKTsKICAgICAgfSkudGhlbihmdW5jdGlvbiAoY2FjaGVkKSB7CiAgICAgICAgaWYgKCFjYWNoZWQpIHJldHVybiBuZXQ7CiAgICAgICAgcmV0dXJuIFByb21pc2UucmFjZShbCiAgICAgICAgICBuZXQuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gY2FjaGVkOyB9KSwKICAgICAgICAgIG5ldyBQcm9taXNlKGZ1bmN0aW9uIChyZXNvbHZlKSB7CiAgICAgICAgICAgIHNldFRpbWVvdXQoZnVuY3Rpb24gKCkgeyByZXNvbHZlKGNhY2hlZCk7IH0sIDkwMCk7CiAgICAgICAgICB9KQogICAgICAgIF0pOwogICAgICB9KQogICAgKTsKICAgIHJldHVybjsKICB9CgogIC8qIFN0YXRpYyBhc3NldHMgb25seSDigJQgYW55dGhpbmcgZWxzZSBzYW1lLW9yaWdpbiAoYSBwcm92aWRlciBwcm94eQogICAgIHBhdGgsIHNheSkgZ29lcyBzdHJhaWdodCB0byB0aGUgbmV0d29yaywgbmV2ZXIgdGhlIGNhY2hlLiAqLwogIGlmICghL1wuKHdlYnB8cG5nfGpwZT9nfGdpZnxzdmd8Y3NzfGpzfHdlYm1hbmlmZXN0fHdvZmYyPykkLy50ZXN0KHVybC5wYXRobmFtZSkpIHJldHVybjsKICBlLnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoY2FjaGVkKSB7CiAgICAgIHZhciBuZXQgPSBmcm9tTmV0d29yaygpLmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIGNhY2hlZDsgfSk7CiAgICAgIGUud2FpdFVudGlsKG5ldCk7CiAgICAgIHJldHVybiBjYWNoZWQgfHwgbmV0OwogICAgfSkKICApOwp9KTsK', { updateViaCache: 'none' });
+        return navigator.serviceWorker.register('data:application/javascript;base64,LyogTUUmWU9VIG9mZmxpbmUgc2hlbGwuIFRoaXMgZmlsZSBsaXZlcyB1bmRlciBhc3NldHMvIGluIHRoZSBzdGF0aWMKICAgYXJ0aWZhY3QgaG9zdCwgc28gaXRzIHNjb3BlIGlzIGFzc2V0cy8gdGhlcmU7IGRlcGxveWVkIGF0IHRoZSBzaXRlCiAgIHJvb3QgYXMgL3N3LmpzIGl0IGNvbnRyb2xzIHRoZSB3aG9sZSBhcHAuIEl0IG9ubHkgY2FjaGVzIHRoZSBhcHAKICAgc2hlbGwgYW5kIHN0YXRpYyBhc3NldHMg4oCUIG5ldmVyIEFQSSByZXF1ZXN0cyBvciBjaGF0IGRhdGEuCgogICBMYXVuY2ggc3BlZWQ6IHRoZSBvbGQgbmV0d29yay1maXJzdCBoYW5kbGVyIG1hZGUgZXZlcnkgaG9tZS1zY3JlZW4KICAgbGF1bmNoIHdhaXQgb24gdGhlIG5ldHdvcmsgZm9yIGluZGV4Lmh0bWwgYmVmb3JlIGFueXRoaW5nIHBhaW50ZWQKICAgKHRoZSB+M3MgYmxhY2sgc2NyZWVuKS4gTm93IGEgbmF2aWdhdGlvbiByYWNlcyB0aGUgbmV0d29yayBhZ2FpbnN0CiAgIGEgc2hvcnQgZ3JhY2UgcGVyaW9kIGFuZCBmYWxscyBiYWNrIHRvIHRoZSBjYWNoZWQgc2hlbGwsIGFuZCBzdGF0aWMKICAgYXNzZXRzIGFyZSBzdGFsZS13aGlsZS1yZXZhbGlkYXRlLCBzbyByZXBlYXQgbGF1bmNoZXMgcGFpbnQgZnJvbQogICBjYWNoZSBpbW1lZGlhdGVseSB3aGlsZSB1cGRhdGVzIGxhbmQgaW4gdGhlIGJhY2tncm91bmQuICovCi8qIHYxMDogd2hpc3BlciBib2FyZCBkZWxldGUgKyBzbW9vdGggc2Nyb2xsIGdsYXNzIGZhZGUg4oCUCiAgIGJ1bXBlZCBzbyBwaG9uZXMgZHJvcCB0aGUgb2xkIHNoZWxsIGluc3RlYWQgb2Ygc2VydmluZyBpdC4gKi8KdmFyIENBQ0hFID0gJ21leW91LXNoZWxsLXYxMCc7Ci8qIFRoaXMgc2FtZSBmaWxlIGlzIHJlZ2lzdGVyZWQgZnJvbSB0d28gcGxhY2VzOiBhc3NldHMvc3cuanMgaW4gdGhlCiAgIGFydGlmYWN0IGhvc3QgKHNjb3BlOiBhc3NldHMvKSBhbmQgc3cuanMgYmVzaWRlIGluZGV4Lmh0bWwgd2hlbgogICBkZXBsb3llZCBhdCBhIHNpdGUgcm9vdCAoc2NvcGU6IHRoZSB3aG9sZSBhcHApLiBEZXJpdmUgdGhlIHNoZWxsCiAgIHBhdGhzIGZyb20gd2hlcmUgaXQgYWN0dWFsbHkgc2l0cywgc28gdGhlIHJvb3QgcmVnaXN0cmF0aW9uIOKAlAogICB0aGUgb25lIHRoYXQgY29udHJvbHMgdGhlIHBhZ2Ug4oCUIGNhY2hlcyB0aGUgcmVhbCBpbmRleCBhbmQKICAgYXNzZXRzIGluc3RlYWQgb2YgLi4vaW5kZXguaHRtbCBhYm92ZSB0aGUgc2l0ZSByb290LiAqLwp2YXIgSU5fQVNTRVRTID0gL1wvYXNzZXRzXC9zd1wuanMkLy50ZXN0KHNlbGYubG9jYXRpb24ucGF0aG5hbWUpOwp2YXIgUk9PVCA9IElOX0FTU0VUUyA/ICcuLi8nIDogJyc7CnZhciBBU1NFVFMgPSBJTl9BU1NFVFMgPyAnJyA6ICdhc3NldHMvJzsKdmFyIFNIRUxMID0gWwogIFJPT1QgKyAnaW5kZXguaHRtbCcsCiAgQVNTRVRTICsgJ2FwcC1pY29uLndlYnA/dj00JywKICBBU1NFVFMgKyAnYXBwLWljb24tNTEyLnBuZz92PTQnLAogIEFTU0VUUyArICdhcHBsZS10b3VjaC1pY29uLnBuZz92PTQnLAogIEFTU0VUUyArICdzcGxhc2gtaWNvbi53ZWJwP3Y9MScsCiAgQVNTRVRTICsgJ2RhbXAtd2ViLndlYnAnLAogIEFTU0VUUyArICdtYW5pZmVzdC53ZWJtYW5pZmVzdD92PTQnCl07CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignaW5zdGFsbCcsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsKICAgIHJldHVybiBQcm9taXNlLmFsbChTSEVMTC5tYXAoZnVuY3Rpb24gKHUpIHsKICAgICAgLyogY2FjaGU6J3JlbG9hZCcg4oCUIGEgcGxhaW4gYy5hZGQodSkgY2FuIGJlIGFuc3dlcmVkIGJ5IHRoZQogICAgICAgICBIVFRQIGNhY2hlLCByZS1jYWNoaW5nIHRoZSB2ZXJ5IHNoZWxsIHRoaXMgdmVyc2lvbiBleGlzdHMKICAgICAgICAgdG8gcmVwbGFjZS4gKi8KICAgICAgcmV0dXJuIGZldGNoKHUsIHsgY2FjaGU6ICdyZWxvYWQnIH0pLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSByZXR1cm4gYy5wdXQodSwgcmVzKTsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBzaGVsbCBpdGVtIHVuYXZhaWxhYmxlIGhlcmUgKi8gfSk7CiAgICB9KSk7CiAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMuZmlsdGVyKGZ1bmN0aW9uIChrKSB7IHJldHVybiBrICE9PSBDQUNIRTsgfSkKICAgICAgLm1hcChmdW5jdGlvbiAoaykgeyByZXR1cm4gY2FjaGVzLmRlbGV0ZShrKTsgfSkpOwogIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBmdW5jdGlvbiAoZSkgewogIHZhciByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICdHRVQnKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luKSByZXR1cm47IC8qIEFQSSBjYWxsczogdW50b3VjaGVkICovCgogIGZ1bmN0aW9uIGZyb21OZXR3b3JrKCkgewogICAgcmV0dXJuIGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7IGMucHV0KHJlcSwgY29weSk7IH0pOwogICAgICByZXR1cm4gcmVzOwogICAgfSk7CiAgfQoKICB2YXIgaXNOYXYgPSByZXEubW9kZSA9PT0gJ25hdmlnYXRlJyB8fAogICAgLyhefFwvKShpbmRleFwuaHRtbCk/JC8udGVzdCh1cmwucGF0aG5hbWUpOwogIGlmIChpc05hdikgewogICAgLyogRnJlc2ggcGFnZSBpZiB0aGUgbmV0d29yayBhbnN3ZXJzIHF1aWNrbHk7IGNhY2hlZCBzaGVsbCBpZiBpdAogICAgICAgaXMgc2xvdyBvciBnb25lLCBzbyBsYXVuY2ggbmV2ZXIgc2l0cyBvbiBibGFjay4gVGhlIG5ldHdvcmsKICAgICAgIGNvcHkgc3RpbGwgdXBkYXRlcyB0aGUgY2FjaGUgZm9yIG5leHQgdGltZSBlaXRoZXIgd2F5LiAqLwogICAgdmFyIG5ldCA9IGZyb21OZXR3b3JrKCk7CiAgICBlLndhaXRVbnRpbChuZXQuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBvZmZsaW5lOiBjYWNoZSBzZXJ2ZWQgKi8gfSkpOwogICAgZS5yZXNwb25kV2l0aCgKICAgICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgcmV0dXJuIGhpdCB8fCBjYWNoZXMubWF0Y2goUk9PVCArICdpbmRleC5odG1sJyk7CiAgICAgIH0pLnRoZW4oZnVuY3Rpb24gKGNhY2hlZCkgewogICAgICAgIGlmICghY2FjaGVkKSByZXR1cm4gbmV0OwogICAgICAgIHJldHVybiBQcm9taXNlLnJhY2UoWwogICAgICAgICAgbmV0LmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIGNhY2hlZDsgfSksCiAgICAgICAgICBuZXcgUHJvbWlzZShmdW5jdGlvbiAocmVzb2x2ZSkgewogICAgICAgICAgICBzZXRUaW1lb3V0KGZ1bmN0aW9uICgpIHsgcmVzb2x2ZShjYWNoZWQpOyB9LCA5MDApOwogICAgICAgICAgfSkKICAgICAgICBdKTsKICAgICAgfSkKICAgICk7CiAgICByZXR1cm47CiAgfQoKICAvKiBTdGF0aWMgYXNzZXRzIG9ubHkg4oCUIGFueXRoaW5nIGVsc2Ugc2FtZS1vcmlnaW4gKGEgcHJvdmlkZXIgcHJveHkKICAgICBwYXRoLCBzYXkpIGdvZXMgc3RyYWlnaHQgdG8gdGhlIG5ldHdvcmssIG5ldmVyIHRoZSBjYWNoZS4gKi8KICBpZiAoIS9cLih3ZWJwfHBuZ3xqcGU/Z3xnaWZ8c3ZnfGNzc3xqc3x3ZWJtYW5pZmVzdHx3b2ZmMj8pJC8udGVzdCh1cmwucGF0aG5hbWUpKSByZXR1cm47CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKGNhY2hlZCkgewogICAgICB2YXIgbmV0ID0gZnJvbU5ldHdvcmsoKS5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBjYWNoZWQ7IH0pOwogICAgICBlLndhaXRVbnRpbChuZXQpOwogICAgICByZXR1cm4gY2FjaGVkIHx8IG5ldDsKICAgIH0pCiAgKTsKfSk7Cg==', { updateViaCache: 'none' });
       }).catch(function () { /* preview / host scope limits */ });
   }
 
@@ -18122,20 +18298,75 @@ html[data-layout="mag"] .composer { border-radius: 22px; }
      block at the end of the stylesheet — a screenful of
      glass cards re-sampling the photo every frame is what
      made 美化 jitter/ghost on her phone). Passive listener,
-     no layout reads, class toggles only on state change,
-     dropped 140ms after the last scroll event so momentum
-     scrolling keeps the calm state until it truly stops. */
+     no layout reads, class toggles only on state change.
+     Round fifty-nine softens the edges she filmed (transparent
+     snapping back to frosted): the CSS fades the filter to
+     identity instead of none, this listener adds
+     .is-scrolling-deep once that fade has landed (~340ms of
+     sustained scroll) so the rest of a fling pays no backdrop
+     readback, holds the calm state while her finger is down
+     (a mid-drag pause used to pop the blur back under her
+     thumb), and on stop lifts deep two frames before lifting
+     is-scrolling so the return fade starts from identity.
+     The generation counter keeps a scroll that resumes during
+     those two frames from losing its calm state. */
   document.querySelectorAll('.scroll, .messages').forEach(function (el) {
     var calmTimer = 0;
+    var deepTimer = 0;
+    var touching = false;
+    var gen = 0;
+    function ensureDeep() {
+      if (deepTimer || el.classList.contains('is-scrolling-deep')) return;
+      deepTimer = window.setTimeout(function () {
+        deepTimer = 0;
+        if (el.classList.contains('is-scrolling')) {
+          el.classList.add('is-scrolling-deep');
+        }
+      }, 340);
+    }
+    function endScroll() {
+      calmTimer = 0;
+      window.clearTimeout(deepTimer);
+      deepTimer = 0;
+      if (!el.classList.contains('is-scrolling-deep')) {
+        el.classList.remove('is-scrolling');
+        return;
+      }
+      el.classList.remove('is-scrolling-deep');
+      var g = gen;
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          if (gen === g && !touching) {
+            el.classList.remove('is-scrolling');
+          }
+        });
+      });
+    }
+    function scheduleCalm() {
+      window.clearTimeout(calmTimer);
+      calmTimer = 0;
+      if (touching) return;
+      calmTimer = window.setTimeout(endScroll, 260);
+    }
     el.addEventListener('scroll', function () {
+      gen++;
       if (!el.classList.contains('is-scrolling')) {
         el.classList.add('is-scrolling');
       }
-      window.clearTimeout(calmTimer);
-      calmTimer = window.setTimeout(function () {
-        el.classList.remove('is-scrolling');
-      }, 140);
+      ensureDeep();
+      scheduleCalm();
     }, { passive: true });
+    el.addEventListener('touchstart', function () {
+      touching = true;
+      window.clearTimeout(calmTimer);
+      calmTimer = 0;
+    }, { passive: true });
+    function touchDone() {
+      touching = false;
+      if (el.classList.contains('is-scrolling')) scheduleCalm();
+    }
+    el.addEventListener('touchend', touchDone, { passive: true });
+    el.addEventListener('touchcancel', touchDone, { passive: true });
   });
 
   scrollMessages();
