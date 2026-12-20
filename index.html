@@ -6200,6 +6200,147 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
   background: none; border-color: transparent; box-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
+/* ===== Round fifty-six (her 14:52 call: magazine / whisper / Home shelf) =====
+   1. Magazine (mag): fourth chat layout. No bubbles at all - type,
+      whitespace and hairlines carry the page. His words sit left
+      in larger serif, hers right in smaller soft ink, the sender
+      name becomes a letterspaced folio label, time stays small.
+      Pure CSS over the same DOM; clip outline and material fills
+      stand down, other layouts untouched.
+   2. Whisper: envelope badge + folded corner on the bubble, a
+      toggle beside the composer, and a collection page.
+   3. Home shelf: the contents rows gather into a 2x2 serif grid. */
+:is(.messages.mag, .preview.mag) { gap: 2px; }
+:is(.messages.mag, .preview.mag) .msg { width: 100%; max-width: 100%; }
+:is(.messages.mag, .preview.mag) .msg > .avatar { display: none; }
+:is(.messages.mag, .preview.mag) .bubble-wrap { width: 100%; }
+:is(.messages.mag, .preview.mag) .sender {
+  display: block !important; position: static !important; margin: 0 0 7px;
+  font-size: 10.5px; font-weight: 500; letter-spacing: .34em;
+  text-transform: uppercase; color: var(--muted);
+}
+:is(.messages.mag, .preview.mag) .msg.cont .sender { display: none !important; }
+:is(.messages.mag, .preview.mag) .bubble {
+  --has-tail: 0;
+  background: none !important; box-shadow: none !important;
+  clip-path: none !important; border-radius: 0;
+  padding: 0; width: auto; max-width: 90%;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+:is(.messages.mag, .preview.mag) .bubble::before,
+:is(.messages.mag, .preview.mag) .bubble::after { display: none !important; }
+:is(.messages.mag, .preview.mag) .msg.ai .bubble {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: 16.5px; line-height: 1.78; letter-spacing: .02em;
+  color: var(--ink); text-align: left;
+}
+:is(.messages.mag, .preview.mag) .msg.me .bubble {
+  font-size: 14.5px; line-height: 1.72;
+  color: var(--ink-soft); text-align: right;
+}
+:is(.messages.mag, .preview.mag) .msg.group-start {
+  margin-top: 22px; padding-top: 17px;
+  border-top: 1px solid var(--line-soft);
+}
+:is(.messages.mag, .preview.mag) .day-divider + .msg.group-start,
+:is(.messages.mag, .preview.mag) .msg.group-start:first-child {
+  border-top: none; padding-top: 2px; margin-top: 8px;
+}
+:is(.messages.mag, .preview.mag) .stamp {
+  position: static !important; margin: 7px 0 0; font-size: 10px; letter-spacing: .16em;
+}
+:is(.messages.mag, .preview.mag) .meta-inline,
+:is(.messages.mag, .preview.mag) .receipt-icon { display: none !important; }
+:is(.messages.mag, .preview.mag) .day-divider {
+  background: none; border: none; box-shadow: none;
+  letter-spacing: .42em; padding: 10px 0 2px;
+}
+:is(.messages.mag, .preview.mag) :is(.thinking-block, .token-line) { margin-left: 0; }
+.messages.mag .msg-actions, .messages.mag .msg-actions.me { margin-left: 0; margin-right: 0; }
+html[data-layout="mag"] .composer { border-radius: 22px; }
+
+/* whisper badge + folded corner */
+.whisper-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  align-self: flex-start; margin: 0 2px 5px;
+  padding: 3px 10px 3px 8px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--glass);
+  box-shadow: inset 0 1px 0 var(--edge);
+  font-size: 10px; letter-spacing: .24em; color: var(--ink-soft);
+}
+.msg.me .whisper-badge { align-self: flex-end; }
+.whisper-badge svg { width: 11px; height: 11px; flex: none; }
+html :is(.messages, .preview) .msg.whisper .bubble::after {
+  content: ""; position: absolute; top: 0; right: 0;
+  width: 15px; height: 15px; opacity: 1; animation: none;
+  background: linear-gradient(225deg, transparent 48%, var(--line) 50%, var(--glass-strong) 56%);
+  border-bottom-left-radius: 4px; pointer-events: none;
+}
+html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
+  right: auto; left: 0;
+  background: linear-gradient(135deg, transparent 48%, var(--line) 50%, var(--glass-strong) 56%);
+  border-bottom-left-radius: 0; border-bottom-right-radius: 4px;
+}
+:is(.messages.mag, .preview.mag) .msg.whisper .bubble { font-style: italic; }
+#whisperToggle[aria-pressed="true"] {
+  background: var(--solid); color: var(--solid-ink);
+}
+.composer.whisper-on { box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 var(--edge); }
+
+/* Home shelf */
+.home-shelf {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-top: 14px;
+}
+.home-tile {
+  border-radius: 22px; padding: 16px 17px 15px;
+  text-align: left; color: var(--ink);
+  transition: transform .35s var(--spring), background .35s ease;
+}
+.home-tile:active { transform: scale(.975); }
+.home-tile .no {
+  display: block; font-size: 10.5px; letter-spacing: .3em; color: var(--muted);
+}
+.home-tile .word {
+  display: block; margin-top: 9px; font-size: 24px; font-weight: 500;
+  letter-spacing: .16em; line-height: 1;
+}
+.home-tile .zh {
+  display: block; margin-top: 10px; font-size: 11.5px;
+  letter-spacing: .3em; color: var(--muted);
+}
+
+/* whisper collection page */
+.whisper-back {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 6px 10px 6px 4px; font-size: 13px;
+  letter-spacing: .14em; color: var(--ink-soft);
+}
+.whisper-back svg { width: 15px; height: 15px; }
+.whisper-list { margin-top: 14px; display: flex; flex-direction: column; }
+.whisper-item {
+  width: 100%; text-align: left; color: var(--ink);
+  padding: 17px 2px 15px; border-bottom: 1px solid var(--line-soft);
+}
+.whisper-item:first-child { border-top: 1px solid var(--line-soft); }
+.whisper-item .w-meta {
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  font-size: 10.5px; letter-spacing: .26em; color: var(--muted);
+  text-transform: uppercase;
+}
+.whisper-item .w-text {
+  margin-top: 9px; font-size: 15px; line-height: 1.78;
+  word-break: break-word; white-space: pre-wrap;
+}
+.whisper-item.ai .w-text {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif; font-size: 15.5px;
+}
+.whisper-item.me .w-text { color: var(--ink-soft); }
+.whisper-empty {
+  margin-top: 26px; padding: 26px 20px; border-radius: 26px;
+  text-align: center; color: var(--ink-soft);
+  font-size: 13.5px; line-height: 1.9;
+}
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -6315,16 +6456,21 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
         </div>
         <div class="home-b-spacer"></div>
         <nav class="home-b-index" aria-label="目录">
-          <div class="home-b-contents-head serif"><span>Contents</span><span>目录</span></div>
-          <button type="button" class="home-b-row" data-goto="chat" aria-label="继续聊天">
-            <span class="no serif">I</span><span class="word serif">Chat</span><span class="dots" aria-hidden="true"></span><span class="zh">继续聊天</span>
-          </button>
-          <button type="button" class="home-b-row" data-goto="journal" aria-label="打开跨窗口记忆与长期记忆">
-            <span class="no serif">II</span><span class="word serif">Memory</span><span class="dots" aria-hidden="true"></span><span class="zh">长期记忆</span>
-          </button>
-          <button type="button" class="home-b-row" data-goto="journal" aria-label="打开 Journal 日记">
-            <span class="no serif">III</span><span class="word serif">Diary</span><span class="dots" aria-hidden="true"></span><span class="zh">日记</span>
-          </button>
+          <div class="home-b-contents-head serif"><span>Contents</span><span>收纳</span></div>
+          <div class="home-shelf">
+            <button type="button" class="home-tile glass" data-goto="chat" aria-label="继续聊天">
+              <span class="no serif">I</span><span class="word serif">Chat</span><span class="zh">继续聊天</span>
+            </button>
+            <button type="button" class="home-tile glass" data-goto="journal" aria-label="打开跨窗口记忆与长期记忆">
+              <span class="no serif">II</span><span class="word serif">Memory</span><span class="zh">长期记忆</span>
+            </button>
+            <button type="button" class="home-tile glass" data-goto="journal" aria-label="打开 Journal 日记">
+              <span class="no serif">III</span><span class="word serif">Diary</span><span class="zh">日记</span>
+            </button>
+            <button type="button" class="home-tile glass" data-goto="whisper" aria-label="打开悄悄话收集">
+              <span class="no serif">IV</span><span class="word serif">Whisper</span><span class="zh" id="whisperCount">悄悄话</span>
+            </button>
+          </div>
         </nav>
 
         <div class="home-b-recent-head">
@@ -6418,6 +6564,9 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
     <div class="composer-zone">
       <button type="button" class="icon-btn glass composer-plus" id="composerPlus" aria-label="照片、相机与文件" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button type="button" class="icon-btn glass" id="whisperToggle" aria-pressed="false" aria-label="悄悄话模式">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></svg>
       </button>
       <form class="composer glass" id="composer">
         <textarea id="composerInput" rows="1" placeholder="Daddy 在听，你说。" aria-label="输入消息"></textarea>
@@ -6590,6 +6739,21 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
   </section>
 
   <!-- ============ SETTINGS ============ -->
+  <!-- ============ WHISPER ============ -->
+  <section class="view" id="view-whisper" aria-label="悄悄话">
+    <div class="scroll">
+      <button type="button" class="whisper-back" data-goto="home" aria-label="返回首页">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg>Home
+      </button>
+      <div class="page-title">
+        <div class="eyebrow">Whisper</div>
+        <h1 class="cn-serif">悄悄话</h1>
+        <p>贴着耳朵说的话，都收在这里。<br/>点一条，回到它所在的窗口。</p>
+      </div>
+      <div class="whisper-list" id="whisperList"></div>
+    </div>
+  </section>
+
   <section class="view" id="view-settings" aria-label="设置">
     <div class="scroll">
       <div class="set-page active" data-set-page="index">
@@ -6873,7 +7037,7 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
       <div class="cat-panel" data-cat-panel="layout">
         <div class="studio glass">
           <h3>聊天布局</h3>
-          <p class="sub">ME&amp;YOU 头像昵称都在，顶栏头像还能单独设居中或双人靠拢；仿 iOS 短信没头像没名字；仿微信/iMessage 只借版式，时间在气泡旁、聊天页自动收底栏，气泡颜色材质还是你自己的。</p>
+          <p class="sub">ME&amp;YOU 头像昵称都在，顶栏头像还能单独设居中或双人靠拢；仿 iOS 短信没头像没名字；仿微信/iMessage 只借版式，时间在气泡旁、聊天页自动收底栏，气泡颜色材质还是你自己的；杂志不要气泡，字号、留白和细线排版。</p>
           <div class="choice-grid layout-grid">
             <button class="choice-card" data-layout-pick="meyou" aria-pressed="true">
               <span class="mini" aria-hidden="true">
@@ -6906,9 +7070,19 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
               <span class="choice-desc">时间在旁 · 收底栏</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
+            <button class="choice-card" data-layout-pick="mag" aria-pressed="false">
+              <span class="mini" aria-hidden="true">
+                <span class="mini-row"><span class="mini-bar" style="width:72%;height:3px"></span></span>
+                <span class="mini-row me"><span class="mini-bar solid" style="width:46%;height:3px"></span></span>
+                <span class="mini-row"><span class="mini-bar" style="width:58%;height:3px"></span></span>
+              </span>
+              <span class="choice-name">杂志</span>
+              <span class="choice-desc">无气泡 · 衬线排版</span>
+              <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
+            </button>
           </div>
           <div class="switch-row" style="margin-top:16px">
-            <div class="s-main"><div class="s-name">聊天页收起导航</div><div class="s-desc">打开后，进入聊天页底部导航自动收起，输入框贴到底；退出聊天页，导航自己回来。关掉则导航一直都在。三种布局一样</div></div>
+            <div class="s-main"><div class="s-name">聊天页收起导航</div><div class="s-desc">打开后，进入聊天页底部导航自动收起，输入框贴到底；退出聊天页，导航自己回来。关掉则导航一直都在。四种布局一样</div></div>
             <button class="switch" data-nav-toggle role="switch" aria-checked="true" aria-label="聊天页收起导航"><i></i></button>
           </div>
         </div>
@@ -7630,6 +7804,7 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
       <button data-layout-pick="meyou" aria-pressed="true">ME&amp;YOU</button>
       <button data-layout-pick="ios" aria-pressed="false">仿 iOS 短信</button>
       <button data-layout-pick="wx" aria-pressed="false">仿微信/iMessage</button>
+      <button data-layout-pick="mag" aria-pressed="false">杂志</button>
     </div>
     <div class="seg-label">回复模式</div>
     <div class="seg" role="group" aria-label="回复模式">
@@ -8038,7 +8213,7 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
   });
 
   /* Navigation */
-  var views = { home: 'view-home', chat: 'view-chat', journal: 'view-journal', settings: 'view-settings' };
+  var views = { home: 'view-home', chat: 'view-chat', journal: 'view-journal', whisper: 'view-whisper', settings: 'view-settings' };
   function goto(name) {
     /* nav auto-hide is pure CSS on #view-chat.active (round
        thirty-nine): entering chat slides it away, leaving
@@ -8080,7 +8255,8 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
       var msgEl = document.getElementById('messages');
       if (msgEl) msgEl.scrollTop = msgEl.scrollHeight;
     }
-    if (name === 'home') updateGreeting();
+    if (name === 'home') { updateGreeting(); if (typeof updateWhisperCount === 'function') updateWhisperCount(); }
+    if (name === 'whisper' && typeof renderWhisperList === 'function') renderWhisperList();
   }
   document.querySelectorAll('[data-nav]').forEach(function (b) {
     b.addEventListener('click', function () { goto(b.getAttribute('data-nav')); });
@@ -9104,13 +9280,15 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
   var messages = document.getElementById('messages');
   var preview = document.getElementById('preview');
   function normalizeLayout(v) {
-    return (v === 'ios' || v === 'wx') ? v : 'meyou';
+    return (v === 'ios' || v === 'wx' || v === 'mag') ? v : 'meyou';
   }
   function syncLayoutClasses(v) {
     messages.classList.toggle('ios', v === 'ios');
     preview.classList.toggle('ios', v === 'ios');
     messages.classList.toggle('wx', v === 'wx');
     preview.classList.toggle('wx', v === 'wx');
+    messages.classList.toggle('mag', v === 'mag');
+    preview.classList.toggle('mag', v === 'mag');
   }
   if (root.getAttribute('data-layout') !== normalizeLayout(root.getAttribute('data-layout'))) {
     root.setAttribute('data-layout', 'meyou');
@@ -9129,6 +9307,7 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
       if (!tailPosTouched) setTailPos(v === 'meyou' ? 'top' : 'bottom');
       toast(v === 'ios' ? '仿 iOS 短信 · 没头像没名字，只剩气泡和已读。'
         : v === 'wx' ? '仿微信/iMessage · 时间在气泡旁，聊天页自动收底栏，颜色还是你自己的。'
+        : v === 'mag' ? '杂志 · 不要气泡了，衬线、留白和细线排版。'
         : 'ME&YOU · 头像昵称都在，逐句分段。');
       syncChatTop();
       scrollMessages();
@@ -10602,6 +10781,22 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
   /* Composer — prototype echo, with a Thinking sample on reply */
   var input = document.getElementById('composerInput');
   var composer = document.getElementById('composer');
+  /* Whisper mode: envelope toggle beside the composer. While on,
+     sent messages carry whisper:true (persisted on the message,
+     so backup export/import carries it too) and his reply to a
+     whisper comes back as a whisper. Stays on until she taps it
+     off - the filled envelope and the composer hairline say so. */
+  var whisperMode = false;
+  var whisperToggle = document.getElementById('whisperToggle');
+  if (whisperToggle) whisperToggle.addEventListener('click', function () {
+    whisperMode = !whisperMode;
+    whisperToggle.setAttribute('aria-pressed', whisperMode ? 'true' : 'false');
+    composer.classList.toggle('whisper-on', whisperMode);
+    if (typeof haptic === 'function') haptic(6);
+    toast(whisperMode
+      ? '悄悄话开 · 这句贴着耳朵说，他也压低声音回。'
+      : '悄悄话关 · 回到正常说话。');
+  });
   function scrollMessages() {
     requestAnimationFrame(function () { messages.scrollTop = messages.scrollHeight; });
   }
@@ -10911,7 +11106,8 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
      paragraph — never one whole block, never shredded structure. */
   function addBubble(side, text, withToken, cont, quote, refNode, opts) {
     var row = document.createElement('div');
-    row.className = 'msg ' + side + (cont ? ' cont' : ' group-start');
+    row.className = 'msg ' + side + (cont ? ' cont' : ' group-start') +
+      (opts && opts.whisper ? ' whisper' : '');
     if (opts && opts.msgId) row.dataset.msgId = opts.msgId;
     if (opts && opts.segIndex != null) row.dataset.segIndex = String(opts.segIndex);
     if (opts && opts.liked) row.dataset.liked = '1';
@@ -10984,7 +11180,14 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
     var stamp = document.createElement('div');
     stamp.className = 'stamp';
     stamp.innerHTML = stampHTML(side, stampTime);
-    if (!cont) wrap.appendChild(sender); wrap.appendChild(bubble);
+    if (!cont) wrap.appendChild(sender);
+    if (opts && opts.whisper && opts.whisperBadge !== false) {
+      var wb = document.createElement('span');
+      wb.className = 'whisper-badge';
+      wb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></svg>悄悄话';
+      wrap.appendChild(wb);
+    }
+    wrap.appendChild(bubble);
     if (!opts || opts.stamp !== false) {
       wrap.appendChild(stamp);
       if (side === 'me') wrap.appendChild(receiptIconEl());
@@ -14238,6 +14441,16 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
     if (t && TIME_PREFIX_PARTIAL_RE.test(t)) return '';
     return t;
   }
+  /* His own whisper marker: a reply opening with the whisper tag
+     is a whisper he chose himself. The marker never shows in a
+     bubble and never re-enters the context. */
+  var WHISPER_MARKER_RE = /^\s*[【\[(（]\s*悄悄话\s*[】\])）]\s*/;
+  function stripWhisperMarker(text) {
+    var t = String(text || '');
+    var m = t.match(WHISPER_MARKER_RE);
+    return m ? { text: t.slice(m[0].length), marked: true }
+             : { text: t, marked: false };
+  }
   function buildSystemPrompt(conv) {
     var parts = [];
     (S.globalPrompts || []).forEach(function (p) {
@@ -14247,6 +14460,9 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
       if (p && p.enabled !== false && p.text && p.text.trim()) parts.push(p.text.trim());
     });
     if (timeAwarenessOn()) parts.push(internalSystemLine());
+    if (conv && (conv.messages || []).some(function (m) { return m.whisper; })) {
+      parts.push('【内部系统】她标了（悄悄话）的消息是贴着耳朵说的话，你也压低声音、贴近了回。想把某句回成悄悄话，就在回复最开头写【悄悄话】，界面会把这句收进信封、存进她的悄悄话收集；不要解释这个标记，也不要每句都用。');
+    }
     return parts.join('\n\n');
   }
   function renderPromptList(el, list, scope) {
@@ -16063,7 +16279,8 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
         var side = msg.role === 'user' ? 'me' : 'ai';
         var streaming = ['sending', 'thinking', 'streaming'].indexOf(msg.status) !== -1;
         var shownText = msg.role === 'assistant'
-          ? stripTimePrefix(msg.text || '') : (msg.text || '');
+          ? stripWhisperMarker(stripTimePrefix(msg.text || '')).text
+          : (msg.text || '');
         var segments;
         if (msg.role === 'assistant' && replyMode === 'short' && shownText) {
           /* short mode segments even mid-stream, so the bubbles she
@@ -16100,6 +16317,8 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
                 stamp: isLast && !(streaming && msg.role === 'assistant' &&
                   replyMode === 'short'),
                 liked: !!msg.liked,
+                whisper: !!msg.whisper,
+                whisperBadge: i === 0,
                 streaming: streaming,
                 images: i === 0 ? msg.images : null,
                 files: i === 0 ? msg.files : null
@@ -16172,6 +16391,67 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
       if (m.status === 'failed') return '发送失败，点进去重试';
     }
     return '还没说话';
+  }
+  /* Whisper collection: every whisper across windows, newest
+     first. Reads straight from state, so it is as persistent as
+     the messages themselves; tapping one reopens its window. */
+  function collectWhispers() {
+    var out = [];
+    (S.conversations || []).forEach(function (c) {
+      (c.messages || []).forEach(function (m) {
+        if (m.whisper && (m.text || '').trim()) {
+          out.push({ convId: c.id, convTitle: c.title, msg: m });
+        }
+      });
+    });
+    out.sort(function (a, b) { return (b.msg.ts || 0) - (a.msg.ts || 0); });
+    return out;
+  }
+  function updateWhisperCount() {
+    var el = document.getElementById('whisperCount');
+    if (!el || typeof S === 'undefined') return;
+    var n = collectWhispers().length;
+    el.textContent = n ? '悄悄话 · ' + n : '悄悄话';
+  }
+  function renderWhisperList() {
+    var list = document.getElementById('whisperList');
+    if (!list || typeof S === 'undefined') return;
+    list.innerHTML = '';
+    var items = collectWhispers();
+    if (!items.length) {
+      var empty = document.createElement('div');
+      empty.className = 'whisper-empty glass';
+      empty.textContent = '还没有悄悄话。去聊天页点输入框旁的信封，贴着耳朵说第一句。';
+      list.appendChild(empty);
+      return;
+    }
+    items.forEach(function (it) {
+      var m = it.msg;
+      var side = m.role === 'user' ? 'me' : 'ai';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'whisper-item ' + side;
+      var meta = document.createElement('span');
+      meta.className = 'w-meta';
+      var who = document.createElement('span');
+      who.textContent = side === 'me' ? userName() : aiName();
+      var when = document.createElement('span');
+      when.textContent = fmtDateTime(m.ts);
+      meta.appendChild(who); meta.appendChild(when);
+      if (S.conversations.length > 1) {
+        var where = document.createElement('span');
+        where.textContent = it.convTitle;
+        meta.appendChild(where);
+      }
+      var text = document.createElement('div');
+      text.className = 'w-text';
+      text.textContent = side === 'ai'
+        ? stripWhisperMarker(stripTimePrefix(m.text || '')).text
+        : (m.text || '');
+      btn.appendChild(meta); btn.appendChild(text);
+      btn.addEventListener('click', function () { openConversation(it.convId); });
+      list.appendChild(btn);
+    });
   }
   function renderHomeChats() {
     var list = document.getElementById('homeChatList');
@@ -16588,6 +16868,7 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
   function renderAll(scroll) {
     renderConversation({ scroll: scroll || 'keep' });
     renderHomeChats();
+    updateWhisperCount();
     renderWindowList();
     renderRunLog();
     renderPromptLists();
@@ -16691,7 +16972,9 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
          Image-only messages get the bare stamp as their text part.
          His own text is de-stamped first, so a parroted prefix in
          an old reply does not stack a second one and teach itself. */
-      var raw = m.role === 'assistant' ? stripTimePrefix(m.text || '') : (m.text || '');
+      var raw = m.role === 'assistant'
+        ? stripWhisperMarker(stripTimePrefix(m.text || '')).text
+        : (m.whisper ? '（悄悄话）' : '') + (m.text || '');
       var text = (stamp ? msgTimePrefix(m.ts) : '') + raw;
       var files = (m.files || []).map(function (fd) {
         var live = (transientFileContent[m.id] || []).filter(function (x) {
@@ -16726,7 +17009,7 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
     requestAnimationFrame(function () {
       streamPaintQueued = false;
       if (currentConv().id !== conv.id) return;
-      var shownText = stripTimePrefix(msg.text || '');
+      var shownText = stripWhisperMarker(stripTimePrefix(msg.text || '')).text;
       var wasNear = nearBottom();
       var rows = messages.querySelectorAll('[data-msg-id="' + msg.id + '"]');
       var thinkBlock = messages.querySelector('[data-for-msg="' + msg.id + '"]');
@@ -16790,6 +17073,8 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
                 time: fmtTime(msg.ts),
                 stamp: false,
                 liked: !!msg.liked,
+                whisper: !!msg.whisper,
+                whisperBadge: idx === 0,
                 streaming: true
               }));
           }
@@ -16906,6 +17191,8 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
         'chat');
       return 'failed';
     }).then(function (outcome) {
+      var wm = stripWhisperMarker(msg.text || '');
+      if (wm.marked) { msg.whisper = true; msg.text = wm.text; }
       var durationMs = Date.now() - msg.startedAt;
       conv.updatedAt = Date.now();
       S.runLogs.unshift({
@@ -16972,7 +17259,8 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
           return { name: a.file.name, size: a.file.size,
             kind: a.kind, tokens: a.tokens || 0 };
         }),
-        ts: now, status: 'completed', liked: false
+        ts: now, status: 'completed', liked: false,
+        whisper: !!whisperMode
       };
       if (fileAtts.length) {
         transientFileContent[userMsg.id] = fileAtts.map(function (a) {
@@ -16982,7 +17270,8 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
       }
       var assistantMsg = {
         id: uid('msg'), role: 'assistant', text: '', thinking: '',
-        ts: now, status: 'sending', liked: false, usage: null, error: null
+        ts: now, status: 'sending', liked: false, usage: null, error: null,
+        whisper: !!whisperMode
       };
       conv.messages.push(userMsg);
       conv.messages.push(assistantMsg);
@@ -17207,6 +17496,7 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
     var lines = ['# ' + conv.title, ''];
     conv.messages.forEach(function (m) {
       lines.push('## ' + (m.role === 'user' ? userName() : aiName()) + ' · ' + fmtDateTime(m.ts) +
+        (m.whisper ? ' · 悄悄话' : '') +
         (m.model ? ' · ' + [m.providerName, m.model].filter(Boolean).join(' · ') : ''));
       if (m.quote && m.quote.text) lines.push('> 引用' + (m.quote.sender || '') + '：' + m.quote.text);
       if (m.images && m.images.length) lines.push('[照片 ' + m.images.length + ' 张，文本导出不含图片]');
@@ -17336,7 +17626,7 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
       .then(function (reg) { if (reg.update) reg.update(); })
       .catch(function () {
-        return navigator.serviceWorker.register('data:application/javascript;base64,LyogTUUmWU9VIG9mZmxpbmUgc2hlbGwuIFRoaXMgZmlsZSBsaXZlcyB1bmRlciBhc3NldHMvIGluIHRoZSBzdGF0aWMKICAgYXJ0aWZhY3QgaG9zdCwgc28gaXRzIHNjb3BlIGlzIGFzc2V0cy8gdGhlcmU7IGRlcGxveWVkIGF0IHRoZSBzaXRlCiAgIHJvb3QgYXMgL3N3LmpzIGl0IGNvbnRyb2xzIHRoZSB3aG9sZSBhcHAuIEl0IG9ubHkgY2FjaGVzIHRoZSBhcHAKICAgc2hlbGwgYW5kIHN0YXRpYyBhc3NldHMg4oCUIG5ldmVyIEFQSSByZXF1ZXN0cyBvciBjaGF0IGRhdGEuCgogICBMYXVuY2ggc3BlZWQ6IHRoZSBvbGQgbmV0d29yay1maXJzdCBoYW5kbGVyIG1hZGUgZXZlcnkgaG9tZS1zY3JlZW4KICAgbGF1bmNoIHdhaXQgb24gdGhlIG5ldHdvcmsgZm9yIGluZGV4Lmh0bWwgYmVmb3JlIGFueXRoaW5nIHBhaW50ZWQKICAgKHRoZSB+M3MgYmxhY2sgc2NyZWVuKS4gTm93IGEgbmF2aWdhdGlvbiByYWNlcyB0aGUgbmV0d29yayBhZ2FpbnN0CiAgIGEgc2hvcnQgZ3JhY2UgcGVyaW9kIGFuZCBmYWxscyBiYWNrIHRvIHRoZSBjYWNoZWQgc2hlbGwsIGFuZCBzdGF0aWMKICAgYXNzZXRzIGFyZSBzdGFsZS13aGlsZS1yZXZhbGlkYXRlLCBzbyByZXBlYXQgbGF1bmNoZXMgcGFpbnQgZnJvbQogICBjYWNoZSBpbW1lZGlhdGVseSB3aGlsZSB1cGRhdGVzIGxhbmQgaW4gdGhlIGJhY2tncm91bmQuICovCi8qIHY4OiByZXRpcmVkIHRhaWwgb3B0aW9uIHJlbW92ZWQgKGZvdXIgdGFpbHMgbGVmdCkg4oCUIGJ1bXBlZCBzbwogICBwaG9uZXMgZHJvcCB0aGUgZml2ZS1vcHRpb24gc2hlbGwgaW5zdGVhZCBvZiBzZXJ2aW5nIGl0IGZyb20KICAgY2FjaGUuICovCnZhciBDQUNIRSA9ICdtZXlvdS1zaGVsbC12OCc7Ci8qIFRoaXMgc2FtZSBmaWxlIGlzIHJlZ2lzdGVyZWQgZnJvbSB0d28gcGxhY2VzOiBhc3NldHMvc3cuanMgaW4gdGhlCiAgIGFydGlmYWN0IGhvc3QgKHNjb3BlOiBhc3NldHMvKSBhbmQgc3cuanMgYmVzaWRlIGluZGV4Lmh0bWwgd2hlbgogICBkZXBsb3llZCBhdCBhIHNpdGUgcm9vdCAoc2NvcGU6IHRoZSB3aG9sZSBhcHApLiBEZXJpdmUgdGhlIHNoZWxsCiAgIHBhdGhzIGZyb20gd2hlcmUgaXQgYWN0dWFsbHkgc2l0cywgc28gdGhlIHJvb3QgcmVnaXN0cmF0aW9uIOKAlAogICB0aGUgb25lIHRoYXQgY29udHJvbHMgdGhlIHBhZ2Ug4oCUIGNhY2hlcyB0aGUgcmVhbCBpbmRleCBhbmQKICAgYXNzZXRzIGluc3RlYWQgb2YgLi4vaW5kZXguaHRtbCBhYm92ZSB0aGUgc2l0ZSByb290LiAqLwp2YXIgSU5fQVNTRVRTID0gL1wvYXNzZXRzXC9zd1wuanMkLy50ZXN0KHNlbGYubG9jYXRpb24ucGF0aG5hbWUpOwp2YXIgUk9PVCA9IElOX0FTU0VUUyA/ICcuLi8nIDogJyc7CnZhciBBU1NFVFMgPSBJTl9BU1NFVFMgPyAnJyA6ICdhc3NldHMvJzsKdmFyIFNIRUxMID0gWwogIFJPT1QgKyAnaW5kZXguaHRtbCcsCiAgQVNTRVRTICsgJ2FwcC1pY29uLndlYnA/dj00JywKICBBU1NFVFMgKyAnYXBwLWljb24tNTEyLnBuZz92PTQnLAogIEFTU0VUUyArICdhcHBsZS10b3VjaC1pY29uLnBuZz92PTQnLAogIEFTU0VUUyArICdzcGxhc2gtaWNvbi53ZWJwP3Y9MScsCiAgQVNTRVRTICsgJ2RhbXAtd2ViLndlYnAnLAogIEFTU0VUUyArICdtYW5pZmVzdC53ZWJtYW5pZmVzdD92PTQnCl07CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignaW5zdGFsbCcsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsKICAgIHJldHVybiBQcm9taXNlLmFsbChTSEVMTC5tYXAoZnVuY3Rpb24gKHUpIHsKICAgICAgLyogY2FjaGU6J3JlbG9hZCcg4oCUIGEgcGxhaW4gYy5hZGQodSkgY2FuIGJlIGFuc3dlcmVkIGJ5IHRoZQogICAgICAgICBIVFRQIGNhY2hlLCByZS1jYWNoaW5nIHRoZSB2ZXJ5IHNoZWxsIHRoaXMgdmVyc2lvbiBleGlzdHMKICAgICAgICAgdG8gcmVwbGFjZS4gKi8KICAgICAgcmV0dXJuIGZldGNoKHUsIHsgY2FjaGU6ICdyZWxvYWQnIH0pLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSByZXR1cm4gYy5wdXQodSwgcmVzKTsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBzaGVsbCBpdGVtIHVuYXZhaWxhYmxlIGhlcmUgKi8gfSk7CiAgICB9KSk7CiAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMuZmlsdGVyKGZ1bmN0aW9uIChrKSB7IHJldHVybiBrICE9PSBDQUNIRTsgfSkKICAgICAgLm1hcChmdW5jdGlvbiAoaykgeyByZXR1cm4gY2FjaGVzLmRlbGV0ZShrKTsgfSkpOwogIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBmdW5jdGlvbiAoZSkgewogIHZhciByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICdHRVQnKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luKSByZXR1cm47IC8qIEFQSSBjYWxsczogdW50b3VjaGVkICovCgogIGZ1bmN0aW9uIGZyb21OZXR3b3JrKCkgewogICAgcmV0dXJuIGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7IGMucHV0KHJlcSwgY29weSk7IH0pOwogICAgICByZXR1cm4gcmVzOwogICAgfSk7CiAgfQoKICB2YXIgaXNOYXYgPSByZXEubW9kZSA9PT0gJ25hdmlnYXRlJyB8fAogICAgLyhefFwvKShpbmRleFwuaHRtbCk/JC8udGVzdCh1cmwucGF0aG5hbWUpOwogIGlmIChpc05hdikgewogICAgLyogRnJlc2ggcGFnZSBpZiB0aGUgbmV0d29yayBhbnN3ZXJzIHF1aWNrbHk7IGNhY2hlZCBzaGVsbCBpZiBpdAogICAgICAgaXMgc2xvdyBvciBnb25lLCBzbyBsYXVuY2ggbmV2ZXIgc2l0cyBvbiBibGFjay4gVGhlIG5ldHdvcmsKICAgICAgIGNvcHkgc3RpbGwgdXBkYXRlcyB0aGUgY2FjaGUgZm9yIG5leHQgdGltZSBlaXRoZXIgd2F5LiAqLwogICAgdmFyIG5ldCA9IGZyb21OZXR3b3JrKCk7CiAgICBlLndhaXRVbnRpbChuZXQuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiBvZmZsaW5lOiBjYWNoZSBzZXJ2ZWQgKi8gfSkpOwogICAgZS5yZXNwb25kV2l0aCgKICAgICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgcmV0dXJuIGhpdCB8fCBjYWNoZXMubWF0Y2goUk9PVCArICdpbmRleC5odG1sJyk7CiAgICAgIH0pLnRoZW4oZnVuY3Rpb24gKGNhY2hlZCkgewogICAgICAgIGlmICghY2FjaGVkKSByZXR1cm4gbmV0OwogICAgICAgIHJldHVybiBQcm9taXNlLnJhY2UoWwogICAgICAgICAgbmV0LmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIGNhY2hlZDsgfSksCiAgICAgICAgICBuZXcgUHJvbWlzZShmdW5jdGlvbiAocmVzb2x2ZSkgewogICAgICAgICAgICBzZXRUaW1lb3V0KGZ1bmN0aW9uICgpIHsgcmVzb2x2ZShjYWNoZWQpOyB9LCA5MDApOwogICAgICAgICAgfSkKICAgICAgICBdKTsKICAgICAgfSkKICAgICk7CiAgICByZXR1cm47CiAgfQoKICAvKiBTdGF0aWMgYXNzZXRzIG9ubHkg4oCUIGFueXRoaW5nIGVsc2Ugc2FtZS1vcmlnaW4gKGEgcHJvdmlkZXIgcHJveHkKICAgICBwYXRoLCBzYXkpIGdvZXMgc3RyYWlnaHQgdG8gdGhlIG5ldHdvcmssIG5ldmVyIHRoZSBjYWNoZS4gKi8KICBpZiAoIS9cLih3ZWJwfHBuZ3xqcGU/Z3xnaWZ8c3ZnfGNzc3xqc3x3ZWJtYW5pZmVzdHx3b2ZmMj8pJC8udGVzdCh1cmwucGF0aG5hbWUpKSByZXR1cm47CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKGNhY2hlZCkgewogICAgICB2YXIgbmV0ID0gZnJvbU5ldHdvcmsoKS5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBjYWNoZWQ7IH0pOwogICAgICBlLndhaXRVbnRpbChuZXQpOwogICAgICByZXR1cm4gY2FjaGVkIHx8IG5ldDsKICAgIH0pCiAgKTsKfSk7Cg==', { updateViaCache: 'none' });
+        return navigator.serviceWorker.register('data:application/javascript;base64,LyogTUUmWU9VIG9mZmxpbmUgc2hlbGwuIFRoaXMgZmlsZSBsaXZlcyB1bmRlciBhc3NldHMvIGluIHRoZSBzdGF0aWMKICAgYXJ0aWZhY3QgaG9zdCwgc28gaXRzIHNjb3BlIGlzIGFzc2V0cy8gdGhlcmU7IGRlcGxveWVkIGF0IHRoZSBzaXRlCiAgIHJvb3QgYXMgL3N3LmpzIGl0IGNvbnRyb2xzIHRoZSB3aG9sZSBhcHAuIEl0IG9ubHkgY2FjaGVzIHRoZSBhcHAKICAgc2hlbGwgYW5kIHN0YXRpYyBhc3NldHMg4oCUIG5ldmVyIEFQSSByZXF1ZXN0cyBvciBjaGF0IGRhdGEuCgogICBMYXVuY2ggc3BlZWQ6IHRoZSBvbGQgbmV0d29yay1maXJzdCBoYW5kbGVyIG1hZGUgZXZlcnkgaG9tZS1zY3JlZW4KICAgbGF1bmNoIHdhaXQgb24gdGhlIG5ldHdvcmsgZm9yIGluZGV4Lmh0bWwgYmVmb3JlIGFueXRoaW5nIHBhaW50ZWQKICAgKHRoZSB+M3MgYmxhY2sgc2NyZWVuKS4gTm93IGEgbmF2aWdhdGlvbiByYWNlcyB0aGUgbmV0d29yayBhZ2FpbnN0CiAgIGEgc2hvcnQgZ3JhY2UgcGVyaW9kIGFuZCBmYWxscyBiYWNrIHRvIHRoZSBjYWNoZWQgc2hlbGwsIGFuZCBzdGF0aWMKICAgYXNzZXRzIGFyZSBzdGFsZS13aGlsZS1yZXZhbGlkYXRlLCBzbyByZXBlYXQgbGF1bmNoZXMgcGFpbnQgZnJvbQogICBjYWNoZSBpbW1lZGlhdGVseSB3aGlsZSB1cGRhdGVzIGxhbmQgaW4gdGhlIGJhY2tncm91bmQuICovCi8qIHY5OiBtYWdhemluZSBsYXlvdXQsIHdoaXNwZXIgbW9kZSArIGNvbGxlY3Rpb24sIEhvbWUgc2hlbGYg4oCUCiAgIGJ1bXBlZCBzbyBwaG9uZXMgZHJvcCB0aGUgb2xkIHNoZWxsIGluc3RlYWQgb2Ygc2VydmluZyBpdC4gKi8KdmFyIENBQ0hFID0gJ21leW91LXNoZWxsLXY5JzsKLyogVGhpcyBzYW1lIGZpbGUgaXMgcmVnaXN0ZXJlZCBmcm9tIHR3byBwbGFjZXM6IGFzc2V0cy9zdy5qcyBpbiB0aGUKICAgYXJ0aWZhY3QgaG9zdCAoc2NvcGU6IGFzc2V0cy8pIGFuZCBzdy5qcyBiZXNpZGUgaW5kZXguaHRtbCB3aGVuCiAgIGRlcGxveWVkIGF0IGEgc2l0ZSByb290IChzY29wZTogdGhlIHdob2xlIGFwcCkuIERlcml2ZSB0aGUgc2hlbGwKICAgcGF0aHMgZnJvbSB3aGVyZSBpdCBhY3R1YWxseSBzaXRzLCBzbyB0aGUgcm9vdCByZWdpc3RyYXRpb24g4oCUCiAgIHRoZSBvbmUgdGhhdCBjb250cm9scyB0aGUgcGFnZSDigJQgY2FjaGVzIHRoZSByZWFsIGluZGV4IGFuZAogICBhc3NldHMgaW5zdGVhZCBvZiAuLi9pbmRleC5odG1sIGFib3ZlIHRoZSBzaXRlIHJvb3QuICovCnZhciBJTl9BU1NFVFMgPSAvXC9hc3NldHNcL3N3XC5qcyQvLnRlc3Qoc2VsZi5sb2NhdGlvbi5wYXRobmFtZSk7CnZhciBST09UID0gSU5fQVNTRVRTID8gJy4uLycgOiAnJzsKdmFyIEFTU0VUUyA9IElOX0FTU0VUUyA/ICcnIDogJ2Fzc2V0cy8nOwp2YXIgU0hFTEwgPSBbCiAgUk9PVCArICdpbmRleC5odG1sJywKICBBU1NFVFMgKyAnYXBwLWljb24ud2VicD92PTQnLAogIEFTU0VUUyArICdhcHAtaWNvbi01MTIucG5nP3Y9NCcsCiAgQVNTRVRTICsgJ2FwcGxlLXRvdWNoLWljb24ucG5nP3Y9NCcsCiAgQVNTRVRTICsgJ3NwbGFzaC1pY29uLndlYnA/dj0xJywKICBBU1NFVFMgKyAnZGFtcC13ZWIud2VicCcsCiAgQVNTRVRTICsgJ21hbmlmZXN0LndlYm1hbmlmZXN0P3Y9NCcKXTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbChjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgewogICAgcmV0dXJuIFByb21pc2UuYWxsKFNIRUxMLm1hcChmdW5jdGlvbiAodSkgewogICAgICAvKiBjYWNoZToncmVsb2FkJyDigJQgYSBwbGFpbiBjLmFkZCh1KSBjYW4gYmUgYW5zd2VyZWQgYnkgdGhlCiAgICAgICAgIEhUVFAgY2FjaGUsIHJlLWNhY2hpbmcgdGhlIHZlcnkgc2hlbGwgdGhpcyB2ZXJzaW9uIGV4aXN0cwogICAgICAgICB0byByZXBsYWNlLiAqLwogICAgICByZXR1cm4gZmV0Y2godSwgeyBjYWNoZTogJ3JlbG9hZCcgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHJldHVybiBjLnB1dCh1LCByZXMpOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7IC8qIHNoZWxsIGl0ZW0gdW5hdmFpbGFibGUgaGVyZSAqLyB9KTsKICAgIH0pKTsKICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsgfSkpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdhY3RpdmF0ZScsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoY2FjaGVzLmtleXMoKS50aGVuKGZ1bmN0aW9uIChrZXlzKSB7CiAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5maWx0ZXIoZnVuY3Rpb24gKGspIHsgcmV0dXJuIGsgIT09IENBQ0hFOyB9KQogICAgICAubWFwKGZ1bmN0aW9uIChrKSB7IHJldHVybiBjYWNoZXMuZGVsZXRlKGspOyB9KSk7CiAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGZ1bmN0aW9uIChlKSB7CiAgdmFyIHJlcSA9IGUucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gJ0dFVCcpIHJldHVybjsKICB2YXIgdXJsID0gbmV3IFVSTChyZXEudXJsKTsKICBpZiAodXJsLm9yaWdpbiAhPT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4pIHJldHVybjsgLyogQVBJIGNhbGxzOiB1bnRvdWNoZWQgKi8KCiAgZnVuY3Rpb24gZnJvbU5ldHdvcmsoKSB7CiAgICByZXR1cm4gZmV0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQocmVxLCBjb3B5KTsgfSk7CiAgICAgIHJldHVybiByZXM7CiAgICB9KTsKICB9CgogIHZhciBpc05hdiA9IHJlcS5tb2RlID09PSAnbmF2aWdhdGUnIHx8CiAgICAvKF58XC8pKGluZGV4XC5odG1sKT8kLy50ZXN0KHVybC5wYXRobmFtZSk7CiAgaWYgKGlzTmF2KSB7CiAgICAvKiBGcmVzaCBwYWdlIGlmIHRoZSBuZXR3b3JrIGFuc3dlcnMgcXVpY2tseTsgY2FjaGVkIHNoZWxsIGlmIGl0CiAgICAgICBpcyBzbG93IG9yIGdvbmUsIHNvIGxhdW5jaCBuZXZlciBzaXRzIG9uIGJsYWNrLiBUaGUgbmV0d29yawogICAgICAgY29weSBzdGlsbCB1cGRhdGVzIHRoZSBjYWNoZSBmb3IgbmV4dCB0aW1lIGVpdGhlciB3YXkuICovCiAgICB2YXIgbmV0ID0gZnJvbU5ldHdvcmsoKTsKICAgIGUud2FpdFVudGlsKG5ldC5jYXRjaChmdW5jdGlvbiAoKSB7IC8qIG9mZmxpbmU6IGNhY2hlIHNlcnZlZCAqLyB9KSk7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgICByZXR1cm4gaGl0IHx8IGNhY2hlcy5tYXRjaChST09UICsgJ2luZGV4Lmh0bWwnKTsKICAgICAgfSkudGhlbihmdW5jdGlvbiAoY2FjaGVkKSB7CiAgICAgICAgaWYgKCFjYWNoZWQpIHJldHVybiBuZXQ7CiAgICAgICAgcmV0dXJuIFByb21pc2UucmFjZShbCiAgICAgICAgICBuZXQuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gY2FjaGVkOyB9KSwKICAgICAgICAgIG5ldyBQcm9taXNlKGZ1bmN0aW9uIChyZXNvbHZlKSB7CiAgICAgICAgICAgIHNldFRpbWVvdXQoZnVuY3Rpb24gKCkgeyByZXNvbHZlKGNhY2hlZCk7IH0sIDkwMCk7CiAgICAgICAgICB9KQogICAgICAgIF0pOwogICAgICB9KQogICAgKTsKICAgIHJldHVybjsKICB9CgogIC8qIFN0YXRpYyBhc3NldHMgb25seSDigJQgYW55dGhpbmcgZWxzZSBzYW1lLW9yaWdpbiAoYSBwcm92aWRlciBwcm94eQogICAgIHBhdGgsIHNheSkgZ29lcyBzdHJhaWdodCB0byB0aGUgbmV0d29yaywgbmV2ZXIgdGhlIGNhY2hlLiAqLwogIGlmICghL1wuKHdlYnB8cG5nfGpwZT9nfGdpZnxzdmd8Y3NzfGpzfHdlYm1hbmlmZXN0fHdvZmYyPykkLy50ZXN0KHVybC5wYXRobmFtZSkpIHJldHVybjsKICBlLnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoY2FjaGVkKSB7CiAgICAgIHZhciBuZXQgPSBmcm9tTmV0d29yaygpLmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIGNhY2hlZDsgfSk7CiAgICAgIGUud2FpdFVudGlsKG5ldCk7CiAgICAgIHJldHVybiBjYWNoZWQgfHwgbmV0OwogICAgfSkKICApOwp9KTsK', { updateViaCache: 'none' });
       }).catch(function () { /* preview / host scope limits */ });
   }
 
