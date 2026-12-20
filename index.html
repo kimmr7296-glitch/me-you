@@ -1407,7 +1407,8 @@
   [data-avatar-shape="square"] .status-ring { border-radius: 30%; }
   [data-stamp-pos="side"] .preview .msg { max-width: 66%; }
   [data-stamp-pos="side"] .messages .msg { max-width: 72%; }
-  /* three dots stay bare: model + status live inside the menu */
+  /* three dots wear the same round material disc as the back
+     button (round fifty-five); model + status live in the menu */
   .menu-btn { width: 38px; height: 38px; border-radius: 50%; flex: none; display: grid; place-items: center; color: var(--ink); }
   .menu-btn svg { width: 19px; height: 19px; }
   .menu-btn:active { transform: scale(.88); }
@@ -6145,6 +6146,60 @@ html[data-material="liquid"] .glass {
     inset 0 10px 18px -10px rgba(255,255,255,.27),
     0 6px 16px rgba(0,0,0,.18);
 }
+
+/* ===== Round fifty-five (her 14:02 circles: 左边按钮高光有点宽 /
+   右边三个点没有材质) =====
+   The back disc is 32px, but it carried the full-size glass
+   stack: 1px border + liquid's 2px rim ring (::before) + the
+   inset specular layers converging from every side — on a
+   circle that small they merge into one wide bright band, a
+   thick ring instead of an edge. The three dots opposite had
+   no disc at all, bare glyphs on the photo.
+   Both header discs now share one slimmed-down treatment:
+   - the ::before rim ring stands down on these two buttons
+     only (composer, nav and cards keep theirs); the edge is
+     the 1px border alone, softened to --rim-line, with a
+     feathered 1px top/foot inset instead of the converging
+     stack. Material still reads through the fill, the bar
+     blur and the border token, so liquid / frosted / pearl /
+     matte each keep their own disc.
+   - the dots button takes .glass and the exact same rules
+     as the back button — same 32px disc, same fill, same
+     slim edge — so the header is symmetric left to right.
+   Matte keeps its faint --glass-border edge (its rim tokens
+   are transparent and its ::before already stands down) and
+   no inset light at all. Pearl keeps no backdrop readback
+   on the header, as before. In the iOS layout both discs
+   stand down together, bare glyphs as that layout intends. */
+html[data-material] .chat-top :is(.icon-btn, .menu-btn).glass {
+  background: radial-gradient(120% 90% at 16% -30%, var(--spec-soft), transparent 55%), var(--glass-bar);
+  border-color: var(--rim-line);
+  box-shadow:
+    inset 0 1px 2px -1px var(--rim),
+    inset 0 -1px 2px -1px var(--rim-low),
+    inset 0 8px 14px -10px var(--spec-soft),
+    0 6px 16px rgba(0, 0, 0, .18);
+}
+html[data-material]:not([data-material="pearl"]) .chat-top :is(.icon-btn, .menu-btn).glass {
+  -webkit-backdrop-filter: blur(var(--blur-bar)) saturate(var(--sat)) brightness(var(--glass-bright));
+  backdrop-filter: blur(var(--blur-bar)) saturate(var(--sat)) brightness(var(--glass-bright));
+}
+html[data-material] .chat-top :is(.icon-btn, .menu-btn).glass::before { display: none; }
+html[data-material="matte"] .chat-top :is(.icon-btn, .menu-btn).glass {
+  border-color: var(--glass-border);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .18);
+}
+html[data-mode="light"]:not([data-material="matte"]) .chat-top :is(.icon-btn, .menu-btn).glass {
+  box-shadow:
+    inset 0 1px 2px -1px var(--rim),
+    inset 0 -1px 2px -1px var(--rim-low),
+    inset 0 8px 14px -10px var(--spec-soft),
+    0 6px 16px rgba(30, 34, 40, .12);
+}
+html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass {
+  background: none; border-color: transparent; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -6299,7 +6354,7 @@ html[data-material="liquid"] .glass {
           <div class="sub" id="chatPeerSub">还没选供应商和模型</div>
         </div>
       </div>
-      <button class="menu-btn" id="chatMenuBtn" aria-label="聊天菜单" aria-haspopup="dialog">
+      <button class="menu-btn glass" id="chatMenuBtn" aria-label="聊天菜单" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
       </button>
     </div>
