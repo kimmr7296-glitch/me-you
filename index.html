@@ -6208,8 +6208,10 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
       name becomes a letterspaced folio label, time stays small.
       Pure CSS over the same DOM; clip outline and material fills
       stand down, other layouts untouched.
-   2. Whisper: envelope badge + folded corner on the bubble, a
-      toggle beside the composer, and a collection page.
+   2. Whisper: a standalone board (round fifty-eight rework —
+      her 15:18 correction: not a chat mode at all, a place both
+      of them leave things they cannot say out loud, and comment
+      under each other's).
    3. Home shelf was tried here and taken back out the same
       afternoon — she wants the serif contents rows, Whisper
       as the fourth row. */
@@ -6262,62 +6264,95 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
 .messages.mag .msg-actions, .messages.mag .msg-actions.me { margin-left: 0; margin-right: 0; }
 html[data-layout="mag"] .composer { border-radius: 22px; }
 
-/* whisper badge + folded corner */
-.whisper-badge {
-  display: inline-flex; align-items: center; gap: 5px;
-  align-self: flex-start; margin: 0 2px 5px;
-  padding: 3px 10px 3px 8px; border-radius: 999px;
-  border: 1px solid var(--line); background: var(--glass);
-  box-shadow: inset 0 1px 0 var(--edge);
-  font-size: 10px; letter-spacing: .24em; color: var(--ink-soft);
-}
-.msg.me .whisper-badge { align-self: flex-end; }
-.whisper-badge svg { width: 11px; height: 11px; flex: none; }
-html :is(.messages, .preview) .msg.whisper .bubble::after {
-  content: ""; position: absolute; top: 0; right: 0;
-  width: 15px; height: 15px; opacity: 1; animation: none;
-  background: linear-gradient(225deg, transparent 48%, var(--line) 50%, var(--glass-strong) 56%);
-  border-bottom-left-radius: 4px; pointer-events: none;
-}
-html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
-  right: auto; left: 0;
-  background: linear-gradient(135deg, transparent 48%, var(--line) 50%, var(--glass-strong) 56%);
-  border-bottom-left-radius: 0; border-bottom-right-radius: 4px;
-}
-:is(.messages.mag, .preview.mag) .msg.whisper .bubble { font-style: italic; }
-#whisperToggle[aria-pressed="true"] {
-  background: var(--solid); color: var(--solid-ink);
-}
-.composer.whisper-on { box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 var(--edge); }
-
-/* whisper collection page */
+/* ===== Round fifty-eight: whisper board =====
+   Independent of the chat stream. She writes here, he writes
+   here (the marker in chat, or the board's own invite button),
+   both can read whenever, and each entry carries its own
+   comment thread underneath. Her cards lean right, his lean
+   left — same sides as the chat, no bubbles. */
 .whisper-back {
   display: inline-flex; align-items: center; gap: 4px;
   padding: 6px 10px 6px 4px; font-size: 13px;
   letter-spacing: .14em; color: var(--ink-soft);
 }
 .whisper-back svg { width: 15px; height: 15px; }
-.whisper-list { margin-top: 14px; display: flex; flex-direction: column; }
-.whisper-item {
-  width: 100%; text-align: left; color: var(--ink);
-  padding: 17px 2px 15px; border-bottom: 1px solid var(--line-soft);
+.whisper-compose { margin-top: 20px; padding: 18px; border-radius: 28px; }
+.whisper-compose-head { display: flex; align-items: center; gap: 11px; }
+.whisper-compose-head .w-who { min-width: 0; }
+.whisper-compose-head .w-name { font-size: 14.5px; font-weight: 600; }
+.whisper-compose-head .w-sub { margin-top: 2px; font-size: 12px; color: var(--muted); }
+.whisper-compose textarea,
+.w-comment-form textarea {
+  width: 100%; margin-top: 14px; padding: 13px 14px;
+  border: 1px solid var(--line-soft); border-radius: 18px;
+  background: var(--glass); color: var(--ink);
+  font-size: 14.5px; line-height: 1.75; resize: none; outline: none;
+  -webkit-appearance: none; appearance: none;
 }
-.whisper-item:first-child { border-top: 1px solid var(--line-soft); }
-.whisper-item .w-meta {
-  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
-  font-size: 10.5px; letter-spacing: .26em; color: var(--muted);
-  text-transform: uppercase;
+.whisper-compose textarea:focus,
+.w-comment-form textarea:focus { border-color: var(--ink-soft); }
+.whisper-compose textarea::placeholder,
+.w-comment-form textarea::placeholder { color: var(--faint); }
+.whisper-compose-actions { display: flex; gap: 10px; margin-top: 12px; }
+.whisper-compose-actions .btn {
+  min-height: 42px; font-size: 13.5px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
 }
-.whisper-item .w-text {
-  margin-top: 9px; font-size: 15px; line-height: 1.78;
+.whisper-compose-actions .btn:disabled { opacity: .38; cursor: default; }
+.whisper-status {
+  display: none; margin-top: 14px; padding: 12px 15px;
+  border: 1px solid var(--line-soft); border-radius: 18px;
+  background: var(--glass); color: var(--ink-soft);
+  font-size: 13px; line-height: 1.75; word-break: break-word;
+}
+.whisper-status.show { display: block; }
+.whisper-list { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+.whisper-card { padding: 19px 18px 16px; border-radius: 28px; text-align: left; color: var(--ink); }
+.whisper-card.me { margin-left: 22px; }
+.whisper-card.ai { margin-right: 22px; }
+.whisper-card .w-head { display: flex; align-items: center; gap: 11px; }
+.whisper-card .w-who { min-width: 0; }
+.whisper-card .w-name { font-size: 14.5px; font-weight: 600; }
+.whisper-card .w-time {
+  margin-top: 2px; font-size: 11px; letter-spacing: .08em; color: var(--muted);
+}
+.whisper-card .w-count {
+  margin-left: auto; flex: none; font-size: 11px; letter-spacing: .14em;
+  color: var(--muted); white-space: nowrap;
+}
+.whisper-card .w-text {
+  margin: 14px 2px 0; font-size: 15px; line-height: 1.85;
   word-break: break-word; white-space: pre-wrap;
 }
-.whisper-item.ai .w-text {
+.whisper-card.ai .w-text {
   font-family: "Songti SC", "STSong", "Noto Serif SC", serif; font-size: 15.5px;
 }
-.whisper-item.me .w-text { color: var(--ink-soft); }
+.w-comments {
+  margin-top: 16px; padding-top: 15px;
+  border-top: 1px solid var(--line-soft);
+  display: flex; flex-direction: column; gap: 13px;
+}
+.w-no-comment { font-size: 12.5px; color: var(--muted); }
+.w-comment { display: flex; gap: 9px; }
+.w-comment .avatar { margin-top: 2px; }
+.w-comment .w-c-main { flex: 1; min-width: 0; }
+.w-comment .w-c-meta { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.w-comment .w-c-name { font-size: 13px; font-weight: 600; }
+.w-comment .w-c-time { font-size: 10.5px; letter-spacing: .06em; color: var(--muted); }
+.w-comment .w-c-text {
+  margin-top: 3px; font-size: 13.5px; line-height: 1.75; color: var(--ink-soft);
+  word-break: break-word; white-space: pre-wrap;
+}
+.w-comment-form { margin-top: 4px; }
+.w-comment-form textarea { margin-top: 0; font-size: 13.5px; padding: 11px 13px; border-radius: 16px; }
+.w-comment-actions { display: flex; gap: 9px; margin-top: 9px; }
+.w-comment-actions .btn {
+  min-height: 38px; font-size: 12.5px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.w-comment-actions .btn:disabled { opacity: .38; cursor: default; }
 .whisper-empty {
-  margin-top: 26px; padding: 26px 20px; border-radius: 26px;
+  padding: 26px 20px; border-radius: 26px;
   text-align: center; color: var(--ink-soft);
   font-size: 13.5px; line-height: 1.9;
 }
@@ -6504,7 +6539,7 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
           <button type="button" class="home-b-row" data-goto="journal" aria-label="打开 Journal 日记">
             <span class="no serif">III</span><span class="word serif">Diary</span><span class="dots" aria-hidden="true"></span><span class="zh">日记</span>
           </button>
-          <button type="button" class="home-b-row" data-goto="whisper" aria-label="打开悄悄话收集">
+          <button type="button" class="home-b-row" data-goto="whisper" aria-label="打开悄悄话留言板">
             <span class="no serif">IV</span><span class="word serif">Whisper</span><span class="dots" aria-hidden="true"></span><span class="zh" id="whisperCount">悄悄话</span>
           </button>
         </nav>
@@ -6600,9 +6635,6 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
     <div class="composer-zone">
       <button type="button" class="icon-btn glass composer-plus" id="composerPlus" aria-label="照片、相机与文件" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      </button>
-      <button type="button" class="icon-btn glass" id="whisperToggle" aria-pressed="false" aria-label="悄悄话模式">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></svg>
       </button>
       <form class="composer glass" id="composer">
         <textarea id="composerInput" rows="1" placeholder="Daddy 在听，你说。" aria-label="输入消息"></textarea>
@@ -6784,8 +6816,23 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
       <div class="page-title">
         <div class="eyebrow">Whisper</div>
         <h1 class="cn-serif">悄悄话</h1>
-        <p>贴着耳朵说的话，都收在这里。<br/>点一条，回到它所在的窗口。</p>
+        <p>平常讲不出口的话，留在这里。<br/>你们都可以写、都可以慢慢看，也可以在对方那句下面留言。</p>
       </div>
+      <div class="whisper-compose glass">
+        <div class="whisper-compose-head">
+          <div class="avatar sm me" aria-hidden="true">N</div>
+          <div class="w-who">
+            <div class="w-name" data-id-name="user">Noémie</div>
+            <div class="w-sub">写一句平常讲不出口的，他会来看。</div>
+          </div>
+        </div>
+        <textarea id="whisperInput" rows="3" placeholder="比如：其实我今天特别想你，就是没好意思说。" aria-label="写一条悄悄话"></textarea>
+        <div class="whisper-compose-actions">
+          <button type="button" class="btn primary" id="whisperPostBtn">留下这句</button>
+          <button type="button" class="btn ghost" id="whisperAiWriteBtn">让<span data-id-name="ai">爸爸</span>也写一句</button>
+        </div>
+      </div>
+      <div class="whisper-status" id="whisperStatus" aria-live="polite"></div>
       <div class="whisper-list" id="whisperList"></div>
     </div>
   </section>
@@ -8258,10 +8305,10 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
        not display:none), so leaving it no longer blurs a focused
        composer by itself — blur explicitly or the keyboard and
        focus would strand on a hidden field. */
-    if (name !== 'chat') {
+    if (name !== 'chat' || name !== 'whisper') {
       var ae = document.activeElement;
-      var chatView = document.getElementById('view-chat');
-      if (ae && chatView.contains(ae) && ae.blur) ae.blur();
+      var aeView = ae && ae.closest ? ae.closest('.view') : null;
+      if (ae && aeView && aeView.id !== views[name] && ae.blur) ae.blur();
     }
     Object.keys(views).forEach(function (k) {
       document.getElementById(views[k]).classList.toggle('active', k === name);
@@ -10817,22 +10864,6 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
   /* Composer — prototype echo, with a Thinking sample on reply */
   var input = document.getElementById('composerInput');
   var composer = document.getElementById('composer');
-  /* Whisper mode: envelope toggle beside the composer. While on,
-     sent messages carry whisper:true (persisted on the message,
-     so backup export/import carries it too) and his reply to a
-     whisper comes back as a whisper. Stays on until she taps it
-     off - the filled envelope and the composer hairline say so. */
-  var whisperMode = false;
-  var whisperToggle = document.getElementById('whisperToggle');
-  if (whisperToggle) whisperToggle.addEventListener('click', function () {
-    whisperMode = !whisperMode;
-    whisperToggle.setAttribute('aria-pressed', whisperMode ? 'true' : 'false');
-    composer.classList.toggle('whisper-on', whisperMode);
-    if (typeof haptic === 'function') haptic(6);
-    toast(whisperMode
-      ? '悄悄话开 · 这句贴着耳朵说，他也压低声音回。'
-      : '悄悄话关 · 回到正常说话。');
-  });
   function scrollMessages() {
     requestAnimationFrame(function () { messages.scrollTop = messages.scrollHeight; });
   }
@@ -11144,8 +11175,7 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
      paragraph — never one whole block, never shredded structure. */
   function addBubble(side, text, withToken, cont, quote, refNode, opts) {
     var row = document.createElement('div');
-    row.className = 'msg ' + side + (cont ? ' cont' : ' group-start') +
-      (opts && opts.whisper ? ' whisper' : '');
+    row.className = 'msg ' + side + (cont ? ' cont' : ' group-start');
     if (opts && opts.msgId) row.dataset.msgId = opts.msgId;
     if (opts && opts.segIndex != null) row.dataset.segIndex = String(opts.segIndex);
     if (opts && opts.liked) row.dataset.liked = '1';
@@ -11219,12 +11249,6 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
     stamp.className = 'stamp';
     stamp.innerHTML = stampHTML(side, stampTime);
     if (!cont) wrap.appendChild(sender);
-    if (opts && opts.whisper && opts.whisperBadge !== false) {
-      var wb = document.createElement('span');
-      wb.className = 'whisper-badge';
-      wb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></svg>悄悄话';
-      wrap.appendChild(wb);
-    }
     wrap.appendChild(bubble);
     if (!opts || opts.stamp !== false) {
       wrap.appendChild(stamp);
@@ -13813,6 +13837,7 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
           models: [], modelsReal: false, modelsFetchedAt: 0 }
       ],
       conversations: [conv],
+      whispers: [],
       globalPrompts: [],
       runLogs: [],
       settings: {
@@ -13823,6 +13848,35 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
           aiAvatar: '', userAvatar: '' }
       }
     };
+  }
+  function sanitizeWhisperAuthor(v) {
+    return (v === 'ai' || v === 'assistant') ? 'ai' : 'me';
+  }
+  function sanitizeWhispers(raw) {
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(function (w) {
+      return w && typeof w === 'object' && String(w.text || '').trim();
+    }).map(function (w) {
+      var entry = {
+        id: String(w.id || uid('whisper')),
+        author: sanitizeWhisperAuthor(w.author),
+        text: String(w.text).trim(),
+        ts: Number(w.ts) || Date.now(),
+        comments: Array.isArray(w.comments) ? w.comments.filter(function (c) {
+          return c && typeof c === 'object' && String(c.text || '').trim();
+        }).map(function (c) {
+          return {
+            id: String(c.id || uid('wcomment')),
+            author: sanitizeWhisperAuthor(c.author),
+            text: String(c.text).trim(),
+            ts: Number(c.ts) || Date.now()
+          };
+        }).sort(function (a, b) { return a.ts - b.ts; }) : []
+      };
+      if (w.sourceMsgId) entry.sourceMsgId = String(w.sourceMsgId);
+      if (w.thinking) entry.thinking = String(w.thinking);
+      return entry;
+    }).sort(function (a, b) { return b.ts - a.ts; });
   }
   function sanitizeState(raw) {
     if (!raw || typeof raw !== 'object') return null;
@@ -13889,6 +13943,54 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
         }
       });
     });
+    /* Whisper board (round fifty-eight): entries live in
+       st.whispers, carried by localStorage and by backup
+       export/import like everything else. Legacy whisper-mode
+       messages (whisper:true in a conversation, from the one
+       afternoon that mode existed) move onto the board here —
+       text, author and time kept, chat copies removed so they
+       no longer sit in the stream. Inline regexes only: this
+       runs from loadState() before the marker helpers below
+       are initialised. Attachments and failed replies stay in
+       chat (unmarked) rather than lose files or a retry. */
+    st.whispers = sanitizeWhispers(raw.whispers);
+    var seenWhisperSource = {};
+    st.whispers.forEach(function (w) {
+      if (w.sourceMsgId) seenWhisperSource[w.sourceMsgId] = 1;
+    });
+    st.conversations.forEach(function (c) {
+      c.messages = c.messages.filter(function (m) {
+        if (!m.whisper) return true;
+        var hasAttach = (m.images && m.images.length) || (m.files && m.files.length);
+        if (hasAttach || m.status === 'failed') { delete m.whisper; return true; }
+        var rawText = String(m.text || '');
+        if (m.role === 'assistant') {
+          rawText = rawText.replace(/^\s*(?:\[\s*(?:\d{1,2}月\d{1,2}日\s*)?\d{1,2}[:：]\d{2}\s*\]\s*)+/, '');
+          var mm = rawText.match(/(?:^|\n)[ \t]*[【\[(（][ \t]*悄悄话[ \t]*[】\])）][ \t]*/);
+          if (mm) {
+            var before = rawText.slice(0, mm.index).trim();
+            rawText = (before ? before + '\n' : '') +
+              rawText.slice(mm.index + mm[0].length);
+          }
+        }
+        var text = rawText.trim();
+        if (text && !seenWhisperSource[m.id]) {
+          seenWhisperSource[m.id] = 1;
+          var entry = {
+            id: 'whisper-' + m.id,
+            author: m.role === 'assistant' ? 'ai' : 'me',
+            text: text,
+            ts: Number(m.ts) || Date.now(),
+            comments: [],
+            sourceMsgId: String(m.id)
+          };
+          if (m.thinking) entry.thinking = String(m.thinking);
+          st.whispers.push(entry);
+        }
+        return false;
+      });
+    });
+    st.whispers.sort(function (a, b) { return b.ts - a.ts; });
     return st;
   }
   function loadState() {
@@ -14479,15 +14581,34 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
     if (t && TIME_PREFIX_PARTIAL_RE.test(t)) return '';
     return t;
   }
-  /* His own whisper marker: a reply opening with the whisper tag
-     is a whisper he chose himself. The marker never shows in a
-     bubble and never re-enters the context. */
-  var WHISPER_MARKER_RE = /^\s*[【\[(（]\s*悄悄话\s*[】\])）]\s*/;
-  function stripWhisperMarker(text) {
+  /* His whisper marker: a line holding only the tag splits his
+     reply — words before it are chat, words after it are a
+     board entry that never shows in the stream and never
+     re-enters the chat context. A half-arrived marker while
+     streaming is held back so it never flashes in a bubble. */
+  var WHISPER_MARKER_RE = /(?:^|\n)[ \t]*[【\[(（][ \t]*悄悄话[ \t]*[】\])）][ \t]*/;
+  var WHISPER_MARKER_ALL_RE = /[【\[(（]\s*悄悄话\s*[】\])）]\s*/g;
+  function splitWhisperText(text) {
     var t = String(text || '');
     var m = t.match(WHISPER_MARKER_RE);
-    return m ? { text: t.slice(m[0].length), marked: true }
-             : { text: t, marked: false };
+    if (!m) {
+      var partial = t.match(/(?:^|\n)[ \t]*[【\[(（][ \t]*悄?[ \t]*悄?[ \t]*话?[ \t]*$/);
+      if (partial && partial[0].trim().length >= 2) {
+        return { chat: t.slice(0, partial.index).replace(/\s+$/, ''),
+          whisper: '', marked: false, partial: true };
+      }
+      return { chat: t, whisper: '', marked: false };
+    }
+    return {
+      chat: t.slice(0, m.index).replace(/[ \t\n]+$/, ''),
+      whisper: t.slice(m.index + m[0].length)
+        .replace(WHISPER_MARKER_ALL_RE, '').trim(),
+      marked: true
+    };
+  }
+  function stripWhisperMarker(text) {
+    var parts = splitWhisperText(text);
+    return { text: parts.chat, marked: parts.marked, whisper: parts.whisper };
   }
   function buildSystemPrompt(conv) {
     var parts = [];
@@ -14498,9 +14619,7 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
       if (p && p.enabled !== false && p.text && p.text.trim()) parts.push(p.text.trim());
     });
     if (timeAwarenessOn()) parts.push(internalSystemLine());
-    if (conv && (conv.messages || []).some(function (m) { return m.whisper; })) {
-      parts.push('【内部系统】她标了（悄悄话）的消息是贴着耳朵说的话，你也压低声音、贴近了回。想把某句回成悄悄话，就在回复最开头写【悄悄话】，界面会把这句收进信封、存进她的悄悄话收集；不要解释这个标记，也不要每句都用。');
-    }
+    parts.push('【内部系统】你们有一块独立的悄悄话留言板（Home 的 Whisper），不在聊天流里。她会在那里留平常讲不出口的话，你也可以写、也可以在她的悄悄话下面留言。想给她留一条悄悄话时，在回复里单独一行写【悄悄话】，后面跟悄悄话正文；界面会把标记后面的内容存进留言板、不显示在聊天里，标记前面的话照常显示。不要解释这个标记，不要每句都用，只在真有讲不出口的话时用。');
     return parts.join('\n\n');
   }
   function renderPromptList(el, list, scope) {
@@ -16317,7 +16436,7 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
         var side = msg.role === 'user' ? 'me' : 'ai';
         var streaming = ['sending', 'thinking', 'streaming'].indexOf(msg.status) !== -1;
         var shownText = msg.role === 'assistant'
-          ? stripWhisperMarker(stripTimePrefix(msg.text || '')).text
+          ? splitWhisperText(stripTimePrefix(msg.text || '')).chat
           : (msg.text || '');
         var segments;
         if (msg.role === 'assistant' && replyMode === 'short' && shownText) {
@@ -16355,8 +16474,6 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
                 stamp: isLast && !(streaming && msg.role === 'assistant' &&
                   replyMode === 'short'),
                 liked: !!msg.liked,
-                whisper: !!msg.whisper,
-                whisperBadge: i === 0,
                 streaming: streaming,
                 images: i === 0 ? msg.images : null,
                 files: i === 0 ? msg.files : null
@@ -16415,6 +16532,7 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
       if (m.text) {
         var previewText = m.text;
         if (m.role === 'assistant') {
+          previewText = splitWhisperText(previewText).chat;
           /* bubbles render Markdown; the home preview shows the words */
           previewText = stripTimePrefix(previewText)
             .replace(/```[\w-]*\n?/g, ' ')
@@ -16422,7 +16540,8 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
             .replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/g, '$1')
             .replace(/(\*\*|__|~~|`)/g, '');
         }
-        return previewText.replace(/\s+/g, ' ').trim().slice(0, 60);
+        var flatPreview = previewText.replace(/\s+/g, ' ').trim();
+        if (flatPreview) return flatPreview.slice(0, 60);
       }
       if (m.files && m.files.length) return '[文件] ' + m.files[0].name;
       if (m.images && m.images.length) return '[照片]';
@@ -16430,65 +16549,367 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
     }
     return '还没说话';
   }
-  /* Whisper collection: every whisper across windows, newest
-     first. Reads straight from state, so it is as persistent as
-     the messages themselves; tapping one reopens its window. */
-  function collectWhispers() {
-    var out = [];
-    (S.conversations || []).forEach(function (c) {
-      (c.messages || []).forEach(function (m) {
-        if (m.whisper && (m.text || '').trim()) {
-          out.push({ convId: c.id, convTitle: c.title, msg: m });
-        }
-      });
-    });
-    out.sort(function (a, b) { return (b.msg.ts || 0) - (a.msg.ts || 0); });
-    return out;
+  /* ===== Whisper board (round fifty-eight) =====
+     A standalone board, not a chat mode: entries live in
+     S.whispers (localStorage + backup export/import), newest
+     first, each with its own comment thread. She posts from
+     the compose card; he posts from chat via the marker, or
+     from the board's invite button; either of them can leave
+     a comment under an entry, and his comment is one tap
+     through the current provider/model, same as chat. */
+  var whisperDrafts = {};
+  var whisperAiBusy = null;
+  function whisperEntries() {
+    if (typeof S === 'undefined' || !S) return [];
+    if (!Array.isArray(S.whispers)) S.whispers = [];
+    return S.whispers;
+  }
+  function whisperAuthorName(author) {
+    return author === 'ai' ? aiName() : userName();
+  }
+  function addWhisperEntry(author, text, opts) {
+    opts = opts || {};
+    var clean = String(text || '').trim();
+    if (!clean) return null;
+    var entries = whisperEntries();
+    if (opts.sourceMsgId && entries.some(function (w) {
+      return w.sourceMsgId === opts.sourceMsgId;
+    })) return null;
+    var entry = {
+      id: uid('whisper'),
+      author: author === 'ai' ? 'ai' : 'me',
+      text: clean,
+      ts: opts.ts || Date.now(),
+      comments: []
+    };
+    if (opts.sourceMsgId) entry.sourceMsgId = String(opts.sourceMsgId);
+    if (opts.thinking) entry.thinking = String(opts.thinking);
+    entries.unshift(entry);
+    updateWhisperCount();
+    return entry;
   }
   function updateWhisperCount() {
     var el = document.getElementById('whisperCount');
     if (!el || typeof S === 'undefined') return;
-    var n = collectWhispers().length;
+    var n = whisperEntries().length;
     el.textContent = n ? '悄悄话 · ' + n : '悄悄话';
+  }
+  function setWhisperStatus(text) {
+    var el = document.getElementById('whisperStatus');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('show', !!text);
+  }
+  function syncWhisperComposeBusy() {
+    var btn = document.getElementById('whisperAiWriteBtn');
+    if (btn) btn.disabled = !!whisperAiBusy;
+  }
+  function whisperAvatarEl(author, size) {
+    var av = document.createElement('div');
+    av.className = 'avatar ' + size + (author === 'me' ? ' me' : '');
+    av.setAttribute('aria-hidden', 'true');
+    paintAvatar(av, author === 'me' ? 'me' : 'ai');
+    return av;
   }
   function renderWhisperList() {
     var list = document.getElementById('whisperList');
     if (!list || typeof S === 'undefined') return;
     list.innerHTML = '';
-    var items = collectWhispers();
+    var items = whisperEntries();
     if (!items.length) {
       var empty = document.createElement('div');
       empty.className = 'whisper-empty glass';
-      empty.textContent = '还没有悄悄话。去聊天页点输入框旁的信封，贴着耳朵说第一句。';
+      empty.textContent = '还没有悄悄话。平常讲不出口的那句，先留在这里；' +
+        aiName() + '也会来写、来回。';
       list.appendChild(empty);
       return;
     }
-    items.forEach(function (it) {
-      var m = it.msg;
-      var side = m.role === 'user' ? 'me' : 'ai';
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'whisper-item ' + side;
-      var meta = document.createElement('span');
-      meta.className = 'w-meta';
-      var who = document.createElement('span');
-      who.textContent = side === 'me' ? userName() : aiName();
-      var when = document.createElement('span');
-      when.textContent = fmtDateTime(m.ts);
-      meta.appendChild(who); meta.appendChild(when);
-      if (S.conversations.length > 1) {
-        var where = document.createElement('span');
-        where.textContent = it.convTitle;
-        meta.appendChild(where);
-      }
+    items.forEach(function (entry) {
+      var card = document.createElement('article');
+      card.className = 'whisper-card glass ' + entry.author;
+      var head = document.createElement('div');
+      head.className = 'w-head';
+      head.appendChild(whisperAvatarEl(entry.author, 'sm'));
+      var who = document.createElement('div');
+      who.className = 'w-who';
+      var name = document.createElement('div');
+      name.className = 'w-name';
+      name.textContent = whisperAuthorName(entry.author);
+      var time = document.createElement('div');
+      time.className = 'w-time';
+      time.textContent = fmtDateTime(entry.ts);
+      who.appendChild(name);
+      who.appendChild(time);
+      head.appendChild(who);
+      var count = document.createElement('span');
+      count.className = 'w-count';
+      count.textContent = entry.comments.length
+        ? '留言 ' + entry.comments.length : '还没留言';
+      head.appendChild(count);
+      card.appendChild(head);
       var text = document.createElement('div');
       text.className = 'w-text';
-      text.textContent = side === 'ai'
-        ? stripWhisperMarker(stripTimePrefix(m.text || '')).text
-        : (m.text || '');
-      btn.appendChild(meta); btn.appendChild(text);
-      btn.addEventListener('click', function () { openConversation(it.convId); });
-      list.appendChild(btn);
+      text.textContent = entry.text;
+      card.appendChild(text);
+
+      var comments = document.createElement('div');
+      comments.className = 'w-comments';
+      if (!entry.comments.length) {
+        var none = document.createElement('div');
+        none.className = 'w-no-comment';
+        none.textContent = entry.author === 'me'
+          ? '他还没在这句下面留言。'
+          : '你还没在这句下面留言。';
+        comments.appendChild(none);
+      }
+      entry.comments.forEach(function (c) {
+        var row = document.createElement('div');
+        row.className = 'w-comment ' + c.author;
+        row.appendChild(whisperAvatarEl(c.author, 'xs'));
+        var main = document.createElement('div');
+        main.className = 'w-c-main';
+        var meta = document.createElement('div');
+        meta.className = 'w-c-meta';
+        var cname = document.createElement('span');
+        cname.className = 'w-c-name';
+        cname.textContent = whisperAuthorName(c.author);
+        var ctime = document.createElement('span');
+        ctime.className = 'w-c-time';
+        ctime.textContent = fmtDateTime(c.ts);
+        meta.appendChild(cname);
+        meta.appendChild(ctime);
+        var ctext = document.createElement('div');
+        ctext.className = 'w-c-text';
+        ctext.textContent = c.text;
+        main.appendChild(meta);
+        main.appendChild(ctext);
+        row.appendChild(main);
+        comments.appendChild(row);
+      });
+
+      var form = document.createElement('div');
+      form.className = 'w-comment-form';
+      var ta = document.createElement('textarea');
+      ta.rows = 2;
+      ta.placeholder = entry.author === 'me'
+        ? '在这句下面再补一句想法…'
+        : '在他的悄悄话下面，留下你的想法…';
+      ta.setAttribute('aria-label', '给这条悄悄话留言');
+      ta.value = whisperDrafts[entry.id] || '';
+      ta.addEventListener('input', function () {
+        whisperDrafts[entry.id] = ta.value;
+      });
+      ta.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+          e.preventDefault();
+          postWhisperComment(entry, ta);
+        }
+      });
+      var actions = document.createElement('div');
+      actions.className = 'w-comment-actions';
+      var postBtn = document.createElement('button');
+      postBtn.type = 'button';
+      postBtn.className = 'btn primary';
+      postBtn.textContent = '留下留言';
+      postBtn.addEventListener('click', function () {
+        postWhisperComment(entry, ta);
+      });
+      var aiBtn = document.createElement('button');
+      aiBtn.type = 'button';
+      aiBtn.className = 'btn ghost';
+      var busyHere = whisperAiBusy && whisperAiBusy.kind === 'comment' &&
+        whisperAiBusy.entryId === entry.id;
+      aiBtn.textContent = busyHere
+        ? aiName() + '正在写…'
+        : '让' + aiName() + '回复留言';
+      aiBtn.disabled = !!whisperAiBusy;
+      aiBtn.addEventListener('click', function () {
+        runWhisperAi('comment', entry);
+      });
+      actions.appendChild(postBtn);
+      actions.appendChild(aiBtn);
+      form.appendChild(ta);
+      form.appendChild(actions);
+      comments.appendChild(form);
+      card.appendChild(comments);
+      list.appendChild(card);
+    });
+  }
+  function postWhisperComment(entry, ta) {
+    var text = (ta.value || '').trim();
+    if (!text) {
+      toast('先写一句，再留下。');
+      ta.focus();
+      return;
+    }
+    entry.comments.push({
+      id: uid('wcomment'), author: 'me', text: text, ts: Date.now()
+    });
+    delete whisperDrafts[entry.id];
+    saveState();
+    renderWhisperList();
+    toast('留言留下了。点「让' + aiName() + '回复留言」，他就能看到这一句。');
+  }
+  function whisperThreadText(entry) {
+    var lines = [whisperAuthorName(entry.author) + '（' +
+      fmtDateTime(entry.ts) + '）的悄悄话：', entry.text];
+    if (entry.comments.length) {
+      lines.push('', '下面的留言：');
+      entry.comments.forEach(function (c) {
+        lines.push(whisperAuthorName(c.author) + '（' +
+          fmtDateTime(c.ts) + '）：' + c.text);
+      });
+    } else {
+      lines.push('', '下面还没有留言。');
+    }
+    return lines.join('\n');
+  }
+  function runWhisperAi(kind, entry) {
+    if (whisperAiBusy) {
+      toast(aiName() + '正在留言板写，等他写完这一句。');
+      return;
+    }
+    if (activeRequest) {
+      toast('聊天里他还在回，等他回完再让他来留言板。');
+      return;
+    }
+    var provider = currentProvider();
+    var snapshot = provider ? JSON.parse(JSON.stringify(provider)) : null;
+    var adapter;
+    try {
+      validateProvider(snapshot, true);
+      adapter = adapterFor(snapshot);
+    } catch (err) {
+      var n0 = normalizeError(err, snapshot, '', 'chat');
+      setWhisperStatus('还不能让他写：' + n0.title + '。' + n0.body);
+      toast(n0.title + '。补好再让他写。');
+      return;
+    }
+    whisperAiBusy = { kind: kind, entryId: entry ? entry.id : '' };
+    setWhisperStatus(aiName() + '正在留言板写…');
+    syncWhisperComposeBusy();
+    renderWhisperList();
+    var system = buildSystemPrompt(currentConv()) +
+      '\n\n【内部系统】你现在在悄悄话留言板上，不在聊天里。' +
+      '只输出你要留下的那段话本身，不要标题、不要解释、' +
+      '不要写【悄悄话】标记，也不要复述她的话。';
+    var prompt;
+    if (kind === 'write') {
+      var recent = whisperEntries().slice(0, 5).slice().reverse();
+      prompt = recent.length
+        ? '这是你们悄悄话留言板上最近几条：\n\n' +
+          recent.map(whisperThreadText).join('\n\n---\n\n') +
+          '\n\n现在轮到你留一条新的悄悄话：平常在聊天里讲不出口、' +
+          '但想让她知道的话。她会自己点进来看，也可能在下面留言。'
+        : '你们的悄悄话留言板还空着。现在由你留第一条：' +
+          '平常在聊天里讲不出口、但想让她知道的话。' +
+          '她会自己点进来看，也可能在下面留言。';
+    } else {
+      prompt = whisperThreadText(entry) +
+        '\n\n现在请你在这条悄悄话下面留言：回应她的话，' +
+        '说出你自己的想法。';
+    }
+    var startedAt = Date.now();
+    var out = '';
+    var usage = null;
+    adapter.streamChat(snapshot, {
+      model: snapshot.model,
+      system: system,
+      messages: [{ role: 'user', text: prompt }],
+      thinkingLevel: S.settings.thinkingLevel,
+      maxTokens: Math.min(S.settings.maxTokens || 4096, 2048)
+    }, {
+      onThinking: function () {},
+      onText: function (delta) { out += delta; },
+      onUsage: function (u) { usage = u; }
+    }, undefined).then(function (result) {
+      usage = (result && result.usage) || usage;
+      var parts = splitWhisperText(stripTimePrefix(out));
+      var text = (parts.whisper || parts.chat || '').trim();
+      if (!text) {
+        throw normError('empty', '他没写出话来',
+          '请求通了，但没有收到文字。换个手选模型再试，或等会儿再点。', '');
+      }
+      if (kind === 'write') {
+        addWhisperEntry('ai', text, {});
+      } else if (whisperEntries().indexOf(entry) !== -1) {
+        entry.comments.push({
+          id: uid('wcomment'), author: 'ai', text: text, ts: Date.now()
+        });
+      } else {
+        addWhisperEntry('ai', text, {});
+      }
+      S.runLogs.unshift({
+        id: uid('run'), ts: Date.now(), kind: 'whisper',
+        convId: currentConv() ? currentConv().id : '',
+        convTitle: currentConv() ? currentConv().title : '',
+        providerName: snapshot.name, model: snapshot.model,
+        status: 'completed', usage: usage || null,
+        durationMs: Date.now() - startedAt, error: null
+      });
+      S.runLogs = S.runLogs.slice(0, 100);
+      setWhisperStatus('');
+      toast(kind === 'write'
+        ? aiName() + '留了一条悄悄话。'
+        : aiName() + '回了留言。');
+    }).catch(function (err) {
+      var n = normalizeError(err, snapshot,
+        normalizeModelBase(snapshot.baseUrl) +
+          (snapshot.format === 'anthropic'
+            ? '/v1/messages' : '/v1/chat/completions'),
+        'chat');
+      S.runLogs.unshift({
+        id: uid('run'), ts: Date.now(), kind: 'whisper',
+        convId: currentConv() ? currentConv().id : '',
+        convTitle: currentConv() ? currentConv().title : '',
+        providerName: snapshot.name, model: snapshot.model,
+        status: 'failed', usage: usage || null,
+        durationMs: Date.now() - startedAt, error: n
+      });
+      S.runLogs = S.runLogs.slice(0, 100);
+      setWhisperStatus('没写成：' + n.title + '。' + n.body +
+        ' 你的留言都还在，补好再点一次。');
+      toast('没写成：' + n.title + '。');
+    }).then(function () {
+      whisperAiBusy = null;
+      syncWhisperComposeBusy();
+      renderWhisperList();
+      renderRunLog();
+      updateWhisperCount();
+      saveState();
+    });
+  }
+  var whisperInputEl = document.getElementById('whisperInput');
+  var whisperPostBtnEl = document.getElementById('whisperPostBtn');
+  var whisperAiWriteBtnEl = document.getElementById('whisperAiWriteBtn');
+  function postWhisperEntry() {
+    var text = whisperInputEl ? (whisperInputEl.value || '').trim() : '';
+    if (!text) {
+      toast('先写一句平常讲不出口的，再留下。');
+      if (whisperInputEl) whisperInputEl.focus();
+      return;
+    }
+    addWhisperEntry('me', text, {});
+    if (whisperInputEl) whisperInputEl.value = '';
+    setWhisperStatus('');
+    saveState();
+    renderWhisperList();
+    toast('留下了。他点进 Whisper 就能看到，也能在下面留言。');
+  }
+  if (whisperPostBtnEl) {
+    whisperPostBtnEl.addEventListener('click', postWhisperEntry);
+  }
+  if (whisperInputEl) {
+    whisperInputEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        postWhisperEntry();
+      }
+    });
+  }
+  if (whisperAiWriteBtnEl) {
+    whisperAiWriteBtnEl.addEventListener('click', function () {
+      runWhisperAi('write', null);
     });
   }
   function renderHomeChats() {
@@ -16840,7 +17261,8 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
       var meta = document.createElement('div');
       meta.className = 'run-meta';
       meta.textContent = usageText(log.usage) +
-        (log.kind === 'translate' ? ' · 翻译 Thinking' : '') +
+        (log.kind === 'translate' ? ' · 翻译 Thinking'
+          : log.kind === 'whisper' ? ' · 悄悄话留言板' : '') +
         (log.durationMs ? ' · 用时 ' + (log.durationMs / 1000).toFixed(1) + 's' : '') +
         (log.convTitle ? ' · 窗口「' + log.convTitle + '」' : '');
       entry.appendChild(head);
@@ -16864,7 +17286,8 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
   function syncCacheCard() {
     var conv = currentConv();
     var logs = S.runLogs.filter(function (l) {
-      return conv && l.convId === conv.id && l.kind !== 'translate' && l.usage &&
+      return conv && l.convId === conv.id && l.kind !== 'translate' &&
+        l.kind !== 'whisper' && l.usage &&
         l.usage.cacheRead != null && l.usage.input != null;
     });
     var pill = document.getElementById('cacheSourcePill');
@@ -17011,8 +17434,8 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
          His own text is de-stamped first, so a parroted prefix in
          an old reply does not stack a second one and teach itself. */
       var raw = m.role === 'assistant'
-        ? stripWhisperMarker(stripTimePrefix(m.text || '')).text
-        : (m.whisper ? '（悄悄话）' : '') + (m.text || '');
+        ? splitWhisperText(stripTimePrefix(m.text || '')).chat
+        : (m.text || '');
       var text = (stamp ? msgTimePrefix(m.ts) : '') + raw;
       var files = (m.files || []).map(function (fd) {
         var live = (transientFileContent[m.id] || []).filter(function (x) {
@@ -17047,7 +17470,7 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
     requestAnimationFrame(function () {
       streamPaintQueued = false;
       if (currentConv().id !== conv.id) return;
-      var shownText = stripWhisperMarker(stripTimePrefix(msg.text || '')).text;
+      var shownText = splitWhisperText(stripTimePrefix(msg.text || '')).chat;
       var wasNear = nearBottom();
       var rows = messages.querySelectorAll('[data-msg-id="' + msg.id + '"]');
       var thinkBlock = messages.querySelector('[data-for-msg="' + msg.id + '"]');
@@ -17111,8 +17534,6 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
                 time: fmtTime(msg.ts),
                 stamp: false,
                 liked: !!msg.liked,
-                whisper: !!msg.whisper,
-                whisperBadge: idx === 0,
                 streaming: true
               }));
           }
@@ -17229,8 +17650,32 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
         'chat');
       return 'failed';
     }).then(function (outcome) {
-      var wm = stripWhisperMarker(msg.text || '');
-      if (wm.marked) { msg.whisper = true; msg.text = wm.text; }
+      /* A marked whisper section leaves the chat entirely: it
+         lands on the board, and if nothing was said before the
+         marker the bubble itself goes too — she gets a toast
+         pointing at Whisper instead of his words in the stream.
+         Failed replies stay put so retry still works. */
+      var whisperAdded = false;
+      if (outcome !== 'failed') {
+        var wparts = splitWhisperText(msg.text || '');
+        if (wparts.marked && wparts.whisper) {
+          whisperAdded = !!addWhisperEntry('ai', wparts.whisper, {
+            sourceMsgId: msg.id, thinking: msg.thinking || ''
+          });
+          msg.text = wparts.chat;
+          if (!wparts.chat) {
+            conv.messages = conv.messages.filter(function (m) {
+              return m.id !== msg.id;
+            });
+            if (conv.voiceAttach && conv.voiceAttach.msgId === msg.id) {
+              conv.voiceAttach = null;
+            }
+          }
+        } else if (wparts.marked) {
+          msg.text = wparts.chat;
+        }
+        delete msg.whisper;
+      }
       var durationMs = Date.now() - msg.startedAt;
       conv.updatedAt = Date.now();
       S.runLogs.unshift({
@@ -17246,7 +17691,11 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
       renderAll(follow ? 'bottom' : 'keep');
       if (!follow && currentConv().id === conv.id) { unseen = 1; syncLatest(); }
       saveState();
-      if (outcome === 'failed') toast(msg.error.title + '。这条没丢，点重试。');
+      if (whisperAdded) {
+        toast(aiName() + '留了一条悄悄话，去 Home 的 Whisper 看。');
+      } else if (outcome === 'failed') {
+        toast(msg.error.title + '。这条没丢，点重试。');
+      }
     });
   }
   function fileToImageDataUrl(file) {
@@ -17297,8 +17746,7 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
           return { name: a.file.name, size: a.file.size,
             kind: a.kind, tokens: a.tokens || 0 };
         }),
-        ts: now, status: 'completed', liked: false,
-        whisper: !!whisperMode
+        ts: now, status: 'completed', liked: false
       };
       if (fileAtts.length) {
         transientFileContent[userMsg.id] = fileAtts.map(function (a) {
@@ -17308,8 +17756,7 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
       }
       var assistantMsg = {
         id: uid('msg'), role: 'assistant', text: '', thinking: '',
-        ts: now, status: 'sending', liked: false, usage: null, error: null,
-        whisper: !!whisperMode
+        ts: now, status: 'sending', liked: false, usage: null, error: null
       };
       conv.messages.push(userMsg);
       conv.messages.push(assistantMsg);
@@ -17534,7 +17981,6 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
     var lines = ['# ' + conv.title, ''];
     conv.messages.forEach(function (m) {
       lines.push('## ' + (m.role === 'user' ? userName() : aiName()) + ' · ' + fmtDateTime(m.ts) +
-        (m.whisper ? ' · 悄悄话' : '') +
         (m.model ? ' · ' + [m.providerName, m.model].filter(Boolean).join(' · ') : ''));
       if (m.quote && m.quote.text) lines.push('> 引用' + (m.quote.sender || '') + '：' + m.quote.text);
       if (m.images && m.images.length) lines.push('[照片 ' + m.images.length + ' 张，文本导出不含图片]');
@@ -17570,6 +18016,7 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
       var msgCount = clean.conversations.reduce(function (n, c) { return n + c.messages.length; }, 0);
       document.getElementById('importConfirmText').textContent =
         '要导入 ' + clean.conversations.length + ' 个窗口、' + msgCount + ' 条消息、' +
+        (clean.whispers ? clean.whispers.length : 0) + ' 条悄悄话、' +
         clean.providers.length + ' 家供应商，会覆盖现在这份。先导出备份再确认。';
       document.getElementById('importConfirm').classList.add('open');
     });
@@ -17580,8 +18027,8 @@ html :is(.messages, .preview) .msg.ai.whisper .bubble::after {
   });
   document.getElementById('importConfirmYes').addEventListener('click', function () {
     if (!pendingImport) return;
-    if (activeRequest) {
-      toast('正在生成，先停止再导入。');
+    if (activeRequest || whisperAiBusy) {
+      toast('正在生成，先等他写完再导入。');
       return;
     }
     S = pendingImport;
