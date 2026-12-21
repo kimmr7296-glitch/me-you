@@ -1404,7 +1404,7 @@
   }
   .composer-plus { width: 38px; height: 38px; }
   .composer {
-    flex: 1; min-width: 0; border-radius: 999px; padding: 3px 3px 3px 14px;
+    flex: 1; min-width: 0; margin: 0; border-radius: 999px; padding: 3px 3px 3px 14px;
     display: flex; align-items: flex-end; gap: 4px;
   }
   /* 16px minimum on every text field: below that iOS Safari auto-zooms
@@ -6985,18 +6985,23 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       <button type="button" class="icon-btn glass composer-plus" id="composerPlus" aria-label="照片、相机与文件" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
-      <form class="composer glass" id="composer">
+      <!-- No <form> around the composer: iOS Safari/PWA pins its
+           form accessory toolbar （上下箭头 + 完成） above the keyboard
+           for form fields, and she hates that extra strip. A plain
+           div + button click sends exactly the same way; Enter in
+           the textarea was always a newline, never a submit. -->
+      <div class="composer glass" id="composer">
         <textarea id="composerInput" rows="1" placeholder="Daddy 在听，你说。" aria-label="输入消息"></textarea>
         <button type="button" class="round" id="micBtn" data-toast="语音输入还没接。点气泡选播放语音、长按语音条转文字，那套还在。" aria-label="语音输入">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
         </button>
-        <button type="submit" class="send-btn" id="sendBtn" aria-label="发送">
+        <button type="button" class="send-btn" id="sendBtn" aria-label="发送">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
         </button>
         <button type="button" class="stop-btn" id="stopBtn" aria-label="停止生成">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>
         </button>
-      </form>
+      </div>
     </div>
   </section>
 
@@ -11921,8 +11926,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     syncComposerState();
     syncComposerHeight();
   });
-  composer.addEventListener('submit', function (e) {
-    e.preventDefault();
+  /* Send is a plain button click, not a form submit — the composer
+     is a div so iOS has no form to hang its 完成 accessory toolbar
+     on (see the composer markup). Same payload as the old submit. */
+  document.getElementById('sendBtn').addEventListener('click', function () {
     realHandleSubmit(input.value, pendingAttachments.slice(), quoted);
   });
 
