@@ -6438,43 +6438,114 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   .peer-capsule { display: contents; }
   .choice-grid.material-grid .choice-card[data-material-pick="matte"] { grid-column: 1 / -1; }
   html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-top { align-items: flex-start; }
-  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-top :is(.icon-btn, .menu-btn) { margin-top: 19px; }
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-top :is(.icon-btn, .menu-btn) { margin-top: 16px; }
   html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-top .chat-peer.glass {
     height: auto; flex-direction: column; align-items: center; justify-content: flex-start;
     gap: 0; padding: 0; background: none; border-color: transparent; box-shadow: none;
   }
   html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer::before { display: none; }
+  /* Round sixty-nine (her fig.1: 图一那种有凸起感): the old pearl
+     capsule read domed, the round sixty-eight one flat white.
+     The dome is four things together, none alone: a bright
+     inset line along the top edge, a surface that falls from
+     pearl white at the top to a whisper of grey at the foot
+     (plus a soft radial sheen cresting over the top centre),
+     an inset shade gathering along the bottom edge, and a
+     soft outer shadow lifting the whole pill off the page.
+     No side inset lines — those were the black-line bug.
+     Height tightened to fig.1's proportion too: wider, lower,
+     avatars and name sitting close to the edges instead of
+     floating in padding. Dark is the same dome in smoke. */
   html[data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule {
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 2px; width: min(calc(100% - 24px), 302px); min-height: 72px; padding: 6px 18px 7px;
-    border-radius: 999px; border: 1px solid rgba(105, 112, 120, .18);
-    background: linear-gradient(180deg, rgba(255,255,255,.74), rgba(247,248,249,.54));
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(110,116,128,.14),
-      inset 0 10px 18px -12px rgba(255,255,255,.55), 0 10px 24px rgba(30,34,40,.10);
+    gap: 1px; width: min(calc(100% - 8px), 318px); min-height: 64px; padding: 4px 18px 5px;
+    border-radius: 999px; border: 1px solid rgba(105, 112, 120, .22);
+    background:
+      radial-gradient(115% 85% at 50% -28%, rgba(255,255,255,.95) 0%, rgba(255,255,255,.38) 42%, rgba(255,255,255,0) 68%),
+      linear-gradient(180deg, rgba(255,255,255,.90) 0%, rgba(250,250,251,.74) 38%, rgba(238,240,242,.68) 72%, rgba(219,222,227,.76) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,1),
+      inset 0 2px 3px -1px rgba(255,255,255,.9),
+      inset 0 12px 16px -10px rgba(255,255,255,.85),
+      inset 0 -12px 18px -10px rgba(96,104,116,.38),
+      inset 0 -1px 0 rgba(105,112,120,.28),
+      0 1px 2px rgba(30,34,40,.08),
+      0 8px 20px rgba(30,34,40,.15),
+      0 18px 38px rgba(30,34,40,.10);
     -webkit-backdrop-filter: blur(var(--blur-bar)) saturate(var(--sat)) brightness(var(--glass-bright));
     backdrop-filter: blur(var(--blur-bar)) saturate(var(--sat)) brightness(var(--glass-bright));
     transition: background .45s ease, border-color .45s ease, box-shadow .45s ease;
   }
   html[data-mode="light"][data-material="frosted"][data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule {
-    background: linear-gradient(180deg, rgba(255,255,255,.86), rgba(248,249,250,.72));
+    background:
+      radial-gradient(115% 85% at 50% -28%, rgba(255,255,255,.98) 0%, rgba(255,255,255,.45) 42%, rgba(255,255,255,0) 68%),
+      linear-gradient(180deg, rgba(255,255,255,.96) 0%, rgba(251,251,252,.86) 38%, rgba(240,242,244,.80) 72%, rgba(222,225,230,.86) 100%);
   }
-  html[data-mode="light"][data-material="matte"][data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule { background: rgb(248, 248, 249); }
+  html[data-mode="light"][data-material="matte"][data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule {
+    background:
+      radial-gradient(115% 85% at 50% -28%, rgba(255,255,255,1) 0%, rgba(255,255,255,.5) 42%, rgba(255,255,255,0) 68%),
+      linear-gradient(180deg, #ffffff 0%, #fafafb 38%, #eef0f2 72%, #dde0e4 100%);
+  }
   html[data-mode="dark"][data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule {
-    border-color: rgba(255,255,255,.20);
-    background: linear-gradient(180deg, rgba(48,53,60,.46), rgba(30,34,40,.36));
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.20), inset 0 -1px 0 rgba(0,0,0,.25),
-      inset 0 10px 18px -12px rgba(255,255,255,.16), 0 10px 24px rgba(0,0,0,.28);
+    border-color: rgba(255,255,255,.24);
+    background:
+      radial-gradient(115% 85% at 50% -28%, rgba(255,255,255,.34) 0%, rgba(255,255,255,.12) 42%, rgba(255,255,255,0) 68%),
+      linear-gradient(180deg, rgba(96,103,112,.52) 0%, rgba(62,68,76,.46) 38%, rgba(42,46,53,.48) 72%, rgba(26,29,34,.56) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.55),
+      inset 0 2px 3px -1px rgba(255,255,255,.35),
+      inset 0 12px 16px -10px rgba(255,255,255,.30),
+      inset 0 -12px 18px -10px rgba(0,0,0,.55),
+      inset 0 -1px 0 rgba(0,0,0,.45),
+      0 1px 2px rgba(0,0,0,.30),
+      0 8px 20px rgba(0,0,0,.38),
+      0 18px 38px rgba(0,0,0,.30);
   }
   html[data-mode="dark"][data-material="frosted"][data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule {
-    background: linear-gradient(180deg, rgba(38,42,49,.72), rgba(28,31,37,.62));
+    background:
+      radial-gradient(115% 85% at 50% -28%, rgba(255,255,255,.30) 0%, rgba(255,255,255,.10) 42%, rgba(255,255,255,0) 68%),
+      linear-gradient(180deg, rgba(74,80,89,.78) 0%, rgba(52,57,64,.72) 38%, rgba(38,42,48,.74) 72%, rgba(27,30,35,.80) 100%);
   }
-  html[data-mode="dark"][data-material="matte"][data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule { background: rgb(50, 54, 61); }
+  html[data-mode="dark"][data-material="matte"][data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule {
+    background:
+      radial-gradient(115% 85% at 50% -28%, rgba(255,255,255,.32) 0%, rgba(255,255,255,.10) 42%, rgba(255,255,255,0) 68%),
+      linear-gradient(180deg, #5d646e 0%, #454b54 38%, #363b42 72%, #2a2e34 100%);
+  }
+  /* The two discs flanking the capsule take the same dome in
+     miniature, so the three pieces read as one set. Scoped to
+     capsule-on: capsule off keeps the slim discs as before. */
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-top :is(.icon-btn, .menu-btn).glass {
+    border-color: rgba(105, 112, 120, .22);
+    background:
+      radial-gradient(120% 90% at 50% -25%, rgba(255,255,255,.95) 0%, rgba(255,255,255,.35) 45%, rgba(255,255,255,0) 70%),
+      linear-gradient(180deg, rgba(255,255,255,.88) 0%, rgba(249,249,250,.72) 45%, rgba(224,227,231,.78) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,1),
+      inset 0 7px 10px -7px rgba(255,255,255,.85),
+      inset 0 -8px 12px -8px rgba(96,104,116,.40),
+      inset 0 -1px 0 rgba(105,112,120,.26),
+      0 1px 2px rgba(30,34,40,.08),
+      0 7px 16px rgba(30,34,40,.16);
+  }
+  html[data-mode="dark"][data-header-capsule="on"]:not([data-layout="ios"]) .chat-top :is(.icon-btn, .menu-btn).glass {
+    border-color: rgba(255,255,255,.24);
+    background:
+      radial-gradient(120% 90% at 50% -25%, rgba(255,255,255,.34) 0%, rgba(255,255,255,.10) 45%, rgba(255,255,255,0) 70%),
+      linear-gradient(180deg, rgba(96,103,112,.52) 0%, rgba(54,59,66,.48) 45%, rgba(28,31,36,.58) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.55),
+      inset 0 7px 10px -7px rgba(255,255,255,.30),
+      inset 0 -8px 12px -8px rgba(0,0,0,.55),
+      inset 0 -1px 0 rgba(0,0,0,.45),
+      0 1px 2px rgba(0,0,0,.30),
+      0 7px 16px rgba(0,0,0,.40);
+  }
   html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .peer-single,
   html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .who .name,
   html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .chev { display: none !important; }
   html[data-header-capsule="on"]:not([data-layout="ios"]) .couple-avatars { display: flex !important; }
-  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .couple-avatars .avatar { width: 42px; height: 42px; font-size: 17px; }
-  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .who { text-align: center; line-height: 1.2; }
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .couple-avatars .avatar { width: 40px; height: 40px; font-size: 16px; }
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .who { text-align: center; line-height: 1.15; }
   html[data-header-capsule="on"]:not([data-layout="ios"]) .couple-name {
     display: block !important; font-size: 12.5px; font-weight: 600;
     letter-spacing: .2em; text-indent: .2em; color: var(--ink); white-space: nowrap;
@@ -6487,7 +6558,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   }
   html[data-header-capsule="on"][data-model-show="off"] .chat-peer .sub { display: none !important; }
   @media (max-width: 360px) {
-    html[data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule { width: calc(100% - 16px); padding-left: 12px; padding-right: 12px; }
+    html[data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule { width: calc(100% - 6px); padding-left: 12px; padding-right: 12px; }
     html[data-header-capsule="on"]:not([data-layout="ios"]) .couple-name { letter-spacing: .14em; text-indent: .14em; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -18593,7 +18664,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   window.addEventListener('online', function () {
     toast('网回来了。');
   });
-  if (false && 'serviceWorker' in navigator &&
+  if ('serviceWorker' in navigator &&
       (location.protocol === 'https:' || location.protocol === 'http:')) {
     /* Deployed at a site root, sw.js sits beside this page and its
        scope covers the whole app — that registration is the one
@@ -18605,7 +18676,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
       .then(function (reg) { if (reg.update) reg.update(); })
       .catch(function () {
-        return navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+        return navigator.serviceWorker.register('assets/sw.js', { updateViaCache: 'none' });
       }).catch(function () { /* preview / host scope limits */ });
   }
 
