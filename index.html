@@ -1409,11 +1409,19 @@
   }
   /* 16px minimum on every text field: below that iOS Safari auto-zooms
      the page on focus and leaves it zoomed after the keyboard closes */
-  .composer textarea {
-    flex: 1; min-width: 0; border: 0; outline: 0; resize: none; background: transparent;
+  .composer .composer-input {
+    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
     color: var(--ink); font-size: 16px; font-weight: 400; line-height: 1.4; padding: 6px 2px; max-height: 104px;
+    white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+    -webkit-user-select: text; user-select: text;
   }
-  .composer textarea::placeholder { color: var(--placeholder); opacity: 1; font-weight: 400; letter-spacing: .03em; }
+  /* contenteditable has no placeholder attribute: the empty box
+     paints the greeting from data-placeholder. JS keeps the box
+     truly empty (no stray filler <br>) so :empty holds. */
+  .composer .composer-input:empty::before {
+    content: attr(data-placeholder); color: var(--placeholder);
+    font-weight: 400; letter-spacing: .03em; pointer-events: none;
+  }
   .composer .round {
     flex: none; width: 33px; height: 33px; border-radius: 50%;
     display: grid; place-items: center; color: var(--ink-soft);
@@ -3284,7 +3292,7 @@
     padding-bottom: calc(66px + var(--safe-b));
   }
   .composer-plus { width: 36px; height: 36px; }
-  .composer textarea { padding-top: 5px; padding-bottom: 5px; }
+  .composer .composer-input { padding-top: 5px; padding-bottom: 5px; }
   .bottom-nav {
     padding: 3px;
     bottom: calc(8px + var(--safe-b));
@@ -3426,8 +3434,10 @@
     pointer-events: none;
   }
   /* 回到最新 rides just above the fitted composer zone
-     (4 top pad + ~39 composer + 54 accessory clearance). */
-  html.kb-fit .to-latest { bottom: 112px; }
+     (4 top pad + ~39 composer + accessory clearance + margin;
+     the clearance is --kb-pad, 10px now that the composer is
+     contenteditable and carries no 完成 toolbar). */
+  html.kb-fit .to-latest { bottom: calc(58px + var(--kb-pad, 54px)); }
   /* The document itself must never scroll on a phone: a fixed
      body leaves iOS no document scroll to pan with (the
      visual-viewport pan it still does is followed via .app
@@ -3517,9 +3527,9 @@
      the textarea to height:auto, which popped the composer on every
      keystroke) and only rewritten when the line count actually changes;
      the transition makes that one change smooth. */
-  .composer textarea { overflow-y: hidden; }
-  .composer.height-anim textarea { transition: height .18s ease; }
-  .composer.capped textarea { overflow-y: auto; }
+  .composer .composer-input { overflow-y: hidden; }
+  .composer.height-anim .composer-input { transition: height .18s ease; }
+  .composer.capped .composer-input { overflow-y: auto; }
   .composer-mirror {
     position: absolute; left: 14px; top: 0; z-index: -1;
     visibility: hidden; pointer-events: none;
@@ -5220,8 +5230,8 @@ html[data-text-color="white"][data-ai-bubble-show="off"] :is(.messages, .preview
    body text only, so chrome always follows the mode — and on
    dark pearl's milky chrome that means this dark flip always
    applies, white bubble text included. */
-html[data-mode="dark"][data-material="pearl"] :is(.bottom-nav .nav-item:not(.active), .composer textarea, .composer .round, .preview .pv-input, .composer-plus, .chat-top .icon-btn, .toast) { color: #262a31; }
-html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { color: rgba(38, 42, 49, .55); }
+html[data-mode="dark"][data-material="pearl"] :is(.bottom-nav .nav-item:not(.active), .composer .composer-input, .composer .round, .preview .pv-input, .composer-plus, .chat-top .icon-btn, .toast) { color: #262a31; }
+html[data-mode="dark"][data-material="pearl"] .composer .composer-input:empty::before { color: rgba(38, 42, 49, .55); }
 
 /* ===== Round thirty-four: bottom nav capsule widened to the
    composer row. Her 12-18 arrows: the capsule (min(340px,
@@ -5439,8 +5449,8 @@ html[data-mode][data-material="pearl"] {
   color: #1b1e23;
 }
 /* the old milky-chrome dark-ink flip is retired with the milk */
-html[data-mode="dark"][data-material="pearl"] :is(.bottom-nav .nav-item:not(.active), .composer textarea, .composer .round, .preview .pv-input, .composer-plus, .chat-top .icon-btn, .toast) { color: var(--ink); }
-html[data-mode="dark"][data-material="pearl"] .composer textarea::placeholder { color: var(--placeholder); }
+html[data-mode="dark"][data-material="pearl"] :is(.bottom-nav .nav-item:not(.active), .composer .composer-input, .composer .round, .preview .pv-input, .composer-plus, .chat-top .icon-btn, .toast) { color: var(--ink); }
+html[data-mode="dark"][data-material="pearl"] .composer .composer-input:empty::before { color: var(--placeholder); }
 
 /* --- 6. third layout: 仿微信/iMessage (wx) --- */
 html[data-layout="wx"] .chat-top { align-items: flex-start; }
@@ -6985,13 +6995,17 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       <button type="button" class="icon-btn glass composer-plus" id="composerPlus" aria-label="照片、相机与文件" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
-      <!-- No <form> around the composer: iOS Safari/PWA pins its
-           form accessory toolbar （上下箭头 + 完成） above the keyboard
-           for form fields, and she hates that extra strip. A plain
-           div + button click sends exactly the same way; Enter in
-           the textarea was always a newline, never a submit. -->
+      <!-- No <form>, and no textarea either: iOS Safari/PWA pins
+           its form accessory toolbar （上下箭头 + 完成） above the
+           keyboard for form fields, and she hates that extra
+           strip. Dropping the form alone did not remove it — a
+           bare textarea still counts as a form field (her
+           screenshot after that round proved it). A
+           contenteditable div is not a form field, so iOS has
+           nothing to hang the toolbar on. Enter is still just a
+           newline and the send button sends, exactly as before. -->
       <div class="composer glass" id="composer">
-        <textarea id="composerInput" rows="1" placeholder="Daddy 在听，你说。" aria-label="输入消息"></textarea>
+        <div id="composerInput" class="composer-input" contenteditable="true" role="textbox" aria-multiline="true" aria-label="输入消息" data-placeholder="Daddy 在听，你说。" enterkeyhint="enter" autocapitalize="sentences" autocorrect="on" spellcheck="false"></div>
         <button type="button" class="round" id="micBtn" data-toast="语音输入还没接。点气泡选播放语音、长按语音条转文字，那套还在。" aria-label="语音输入">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
         </button>
@@ -9493,8 +9507,13 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     kbFocus = true;
     clearTimeout(kbCloseFallbackTimer); kbCloseFallbackTimer = null;
     /* A select's picker carries its own toolbar inside the
-       viewport; text fields get the overlaying accessory bar. */
-    accessoryH = e.target.tagName === 'SELECT' ? 0 : ACCESSORY_H;
+       viewport, and the contenteditable composer gets no
+       accessory bar at all — that is the whole point of it.
+       Real form fields still get the overlaying 完成 bar, so
+       only they reserve clearance for it; the composer rests
+       the plain 10px above the keys. */
+    accessoryH = (e.target.tagName === 'SELECT' || e.target.isContentEditable)
+      ? 0 : ACCESSORY_H;
     root.style.setProperty('--kb-pad', (accessoryH + 10) + 'px');
     kbFieldIsComposer = !!(e.target.closest && e.target.closest('.composer'));
     kbPinnedEl = chatNearBottom();
@@ -9866,7 +9885,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     composerPlaceholder = v;
     root.setAttribute('data-composer-placeholder', v);
     syncSeg('data-placeholder-pick', v);
-    document.getElementById('composerInput').placeholder = composerPlaceholders[v];
+    document.getElementById('composerInput').dataset.placeholder = composerPlaceholders[v];
     document.getElementById('pvInput').textContent = composerPlaceholders[v];
     return true;
   }
@@ -11305,6 +11324,43 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   /* Composer — prototype echo, with a Thinking sample on reply */
   var input = document.getElementById('composerInput');
   var composer = document.getElementById('composer');
+  /* The composer is a contenteditable div, not a textarea (see
+     the markup note: iOS hangs its 完成 toolbar on form fields
+     only). These are the textarea's .value, both ways: read the
+     plain text back out of whatever nodes typing and paste
+     left behind, and clear to a truly empty box so the :empty
+     placeholder paints again. */
+  function composerText() {
+    var out = '';
+    (function walk(node) {
+      for (var i = 0; i < node.childNodes.length; i++) {
+        var n = node.childNodes[i];
+        if (n.nodeType === 3) {
+          out += n.nodeValue.replace(/\u00a0/g, ' ');
+        } else if (n.nodeName === 'BR') {
+          out += '\n';
+        } else if (n.nodeType === 1) {
+          var block = /^(DIV|P|LI)$/.test(n.nodeName);
+          if (block && out && !/\n$/.test(out)) out += '\n';
+          walk(n);
+          if (block && !/\n$/.test(out)) out += '\n';
+        }
+      }
+    })(input);
+    /* WebKit leaves a filler <br> in an empty box and a trailing
+       one after the last line: that final newline is the caret's
+       line, not typed text, so exactly one is dropped. A typed
+       blank line leaves two and keeps one. */
+    return out.replace(/\n$/, '');
+  }
+  function clearComposer() { input.innerHTML = ''; }
+  function normalizeComposer() {
+    /* Deleting everything often leaves <br> behind, which
+       defeats :empty and hides the placeholder. Only filler is
+       cleared: a typed space or newline is real content and
+       keeps the placeholder hidden, as the textarea did. */
+    if (!composerText() && input.innerHTML) input.innerHTML = '';
+  }
   function scrollMessages() {
     requestAnimationFrame(function () { messages.scrollTop = messages.scrollHeight; });
   }
@@ -11723,7 +11779,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   }
   var composerHasText = null;
   function syncComposerState() {
-    var has = !!input.value.trim() || pendingAttachments.length > 0;
+    var has = !!composerText().trim() || pendingAttachments.length > 0;
     if (has === composerHasText) return;
     composerHasText = has;
     composer.classList.toggle('has-text', has);
@@ -11896,8 +11952,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       return;
     }
     composerMirror.style.width = input.clientWidth + 'px';
-    composerMirror.textContent = input.value
-      ? input.value + (/\n$/.test(input.value) ? ' ' : '')
+    var text = composerText();
+    composerMirror.textContent = text
+      ? text + (/\n$/.test(text) ? ' ' : '')
       : ' ';
     var measured = composerMirror.offsetHeight;
     composer.classList.toggle('capped', measured > 104);
@@ -11922,15 +11979,63 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   window.addEventListener('resize', syncComposerHeight);
   syncComposerHeight();
   requestAnimationFrame(function () { composer.classList.add('height-anim'); });
-  input.addEventListener('input', function () {
+  input.addEventListener('input', function (e) {
+    /* Never rewrite the box mid-composition: the Chinese IME
+       owns it until compositionend, and touching innerHTML
+       there drops the candidate being composed. */
+    if (!e.isComposing) normalizeComposer();
     syncComposerState();
     syncComposerHeight();
   });
+  input.addEventListener('compositionend', function () {
+    normalizeComposer();
+    syncComposerState();
+    syncComposerHeight();
+  });
+  /* Paste lands as plain text only. A textarea never took the
+     rich markup (or the image) off the clipboard; the editable
+     div would, styling and all, so the clipboard's text/plain
+     is inserted at the caret instead. insertText keeps the
+     native undo stack and fires input like typing does. */
+  input.addEventListener('paste', function (e) {
+    var cd = e.clipboardData;
+    if (!cd) return;
+    e.preventDefault();
+    var text = cd.getData('text/plain');
+    if (!text) return;
+    if (document.execCommand('insertText', false, text)) return;
+    var sel = window.getSelection();
+    if (sel && sel.rangeCount) {
+      var range = sel.getRangeAt(0);
+      range.deleteContents();
+      var node = document.createTextNode(text);
+      range.insertNode(node);
+      range.setStartAfter(node);
+      range.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } else {
+      input.appendChild(document.createTextNode(text));
+    }
+    normalizeComposer();
+    syncComposerState();
+    syncComposerHeight();
+  });
+  /* No rich text in the composer: Cmd/Ctrl+B/I/U and the
+     format* editing commands a textarea never had stay off,
+     so what she sees is always the plain text that sends. */
+  input.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && /^[biu]$/i.test(e.key)) e.preventDefault();
+  });
+  input.addEventListener('beforeinput', function (e) {
+    if (e.inputType && e.inputType.indexOf('format') === 0) e.preventDefault();
+  });
   /* Send is a plain button click, not a form submit — the composer
-     is a div so iOS has no form to hang its 完成 accessory toolbar
-     on (see the composer markup). Same payload as the old submit. */
+     is a contenteditable div so iOS has no form field to hang its
+     完成 accessory toolbar on (see the composer markup). Same
+     payload as the old submit. */
   document.getElementById('sendBtn').addEventListener('click', function () {
-    realHandleSubmit(input.value, pendingAttachments.slice(), quoted);
+    realHandleSubmit(composerText(), pendingAttachments.slice(), quoted);
   });
 
   /* ===== Voice profiles + speech =====
@@ -18459,7 +18564,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       });
       pendingAttachments = [];
       renderAttachPreview();
-      input.value = '';
+      clearComposer();
       syncComposerHeight();
       syncComposerState();
       haptic(6);
@@ -18797,7 +18902,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
       .then(function (reg) { if (reg.update) reg.update(); })
       .catch(function () {
-        return navigator.serviceWorker.register('data:application/javascript;base64,LyogTUUmWU9VIG9mZmxpbmUgc2hlbGwuIFRoaXMgZmlsZSBsaXZlcyB1bmRlciBhc3NldHMvIGluIHRoZSBzdGF0aWMKICAgYXJ0aWZhY3QgaG9zdCwgc28gaXRzIHNjb3BlIGlzIGFzc2V0cy8gdGhlcmU7IGRlcGxveWVkIGF0IHRoZSBzaXRlCiAgIHJvb3QgYXMgL3N3LmpzIGl0IGNvbnRyb2xzIHRoZSB3aG9sZSBhcHAuIEl0IG9ubHkgY2FjaGVzIHRoZSBhcHAKICAgc2hlbGwgYW5kIHN0YXRpYyBhc3NldHMg4oCUIG5ldmVyIEFQSSByZXF1ZXN0cyBvciBjaGF0IGRhdGEuCgogICBMYXVuY2ggc3BlZWQ6IHRoZSBvbGQgbmV0d29yay1maXJzdCBoYW5kbGVyIG1hZGUgZXZlcnkgaG9tZS1zY3JlZW4KICAgbGF1bmNoIHdhaXQgb24gdGhlIG5ldHdvcmsgZm9yIGluZGV4Lmh0bWwgYmVmb3JlIGFueXRoaW5nIHBhaW50ZWQKICAgKHRoZSB+M3MgYmxhY2sgc2NyZWVuKS4gTm93IGEgbmF2aWdhdGlvbiByYWNlcyB0aGUgbmV0d29yayBhZ2FpbnN0CiAgIGEgc2hvcnQgZ3JhY2UgcGVyaW9kIGFuZCBmYWxscyBiYWNrIHRvIHRoZSBjYWNoZWQgc2hlbGwsIGFuZCBzdGF0aWMKICAgYXNzZXRzIGFyZSBzdGFsZS13aGlsZS1yZXZhbGlkYXRlLCBzbyByZXBlYXQgbGF1bmNoZXMgcGFpbnQgZnJvbQogICBjYWNoZSBpbW1lZGlhdGVseSB3aGlsZSB1cGRhdGVzIGxhbmQgaW4gdGhlIGJhY2tncm91bmQuICovCi8qIHYxMTogbWFudWFsIG1vZGVsIGVudHJ5ICjmt7vliqAgYnV0dG9uICsgbWFudWFsTW9kZWxzKSBmb3IgcmVsYXlzCiAgIHRoYXQgYmxvY2sgdGhlIHdlYiBtb2RlbC1saXN0IGZldGNoIOKAlCBidW1wZWQgc28gcGhvbmVzIGRyb3AgdGhlCiAgIG9sZCBzaGVsbCBpbnN0ZWFkIG9mIHNlcnZpbmcgaXQuICovCnZhciBDQUNIRSA9ICdtZXlvdS1zaGVsbC12MTEnOwovKiBUaGlzIHNhbWUgZmlsZSBpcyByZWdpc3RlcmVkIGZyb20gdHdvIHBsYWNlczogYXNzZXRzL3N3LmpzIGluIHRoZQogICBhcnRpZmFjdCBob3N0IChzY29wZTogYXNzZXRzLykgYW5kIHN3LmpzIGJlc2lkZSBpbmRleC5odG1sIHdoZW4KICAgZGVwbG95ZWQgYXQgYSBzaXRlIHJvb3QgKHNjb3BlOiB0aGUgd2hvbGUgYXBwKS4gRGVyaXZlIHRoZSBzaGVsbAogICBwYXRocyBmcm9tIHdoZXJlIGl0IGFjdHVhbGx5IHNpdHMsIHNvIHRoZSByb290IHJlZ2lzdHJhdGlvbiDigJQKICAgdGhlIG9uZSB0aGF0IGNvbnRyb2xzIHRoZSBwYWdlIOKAlCBjYWNoZXMgdGhlIHJlYWwgaW5kZXggYW5kCiAgIGFzc2V0cyBpbnN0ZWFkIG9mIC4uL2luZGV4Lmh0bWwgYWJvdmUgdGhlIHNpdGUgcm9vdC4gKi8KdmFyIElOX0FTU0VUUyA9IC9cL2Fzc2V0c1wvc3dcLmpzJC8udGVzdChzZWxmLmxvY2F0aW9uLnBhdGhuYW1lKTsKdmFyIFJPT1QgPSBJTl9BU1NFVFMgPyAnLi4vJyA6ICcnOwp2YXIgQVNTRVRTID0gSU5fQVNTRVRTID8gJycgOiAnYXNzZXRzLyc7CnZhciBTSEVMTCA9IFsKICBST09UICsgJ2luZGV4Lmh0bWwnLAogIEFTU0VUUyArICdhcHAtaWNvbi53ZWJwP3Y9NCcsCiAgQVNTRVRTICsgJ2FwcC1pY29uLTUxMi5wbmc/dj00JywKICBBU1NFVFMgKyAnYXBwbGUtdG91Y2gtaWNvbi5wbmc/dj00JywKICBBU1NFVFMgKyAnc3BsYXNoLWljb24ud2VicD92PTEnLAogIEFTU0VUUyArICdkYW1wLXdlYi53ZWJwJywKICBBU1NFVFMgKyAnbWFuaWZlc3Qud2VibWFuaWZlc3Q/dj00JwpdOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2luc3RhbGwnLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7CiAgICByZXR1cm4gUHJvbWlzZS5hbGwoU0hFTEwubWFwKGZ1bmN0aW9uICh1KSB7CiAgICAgIC8qIGNhY2hlOidyZWxvYWQnIOKAlCBhIHBsYWluIGMuYWRkKHUpIGNhbiBiZSBhbnN3ZXJlZCBieSB0aGUKICAgICAgICAgSFRUUCBjYWNoZSwgcmUtY2FjaGluZyB0aGUgdmVyeSBzaGVsbCB0aGlzIHZlcnNpb24gZXhpc3RzCiAgICAgICAgIHRvIHJlcGxhY2UuICovCiAgICAgIHJldHVybiBmZXRjaCh1LCB7IGNhY2hlOiAncmVsb2FkJyB9KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgcmV0dXJuIGMucHV0KHUsIHJlcyk7CiAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyogc2hlbGwgaXRlbSB1bmF2YWlsYWJsZSBoZXJlICovIH0pOwogICAgfSkpOwogIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KSk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2FjdGl2YXRlJywgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbChjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgIHJldHVybiBQcm9taXNlLmFsbChrZXlzLmZpbHRlcihmdW5jdGlvbiAoaykgeyByZXR1cm4gayAhPT0gQ0FDSEU7IH0pCiAgICAgIC5tYXAoZnVuY3Rpb24gKGspIHsgcmV0dXJuIGNhY2hlcy5kZWxldGUoayk7IH0pKTsKICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuY2xpZW50cy5jbGFpbSgpOyB9KSk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2ZldGNoJywgZnVuY3Rpb24gKGUpIHsKICB2YXIgcmVxID0gZS5yZXF1ZXN0OwogIGlmIChyZXEubWV0aG9kICE9PSAnR0VUJykgcmV0dXJuOwogIHZhciB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOwogIGlmICh1cmwub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOyAvKiBBUEkgY2FsbHM6IHVudG91Y2hlZCAqLwoKICBmdW5jdGlvbiBmcm9tTmV0d29yaygpIHsKICAgIHJldHVybiBmZXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dChyZXEsIGNvcHkpOyB9KTsKICAgICAgcmV0dXJuIHJlczsKICAgIH0pOwogIH0KCiAgdmFyIGlzTmF2ID0gcmVxLm1vZGUgPT09ICduYXZpZ2F0ZScgfHwKICAgIC8oXnxcLykoaW5kZXhcLmh0bWwpPyQvLnRlc3QodXJsLnBhdGhuYW1lKTsKICBpZiAoaXNOYXYpIHsKICAgIC8qIEZyZXNoIHBhZ2UgaWYgdGhlIG5ldHdvcmsgYW5zd2VycyBxdWlja2x5OyBjYWNoZWQgc2hlbGwgaWYgaXQKICAgICAgIGlzIHNsb3cgb3IgZ29uZSwgc28gbGF1bmNoIG5ldmVyIHNpdHMgb24gYmxhY2suIFRoZSBuZXR3b3JrCiAgICAgICBjb3B5IHN0aWxsIHVwZGF0ZXMgdGhlIGNhY2hlIGZvciBuZXh0IHRpbWUgZWl0aGVyIHdheS4gKi8KICAgIHZhciBuZXQgPSBmcm9tTmV0d29yaygpOwogICAgZS53YWl0VW50aWwobmV0LmNhdGNoKGZ1bmN0aW9uICgpIHsgLyogb2ZmbGluZTogY2FjaGUgc2VydmVkICovIH0pKTsKICAgIGUucmVzcG9uZFdpdGgoCiAgICAgIGNhY2hlcy5tYXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICAgIHJldHVybiBoaXQgfHwgY2FjaGVzLm1hdGNoKFJPT1QgKyAnaW5kZXguaHRtbCcpOwogICAgICB9KS50aGVuKGZ1bmN0aW9uIChjYWNoZWQpIHsKICAgICAgICBpZiAoIWNhY2hlZCkgcmV0dXJuIG5ldDsKICAgICAgICByZXR1cm4gUHJvbWlzZS5yYWNlKFsKICAgICAgICAgIG5ldC5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBjYWNoZWQ7IH0pLAogICAgICAgICAgbmV3IFByb21pc2UoZnVuY3Rpb24gKHJlc29sdmUpIHsKICAgICAgICAgICAgc2V0VGltZW91dChmdW5jdGlvbiAoKSB7IHJlc29sdmUoY2FjaGVkKTsgfSwgOTAwKTsKICAgICAgICAgIH0pCiAgICAgICAgXSk7CiAgICAgIH0pCiAgICApOwogICAgcmV0dXJuOwogIH0KCiAgLyogU3RhdGljIGFzc2V0cyBvbmx5IOKAlCBhbnl0aGluZyBlbHNlIHNhbWUtb3JpZ2luIChhIHByb3ZpZGVyIHByb3h5CiAgICAgcGF0aCwgc2F5KSBnb2VzIHN0cmFpZ2h0IHRvIHRoZSBuZXR3b3JrLCBuZXZlciB0aGUgY2FjaGUuICovCiAgaWYgKCEvXC4od2VicHxwbmd8anBlP2d8Z2lmfHN2Z3xjc3N8anN8d2VibWFuaWZlc3R8d29mZjI/KSQvLnRlc3QodXJsLnBhdGhuYW1lKSkgcmV0dXJuOwogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChjYWNoZWQpIHsKICAgICAgdmFyIG5ldCA9IGZyb21OZXR3b3JrKCkuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gY2FjaGVkOyB9KTsKICAgICAgZS53YWl0VW50aWwobmV0KTsKICAgICAgcmV0dXJuIGNhY2hlZCB8fCBuZXQ7CiAgICB9KQogICk7Cn0pOwo=', { updateViaCache: 'none' });
+        return navigator.serviceWorker.register('data:application/javascript;base64,LyogTUUmWU9VIG9mZmxpbmUgc2hlbGwuIFRoaXMgZmlsZSBsaXZlcyB1bmRlciBhc3NldHMvIGluIHRoZSBzdGF0aWMKICAgYXJ0aWZhY3QgaG9zdCwgc28gaXRzIHNjb3BlIGlzIGFzc2V0cy8gdGhlcmU7IGRlcGxveWVkIGF0IHRoZSBzaXRlCiAgIHJvb3QgYXMgL3N3LmpzIGl0IGNvbnRyb2xzIHRoZSB3aG9sZSBhcHAuIEl0IG9ubHkgY2FjaGVzIHRoZSBhcHAKICAgc2hlbGwgYW5kIHN0YXRpYyBhc3NldHMg4oCUIG5ldmVyIEFQSSByZXF1ZXN0cyBvciBjaGF0IGRhdGEuCgogICBMYXVuY2ggc3BlZWQ6IHRoZSBvbGQgbmV0d29yay1maXJzdCBoYW5kbGVyIG1hZGUgZXZlcnkgaG9tZS1zY3JlZW4KICAgbGF1bmNoIHdhaXQgb24gdGhlIG5ldHdvcmsgZm9yIGluZGV4Lmh0bWwgYmVmb3JlIGFueXRoaW5nIHBhaW50ZWQKICAgKHRoZSB+M3MgYmxhY2sgc2NyZWVuKS4gTm93IGEgbmF2aWdhdGlvbiByYWNlcyB0aGUgbmV0d29yayBhZ2FpbnN0CiAgIGEgc2hvcnQgZ3JhY2UgcGVyaW9kIGFuZCBmYWxscyBiYWNrIHRvIHRoZSBjYWNoZWQgc2hlbGwsIGFuZCBzdGF0aWMKICAgYXNzZXRzIGFyZSBzdGFsZS13aGlsZS1yZXZhbGlkYXRlLCBzbyByZXBlYXQgbGF1bmNoZXMgcGFpbnQgZnJvbQogICBjYWNoZSBpbW1lZGlhdGVseSB3aGlsZSB1cGRhdGVzIGxhbmQgaW4gdGhlIGJhY2tncm91bmQuICovCi8qIHYxMjogY29tcG9zZXIgaXMgYSBjb250ZW50ZWRpdGFibGUgZGl2IG5vdywgc28gaU9TIHN0b3BzCiAgIHBpbm5pbmcgaXRzIGZvcm0gYWNjZXNzb3J5IHRvb2xiYXIg77yI5LiK5LiL566t5aS0ICsg5a6M5oiQ77yJIGFib3ZlIHRoZQogICBrZXlib2FyZCDigJQgYnVtcGVkIHNvIHBob25lcyBkcm9wIHRoZSBvbGQgc2hlbGwgaW5zdGVhZCBvZgogICBzZXJ2aW5nIGl0LiAqLwp2YXIgQ0FDSEUgPSAnbWV5b3Utc2hlbGwtdjEyJzsKLyogVGhpcyBzYW1lIGZpbGUgaXMgcmVnaXN0ZXJlZCBmcm9tIHR3byBwbGFjZXM6IGFzc2V0cy9zdy5qcyBpbiB0aGUKICAgYXJ0aWZhY3QgaG9zdCAoc2NvcGU6IGFzc2V0cy8pIGFuZCBzdy5qcyBiZXNpZGUgaW5kZXguaHRtbCB3aGVuCiAgIGRlcGxveWVkIGF0IGEgc2l0ZSByb290IChzY29wZTogdGhlIHdob2xlIGFwcCkuIERlcml2ZSB0aGUgc2hlbGwKICAgcGF0aHMgZnJvbSB3aGVyZSBpdCBhY3R1YWxseSBzaXRzLCBzbyB0aGUgcm9vdCByZWdpc3RyYXRpb24g4oCUCiAgIHRoZSBvbmUgdGhhdCBjb250cm9scyB0aGUgcGFnZSDigJQgY2FjaGVzIHRoZSByZWFsIGluZGV4IGFuZAogICBhc3NldHMgaW5zdGVhZCBvZiAuLi9pbmRleC5odG1sIGFib3ZlIHRoZSBzaXRlIHJvb3QuICovCnZhciBJTl9BU1NFVFMgPSAvXC9hc3NldHNcL3N3XC5qcyQvLnRlc3Qoc2VsZi5sb2NhdGlvbi5wYXRobmFtZSk7CnZhciBST09UID0gSU5fQVNTRVRTID8gJy4uLycgOiAnJzsKdmFyIEFTU0VUUyA9IElOX0FTU0VUUyA/ICcnIDogJ2Fzc2V0cy8nOwp2YXIgU0hFTEwgPSBbCiAgUk9PVCArICdpbmRleC5odG1sJywKICBBU1NFVFMgKyAnYXBwLWljb24ud2VicD92PTQnLAogIEFTU0VUUyArICdhcHAtaWNvbi01MTIucG5nP3Y9NCcsCiAgQVNTRVRTICsgJ2FwcGxlLXRvdWNoLWljb24ucG5nP3Y9NCcsCiAgQVNTRVRTICsgJ3NwbGFzaC1pY29uLndlYnA/dj0xJywKICBBU1NFVFMgKyAnZGFtcC13ZWIud2VicCcsCiAgQVNTRVRTICsgJ21hbmlmZXN0LndlYm1hbmlmZXN0P3Y9NCcKXTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbChjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgewogICAgcmV0dXJuIFByb21pc2UuYWxsKFNIRUxMLm1hcChmdW5jdGlvbiAodSkgewogICAgICAvKiBjYWNoZToncmVsb2FkJyDigJQgYSBwbGFpbiBjLmFkZCh1KSBjYW4gYmUgYW5zd2VyZWQgYnkgdGhlCiAgICAgICAgIEhUVFAgY2FjaGUsIHJlLWNhY2hpbmcgdGhlIHZlcnkgc2hlbGwgdGhpcyB2ZXJzaW9uIGV4aXN0cwogICAgICAgICB0byByZXBsYWNlLiAqLwogICAgICByZXR1cm4gZmV0Y2godSwgeyBjYWNoZTogJ3JlbG9hZCcgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHJldHVybiBjLnB1dCh1LCByZXMpOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7IC8qIHNoZWxsIGl0ZW0gdW5hdmFpbGFibGUgaGVyZSAqLyB9KTsKICAgIH0pKTsKICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsgfSkpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdhY3RpdmF0ZScsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoY2FjaGVzLmtleXMoKS50aGVuKGZ1bmN0aW9uIChrZXlzKSB7CiAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5maWx0ZXIoZnVuY3Rpb24gKGspIHsgcmV0dXJuIGsgIT09IENBQ0hFOyB9KQogICAgICAubWFwKGZ1bmN0aW9uIChrKSB7IHJldHVybiBjYWNoZXMuZGVsZXRlKGspOyB9KSk7CiAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGZ1bmN0aW9uIChlKSB7CiAgdmFyIHJlcSA9IGUucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gJ0dFVCcpIHJldHVybjsKICB2YXIgdXJsID0gbmV3IFVSTChyZXEudXJsKTsKICBpZiAodXJsLm9yaWdpbiAhPT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4pIHJldHVybjsgLyogQVBJIGNhbGxzOiB1bnRvdWNoZWQgKi8KCiAgZnVuY3Rpb24gZnJvbU5ldHdvcmsoKSB7CiAgICByZXR1cm4gZmV0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQocmVxLCBjb3B5KTsgfSk7CiAgICAgIHJldHVybiByZXM7CiAgICB9KTsKICB9CgogIHZhciBpc05hdiA9IHJlcS5tb2RlID09PSAnbmF2aWdhdGUnIHx8CiAgICAvKF58XC8pKGluZGV4XC5odG1sKT8kLy50ZXN0KHVybC5wYXRobmFtZSk7CiAgaWYgKGlzTmF2KSB7CiAgICAvKiBGcmVzaCBwYWdlIGlmIHRoZSBuZXR3b3JrIGFuc3dlcnMgcXVpY2tseTsgY2FjaGVkIHNoZWxsIGlmIGl0CiAgICAgICBpcyBzbG93IG9yIGdvbmUsIHNvIGxhdW5jaCBuZXZlciBzaXRzIG9uIGJsYWNrLiBUaGUgbmV0d29yawogICAgICAgY29weSBzdGlsbCB1cGRhdGVzIHRoZSBjYWNoZSBmb3IgbmV4dCB0aW1lIGVpdGhlciB3YXkuICovCiAgICB2YXIgbmV0ID0gZnJvbU5ldHdvcmsoKTsKICAgIGUud2FpdFVudGlsKG5ldC5jYXRjaChmdW5jdGlvbiAoKSB7IC8qIG9mZmxpbmU6IGNhY2hlIHNlcnZlZCAqLyB9KSk7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgICByZXR1cm4gaGl0IHx8IGNhY2hlcy5tYXRjaChST09UICsgJ2luZGV4Lmh0bWwnKTsKICAgICAgfSkudGhlbihmdW5jdGlvbiAoY2FjaGVkKSB7CiAgICAgICAgaWYgKCFjYWNoZWQpIHJldHVybiBuZXQ7CiAgICAgICAgcmV0dXJuIFByb21pc2UucmFjZShbCiAgICAgICAgICBuZXQuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gY2FjaGVkOyB9KSwKICAgICAgICAgIG5ldyBQcm9taXNlKGZ1bmN0aW9uIChyZXNvbHZlKSB7CiAgICAgICAgICAgIHNldFRpbWVvdXQoZnVuY3Rpb24gKCkgeyByZXNvbHZlKGNhY2hlZCk7IH0sIDkwMCk7CiAgICAgICAgICB9KQogICAgICAgIF0pOwogICAgICB9KQogICAgKTsKICAgIHJldHVybjsKICB9CgogIC8qIFN0YXRpYyBhc3NldHMgb25seSDigJQgYW55dGhpbmcgZWxzZSBzYW1lLW9yaWdpbiAoYSBwcm92aWRlciBwcm94eQogICAgIHBhdGgsIHNheSkgZ29lcyBzdHJhaWdodCB0byB0aGUgbmV0d29yaywgbmV2ZXIgdGhlIGNhY2hlLiAqLwogIGlmICghL1wuKHdlYnB8cG5nfGpwZT9nfGdpZnxzdmd8Y3NzfGpzfHdlYm1hbmlmZXN0fHdvZmYyPykkLy50ZXN0KHVybC5wYXRobmFtZSkpIHJldHVybjsKICBlLnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoY2FjaGVkKSB7CiAgICAgIHZhciBuZXQgPSBmcm9tTmV0d29yaygpLmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIGNhY2hlZDsgfSk7CiAgICAgIGUud2FpdFVudGlsKG5ldCk7CiAgICAgIHJldHVybiBjYWNoZWQgfHwgbmV0OwogICAgfSkKICApOwp9KTsK', { updateViaCache: 'none' });
       }).catch(function () { /* preview / host scope limits */ });
   }
 
