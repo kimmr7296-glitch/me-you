@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="ME&amp;YOU" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-<link rel="icon" href="assets/app-icon.webp?v=4" />
+<link rel="icon" href="icon.webp" />
 <title>ME&amp;YOU</title>
 <!-- Splash critical CSS: inline + tiny so the first streamed frame is
      the wing mark on the page colour, not a black wait while the big
@@ -202,7 +202,7 @@
      at high priority and compete with it; it loads via CSS/JS under
      the splash instead, and one less reference to it keeps the
      exported single file's head smaller. -->
-<link rel="preload" as="image" href="assets/splash-icon.webp?v=1" fetchpriority="high" />
+<link rel="preload" as="image" href="icon.webp" fetchpriority="high" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <!-- Font stylesheet must not block first paint (it held the splash
@@ -6616,7 +6616,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      the page streams in. The main script dismisses it once the app is
      ready; the timer below is the failsafe if anything goes wrong. -->
 <div id="splash" aria-hidden="true">
-  <img src="assets/splash-icon.webp?v=1" alt="" width="84" height="84" fetchpriority="high" />
+  <img src="icon.webp" alt="" width="84" height="84" fetchpriority="high" />
   <div class="sp-word">ME&amp;YOU</div>
 </div>
 <noscript><style>#splash { display: none; }</style></noscript>
@@ -7233,15 +7233,15 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           <p class="sub">主屏幕图标 · 花瓣翅膀。纸白底，一对半透明百合花瓣向两侧展开成翅膀，花脉细细的，中间一颗小星芒。</p>
           <div class="icon-preview">
             <div class="icon-spec">
-              <div class="app-icon lg"><img src="assets/app-icon.webp?v=4" loading="lazy" decoding="async" alt="ME&amp;YOU 应用图标预览：纸白底，一对半透明百合花瓣展开成翅膀，中间一颗小星芒" /></div>
+              <div class="app-icon lg"><img src="icon.webp" loading="lazy" decoding="async" alt="ME&amp;YOU 应用图标预览：纸白底，一对半透明百合花瓣展开成翅膀，中间一颗小星芒" /></div>
               <span class="ios-name">ME&amp;YOU</span>
             </div>
             <div class="icon-spec">
-              <div class="app-icon md" aria-hidden="true"><img src="assets/app-icon.webp?v=4" alt="" /></div>
+              <div class="app-icon md" aria-hidden="true"><img src="icon.webp" alt="" /></div>
               <span>主屏幕尺寸</span>
             </div>
             <div class="icon-spec">
-              <div class="app-icon sm" aria-hidden="true"><img src="assets/app-icon.webp?v=4" alt="" /></div>
+              <div class="app-icon sm" aria-hidden="true"><img src="icon.webp" alt="" /></div>
               <span>小尺寸</span>
             </div>
           </div>
