@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-text-color="auto" data-nav-autohide="on">
+<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-header-capsule="on" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-text-color="auto" data-nav-autohide="on">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -295,10 +295,8 @@
     --menu-bg: rgba(250, 250, 251, .95);
     --pill-liquid: rgba(255, 255, 255, .26);
     --pill-frosted: rgba(255, 255, 255, .64);
-    --pill-matte: rgba(228, 229, 231, .97);
-    /* pearl specimen pill, light: white pearl, silver-grey
+    --pill-matte: rgba(228, 229, 231, .97);/* pearl specimen pill, light: white pearl, silver-grey
        lustre, dark ink stays readable on it */
-    --pill-pearl: linear-gradient(118deg, rgba(255,255,255,.95), rgba(241,241,243,.92) 30%, rgba(226,230,235,.92) 52%, rgba(250,249,246,.95) 76%, rgba(255,255,255,.96));
     --spec: rgba(255,255,255,.27); --spec-soft: rgba(255,255,255,.06); --rim: rgba(255,255,255,.56); --rim-low: rgba(110,118,128,.30); --rim-line: rgba(255,255,255,.30);
     --edge: rgba(255, 255, 255, .75);
     --edge-low: rgba(255, 255, 255, .32);
@@ -346,10 +344,8 @@
     --menu-bg: rgba(22, 25, 30, .95);
     --pill-liquid: rgba(255, 255, 255, .05);
     --pill-frosted: rgba(30, 33, 40, .70);
-    --pill-matte: rgba(84, 89, 97, .97);
-    /* pearl specimen pill, dark: smoke pearl, deep enough for
+    --pill-matte: rgba(84, 89, 97, .97);/* pearl specimen pill, dark: smoke pearl, deep enough for
        white ink, sheen bands a step lighter */
-    --pill-pearl: linear-gradient(118deg, rgba(126,132,140,.94), rgba(96,101,109,.94) 34%, rgba(112,118,128,.94) 56%, rgba(88,93,101,.95) 80%, rgba(118,124,132,.94));
     --spec: rgba(255,255,255,.44); --spec-soft: rgba(255,255,255,.10); --rim: rgba(255,255,255,.58); --rim-low: rgba(255,255,255,.20); --rim-line: rgba(255,255,255,.23);
     --edge: rgba(255, 255, 255, .55);
     --edge-low: rgba(255, 255, 255, .12);
@@ -819,8 +815,7 @@
      and a white edge in light mode). The couple pair casts a single soft
      shadow from its combined silhouette, so nothing crosses the join;
      round pair sits tangent, edges just kissing. */
-  .couple-avatars, .shape-spec.header-spec .pair {
-  }
+  
   .couple-avatars .avatar, .shape-spec.header-spec .pair .avatar {
     box-shadow: none;
     transition: border-radius .45s var(--spring), margin-left .45s var(--spring);
@@ -1826,7 +1821,7 @@
        even when she swaps the global background. */
     background-image: var(--default-bg-img); background-size: cover; background-position: center 42%;
   }
-  [data-mode="light"] .mat-spec::before { }
+  
   .mat-pill {
     position: relative; z-index: 1;
     padding: 7px 20px 8px; border-radius: 999px;
@@ -1845,13 +1840,7 @@
   /* pearl specimen: the same diagonal iridescent sheen as the
      real material, shown whatever material is currently
      selected. Painted gradient only — no backdrop readback. */
-  .mat-spec.pearl .mat-pill {
-    background: var(--pill-pearl);
-    border-color: var(--rim);
-    box-shadow: inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
-      inset 0 8px 14px -8px var(--spec), inset 0 -8px 14px -10px var(--rim-low),
-      0 6px 16px rgba(0,0,0,.14);
-  }
+  
 
   .mini {
     display: flex; flex-direction: column; gap: 7px; height: 68px; justify-content: center;
@@ -3133,11 +3122,7 @@
 
   /* Tiered glass: bubbles most transmissive, input a step denser,
      header / nav the calmest layer. */
-  .bubble {
-    /* no drop-shadow filter: it traced the clipped silhouette and
-       left a grey halo around the tail tip; dropping it also drops
-       a per-bubble filter layer in every material */
-  }
+  
   .composer, .preview .pv-input {
     background: radial-gradient(120% 90% at 16% -30%, var(--spec-soft), transparent 55%), var(--glass-input);
     transition: background .45s ease, border-color .45s ease, box-shadow .45s ease;
@@ -4027,13 +4012,9 @@
   [data-material="matte"] :is(.thought-sheet, .picker-sheet, .journal-sheet) {
     box-shadow: 0 -8px 24px rgba(0,0,0,.16);
   }
-  [data-material="matte"] .more-menu {
-  }
-  [data-material="matte"] :is(.set-head, .cat-tabs),
-  [data-material="matte"] :is(.set-head, .cat-tabs)::after {
-  }
-  [data-material="matte"] :is(.sheet-backdrop, .conv-dialog-backdrop) {
-  }
+  
+  
+  
 
   /* ===== Bubble rim follows the clipped silhouette =====
      The rim used to be an inset box-shadow stack, which traces the
@@ -4139,69 +4120,9 @@
      or black); glass surfaces take it through ::before below.
      Saved refract values migrate to pearl in
      normalizeMaterial. ===== */
-  [data-material="pearl"] { --blur: 0px; --sat: 1.05; }
-  [data-mode="light"][data-material="pearl"] {
-    --veil: rgba(246, 244, 240, .42);
-    --veil-top: rgba(248, 246, 242, .54);
-    --glass: rgba(255, 255, 255, .46);
-    --glass-strong: rgba(255, 255, 255, .58);
-    --glass-border: rgba(255, 255, 255, .72);
-    --glass-bar: rgba(252, 251, 248, .56);
-    --glass-input: rgba(255, 255, 255, .58);
-    --glass-input-focus: rgba(255, 255, 255, .68);
-    --glass-bright: 1.02;
-    --sheet: rgba(255, 255, 255, .72);
-    --menu-bg: rgba(250, 250, 251, .97);
-    --head-bg: rgba(248, 248, 249, .72);
-    --head-scrim: rgba(243, 243, 244, .80);
-    --spec: rgba(255,255,255,.42); --spec-soft: rgba(255,255,255,.18);
-    --rim: rgba(255,255,255,.78); --rim-low: rgba(120,124,128,.28); --rim-line: rgba(255,255,255,.60);
-    --rim-ai: rgba(255,255,255,.66); --rim-me: rgba(255,255,255,.40);
-    /* foot stop: soft white under the wall line, same reason as
-       liquid light — grey rim-low vanishes on the grey web */
-    --rim-foot: rgba(255,255,255,.34);
-    --edge: rgba(255, 255, 255, .80); --edge-low: rgba(255, 255, 255, .36);
-    /* his bubble white pearl, hers deep smoke pearl — denser
-       than the glass tiers, luminous where 哑光 is flat grey */
-    --bubble-ai: rgba(253, 252, 249, .68);
-    --bubble-me: rgba(58, 62, 68, .72);
-    /* diagonal lustre: white into silver-grey, settling back
-       to pearl white — cold, not candy (round thirty-three:
-       the pink/blue drift is gone, only the band remains) */
-    --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.52) 0%, rgba(241,241,243,.30) 26%, rgba(226,230,235,.34) 46%, rgba(255,255,255,.10) 62%, rgba(236,235,233,.24) 82%, rgba(255,255,255,.44) 100%);
-    /* her dark bubble carries white ink: the same drift at a
-       third of the strength so no band can wash the words */
-    --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.20) 0%, rgba(242,240,241,.12) 28%, rgba(226,230,235,.14) 48%, rgba(255,255,255,.04) 64%, rgba(255,255,255,.16) 100%);
-    --shadow: 0 14px 34px rgba(96, 94, 90, .12), 0 2px 10px rgba(96, 94, 90, .06);
-    --blur-bubble: 0px; --blur-ai: 0px; --blur-me: 0px; --blur-input: 0px; --blur-bar: 0px;
-  }
-  [data-mode="dark"][data-material="pearl"] {
-    --veil: rgba(5, 6, 8, .20);
-    --veil-top: rgba(5, 6, 8, .30);
-    --glass: rgba(122, 128, 136, .42);
-    --glass-strong: rgba(142, 148, 156, .50);
-    --glass-border: rgba(255, 255, 255, .38);
-    --glass-bar: rgba(98, 104, 112, .48);
-    --glass-input: rgba(112, 118, 126, .46);
-    --glass-input-focus: rgba(126, 132, 140, .54);
-    --glass-bright: 1.03;
-    --sheet: rgba(72, 77, 84, .74);
-    --menu-bg: rgba(52, 56, 62, .96);
-    --head-bg: rgba(62, 66, 72, .78);
-    --head-scrim: rgba(42, 45, 50, .84);
-    --spec: rgba(255,255,255,.30); --spec-soft: rgba(255,255,255,.12);
-    --rim: rgba(255,255,255,.52); --rim-low: rgba(255,255,255,.20); --rim-line: rgba(255,255,255,.34);
-    --rim-ai: rgba(255,255,255,.44); --rim-me: rgba(255,255,255,.30);
-    --edge: rgba(255, 255, 255, .50); --edge-low: rgba(255, 255, 255, .18);
-    /* smoke pearl: his lighter, hers deeper — both far more
-       solid than the glass tiers, sheen carries the lustre */
-    --bubble-ai: rgba(150, 156, 164, .58);
-    --bubble-me: rgba(76, 81, 89, .72);
-    --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.22) 0%, rgba(233,233,236,.12) 26%, rgba(217,222,229,.14) 46%, rgba(255,255,255,.05) 62%, rgba(172,178,186,.12) 82%, rgba(255,255,255,.18) 100%);
-    --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.18) 0%, rgba(233,233,236,.10) 28%, rgba(217,222,229,.12) 48%, rgba(255,255,255,.04) 64%, rgba(255,255,255,.15) 100%);
-    --shadow: 0 14px 34px rgba(0, 0, 0, .26), 0 2px 10px rgba(0, 0, 0, .14);
-    --blur-bubble: 0px; --blur-ai: 0px; --blur-me: 0px; --blur-input: 0px; --blur-bar: 0px;
-  }
+  
+  
+  
   /* the sheen layer on glass surfaces. ::before takes over from
      the rim hairline (mask cleared in the backdrop block — the
      hairline mask would clip the sheen to a 1px ring; rim
@@ -4212,62 +4133,39 @@
      bubble itself so nothing repaints a frame behind the fill
      through the keyboard slide. Nothing here animates,
      filters or reads the backdrop. */
-  [data-material="pearl"] :is(.glass, .thought-sheet, .picker-sheet, .journal-sheet)::before {
-    content: ""; position: absolute; inset: 0; z-index: -1; padding: 0;
-    border-radius: inherit; pointer-events: none;
-    background: var(--pearl-sheen);
-    opacity: .85;
-  }
+  
   /* big surfaces: same sheen, turned down, so headings and
      rows never fight the lustre */
-  [data-material="pearl"] :is(.studio, .settings-list, .status-card, .chat-list, .widget, .quote-card, .journal-card, .memory-list, .mem-cat-list, .sheet, .thought-sheet, .picker-sheet, .journal-sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .chat-empty)::before {
-    opacity: .45;
-  }
-  [data-material="pearl"] :is(.composer, .composer-plus, .preview .pv-input)::before {
-    opacity: .7;
-  }
-  [data-material="pearl"] :is(.bottom-nav, .cat-tabs)::before {
-    opacity: .55;
-  }
+  
+  
+  
   /* toast is a passing whisper, not a surface to lustre: its
      text wraps to the pill's edge */
-  [data-material="pearl"] .toast::before { display: none; }
+  
   /* perf + header priority (XS Max), kept from refract: the
      chat header paints first and never joins the sheen stack —
      its glass back button drops the layer, the couple pair
      drops its drop-shadow filter, the row gets its own small
      composited layer. The full-screen blend-mode grain stands
      down too: it dusted the sheen and cost a blend pass. */
-  [data-material="pearl"] .chat-top { transform: translateZ(0); }
-  [data-material="pearl"] .chat-top .glass::before { display: none; }
-  [data-material="pearl"] :is(.status-card, .chat-list, .widget, .quote-card, .journal-card, .bubble)::after { display: none; }
-  [data-material="pearl"] .bg-grain { display: none; }
-  [data-material="pearl"] .view.active { animation: none; }
+  
+  
+  
+  
+  
   /* soft bright edge: light gathered along the top wall, a
      quieter return at the foot — pearl's rounded lustre, not
      thick-glass caustics and no outer shadow on bubbles */
-  [data-material="pearl"] .glass {
-    box-shadow:
-      inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
-      inset 1px 0 0 var(--spec-soft), inset -1px 0 0 var(--spec-soft),
-      inset 0 14px 22px -12px var(--spec), inset 0 -14px 24px -16px var(--rim-low),
-      var(--shadow);
-  }
-  [data-material="pearl"] .bubble-rim { opacity: .8; }
+  
+  
   /* hard-coded blur components follow: drawers and
      menus keep a breath of blur, sticky bars likewise, backdrops
      go fully clear */
-  [data-material="pearl"] :is(.thought-sheet, .picker-sheet, .journal-sheet) {
-    box-shadow: inset 0 1px 0 var(--rim), 0 -12px 32px rgba(0,0,0,.18);
-  }
-  [data-material="pearl"] .more-menu {
-  }
-  [data-material="pearl"] :is(.set-head, .cat-tabs) {
-  }
-  [data-material="pearl"] :is(.set-head, .cat-tabs)::after {
-  }
-  [data-material="pearl"] :is(.sheet-backdrop, .conv-dialog-backdrop) {
-  }
+  
+  
+  
+  
+  
   /* perf: the sheen already sits over the fill, so the
      saturate/brightness backdrop readback every glass/bubble
      inherited was pure cost — each surface re-rastered its
@@ -4276,29 +4174,13 @@
      menus/sticky bars keep their breath of blur. isolation
      keeps the sheen ::before (z-index -1) above the fill now
      that backdrop-filter no longer makes the stacking context. */
-  [data-material="pearl"] :is(.glass, .bubble, .thought-sheet, .picker-sheet, .journal-sheet) { isolation: isolate; }
-  [data-material="pearl"] :is(.glass, .bubble):not(.sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .toast, .conv-dialog, .error-card) {
-  }
+  
+  
   /* composer + nav: same restraint in the shadow stack; the
      selected nav capsule keeps its solid fill untouched */
-  [data-material="pearl"] .composer {
-    box-shadow:
-      inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
-      inset 0 12px 18px -12px var(--spec),
-      var(--shadow);
-  }
-  [data-material="pearl"] .composer:focus-within {
-    box-shadow:
-      inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
-      inset 0 12px 18px -11px var(--spec),
-      var(--shadow);
-  }
-  [data-material="pearl"] .bottom-nav {
-    box-shadow:
-      inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
-      inset 0 10px 16px -12px var(--spec-soft),
-      var(--shadow);
-  }
+  
+  
+  
 
   /* ===== Thinking spacing: the row belongs to the reply under it,
      so it hugs that message instead of floating in group-gap
@@ -4628,18 +4510,12 @@
   /* matte / pearl sticky bars + backdrops follow their
      material notes: breath of blur on the bars; backdrops fully
      clear in pearl, a breath in matte */
-  [data-material="pearl"] :is(.set-head, .cat-tabs).glass {
-    -webkit-backdrop-filter: blur(6px) saturate(var(--sat));
-    backdrop-filter: blur(6px) saturate(var(--sat));
-  }
+  
   [data-material="matte"] :is(.set-head, .cat-tabs).glass {
     -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
   }
-  [data-material="pearl"] :is(.sheet-backdrop, .conv-dialog-backdrop) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+  
   [data-material="matte"] :is(.sheet-backdrop, .conv-dialog-backdrop) {
     -webkit-backdrop-filter: blur(3px);
     backdrop-filter: blur(3px);
@@ -4647,14 +4523,8 @@
   /* pearl: no readback on glass/bubbles (painted sheen only),
      drawers/menus/sticky above excepted; sheen layer un-masked
      so it is not clipped to the rim hairline's 1px ring */
-  [data-material="pearl"] :is(.glass, .bubble):not(.sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .toast, .conv-dialog, .error-card, .set-head, .cat-tabs) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  [data-material="pearl"] :is(.glass, .thought-sheet, .picker-sheet, .journal-sheet)::before {
-    -webkit-mask: none;
-    mask: none;
-  }
+  
+  
   /* bare surfaces carry no glass rectangle: header peer (every
      layout), iOS bare back/plus, his bubble-off body */
   .chat-top .chat-peer.glass,
@@ -4685,7 +4555,7 @@
   .couple-avatars, .shape-spec.header-spec .pair {
     filter: drop-shadow(0 6px 14px var(--couple-shadow));
   }
-  [data-material="pearl"] .couple-avatars { filter: none; }
+  
   /* caption chip over the background preview: glass again, the
      experiment's denser fill stands down */
   .bg-preview .cap {
@@ -4748,7 +4618,7 @@
   .bubble-rim { display: none !important; }
   html { --rim-a: 88%; }
   html[data-material="frosted"] { --rim-a: 72%; }
-  html[data-material="pearl"] { --rim-a: 80%; }
+  
   :is(.messages, .preview) .msg .bubble {
     --rim-wall: color-mix(in srgb, var(--rim-line) var(--rim-a), transparent);
     --rim-foot-c: color-mix(in srgb, var(--rim-foot, var(--rim-low)) var(--rim-a), transparent);
@@ -4771,9 +4641,7 @@
   [data-mode="light"] :is(.messages, .preview) .msg.me .bubble {
     --spec-grad: radial-gradient(90% 26% at 88% -12%, var(--spec-soft), transparent 72%);
   }
-  html[data-material="pearl"] :is(.messages, .preview) .msg .bubble {
-    --glow: inset 0 10px 16px -10px var(--spec);
-  }
+  
   /* speaker wall stops short of the scoop on the tail carrier:
      bottom tail = group's last bubble, top tail = group's
      first, every = all of them (same picks --has-tail makes) */
@@ -4867,21 +4735,13 @@
    it beats the light-mode --spec-grad rules (0-5-0) in both
    modes, chat and preview alike. His bubble-off body keeps
    its !important shadow:none and bare background. ===== */
-[data-material="pearl"] .msg .bubble::before { display: none; }
-html[data-material="pearl"][data-mode] body :is(.messages, .preview) .msg.ai .bubble {
-  --spec-grad: var(--pearl-sheen);
-}
-html[data-material="pearl"][data-mode] body :is(.messages, .preview) .msg.me .bubble {
-  --spec-grad: var(--pearl-sheen-me);
-}
+
+
+
 /* voice pill + transcript are bubble surfaces too: same fill,
    same sheen, so a voice row never reads as another material */
-html[data-material="pearl"] .msg.ai :is(.voice-pill, .voice-transcript) {
-  background: var(--pearl-sheen), var(--bubble-ai);
-}
-html[data-material="pearl"] .msg.me :is(.voice-pill, .voice-transcript) {
-  background: var(--pearl-sheen-me), var(--bubble-me);
-}
+
+
 
 /* ===== 文字颜色 黑 / 白 — bubble body only. Default auto =
    the mode's own ink, exactly as before; old data without the
@@ -5012,37 +4872,13 @@ html[data-text-color="white"][data-ai-bubble-show="off"] :is(.messages, .preview
 [data-mode="light"][data-material="frosted"] { --canvas-v: .52; }
 
 /* --- 珍珠: bright and milky, one obvious diagonal band --- */
-[data-mode="light"][data-material="pearl"] {
-  --glass: rgba(255, 255, 255, .52);
-  --glass-strong: rgba(255, 255, 255, .64);
-  --glass-bar: rgba(253, 252, 249, .62);
-  --glass-input: rgba(253, 252, 249, .64);
-  --glass-input-focus: rgba(255, 255, 255, .74);
-  --bubble-ai: rgba(253, 252, 249, .82);
-  --bubble-ai-ink: #171a1f;
-  --bubble-me: rgba(226, 228, 232, .84);
-  --bubble-me-ink: #171a1f;
-  --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.72) 0%, rgba(241,241,243,.48) 24%, rgba(225,229,234,.50) 44%, rgba(255,255,255,.06) 62%, rgba(237,236,234,.30) 82%, rgba(255,255,255,.60) 100%);
-  --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.62) 0%, rgba(243,240,241,.40) 24%, rgba(225,229,234,.42) 44%, rgba(255,255,255,.04) 62%, rgba(255,255,255,.48) 100%);
-}
-[data-mode="dark"][data-material="pearl"] {
-  --glass: rgba(176, 182, 190, .40);
-  --glass-strong: rgba(188, 194, 202, .50);
-  --glass-bar: rgba(168, 174, 182, .48);
-  --glass-input: rgba(176, 182, 190, .50);
-  --glass-input-focus: rgba(190, 196, 204, .58);
-  --bubble-ai: rgba(206, 211, 217, .80);
-  --bubble-ai-ink: #171a1f;
-  --bubble-me: rgba(182, 188, 196, .82);
-  --bubble-me-ink: #171a1f;
-  --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.58) 0%, rgba(234,234,237,.36) 24%, rgba(217,222,229,.38) 44%, rgba(255,255,255,.07) 62%, rgba(221,224,229,.30) 82%, rgba(255,255,255,.50) 100%);
-  --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.48) 0%, rgba(236,233,235,.30) 24%, rgba(217,222,229,.32) 44%, rgba(255,255,255,.05) 62%, rgba(255,255,255,.40) 100%);
-}
+
+
 /* sheen at full strength on chrome; big surfaces a step up too */
-[data-material="pearl"] :is(.glass, .thought-sheet, .picker-sheet, .journal-sheet)::before { opacity: 1; }
-[data-material="pearl"] :is(.studio, .settings-list, .status-card, .chat-list, .widget, .quote-card, .journal-card, .memory-list, .mem-cat-list, .sheet, .thought-sheet, .picker-sheet, .journal-sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .chat-empty)::before { opacity: .6; }
-[data-material="pearl"] :is(.composer, .composer-plus, .preview .pv-input)::before { opacity: .85; }
-[data-material="pearl"] :is(.bottom-nav, .cat-tabs)::before { opacity: .8; }
+
+
+
+
 
 /* --- 半磨砂: clearly semi-transparent, medium blur, soft edge --- */
 [data-material="frosted"] { --blur: 12px; }
@@ -5116,12 +4952,10 @@ html[data-text-color="white"][data-ai-bubble-show="off"] :is(.messages, .preview
 [data-mode="light"] {
   --pill-frosted: rgba(255, 255, 255, .36);
   --pill-matte: rgb(228, 229, 231);
-  --pill-pearl: linear-gradient(118deg, rgba(255,255,255,.98), rgba(241,241,243,.94) 26%, rgba(225,229,234,.94) 46%, rgba(250,249,246,.96) 64%, rgba(255,255,255,.98));
 }
 [data-mode="dark"] {
   --pill-frosted: rgba(30, 33, 40, .38);
   --pill-matte: rgb(84, 89, 97);
-  --pill-pearl: linear-gradient(118deg, rgba(232,235,239,.97), rgba(229,229,232,.95) 26%, rgba(217,222,229,.95) 46%, rgba(214,218,224,.96) 64%, rgba(236,238,241,.97));
 }
 .mat-spec.frosted .mat-pill {
   -webkit-backdrop-filter: blur(10px) saturate(1.08);
@@ -5132,7 +4966,7 @@ html[data-text-color="white"][data-ai-bubble-show="off"] :is(.messages, .preview
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-[data-mode="dark"] .mat-spec.pearl .mat-pill { color: #22262c; }
+
 /* dark pearl chrome turned milky, so its words flip dark with
    the bubbles — the flip itself lives in the round
    thirty-three block below (always on: 黑/白 scopes to bubble
@@ -5198,13 +5032,13 @@ html[data-text-color="white"][data-ai-bubble-show="off"] :is(.messages, .preview
    always applies — see the rules at the end of this block.)
    ===== */
 #view-chat, .messages, .composer-zone { background: transparent; }
-.bottom-nav, [data-material="pearl"] .bottom-nav {
+.bottom-nav{
   box-shadow:
     inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
     inset 0 10px 16px -12px var(--spec-soft),
     0 6px 18px rgba(0, 0, 0, .22);
 }
-[data-mode="light"] .bottom-nav, [data-mode="light"][data-material="pearl"] .bottom-nav {
+[data-mode="light"] .bottom-nav{
   box-shadow:
     inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
     inset 0 10px 16px -12px var(--spec-soft),
@@ -5230,8 +5064,8 @@ html[data-text-color="white"][data-ai-bubble-show="off"] :is(.messages, .preview
    body text only, so chrome always follows the mode — and on
    dark pearl's milky chrome that means this dark flip always
    applies, white bubble text included. */
-html[data-mode="dark"][data-material="pearl"] :is(.bottom-nav .nav-item:not(.active), .composer .composer-input, .composer .round, .preview .pv-input, .composer-plus, .chat-top .icon-btn, .toast) { color: #262a31; }
-html[data-mode="dark"][data-material="pearl"] .composer .composer-input:empty::before { color: rgba(38, 42, 49, .55); }
+
+
 
 /* ===== Round thirty-four: bottom nav capsule widened to the
    composer row. Her 12-18 arrows: the capsule (min(340px,
@@ -5391,66 +5225,18 @@ html.kb-anim .chat-top-blur span {
 }
 
 /* --- 4. pearl, dark base (both modes) --- */
-html[data-mode][data-material="pearl"] {
-  color-scheme: dark;
-  --ink: #f0f1f3; --ink-soft: #dde1e7; --muted: #b7bec8; --faint: #98a0ab;
-  --placeholder: rgba(226, 231, 238, .55);
-  --line: rgba(235, 238, 242, .20); --line-soft: rgba(235, 238, 242, .11);
-  --page: #0b0c0e;
-  --veil: rgba(6, 7, 9, .34); --veil-top: rgba(6, 7, 9, .48);
-  --glass: rgba(56, 61, 68, .88); --glass-strong: rgba(68, 74, 82, .92);
-  --glass-border: rgba(255, 255, 255, .30);
-  --glass-bar: rgba(50, 55, 62, .92); --glass-input: rgba(54, 59, 66, .92);
-  --glass-input-focus: rgba(64, 70, 78, .94);
-  --sheet: rgba(42, 46, 52, .96); --menu-bg: rgba(36, 40, 46, .97);
-  --head-bg: rgba(34, 38, 44, .88); --head-scrim: rgba(24, 27, 32, .92);
-  --bubble-ai: rgba(62, 68, 76, .94); --bubble-ai-ink: #f5f6f8;
-  --bubble-me: rgba(38, 42, 48, .96); --bubble-me-ink: #f5f6f8;
-  --spec: rgba(255,255,255,.34); --spec-soft: rgba(255,255,255,.10);
-  --rim: rgba(255,255,255,.55); --rim-low: rgba(0,0,0,.42);
-  --rim-line: rgba(255,255,255,.26); --rim-ai: rgba(255,255,255,.46);
-  --rim-me: rgba(255,255,255,.34); --rim-foot: rgba(0,0,0,.38);
-  --edge: rgba(255,255,255,.5); --edge-low: rgba(255,255,255,.14);
-  --solid: #eceef1; --solid-ink: #191c20;
-  --seg-track: rgba(235, 238, 242, .12); --seg-on: rgba(240, 242, 245, .94);
-  --think-ink: #b6bcc5; --dot: #a7adb6;
-  --shadow: 0 14px 34px rgba(0, 0, 0, .34), 0 2px 10px rgba(0, 0, 0, .18);
-  /* one narrow lustre band across a dark body: bright only
-     between ~38-52% of the diagonal, transparent elsewhere,
-     edges fall back to the smoke base (depth, not colour) */
-  --pearl-sheen: linear-gradient(118deg,
-    rgba(255,255,255,0) 0%, rgba(255,255,255,.05) 30%,
-    rgba(255,255,255,.30) 43%, rgba(255,255,255,.38) 48%,
-    rgba(255,255,255,.10) 56%, rgba(255,255,255,0) 68%,
-    rgba(255,255,255,.06) 100%);
-  --pearl-sheen-me: linear-gradient(118deg,
-    rgba(255,255,255,0) 0%, rgba(255,255,255,.04) 30%,
-    rgba(255,255,255,.24) 43%, rgba(255,255,255,.30) 48%,
-    rgba(255,255,255,.08) 56%, rgba(255,255,255,0) 68%,
-    rgba(255,255,255,.05) 100%);
-  --pill-pearl: linear-gradient(118deg, #454b54 0%, #565e68 38%, #7d858f 48%, #4a5058 58%, #33383f 100%);
-}
+
 /* pearl surfaces: darkened foot edge so the body reads curved,
    bright top hairline; sheen layer at full strength on chrome,
    turned down on big cards */
-[data-material="pearl"] .glass {
-  box-shadow:
-    inset 0 1px 0 var(--rim), inset 0 -1px 0 rgba(0,0,0,.45),
-    inset 1px 0 0 var(--spec-soft), inset -1px 0 0 var(--spec-soft),
-    inset 0 14px 22px -12px var(--spec),
-    inset 0 -18px 26px -14px rgba(0,0,0,.55),
-    var(--shadow);
-}
-[data-material="pearl"] :is(.glass, .thought-sheet, .picker-sheet, .journal-sheet)::before { opacity: 1; }
-[data-material="pearl"] :is(.studio, .settings-list, .status-card, .chat-list, .widget, .quote-card, .journal-card, .memory-list, .mem-cat-list, .sheet, .thought-sheet, .picker-sheet, .journal-sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .chat-empty)::before { opacity: .55; }
-[data-material="pearl"] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
-[data-material="pearl"] .nav-item.active {
-  background: radial-gradient(130% 140% at 50% -30%, rgba(255,255,255,.35), transparent 60%), rgba(226,229,233,.92);
-  color: #1b1e23;
-}
+
+
+
+
+
 /* the old milky-chrome dark-ink flip is retired with the milk */
-html[data-mode="dark"][data-material="pearl"] :is(.bottom-nav .nav-item:not(.active), .composer .composer-input, .composer .round, .preview .pv-input, .composer-plus, .chat-top .icon-btn, .toast) { color: var(--ink); }
-html[data-mode="dark"][data-material="pearl"] .composer .composer-input:empty::before { color: var(--placeholder); }
+
+
 
 /* --- 6. third layout: 仿微信/iMessage (wx) --- */
 html[data-layout="wx"] .chat-top { align-items: flex-start; }
@@ -5595,44 +5381,28 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
       colour and the spec / sheen layer already paint the
       whole box including the tail strip, so the gradient
       continues into the point untouched. */
-html[data-mode][data-material="pearl"] {
-  --pearl-sheen: linear-gradient(118deg,
-    rgba(255,255,255,0) 0%, rgba(255,255,255,.015) 14%,
-    rgba(255,255,255,.06) 26%, rgba(255,255,255,.14) 36%,
-    rgba(255,255,255,.24) 44%, rgba(255,255,255,.30) 50%,
-    rgba(255,255,255,.32) 55%, rgba(255,255,255,.27) 61%,
-    rgba(255,255,255,.18) 69%, rgba(255,255,255,.09) 78%,
-    rgba(255,255,255,.035) 88%, rgba(255,255,255,.02) 100%);
-  --pearl-sheen-me: linear-gradient(118deg,
-    rgba(255,255,255,0) 0%, rgba(255,255,255,.012) 14%,
-    rgba(255,255,255,.05) 26%, rgba(255,255,255,.11) 36%,
-    rgba(255,255,255,.19) 44%, rgba(255,255,255,.24) 50%,
-    rgba(255,255,255,.26) 55%, rgba(255,255,255,.21) 61%,
-    rgba(255,255,255,.14) 69%, rgba(255,255,255,.07) 78%,
-    rgba(255,255,255,.03) 88%, rgba(255,255,255,.015) 100%);
-  --pill-pearl: linear-gradient(118deg, #454b54 0%, #4d545e 22%, #5d656f 38%, #6d757f 47%, #7d858f 52%, #6a727c 60%, #545b64 72%, #424852 86%, #33383f 100%);
-}
+
 /* liquid / frosted: radial spec falloff feathered —
    same peak, same reach, no linear-ramp ring at the edge.
    Pearl is excluded (its spec layer is the sheen above) and
    matte's spec is transparent. */
-html:not([data-material="pearl"]):not([data-material="matte"]) :is(.messages, .preview) .msg.ai .bubble {
+html:not([data-material="matte"]) :is(.messages, .preview) .msg.ai .bubble{
   --spec-grad: radial-gradient(110% 60% at 12% -16%, var(--spec-soft) 0%, color-mix(in srgb, var(--spec-soft) 55%, transparent) 26%, color-mix(in srgb, var(--spec-soft) 20%, transparent) 42%, transparent 60%);
 }
-html:not([data-material="pearl"]):not([data-material="matte"]) :is(.messages, .preview) .msg.me .bubble {
+html:not([data-material="matte"]) :is(.messages, .preview) .msg.me .bubble{
   --spec-grad: radial-gradient(110% 60% at 88% -16%, var(--spec-soft) 0%, color-mix(in srgb, var(--spec-soft) 55%, transparent) 26%, color-mix(in srgb, var(--spec-soft) 20%, transparent) 42%, transparent 60%);
 }
-html[data-mode="light"]:not([data-material="pearl"]):not([data-material="matte"]) :is(.messages, .preview) .msg.ai .bubble {
+html[data-mode="light"]:not([data-material="matte"]) :is(.messages, .preview) .msg.ai .bubble{
   --spec-grad: radial-gradient(90% 26% at 12% -12%, var(--spec-soft) 0%, color-mix(in srgb, var(--spec-soft) 55%, transparent) 30%, color-mix(in srgb, var(--spec-soft) 20%, transparent) 52%, transparent 76%);
 }
-html[data-mode="light"]:not([data-material="pearl"]):not([data-material="matte"]) :is(.messages, .preview) .msg.me .bubble {
+html[data-mode="light"]:not([data-material="matte"]) :is(.messages, .preview) .msg.me .bubble{
   --spec-grad: radial-gradient(90% 26% at 88% -12%, var(--spec-soft) 0%, color-mix(in srgb, var(--spec-soft) 55%, transparent) 30%, color-mix(in srgb, var(--spec-soft) 20%, transparent) 52%, transparent 76%);
 }
 /* shine sweep (dark only; light's is already a whisper with no
    core): the band's bell is spread across the whole sweep
    element instead of a narrow 42-58% core, peak eased to
    compensate for the wider lit area. */
-html[data-mode="dark"]:not([data-material="pearl"]):not([data-material="matte"]) :is(.messages, .preview) .msg:not(:has(+ .msg.cont)) .bubble::after {
+html[data-mode="dark"]:not([data-material="matte"]) :is(.messages, .preview) .msg:not(:has(+ .msg.cont)) .bubble::after{
   background: linear-gradient(100deg,
     transparent 0%,
     color-mix(in srgb, var(--spec) 10%, transparent) 16%,
@@ -5684,28 +5454,14 @@ html[data-tail="wechat"]:not([data-material="matte"]) :is(.messages, .preview) .
    shift the size list and squeeze the rim into a 1px strip —
    a line again. Premultiplied interpolation carries the
    white-to-black hand-off through a faint grey, no seam. */
-html[data-mode][data-material="pearl"] {
-  --pearl-sheen: radial-gradient(125% 150% at 50% 40%,
-    rgba(255,255,255,.30) 0%, rgba(255,255,255,.23) 30%,
-    rgba(255,255,255,.14) 55%, rgba(255,255,255,.05) 72%,
-    rgba(0,0,0,.03) 86%, rgba(0,0,0,.13) 100%);
-  --pearl-sheen-me: radial-gradient(125% 150% at 50% 40%,
-    rgba(255,255,255,.26) 0%, rgba(255,255,255,.20) 30%,
-    rgba(255,255,255,.12) 55%, rgba(255,255,255,.04) 72%,
-    rgba(0,0,0,.03) 86%, rgba(0,0,0,.13) 100%);
-  --pill-pearl: radial-gradient(125% 170% at 50% 36%,
-    #7d858f 0%, #646c76 38%, #4a5058 70%, #33383f 100%);
-}
+
 /* The specimen pill shows pearl even when another material is
    active, and its root-level token still carried the old
    diagonal — point it at the same radial smoke (with the
    white ink the smoke needs) so the swatch never shows a
    band the real material no longer has. */
-html[data-mode] {
-  --pill-pearl: radial-gradient(125% 170% at 50% 36%,
-    #7d858f 0%, #646c76 38%, #4a5058 70%, #33383f 100%);
-}
-html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
+
+
 
 /* ===== Round fifty (her 10:08 verdict: 聊天页还是有黑线) =====
    Layer audit of a real chat bubble in pearl, top to bottom:
@@ -5732,26 +5488,10 @@ html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
    foot, bubbles get a faint light return instead. Sweep and
    ::before are re-asserted off at chat specificity so no
    later rule can resurrect a diagonal band on a bubble. */
-html[data-mode][data-material="pearl"] {
-  --pearl-sheen: linear-gradient(180deg,
-    rgba(255,255,255,.15) 0%, rgba(255,255,255,.09) 30%,
-    rgba(255,255,255,.035) 58%, rgba(255,255,255,0) 82%);
-  --pearl-sheen-me: linear-gradient(180deg,
-    rgba(255,255,255,.12) 0%, rgba(255,255,255,.07) 30%,
-    rgba(255,255,255,.03) 58%, rgba(255,255,255,0) 82%);
-  --pill-pearl: linear-gradient(180deg, #7d858f 0%, #5d656f 52%, #424852 100%);
-}
-html[data-mode] {
-  --pill-pearl: linear-gradient(180deg, #7d858f 0%, #5d656f 52%, #424852 100%);
-}
-html[data-material="pearl"] :is(.messages, .preview) .msg .bubble {
-  --rim-foot-c: rgba(255,255,255,.10);
-  --glow: inset 0 7px 16px -11px rgba(255,255,255,.20);
-}
-html[data-material="pearl"] :is(.messages, .preview) .msg .bubble::before,
-html[data-material="pearl"] :is(.messages, .preview) .msg .bubble::after {
-  display: none !important;
-}
+
+
+
+
 
 /* ===== Round fifty-one (her 10:14 verdict: 黑线还在) =====
    The line is the side wall itself. Round eighteen painted
@@ -5898,34 +5638,8 @@ html[data-material="frosted"] :is(.messages, .preview) .msg .bubble {
 }
 
 /* --- 珍珠: most solid, milky, top soft light, white ink --- */
-html[data-mode][data-material="pearl"] {
-  --veil: rgba(6, 7, 9, .30); --veil-top: rgba(6, 7, 9, .44);
-  --glass: rgba(60, 66, 74, .96); --glass-strong: rgba(72, 78, 86, .97);
-  --glass-bar: rgba(54, 59, 66, .97); --glass-input: rgba(58, 63, 70, .97);
-  --glass-input-focus: rgba(68, 74, 82, .98);
-  --sheet: rgba(46, 50, 56, .98); --menu-bg: rgba(40, 44, 50, .99);
-  --head-bg: rgba(38, 42, 48, .96); --head-scrim: rgba(28, 31, 36, .96);
-  --glass-border: rgba(255, 255, 255, .34);
-  --spec: rgba(255,255,255,.30); --spec-soft: rgba(255,255,255,.12);
-  --rim: rgba(255,255,255,.60); --rim-low: rgba(255,255,255,.14);
-  --rim-line: rgba(255,255,255,.30); --rim-ai: rgba(255,255,255,.50);
-  --rim-me: rgba(255,255,255,.40); --rim-foot: rgba(255,255,255,.12);
-  --bubble-ai: rgba(74, 80, 88, .98); --bubble-ai-ink: #f5f6f8;
-  --bubble-me: rgba(48, 53, 60, .98); --bubble-me-ink: #f5f6f8;
-  /* monotonic vertical top light, stronger than round fifty's
-     whisper, still no black and no angle */
-  --pearl-sheen: linear-gradient(180deg,
-    rgba(255,255,255,.24) 0%, rgba(255,255,255,.15) 32%,
-    rgba(255,255,255,.05) 60%, rgba(255,255,255,0) 85%);
-  --pearl-sheen-me: linear-gradient(180deg,
-    rgba(255,255,255,.20) 0%, rgba(255,255,255,.12) 32%,
-    rgba(255,255,255,.04) 60%, rgba(255,255,255,0) 85%);
-  --pill-pearl: linear-gradient(180deg, #8a929c 0%, #646c76 55%, #454b54 100%);
-}
-html[data-material="pearl"] :is(.messages, .preview) .msg .bubble {
-  --rim-foot-c: rgba(255,255,255,.12);
-  --glow: inset 0 9px 18px -11px rgba(255,255,255,.28);
-}
+
+
 
 /* no diagonal shine sweep on liquid / frosted bubbles
    (pearl already runs without it; clear keeps its own) */
@@ -5939,12 +5653,10 @@ html[data-material="frosted"] :is(.messages, .preview) .msg .bubble::after {
 html[data-mode="dark"] {
   --pill-liquid: rgba(255, 255, 255, .04);
   --pill-frosted: rgba(44, 48, 54, .54);
-  --pill-pearl: linear-gradient(180deg, #8a929c 0%, #646c76 55%, #454b54 100%);
 }
 html[data-mode="light"] {
   --pill-liquid: rgba(255, 255, 255, .14);
   --pill-frosted: rgba(255, 255, 255, .52);
-  --pill-pearl: linear-gradient(180deg, #8a929c 0%, #646c76 55%, #454b54 100%);
 }
 .mat-spec.liquid .mat-pill {
   -webkit-backdrop-filter: blur(1px) saturate(1.45);
@@ -5960,7 +5672,7 @@ html[data-mode="light"] {
   box-shadow: inset 0 1px 0 rgba(255,255,255,.26), inset 0 -1px 0 rgba(255,255,255,.10),
     0 6px 16px rgba(0,0,0,.16);
 }
-html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
+
 
 /* ===== Round fifty-three (her 13:30 call: four materials,
    液态 stays as the watery one) =====
@@ -6136,19 +5848,7 @@ html[data-mode="light"][data-material="frosted"] {
   --rim-me: rgba(255,255,255,.14); --rim-foot: rgba(255,255,255,.12);
   --edge: rgba(255, 255, 255, .28);
 }
-html[data-mode][data-material="pearl"] {
-  --glass-border: rgba(255, 255, 255, .24);
-  --spec: rgba(255,255,255,.20); --spec-soft: rgba(255,255,255,.09);
-  --rim: rgba(255,255,255,.42); --rim-low: rgba(255,255,255,.11);
-  --rim-line: rgba(255,255,255,.20); --rim-ai: rgba(255,255,255,.34);
-  --rim-me: rgba(255,255,255,.27); --rim-foot: rgba(255,255,255,.10);
-  --pearl-sheen: linear-gradient(180deg,
-    rgba(255,255,255,.15) 0%, rgba(255,255,255,.09) 34%,
-    rgba(255,255,255,.03) 62%, rgba(255,255,255,0) 86%);
-  --pearl-sheen-me: linear-gradient(180deg,
-    rgba(255,255,255,.12) 0%, rgba(255,255,255,.07) 34%,
-    rgba(255,255,255,.025) 62%, rgba(255,255,255,0) 86%);
-}
+
 
 /* --- 2. bubble top/foot light feathers instead of ruling --- */
 html[data-tail][data-mode]:not([data-material="matte"]) body :is(.messages, .preview) .msg .bubble {
@@ -6178,9 +5878,7 @@ html[data-tail][data-mode][data-material="liquid"] body :is(.messages, .preview)
 html[data-material="frosted"] :is(.messages, .preview) .msg .bubble {
   --glow: inset 0 9px 20px -13px rgba(255,255,255,.10);
 }
-html[data-material="pearl"] :is(.messages, .preview) .msg .bubble {
-  --glow: inset 0 10px 22px -13px rgba(255,255,255,.17);
-}
+
 
 /* --- 3. composer / nav bright edges soften with the bubbles --- */
 html[data-material="liquid"] .glass::before {
@@ -6197,13 +5895,13 @@ html[data-material="liquid"] .glass {
     inset 0 16px 26px -14px var(--spec),
     var(--shadow);
 }
-.bottom-nav, [data-material="pearl"] .bottom-nav {
+.bottom-nav{
   box-shadow:
     inset 0 1.5px 3px -1px var(--rim), inset 0 -1px 2px -0.5px var(--rim-low),
     inset 0 10px 16px -12px var(--spec-soft),
     0 6px 18px rgba(0, 0, 0, .22);
 }
-[data-mode="light"] .bottom-nav, [data-mode="light"][data-material="pearl"] .bottom-nav {
+[data-mode="light"] .bottom-nav{
   box-shadow:
     inset 0 1.5px 3px -1px var(--rim), inset 0 -1px 2px -0.5px var(--rim-low),
     inset 0 10px 16px -12px var(--spec-soft),
@@ -6251,7 +5949,7 @@ html[data-material] .chat-top :is(.icon-btn, .menu-btn).glass {
     inset 0 8px 14px -10px var(--spec-soft),
     0 6px 16px rgba(0, 0, 0, .18);
 }
-html[data-material]:not([data-material="pearl"]) .chat-top :is(.icon-btn, .menu-btn).glass {
+html[data-material] .chat-top :is(.icon-btn, .menu-btn).glass{
   -webkit-backdrop-filter: blur(var(--blur-bar)) saturate(var(--sat)) brightness(var(--glass-bright));
   backdrop-filter: blur(var(--blur-bar)) saturate(var(--sat)) brightness(var(--glass-bright));
 }
@@ -6550,10 +6248,10 @@ html[data-layout="mag"] .composer { border-radius: 22px; }
 }
 /* pearl rests with no backdrop readback at all, so it never
    enters the identity fade either — nothing to soften */
-html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .glass:not(.set-head):not(.cat-tabs):not(.bottom-nav):not(.composer),
-html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
-:is(.scroll, .messages).is-scrolling .mat-pill,
-:is(.scroll, .messages).is-scrolling .bg-preview .cap {
+html :is(.scroll, .messages).is-scrolling .glass:not(.set-head):not(.cat-tabs):not(.bottom-nav):not(.composer),
+  html :is(.scroll, .messages).is-scrolling .bubble,
+  :is(.scroll, .messages).is-scrolling .mat-pill,
+  :is(.scroll, .messages).is-scrolling .bg-preview .cap{
   -webkit-backdrop-filter: blur(0px) saturate(1) brightness(1) !important;
   backdrop-filter: blur(0px) saturate(1) brightness(1) !important;
 }
@@ -6633,71 +6331,18 @@ html[data-mode="light"] .mat-spec.liquid .mat-pill {
    pill previews whichever pearl the current 昼夜 would give,
    whatever material is active. Her explicit 文字颜色 黑/白
    still wins over the bubble ink, as before. */
-html[data-mode="light"][data-material="pearl"] {
-  color-scheme: light;
-  --ink: #1b1e23; --ink-soft: #2a2e35; --muted: #3a4049; --faint: #59616c;
-  --placeholder: rgba(52, 60, 70, .55);
-  --line: rgba(30, 33, 38, .18); --line-soft: rgba(30, 33, 38, .10);
-  --page: #e9eaec;
-  --veil: rgba(244, 244, 246, .46); --veil-top: rgba(248, 248, 250, .58);
-  --canvas-v: .48;
-  --glass: rgba(248, 248, 250, .96); --glass-strong: rgba(255, 255, 255, .97);
-  --glass-border: rgba(120, 126, 134, .28);
-  --glass-bar: rgba(246, 246, 248, .97); --glass-input: rgba(248, 248, 250, .97);
-  --glass-input-focus: rgba(255, 255, 255, .98);
-  --sheet: rgba(250, 250, 251, .98); --menu-bg: rgba(252, 252, 253, .99);
-  --head-bg: rgba(248, 248, 250, .96); --head-scrim: rgba(242, 242, 244, .96);
-  --glass-bright: 1;
-  --bubble-ai: rgba(252, 252, 253, .98); --bubble-ai-ink: #1b1e23;
-  --bubble-me: rgba(228, 230, 234, .98); --bubble-me-ink: #1b1e23;
-  --spec: rgba(255,255,255,.38); --spec-soft: rgba(255,255,255,.16);
-  --rim: rgba(255,255,255,.85); --rim-low: rgba(110,116,124,.22);
-  --rim-line: rgba(255,255,255,.55); --rim-ai: rgba(255,255,255,.70);
-  --rim-me: rgba(255,255,255,.55); --rim-foot: rgba(110,116,124,.18);
-  --edge: rgba(255,255,255,.70); --edge-low: rgba(110,116,124,.18);
-  --solid: #22252a; --solid-ink: #f4f5f6;
-  --seg-track: rgba(30, 33, 38, .10); --seg-on: rgba(255, 255, 255, .94);
-  --think-ink: #6f6a61; --dot: #59616c;
-  --avatar-edge: rgba(38, 41, 46, .30);
-  --couple-shadow: rgba(70, 68, 64, .18);
-  --model-sel: rgba(30, 33, 39, .15);
-  --shadow: 0 14px 36px rgba(30, 34, 40, .14), 0 2px 10px rgba(30, 34, 40, .08);
-  /* soft top lustre over milk, settling silver-grey at the
-     foot so the body reads curved; vertical only, feathered */
-  --pearl-sheen: linear-gradient(180deg,
-    rgba(255,255,255,.55) 0%, rgba(255,255,255,.30) 34%,
-    rgba(255,255,255,.08) 62%, rgba(205,210,216,.20) 100%);
-  --pearl-sheen-me: linear-gradient(180deg,
-    rgba(255,255,255,.48) 0%, rgba(255,255,255,.26) 34%,
-    rgba(255,255,255,.06) 62%, rgba(196,202,209,.22) 100%);
-  --pill-pearl: linear-gradient(180deg, #ffffff 0%, #f4f4f6 55%, #e2e5e9 100%);
-}
+
 /* light pearl surfaces: the dark base's black foot shadow
    would stripe every milk card; the foot settles soft grey */
-html[data-mode="light"][data-material="pearl"] .glass {
-  box-shadow:
-    inset 0 1px 0 var(--rim), inset 0 -1px 0 rgba(110,116,124,.20),
-    inset 1px 0 0 var(--spec-soft), inset -1px 0 0 var(--spec-soft),
-    inset 0 14px 22px -12px var(--spec),
-    inset 0 -18px 26px -14px rgba(110,116,124,.16),
-    var(--shadow);
-}
-html[data-mode="light"][data-material="pearl"] :is(.messages, .preview) .msg .bubble {
-  --rim-foot-c: rgba(110,116,124,.16);
-  --glow: inset 0 10px 22px -13px rgba(255,255,255,.45);
-}
+
+
 /* nav capsule stays milk; the active pill takes the light
    mode dark capsule so the current tab still pops */
-html[data-mode="light"][data-material="pearl"] .nav-item.active {
-  background: radial-gradient(130% 140% at 50% -30%, rgba(255,255,255,.28), transparent 60%), rgba(43,46,52,.92);
-  color: #f4f5f6;
-}
+
 /* specimen pill: milk pearl in 浅色, smoke pearl in 深色,
    whichever material is active; ink flips with the pill */
-html[data-mode="light"] {
-  --pill-pearl: linear-gradient(180deg, #ffffff 0%, #f4f4f6 55%, #e2e5e9 100%);
-}
-html[data-mode="light"] .mat-spec.pearl .mat-pill { color: #23262c; }
+
+
 
 /* ===== Round sixty-three (her follow-up: 半磨砂拖拽气泡、切页
    时模式跟不上，会透明一下再模糊) =====
@@ -6773,6 +6418,81 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+  /* ===== Round sixty-eight (her fig.2: 我喜欢图二那种的) =====
+     1. 顶栏胶囊: only the middle is a capsule — one slim,
+        wide, half-transparent pill wrapping the couple
+        avatars + names, back and dots outside it as their
+        own small discs, model row below the capsule, never
+        inside it. Not the round sixty-seven whole-bar white
+        board. Light is half-transparent white, dark smoke;
+        density and backdrop blur follow the current CSS
+        material (liquid lightest, frosted denser, matte
+        solid), nothing else about liquid or bubbles moves.
+        仿 iOS 短信 keeps its bare header; switching the
+        capsule off restores the header exactly as before
+        (.peer-capsule is display:contents then).
+     2. 珍珠 material retired: picker card gone, its CSS
+        rules and JS branches removed, saved 'pearl'
+        migrates to liquid in normalizeMaterial. Three
+        materials remain, so 哑光 takes the wide seat. */
+  .peer-capsule { display: contents; }
+  .choice-grid.material-grid .choice-card[data-material-pick="matte"] { grid-column: 1 / -1; }
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-top { align-items: flex-start; }
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-top :is(.icon-btn, .menu-btn) { margin-top: 19px; }
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-top .chat-peer.glass {
+    height: auto; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 0; padding: 0; background: none; border-color: transparent; box-shadow: none;
+  }
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer::before { display: none; }
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; width: min(calc(100% - 24px), 302px); min-height: 72px; padding: 6px 18px 7px;
+    border-radius: 999px; border: 1px solid rgba(105, 112, 120, .18);
+    background: linear-gradient(180deg, rgba(255,255,255,.74), rgba(247,248,249,.54));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(110,116,128,.14),
+      inset 0 10px 18px -12px rgba(255,255,255,.55), 0 10px 24px rgba(30,34,40,.10);
+    -webkit-backdrop-filter: blur(var(--blur-bar)) saturate(var(--sat)) brightness(var(--glass-bright));
+    backdrop-filter: blur(var(--blur-bar)) saturate(var(--sat)) brightness(var(--glass-bright));
+    transition: background .45s ease, border-color .45s ease, box-shadow .45s ease;
+  }
+  html[data-mode="light"][data-material="frosted"][data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule {
+    background: linear-gradient(180deg, rgba(255,255,255,.86), rgba(248,249,250,.72));
+  }
+  html[data-mode="light"][data-material="matte"][data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule { background: rgb(248, 248, 249); }
+  html[data-mode="dark"][data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule {
+    border-color: rgba(255,255,255,.20);
+    background: linear-gradient(180deg, rgba(48,53,60,.46), rgba(30,34,40,.36));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.20), inset 0 -1px 0 rgba(0,0,0,.25),
+      inset 0 10px 18px -12px rgba(255,255,255,.16), 0 10px 24px rgba(0,0,0,.28);
+  }
+  html[data-mode="dark"][data-material="frosted"][data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule {
+    background: linear-gradient(180deg, rgba(38,42,49,.72), rgba(28,31,37,.62));
+  }
+  html[data-mode="dark"][data-material="matte"][data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule { background: rgb(50, 54, 61); }
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .peer-single,
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .who .name,
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .chev { display: none !important; }
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .couple-avatars { display: flex !important; }
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .couple-avatars .avatar { width: 42px; height: 42px; font-size: 17px; }
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .who { text-align: center; line-height: 1.2; }
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .couple-name {
+    display: block !important; font-size: 12.5px; font-weight: 600;
+    letter-spacing: .2em; text-indent: .2em; color: var(--ink); white-space: nowrap;
+  }
+  html[data-header-capsule="on"]:not([data-layout="ios"])[data-model-show="on"] .chat-peer { margin-bottom: 21px; }
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .sub {
+    position: absolute; left: 50%; top: calc(100% + 5px); transform: translateX(-50%);
+    display: block; width: max-content; max-width: min(72vw, 320px); margin: 0; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  html[data-header-capsule="on"][data-model-show="off"] .chat-peer .sub { display: none !important; }
+  @media (max-width: 360px) {
+    html[data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule { width: calc(100% - 16px); padding-left: 12px; padding-right: 12px; }
+    html[data-header-capsule="on"]:not([data-layout="ios"]) .couple-name { letter-spacing: .14em; text-indent: .14em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html[data-header-capsule="on"] .peer-capsule { transition: none; }
+  }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -6919,15 +6639,17 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg>
       </button>
       <div class="chat-peer glass">
-        <div class="avatar sm peer-single">T</div>
-        <div class="couple-avatars">
-          <div class="avatar sm">T</div>
-          <div class="avatar sm me">N</div>
-        </div>
-        <div class="who">
-          <div class="name"><span data-id-name="ai">爸爸</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg></div>
-          <div class="couple-name serif" data-id-name="couple">Thibault &amp; Noémie</div>
-          <div class="sub" id="chatPeerSub">还没选供应商和模型</div>
+        <div class="peer-capsule">
+          <div class="avatar sm peer-single">T</div>
+          <div class="couple-avatars">
+            <div class="avatar sm">T</div>
+            <div class="avatar sm me">N</div>
+          </div>
+          <div class="who">
+            <div class="name"><span data-id-name="ai">爸爸</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg></div>
+            <div class="couple-name serif" data-id-name="couple">Thibault &amp; Noémie</div>
+            <div class="sub" id="chatPeerSub">还没选供应商和模型</div>
+          </div>
         </div>
       </div>
       <button class="menu-btn glass" id="chatMenuBtn" aria-label="聊天菜单" aria-haspopup="dialog">
@@ -7325,7 +7047,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       <div class="cat-panel active" data-cat-panel="appearance">
         <div class="studio glass">
           <h3>昼夜与材质</h3>
-          <p class="sub">不再分色系。浅色是珍珠灰，深色是阴湿冷感，玻璃都浮在同一张背景上。</p>
+          <p class="sub">不再分色系。浅色是浅灰，深色是阴湿冷感，玻璃都浮在同一张背景上。</p>
           <div class="seg-label">昼夜</div>
           <div class="seg" role="group" aria-label="昼夜模式">
             <button data-appearance-pick="system" aria-pressed="true">跟随系统</button>
@@ -7344,12 +7066,6 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
               <span class="mat-spec frosted"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
               <span class="choice-name">半磨砂</span>
               <span class="choice-desc">半透 · 蛛网糊着透出来</span>
-              <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
-            </button>
-            <button class="choice-card" data-material-pick="pearl" aria-pressed="false">
-              <span class="mat-spec pearl"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
-              <span class="choice-name">珍珠</span>
-              <span class="choice-desc">最实 · 浅色珠光白，深色烟灰</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
             <button class="choice-card" data-material-pick="matte" aria-pressed="false">
@@ -7448,13 +7164,13 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
               <span class="choice-desc">深色 · 液态玻璃</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
-            <button class="choice-card" data-scheme-pick="pearl" aria-pressed="false">
+            <button class="choice-card" data-scheme-pick="pale" aria-pressed="false">
               <span class="mini" aria-hidden="true" style="background:linear-gradient(170deg,rgba(255,255,255,.65),rgba(255,255,255,.3))">
                 <span class="mini-row"><i class="mini-av"></i><span class="mini-bar" style="width:56%;background:rgba(255,255,255,.8)"></span></span>
                 <span class="mini-row me"><span class="mini-bar solid" style="width:44%"></span><i class="mini-av light"></i></span>
                 <span class="mini-row"><i class="mini-av"></i><span class="mini-bar" style="width:38%;background:rgba(255,255,255,.8)"></span></span>
               </span>
-              <span class="choice-name">珍珠灰</span>
+              <span class="choice-name">浅灰</span>
               <span class="choice-desc">浅色 · 半磨砂</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
@@ -7604,7 +7320,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
             <button class="swatch is-default" data-color="" data-color-name="默认" aria-pressed="true" aria-label="默认，跟随昼夜" title="默认"></button>
             <button class="swatch" style="background:#23262b" data-color="#23262b" data-color-name="墨黑" aria-pressed="false" aria-label="墨黑" title="墨黑"></button>
             <button class="swatch" style="background:#878e97" data-color="#878e97" data-color-name="雾灰" aria-pressed="false" aria-label="雾灰" title="雾灰"></button>
-            <button class="swatch" style="background:#e9ebee" data-color="#e9ebee" data-color-name="珍珠白" aria-pressed="false" aria-label="珍珠白" title="珍珠白"></button>
+            <button class="swatch" style="background:#e9ebee" data-color="#e9ebee" data-color-name="雾白" aria-pressed="false" aria-label="雾白" title="雾白"></button>
             <button class="swatch" style="background:#5b7186" data-color="#5b7186" data-color-name="冷蓝灰" aria-pressed="false" aria-label="冷蓝灰" title="冷蓝灰"></button>
             <button class="swatch" style="background:#5f7a72" data-color="#5f7a72" data-color-name="青灰" aria-pressed="false" aria-label="青灰" title="青灰"></button>
             <button class="swatch" style="background:#7a7288" data-color="#7a7288" data-color-name="雾紫" aria-pressed="false" aria-label="雾紫" title="雾紫"></button>
@@ -7618,7 +7334,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
             <button class="swatch is-default" data-color="" data-color-name="默认" aria-pressed="true" aria-label="默认，跟随昼夜" title="默认"></button>
             <button class="swatch" style="background:#23262b" data-color="#23262b" data-color-name="墨黑" aria-pressed="false" aria-label="墨黑" title="墨黑"></button>
             <button class="swatch" style="background:#878e97" data-color="#878e97" data-color-name="雾灰" aria-pressed="false" aria-label="雾灰" title="雾灰"></button>
-            <button class="swatch" style="background:#e9ebee" data-color="#e9ebee" data-color-name="珍珠白" aria-pressed="false" aria-label="珍珠白" title="珍珠白"></button>
+            <button class="swatch" style="background:#e9ebee" data-color="#e9ebee" data-color-name="雾白" aria-pressed="false" aria-label="雾白" title="雾白"></button>
             <button class="swatch" style="background:#5b7186" data-color="#5b7186" data-color-name="冷蓝灰" aria-pressed="false" aria-label="冷蓝灰" title="冷蓝灰"></button>
             <button class="swatch" style="background:#5f7a72" data-color="#5f7a72" data-color-name="青灰" aria-pressed="false" aria-label="青灰" title="青灰"></button>
             <button class="swatch" style="background:#7a7288" data-color="#7a7288" data-color-name="雾紫" aria-pressed="false" aria-label="雾紫" title="雾紫"></button>
@@ -7752,6 +7468,13 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
               <span class="choice-desc">并排靠着 · 一起听</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
+          </div>
+          <div class="switch-row" style="margin-top:16px">
+            <div class="s-main">
+              <div class="s-name">顶栏胶囊</div>
+              <div class="s-desc">中间一条瘦胶囊包住双人头像和名字，返回和三点留在外边，模型行在胶囊外。关掉恢复原来的顶栏；仿 iOS 短信保持裸顶栏。</div>
+            </div>
+            <button type="button" class="switch" data-header-capsule-toggle role="switch" aria-checked="true" aria-label="顶栏胶囊"><i></i></button>
           </div>
         </div>
 
@@ -8744,25 +8467,22 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       root.setAttribute('data-appearance', v);
       syncSeg('data-appearance-pick', v);
       resolveMode();
-      toast(v === 'system' ? '跟随系统，昼夜自动切。' : v === 'light' ? '浅色 · 珍珠灰。' : '深色 · 阴湿冷感。');
+      toast(v === 'system' ? '跟随系统，昼夜自动切。' : v === 'light' ? '浅色 · 浅灰。' : '深色 · 阴湿冷感。');
     });
   });
   if (mq.addEventListener) mq.addEventListener('change', resolveMode);
   resolveMode();
 
-  /* Material: 液态 / 半磨砂 / 珍珠 / 哑光磨砂. Round
-     thirty-one retired 折射玻璃: a saved 'refract' (old state,
-     old scheme, imported backup) migrates to pearl. Round
-     fifty-three retired the fifth material at her word: a
-     saved 'clear' migrates to liquid, its watery
-     sibling — never an error. Unknown or missing values also
-     fall back to 液态. Every entry point (picker, applyTheme,
-     state restore) passes through here, so no saved state,
-     scheme or backup can resurrect a retired material. */
+  /* Material: 液态 / 半磨砂 / 哑光磨砂. Round sixty-eight
+     retired 珍珠 at her word: a saved 'pearl' (old state, old
+     scheme, imported backup) migrates to liquid, as do the
+     older 'refract' and 'clear'. Unknown or missing values
+     also fall back to 液态. Every entry point (picker,
+     applyTheme, state restore) passes through here, so no
+     saved state, scheme or backup can resurrect a retired
+     material. */
   function normalizeMaterial(v) {
-    if (v === 'refract') return 'pearl';
-    if (v === 'clear') return 'liquid';
-    return (v === 'frosted' || v === 'matte' || v === 'pearl') ? v : 'liquid';
+    return (v === 'frosted' || v === 'matte') ? v : 'liquid';
   }
   document.querySelectorAll('[data-material-pick]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -8773,9 +8493,6 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       applyBubbleColor('me', bubbleChosen.me);
       toast(v === 'liquid' ? '液态玻璃 · 水润，边缘厚水光，顶部有水光。'
         : v === 'matte' ? '哑光磨砂 · 完全不透，纯平，没有亮边。'
-        : v === 'pearl' ? (root.getAttribute('data-mode') === 'light'
-            ? '珍珠 · 珠光白，最实，奶润实色，顶部柔光，深字直接读。'
-            : '珍珠 · 烟灰珍珠，最实，顶部柔光，白字直接读。')
         : '半磨砂 · 半透，蛛网透过气泡看得见但糊。');
     });
   });
@@ -9808,6 +9525,30 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     });
   });
 
+  /* Header capsule (round sixty-eight, her fig.2): one slim
+     capsule in the middle wraps the couple avatars + names;
+     back and dots stay outside as their own discs, the model
+     row sits below the capsule, and 仿 iOS 短信 keeps its bare
+     header. Off restores the header exactly as the 顶栏头像
+     pick left it. The choice rides in the theme, so it
+     persists and travels with scheme/backup import-export;
+     old data without the field lands on. */
+  function setHeaderCapsule(on, silent) {
+    root.setAttribute('data-header-capsule', on ? 'on' : 'off');
+    document.querySelectorAll('[data-header-capsule-toggle]').forEach(function (sw) {
+      sw.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    if (typeof syncChatTop === 'function') syncChatTop();
+    if (!silent) toast(on
+      ? '顶栏胶囊 · 开。双人头像和名字收进中间那条，返回和三点在外边。'
+      : '顶栏胶囊 · 关。顶栏恢复原来的样子。');
+  }
+  document.querySelectorAll('[data-header-capsule-toggle]').forEach(function (sw) {
+    sw.addEventListener('click', function () {
+      setHeaderCapsule(root.getAttribute('data-header-capsule') !== 'on');
+    });
+  });
+
   /* Floating chat header (round thirty-seven): the header is
      an overlay now, so the message list needs its real height
      as top padding and the scroll-edge blur stack fades in
@@ -10632,7 +10373,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
        frosted now sits translucent over the page, so its ink
        follows light/dark mode like liquid. */
     var material = root.getAttribute('data-material');
-    var dense = material === 'matte' || material === 'pearl';
+    var dense = material === 'matte';
     /* Round fifty-two: the three alphas are pulled far apart —
        liquid .18 (faint wash, web sharp through it), frosted
        .54 (medium fill over 16px blur, web blurred), pearl .98
@@ -10643,24 +10384,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
        retired clear outright and liquid rises to .30 — chosen
        colour reads as tinted water under its thick edge light.
        Frosted, pearl and matte alphas stand. */
-    var alpha = material === 'matte' ? '1' : material === 'frosted' ? '.54' : material === 'pearl' ? '.98' : '.30';
-    if (material === 'pearl') {
-      if (root.getAttribute('data-mode') === 'light') {
-        /* 珠光白 pearl (round sixty-two): the chosen hue is
-           milked toward white (.60) so it sits in the milk
-           family at .98 alpha and dark ink always reads —
-           even a black pick lands mid-silver, never smoke. */
-        var milk = [248, 248, 250];
-        rgb = rgb.map(function (v, i) { return Math.round(v * .40 + milk[i] * .60); });
-      } else {
-        /* dark pearl (round thirty-seven): the chosen hue is
-           deepened toward smoke, never milked toward white.
-           Round fifty-two eases the mix .28 -> .15 so her pink
-           and his grey stay recognisably theirs at .98 alpha. */
-        var smoke = [52, 57, 64];
-        rgb = rgb.map(function (v, i) { return Math.round(v * .85 + smoke[i] * .15); });
-      }
-    }
+    var alpha = material === 'matte' ? '1' : material === 'frosted' ? '.54' : '.30';
     root.style.setProperty(vars[0], 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + alpha + ')');
     var ink;
     var textColor = root.getAttribute('data-text-color');
@@ -10668,32 +10392,12 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       /* her explicit 黑/白 wins over the contrast flip */
       ink = textColor === 'black' ? '#101216' : '#f7f8f9';
     } else if (dense) {
-      /* Round thirty-three: pearl's diagonal sheen paints over
-         the fill and lifts it toward white, so judge ink
-         against the lifted colour, not the bare fill — a mid
-         chosen colour used to pass as dark enough for white
-         words, then the bright band washed them out (her
-         fig.6). Matte has no sheen and judges the fill as-is. */
-      var painted = material === 'pearl'
-        ? rgb.map(function (v) { return Math.round(v + (255 - v) * .08); })
-        : rgb;
-      var lum = luminance(painted);
-      if (material === 'pearl' && root.getAttribute('data-mode') === 'light') {
-        /* 珠光白 pearl (round sixty-two): the fill is milked
-           toward white above, so ink is always dark — the
-           white-on-milk failure she judged years of rounds ago
-           cannot return through a chosen colour either */
-        ink = '#1b1e23';
-      } else if (material === 'pearl') {
-        /* dark pearl reads white-on-solid (round fifty-two):
-           white ink unless the chosen colour is genuinely
-           pale, so a mid pink/grey never flips to dark words */
-        ink = lum > .50 ? '#1b1e23' : '#f4f5f6';
-      } else {
-        var vsDark = (lum + 0.05) / (luminance(hexRgb('#1b1e23')) + 0.05);
-        var vsLight = (luminance(hexRgb('#f4f5f6')) + 0.05) / (lum + 0.05);
-        ink = vsDark >= vsLight ? '#1b1e23' : '#f4f5f6';
-      }
+      /* matte is dense enough to flip by the painted colour's
+         contrast; liquid/frosted ink follows light/dark below */
+      var lum = luminance(rgb);
+      var vsDark = (lum + 0.05) / (luminance(hexRgb('#1b1e23')) + 0.05);
+      var vsLight = (luminance(hexRgb('#f4f5f6')) + 0.05) / (lum + 0.05);
+      ink = vsDark >= vsLight ? '#1b1e23' : '#f4f5f6';
     } else {
       ink = root.getAttribute('data-mode') === 'dark' ? '#f4f5f6' : '#1d1f22';
     }
@@ -11235,11 +10939,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     /* 哑光磨砂: photo flattened a touch further than frosted, so the
        pressed-solid surfaces sit on a quiet ground like Aru */
     'light-matte':   { blur: 2,   gray: 1,   bright: 1.32, contrast: .80, rawGray: .92, rawBright: 1.22, rawContrast: .92 },
-    'dark-matte':    { blur: 1.2, gray: .96, bright: .82,  contrast: .88, rawGray: .88, rawBright: .96,  rawContrast: .98 },
-    /* 珍珠: photo present under the luminous fill, a step
-       calmer than the glass tiers so the sheen stays the brightest thing */
-    'light-pearl': { blur: 1.0, gray: .98, bright: 1.32, contrast: .84, rawGray: .92, rawBright: 1.22, rawContrast: .92 },
-    'dark-pearl':  { blur: 0.5, gray: .95, bright: .80,  contrast: .94, rawGray: .88, rawBright: .94,  rawContrast: .98 }
+    'dark-matte':    { blur: 1.2, gray: .96, bright: .82,  contrast: .88, rawGray: .88, rawBright: .96,  rawContrast: .98 }
   };
   var bgOpacity = 100;
   var bgBlur = null;
@@ -16262,6 +15962,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       avatarEdgeShow: root.getAttribute('data-avatar-edge-show'),
       avatarPos: root.getAttribute('data-avatar-pos'),
       headerAvatar: root.getAttribute('data-header-avatar'),
+      headerCapsule: root.getAttribute('data-header-capsule') || 'on',
       composerPlaceholder: composerPlaceholders[composerPlaceholder],
       nameShow: root.getAttribute('data-name-show'),
       namePos: root.getAttribute('data-name-pos'),
@@ -16331,6 +16032,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     if (t.avatarShape) { root.setAttribute('data-avatar-shape', t.avatarShape); syncSeg('data-avatar-pick', t.avatarShape); }
     if (t.avatarPos) { root.setAttribute('data-avatar-pos', t.avatarPos); syncSeg('data-avatar-pos-pick', t.avatarPos); }
     if (t.headerAvatar) { root.setAttribute('data-header-avatar', t.headerAvatar); syncSeg('data-header-avatar-pick', t.headerAvatar); }
+    /* old schemes/backups have no headerCapsule: default on */
+    setHeaderCapsule(t.headerCapsule !== 'off', true);
     if (t.composerPlaceholder) setComposerPlaceholder(t.composerPlaceholder);
     if (t.namePos === 'bubble' || t.namePos === 'above' || t.namePos === 'beside') {
       root.setAttribute('data-name-pos', t.namePos); syncSeg('data-name-pos-pick', t.namePos);
@@ -16420,9 +16123,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     return true;
   }
   var schemes = {
-    damp:  { label: '阴湿蛛网', appearance: 'system', material: 'liquid', textColor: 'auto', layout: 'meyou', avatarShape: 'round', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'top', tailFreq: 'last', tailRoundness: 70, bubbleAi: '', bubbleMe: '' },
-    pearl: { label: '珍珠灰', appearance: 'light', material: 'frosted', textColor: 'auto', layout: 'meyou', avatarShape: 'square', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'top', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 85, bubbleAi: '', bubbleMe: '' },
-    mist:  { label: '雾紫短信', appearance: 'dark', material: 'liquid', textColor: 'auto', layout: 'ios', avatarShape: 'round', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 70, bubbleAi: '#7a7288', bubbleMe: '#9a7378' }
+    damp:  { label: '阴湿蛛网', appearance: 'system', material: 'liquid', headerCapsule: 'on', textColor: 'auto', layout: 'meyou', avatarShape: 'round', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'top', tailFreq: 'last', tailRoundness: 70, bubbleAi: '', bubbleMe: '' },
+    pale:  { label: '浅灰', appearance: 'light', material: 'frosted', headerCapsule: 'on', textColor: 'auto', layout: 'meyou', avatarShape: 'square', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'top', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 85, bubbleAi: '', bubbleMe: '' },
+    mist:  { label: '雾紫短信', appearance: 'dark', material: 'liquid', headerCapsule: 'on', textColor: 'auto', layout: 'ios', avatarShape: 'round', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 70, bubbleAi: '#7a7288', bubbleMe: '#9a7378' }
   };
   document.querySelectorAll('[data-scheme-pick]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -16578,7 +16281,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       summary: '黑白灰、潮湿蛛网、半透明气泡。阴湿冷感是底色，玻璃浮在背景上，字要稳。',
       source: '深夜长谈', tags: ['审美', '背景'], fav: false, pinned: false,
       quote: null,
-      ai: '底色定为黑白灰：潮湿蛛网做背景，气泡半透明浮在上面，浅色珍珠灰、深色阴湿冷感。透明度让位于可读性，字必须稳。' },
+      ai: '底色定为黑白灰：潮湿蛛网做背景，气泡半透明浮在上面，浅色浅灰、深色阴湿冷感。透明度让位于可读性，字必须稳。' },
     { id: 'r6', seq: 6, dateLabel: 'Someday', timeLabel: '以后', bucket: 'later', type: 'todo',
       title: '一起听歌',
       summary: '网易云的歌单还留着。等正式版把接口摸清楚，再把“一起听”接进来。',
@@ -18879,7 +18582,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     .observe(root, { attributes: true, attributeFilter: [
       'data-appearance', 'data-material', 'data-layout', 'data-avatar-shape',
       'data-avatar-ai-show', 'data-avatar-me-show', 'data-avatar-edge-show', 'data-avatar-pos', 'data-header-avatar',
-      'data-composer-placeholder', 'data-name-show', 'data-name-pos',
+      'data-composer-placeholder', 'data-name-show', 'data-name-pos', 'data-header-capsule',
       'data-stamp-ai-show', 'data-stamp-me-show', 'data-stamp-pos', 'data-receipt', 'data-token-show', 'data-model-show',
       'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show', 'data-bg-fit', 'data-text-color', 'data-nav-autohide'
     ] });
@@ -18890,7 +18593,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   window.addEventListener('online', function () {
     toast('网回来了。');
   });
-  if ('serviceWorker' in navigator &&
+  if (false && 'serviceWorker' in navigator &&
       (location.protocol === 'https:' || location.protocol === 'http:')) {
     /* Deployed at a site root, sw.js sits beside this page and its
        scope covers the whole app — that registration is the one
@@ -18902,7 +18605,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
       .then(function (reg) { if (reg.update) reg.update(); })
       .catch(function () {
-        return navigator.serviceWorker.register('data:application/javascript;base64,LyogTUUmWU9VIG9mZmxpbmUgc2hlbGwuIFRoaXMgZmlsZSBsaXZlcyB1bmRlciBhc3NldHMvIGluIHRoZSBzdGF0aWMKICAgYXJ0aWZhY3QgaG9zdCwgc28gaXRzIHNjb3BlIGlzIGFzc2V0cy8gdGhlcmU7IGRlcGxveWVkIGF0IHRoZSBzaXRlCiAgIHJvb3QgYXMgL3N3LmpzIGl0IGNvbnRyb2xzIHRoZSB3aG9sZSBhcHAuIEl0IG9ubHkgY2FjaGVzIHRoZSBhcHAKICAgc2hlbGwgYW5kIHN0YXRpYyBhc3NldHMg4oCUIG5ldmVyIEFQSSByZXF1ZXN0cyBvciBjaGF0IGRhdGEuCgogICBMYXVuY2ggc3BlZWQ6IHRoZSBvbGQgbmV0d29yay1maXJzdCBoYW5kbGVyIG1hZGUgZXZlcnkgaG9tZS1zY3JlZW4KICAgbGF1bmNoIHdhaXQgb24gdGhlIG5ldHdvcmsgZm9yIGluZGV4Lmh0bWwgYmVmb3JlIGFueXRoaW5nIHBhaW50ZWQKICAgKHRoZSB+M3MgYmxhY2sgc2NyZWVuKS4gTm93IGEgbmF2aWdhdGlvbiByYWNlcyB0aGUgbmV0d29yayBhZ2FpbnN0CiAgIGEgc2hvcnQgZ3JhY2UgcGVyaW9kIGFuZCBmYWxscyBiYWNrIHRvIHRoZSBjYWNoZWQgc2hlbGwsIGFuZCBzdGF0aWMKICAgYXNzZXRzIGFyZSBzdGFsZS13aGlsZS1yZXZhbGlkYXRlLCBzbyByZXBlYXQgbGF1bmNoZXMgcGFpbnQgZnJvbQogICBjYWNoZSBpbW1lZGlhdGVseSB3aGlsZSB1cGRhdGVzIGxhbmQgaW4gdGhlIGJhY2tncm91bmQuICovCi8qIHYxMjogY29tcG9zZXIgaXMgYSBjb250ZW50ZWRpdGFibGUgZGl2IG5vdywgc28gaU9TIHN0b3BzCiAgIHBpbm5pbmcgaXRzIGZvcm0gYWNjZXNzb3J5IHRvb2xiYXIg77yI5LiK5LiL566t5aS0ICsg5a6M5oiQ77yJIGFib3ZlIHRoZQogICBrZXlib2FyZCDigJQgYnVtcGVkIHNvIHBob25lcyBkcm9wIHRoZSBvbGQgc2hlbGwgaW5zdGVhZCBvZgogICBzZXJ2aW5nIGl0LiAqLwp2YXIgQ0FDSEUgPSAnbWV5b3Utc2hlbGwtdjEyJzsKLyogVGhpcyBzYW1lIGZpbGUgaXMgcmVnaXN0ZXJlZCBmcm9tIHR3byBwbGFjZXM6IGFzc2V0cy9zdy5qcyBpbiB0aGUKICAgYXJ0aWZhY3QgaG9zdCAoc2NvcGU6IGFzc2V0cy8pIGFuZCBzdy5qcyBiZXNpZGUgaW5kZXguaHRtbCB3aGVuCiAgIGRlcGxveWVkIGF0IGEgc2l0ZSByb290IChzY29wZTogdGhlIHdob2xlIGFwcCkuIERlcml2ZSB0aGUgc2hlbGwKICAgcGF0aHMgZnJvbSB3aGVyZSBpdCBhY3R1YWxseSBzaXRzLCBzbyB0aGUgcm9vdCByZWdpc3RyYXRpb24g4oCUCiAgIHRoZSBvbmUgdGhhdCBjb250cm9scyB0aGUgcGFnZSDigJQgY2FjaGVzIHRoZSByZWFsIGluZGV4IGFuZAogICBhc3NldHMgaW5zdGVhZCBvZiAuLi9pbmRleC5odG1sIGFib3ZlIHRoZSBzaXRlIHJvb3QuICovCnZhciBJTl9BU1NFVFMgPSAvXC9hc3NldHNcL3N3XC5qcyQvLnRlc3Qoc2VsZi5sb2NhdGlvbi5wYXRobmFtZSk7CnZhciBST09UID0gSU5fQVNTRVRTID8gJy4uLycgOiAnJzsKdmFyIEFTU0VUUyA9IElOX0FTU0VUUyA/ICcnIDogJ2Fzc2V0cy8nOwp2YXIgU0hFTEwgPSBbCiAgUk9PVCArICdpbmRleC5odG1sJywKICBBU1NFVFMgKyAnYXBwLWljb24ud2VicD92PTQnLAogIEFTU0VUUyArICdhcHAtaWNvbi01MTIucG5nP3Y9NCcsCiAgQVNTRVRTICsgJ2FwcGxlLXRvdWNoLWljb24ucG5nP3Y9NCcsCiAgQVNTRVRTICsgJ3NwbGFzaC1pY29uLndlYnA/dj0xJywKICBBU1NFVFMgKyAnZGFtcC13ZWIud2VicCcsCiAgQVNTRVRTICsgJ21hbmlmZXN0LndlYm1hbmlmZXN0P3Y9NCcKXTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbChjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgewogICAgcmV0dXJuIFByb21pc2UuYWxsKFNIRUxMLm1hcChmdW5jdGlvbiAodSkgewogICAgICAvKiBjYWNoZToncmVsb2FkJyDigJQgYSBwbGFpbiBjLmFkZCh1KSBjYW4gYmUgYW5zd2VyZWQgYnkgdGhlCiAgICAgICAgIEhUVFAgY2FjaGUsIHJlLWNhY2hpbmcgdGhlIHZlcnkgc2hlbGwgdGhpcyB2ZXJzaW9uIGV4aXN0cwogICAgICAgICB0byByZXBsYWNlLiAqLwogICAgICByZXR1cm4gZmV0Y2godSwgeyBjYWNoZTogJ3JlbG9hZCcgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHJldHVybiBjLnB1dCh1LCByZXMpOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7IC8qIHNoZWxsIGl0ZW0gdW5hdmFpbGFibGUgaGVyZSAqLyB9KTsKICAgIH0pKTsKICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsgfSkpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdhY3RpdmF0ZScsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoY2FjaGVzLmtleXMoKS50aGVuKGZ1bmN0aW9uIChrZXlzKSB7CiAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5maWx0ZXIoZnVuY3Rpb24gKGspIHsgcmV0dXJuIGsgIT09IENBQ0hFOyB9KQogICAgICAubWFwKGZ1bmN0aW9uIChrKSB7IHJldHVybiBjYWNoZXMuZGVsZXRlKGspOyB9KSk7CiAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGZ1bmN0aW9uIChlKSB7CiAgdmFyIHJlcSA9IGUucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gJ0dFVCcpIHJldHVybjsKICB2YXIgdXJsID0gbmV3IFVSTChyZXEudXJsKTsKICBpZiAodXJsLm9yaWdpbiAhPT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4pIHJldHVybjsgLyogQVBJIGNhbGxzOiB1bnRvdWNoZWQgKi8KCiAgZnVuY3Rpb24gZnJvbU5ldHdvcmsoKSB7CiAgICByZXR1cm4gZmV0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQocmVxLCBjb3B5KTsgfSk7CiAgICAgIHJldHVybiByZXM7CiAgICB9KTsKICB9CgogIHZhciBpc05hdiA9IHJlcS5tb2RlID09PSAnbmF2aWdhdGUnIHx8CiAgICAvKF58XC8pKGluZGV4XC5odG1sKT8kLy50ZXN0KHVybC5wYXRobmFtZSk7CiAgaWYgKGlzTmF2KSB7CiAgICAvKiBGcmVzaCBwYWdlIGlmIHRoZSBuZXR3b3JrIGFuc3dlcnMgcXVpY2tseTsgY2FjaGVkIHNoZWxsIGlmIGl0CiAgICAgICBpcyBzbG93IG9yIGdvbmUsIHNvIGxhdW5jaCBuZXZlciBzaXRzIG9uIGJsYWNrLiBUaGUgbmV0d29yawogICAgICAgY29weSBzdGlsbCB1cGRhdGVzIHRoZSBjYWNoZSBmb3IgbmV4dCB0aW1lIGVpdGhlciB3YXkuICovCiAgICB2YXIgbmV0ID0gZnJvbU5ldHdvcmsoKTsKICAgIGUud2FpdFVudGlsKG5ldC5jYXRjaChmdW5jdGlvbiAoKSB7IC8qIG9mZmxpbmU6IGNhY2hlIHNlcnZlZCAqLyB9KSk7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgICByZXR1cm4gaGl0IHx8IGNhY2hlcy5tYXRjaChST09UICsgJ2luZGV4Lmh0bWwnKTsKICAgICAgfSkudGhlbihmdW5jdGlvbiAoY2FjaGVkKSB7CiAgICAgICAgaWYgKCFjYWNoZWQpIHJldHVybiBuZXQ7CiAgICAgICAgcmV0dXJuIFByb21pc2UucmFjZShbCiAgICAgICAgICBuZXQuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gY2FjaGVkOyB9KSwKICAgICAgICAgIG5ldyBQcm9taXNlKGZ1bmN0aW9uIChyZXNvbHZlKSB7CiAgICAgICAgICAgIHNldFRpbWVvdXQoZnVuY3Rpb24gKCkgeyByZXNvbHZlKGNhY2hlZCk7IH0sIDkwMCk7CiAgICAgICAgICB9KQogICAgICAgIF0pOwogICAgICB9KQogICAgKTsKICAgIHJldHVybjsKICB9CgogIC8qIFN0YXRpYyBhc3NldHMgb25seSDigJQgYW55dGhpbmcgZWxzZSBzYW1lLW9yaWdpbiAoYSBwcm92aWRlciBwcm94eQogICAgIHBhdGgsIHNheSkgZ29lcyBzdHJhaWdodCB0byB0aGUgbmV0d29yaywgbmV2ZXIgdGhlIGNhY2hlLiAqLwogIGlmICghL1wuKHdlYnB8cG5nfGpwZT9nfGdpZnxzdmd8Y3NzfGpzfHdlYm1hbmlmZXN0fHdvZmYyPykkLy50ZXN0KHVybC5wYXRobmFtZSkpIHJldHVybjsKICBlLnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoY2FjaGVkKSB7CiAgICAgIHZhciBuZXQgPSBmcm9tTmV0d29yaygpLmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIGNhY2hlZDsgfSk7CiAgICAgIGUud2FpdFVudGlsKG5ldCk7CiAgICAgIHJldHVybiBjYWNoZWQgfHwgbmV0OwogICAgfSkKICApOwp9KTsK', { updateViaCache: 'none' });
+        return navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
       }).catch(function () { /* preview / host scope limits */ });
   }
 
