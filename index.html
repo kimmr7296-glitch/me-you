@@ -6437,10 +6437,20 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
         materials remain, so 哑光 takes the wide seat. */
   .peer-capsule { display: contents; }
   .choice-grid.material-grid .choice-card[data-material-pick="matte"] { grid-column: 1 / -1; }
-  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-top { align-items: flex-start; }
-  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-top :is(.icon-btn, .menu-btn) { margin-top: 16px; }
+  /* Round seventy-three (her arrows on the screenshot: 大概这样？
+     我不知道会不会好看): the capsule stretches sideways and
+     flattens vertically — left/right arrows pull it out toward
+     the two discs until only an 8px gap remains each side,
+     top/bottom arrows press it down (35px avatars, name a touch
+     smaller, no gap between them, padding at the minimum), so
+     it reads long and flat instead of a centred strip. Discs
+     re-centre on the shorter capsule. Pearl gradient, sheen,
+     shadow and the softened border are round seventy-one/
+     seventy-two's, untouched. */
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-top { align-items: flex-start; gap: 8px; }
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-top :is(.icon-btn, .menu-btn) { margin-top: 10px; }
   html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-top .chat-peer.glass {
-    height: auto; flex-direction: column; align-items: center; justify-content: flex-start;
+    height: auto; flex-direction: column; align-items: stretch; justify-content: flex-start;
     gap: 0; padding: 0; background: none; border-color: transparent; box-shadow: none;
   }
   html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer::before { display: none; }
@@ -6490,7 +6500,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      untouched; only the border later softened at her word. */
   html[data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule {
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 1px; width: fit-content; max-width: 100%; padding: 2px 34px 3px;
+    gap: 0; width: auto; max-width: 100%; padding: 1px 16px 2px;
     /* border softened to a whisper (her: 胶囊边框线有点明显) —
        the edge is defined by the outer shadow and bottom inset
        shade now, not a drawn outline; same for the discs */
@@ -6561,10 +6571,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .who .name,
   html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .chev { display: none !important; }
   html[data-header-capsule="on"]:not([data-layout="ios"]) .couple-avatars { display: flex !important; }
-  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .couple-avatars .avatar { width: 42px; height: 42px; font-size: 17px; }
-  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .who { text-align: center; line-height: 1.15; }
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .couple-avatars .avatar { width: 35px; height: 35px; font-size: 15px; }
+  html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-peer .who { text-align: center; line-height: 1.1; }
   html[data-header-capsule="on"]:not([data-layout="ios"]) .couple-name {
-    display: block !important; font-size: 12.5px; font-weight: 600;
+    display: block !important; font-size: 11.5px; font-weight: 600;
     letter-spacing: .2em; text-indent: .2em; color: var(--ink); white-space: nowrap;
   }
   html[data-header-capsule="on"]:not([data-layout="ios"])[data-model-show="on"] .chat-peer { margin-bottom: 21px; }
@@ -6575,7 +6585,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   }
   html[data-header-capsule="on"][data-model-show="off"] .chat-peer .sub { display: none !important; }
   @media (max-width: 360px) {
-    html[data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule { max-width: calc(100% - 6px); padding-left: 22px; padding-right: 22px; }
+    html[data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule { padding-left: 10px; padding-right: 10px; }
     html[data-header-capsule="on"]:not([data-layout="ios"]) .couple-name { letter-spacing: .14em; text-indent: .14em; }
   }
   @media (prefers-reduced-motion: reduce) {
