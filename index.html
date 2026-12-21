@@ -6477,10 +6477,24 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      right under them. The capsule is pearl in every material
      now — liquid/frosted/matte variants retired; bubbles and
      liquid untouched, discs keep round seventy's neutral dome. */
+  /* Round seventy-two (her screenshot: 自己评价，我选择沉默):
+     the pearl dome finally reads right, but the capsule filled
+     the whole space between the discs — wide, tall, blank
+     wings either side of the avatars, a bathtub. The old pearl
+     capsule she pointed at was one centred strip only as wide
+     as the couple + names. Geometry only: fit-content width
+     (centred by .chat-peer's align-items), 34px of breathing
+     room each side, avatars and name pulled closer so the
+     height tightens too. The pearl gradient, sheen and shadow
+     stack below are round seventy-one's copied values,
+     untouched; only the border later softened at her word. */
   html[data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule {
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 3px; width: 100%; padding: 2px 18px 3px;
-    border-radius: 999px; border: 1px solid rgba(120, 126, 134, .28);
+    gap: 1px; width: fit-content; max-width: 100%; padding: 2px 34px 3px;
+    /* border softened to a whisper (her: 胶囊边框线有点明显) —
+       the edge is defined by the outer shadow and bottom inset
+       shade now, not a drawn outline; same for the discs */
+    border-radius: 999px; border: 1px solid rgba(148, 150, 154, .15);
     background:
       linear-gradient(180deg,
         rgba(255,255,255,.55) 0%, rgba(255,255,255,.30) 34%,
@@ -6498,7 +6512,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     transition: background .45s ease, border-color .45s ease, box-shadow .45s ease;
   }
   html[data-mode="dark"][data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule {
-    border-color: rgba(255, 255, 255, .24);
+    border-color: rgba(255, 255, 255, .10);
     background:
       linear-gradient(180deg,
         rgba(255,255,255,.15) 0%, rgba(255,255,255,.09) 34%,
@@ -6516,7 +6530,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      miniature, so the three pieces read as one set. Scoped to
      capsule-on: capsule off keeps the slim discs as before. */
   html[data-header-capsule="on"]:not([data-layout="ios"]) .chat-top :is(.icon-btn, .menu-btn).glass {
-    border-color: rgba(112,112,112, .22);
+    border-color: rgba(148,148,148, .13);
     background:
       radial-gradient(120% 90% at 50% -25%, rgba(255,255,255,.95) 0%, rgba(255,255,255,.35) 45%, rgba(255,255,255,0) 70%),
       linear-gradient(180deg, rgba(255,255,255,.88) 0%, rgba(249,249,249,.72) 45%, rgba(227,227,227,.78) 100%);
@@ -6531,7 +6545,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     backdrop-filter: blur(var(--blur-bar)) saturate(1) brightness(var(--glass-bright));
   }
   html[data-mode="dark"][data-header-capsule="on"]:not([data-layout="ios"]) .chat-top :is(.icon-btn, .menu-btn).glass {
-    border-color: rgba(255,255,255,.24);
+    border-color: rgba(255,255,255,.11);
     background:
       radial-gradient(120% 90% at 50% -25%, rgba(255,255,255,.34) 0%, rgba(255,255,255,.10) 45%, rgba(255,255,255,0) 70%),
       linear-gradient(180deg, rgba(104,104,104,.52) 0%, rgba(60,60,60,.48) 45%, rgba(32,32,32,.58) 100%);
@@ -6561,7 +6575,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   }
   html[data-header-capsule="on"][data-model-show="off"] .chat-peer .sub { display: none !important; }
   @media (max-width: 360px) {
-    html[data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule { width: calc(100% - 6px); padding-left: 12px; padding-right: 12px; }
+    html[data-header-capsule="on"]:not([data-layout="ios"]) .peer-capsule { max-width: calc(100% - 6px); padding-left: 22px; padding-right: 22px; }
     html[data-header-capsule="on"]:not([data-layout="ios"]) .couple-name { letter-spacing: .14em; text-indent: .14em; }
   }
   @media (prefers-reduced-motion: reduce) {
