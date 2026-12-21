@@ -318,7 +318,10 @@
     --avatar-me-a: #d7dade; --avatar-me-b: #a9adb4; --avatar-me-ink: #26292e;
     --shadow: 0 14px 36px rgba(30, 34, 40, .14);
     --dot: #59616c;
-    --think-ink: #272f3a;
+    /* En silence marginalia: warm gray ink + hairline rule */
+    --think-ink: #6f6a61;
+    --think-body: #57534c;
+    --think-rule: rgba(87, 83, 76, .30);
     --page: #c9ccd0;
     /* sticky settings head / category bar: near-opaque pearl backing so
        scrolled text never shows through the pill (fig.1 bleed) */
@@ -366,7 +369,10 @@
     --avatar-me-a: #c9ccd1; --avatar-me-b: #83898f; --avatar-me-ink: #1e2126;
     --shadow: 0 14px 36px rgba(0, 0, 0, .34);
     --dot: #a7adb6;
-    --think-ink: #b4bac3;
+    /* En silence marginalia: soft gray ink + hairline rule */
+    --think-ink: #aeb4bc;
+    --think-body: #c0c5cc;
+    --think-rule: rgba(192, 197, 204, .28);
     --page: #060708;
     --head-bg: rgba(17, 19, 23, .74);
     --head-scrim: rgba(10, 11, 14, .84);
@@ -1237,19 +1243,30 @@
   html[data-tail-freq="every"][data-tail-pos="bottom"]:not([data-tail="none"]) :is(.messages, .preview) .msg.ai .bubble { border-bottom-left-radius: var(--tail-corner); }
   html[data-tail-freq="every"][data-tail-pos="bottom"]:not([data-tail="none"]) :is(.messages, .preview) .msg.me .bubble { border-bottom-right-radius: var(--tail-corner); }
 
-  /* ===== Thinking: muted "Thinking >" row, opens a Thought process
-     bottom sheet (official-app pattern, in our liquid glass) ===== */
+  /* ===== En silence: the thinking chain as page marginalia.
+     A letterspaced serif label over the reply (EN SILENCE · 3.8S)
+     opens the bottom sheet, where the thought itself sits beside
+     one hairline rule, like a note in a book's margin. ===== */
   .thinking-block { align-self: flex-start; max-width: 84%; margin: 10px 0 1px 47px; }
   .app.hide-thinking .thinking-block { display: none; }
   .think-head {
-    display: flex; align-items: center; gap: 6px; padding: 5px 4px; min-height: 30px;
-    color: var(--muted); font-size: 12.5px; letter-spacing: .02em; text-align: left;
+    display: flex; align-items: center; gap: 5px; padding: 6px 4px 5px; min-height: 30px;
+    color: var(--think-ink); text-align: left; text-transform: uppercase;
+    font-family: "Cormorant Garamond", "Songti SC", "Noto Serif SC", serif;
     transition: opacity .25s ease, transform .45s var(--spring);
   }
-  .think-head:active { transform: scale(.97); opacity: .75; }
-  .think-head .t-title { font-weight: 500; color: var(--think-ink); }
-  .think-head .t-meta { font-size: 11px; color: var(--muted); letter-spacing: .04em; }
-  .think-head .t-chev { width: 14px; height: 14px; flex: none; color: var(--muted); }
+  .think-head:active { transform: scale(.985); opacity: .65; }
+  .think-head .t-title {
+    font-size: 12.5px; font-weight: 600; letter-spacing: .34em; color: var(--think-ink);
+  }
+  .think-head .t-meta {
+    font-size: 11.5px; font-weight: 500; letter-spacing: .18em;
+    color: var(--think-ink); opacity: .78; font-variant-numeric: tabular-nums;
+  }
+  .think-head .t-chev {
+    width: 11px; height: 11px; flex: none; color: var(--think-ink);
+    opacity: .48; stroke-width: 1.7; transform: translateY(.5px);
+  }
   /* thought text lives hidden in the block; the sheet is its only display */
   .think-body { display: none; }
 
@@ -1281,9 +1298,14 @@
   .thought-grab i { width: 38px; height: 5px; border-radius: 999px; background: var(--faint); opacity: .65; }
   .thought-head {
     position: relative; display: flex; align-items: center; justify-content: center;
-    min-height: 48px; padding: 2px 56px 8px; touch-action: none;
+    min-height: 52px; padding: 4px 56px 10px; touch-action: none;
   }
-  .thought-title { font-size: 16.5px; font-weight: 600; letter-spacing: .02em; }
+  .thought-title {
+    font-family: "Cormorant Garamond", "Songti SC", "Noto Serif SC", serif;
+    font-size: 13px; font-weight: 600; letter-spacing: .34em; text-indent: .34em;
+    text-transform: uppercase; color: var(--think-ink); white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
   .thought-close {
     position: absolute; left: 14px; top: 50%; transform: translateY(-58%);
     width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
@@ -1293,7 +1315,7 @@
   }
   .thought-close:active { transform: translateY(-58%) scale(.9); }
   .thought-close svg { width: 14px; height: 14px; }
-  /* translate toggle, top-right of the Thought process sheet (her fig.2
+  /* translate toggle, top-right of the En silence sheet (her fig.2
      A/文 bubbles) in the same monochrome glass as the close disc;
      pressed = showing the Chinese translation */
   .thought-translate {
@@ -1324,7 +1346,7 @@
     .think-dots i { animation: none; }
   }
   .thought-status {
-    display: none; margin: 2px 22px 4px; padding: 10px 14px; border-radius: 16px;
+    display: none; margin: 2px 30px 6px 34px; padding: 10px 14px; border-radius: 16px;
     font-size: 12.5px; line-height: 1.65; color: var(--ink-soft);
     background: var(--glass); border: 1px solid var(--line-soft);
     box-shadow: inset 0 1px 0 var(--rim);
@@ -1337,11 +1359,18 @@
   html[data-model-show="off"] .chat-peer .sub { display: none; }
   .thought-body {
     overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
-    padding: 16px 26px 30px;
-    font-size: 16px; line-height: 1.95; color: var(--ink-soft);
+    /* the margin rule: one hairline down the left, text breathing
+       beside it. The border rides the scroll box, so the line
+       stays whole while the note scrolls past it. */
+    margin: 2px 30px 0 34px;
+    padding: 8px 2px 34px 20px;
+    border-left: 1px solid var(--think-rule);
+    font-family: "Cormorant Garamond", "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-size: 15.5px; line-height: 2.05; letter-spacing: .015em;
+    color: var(--think-body);
   }
   .thought-body::-webkit-scrollbar { display: none; }
-  .thought-body p { margin: 0 0 16px; white-space: pre-wrap; }
+  .thought-body p { margin: 0 0 18px; white-space: pre-wrap; }
   .thought-body p:last-child { margin-bottom: 0; }
 
   .bubble.waiting { --has-tail: 0 !important; }
@@ -3165,14 +3194,14 @@
      sooner and never draws a full white contour */
   .glass::before { opacity: .8; }
   [data-material="frosted"] .glass::before { opacity: .4; }
-  /* Thinking row: three gray dots fading in sequence, Apple-style */
+  /* En silence row: three faint dots fading in sequence */
   /* dots bounce only while she is actually waiting on the thinking;
      once the reply text starts (or the request ends) they vanish and
-     the row is just Thinking + duration + chevron, history included */
-  .think-dots { display: none; align-items: center; gap: 3px; margin: 0 3px 0 2px; flex: none; }
+     the row is just the label + duration + chevron, history included */
+  .think-dots { display: none; align-items: center; gap: 3px; margin: 0 4px 0 1px; flex: none; }
   .thinking-block.is-thinking .think-dots { display: inline-flex; }
   .think-dots i {
-    width: 4px; height: 4px; border-radius: 50%; background: var(--dot);
+    width: 3.5px; height: 3.5px; border-radius: 50%; background: var(--think-ink);
     animation: think 1.4s ease-in-out infinite;
   }
   .think-dots i:nth-child(2) { animation-delay: .18s; }
@@ -5374,7 +5403,7 @@ html[data-mode][data-material="pearl"] {
   --edge: rgba(255,255,255,.5); --edge-low: rgba(255,255,255,.14);
   --solid: #eceef1; --solid-ink: #191c20;
   --seg-track: rgba(235, 238, 242, .12); --seg-on: rgba(240, 242, 245, .94);
-  --think-ink: #c3c9d2; --dot: #a7adb6;
+  --think-ink: #b6bcc5; --dot: #a7adb6;
   --shadow: 0 14px 34px rgba(0, 0, 0, .34), 0 2px 10px rgba(0, 0, 0, .18);
   /* one narrow lustre band across a dark body: bright only
      between ~38-52% of the diagonal, transparent elsewhere,
@@ -6618,7 +6647,7 @@ html[data-mode="light"][data-material="pearl"] {
   --edge: rgba(255,255,255,.70); --edge-low: rgba(110,116,124,.18);
   --solid: #22252a; --solid-ink: #f4f5f6;
   --seg-track: rgba(30, 33, 38, .10); --seg-on: rgba(255, 255, 255, .94);
-  --think-ink: #272f3a; --dot: #59616c;
+  --think-ink: #6f6a61; --dot: #59616c;
   --avatar-edge: rgba(38, 41, 46, .30);
   --couple-shadow: rgba(70, 68, 64, .18);
   --model-sel: rgba(30, 33, 39, .15);
@@ -7243,8 +7272,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           </div>
         </div>
         <div class="thinking-block" data-thinking>
-          <button class="think-head" aria-haspopup="dialog" aria-expanded="false" tabindex="-1" aria-label="查看 Thought process">
-            <span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="t-title">Thinking</span><span class="t-meta">3.8s</span>
+          <button class="think-head" aria-haspopup="dialog" aria-expanded="false" tabindex="-1" aria-label="查看 En silence 思考">
+            <span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="t-title">En silence</span><span class="t-meta">· 3.8s</span>
             <svg class="t-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
           </button>
           <div class="think-body"><p>懂。她要的是氛围，不是复制。</p><p>潮湿、黑白灰、玻璃浮在背景上——感觉借过来，样子长成我们自己的。</p><p class="think-note">美化预览样例。</p></div>
@@ -7736,7 +7765,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           <div class="switch-row">
             <div class="s-main">
               <div class="s-name">显示 Thinking</div>
-              <div class="s-desc">回复上方的 Thinking，点开从底部升起 Thought process。接口返回了思考才显示，没有就不编。</div>
+              <div class="s-desc">回复上方的 En silence，点开从底部升起思考抽屉。接口返回了思考才显示，没有就不编。</div>
             </div>
             <button class="switch" id="thinkingSwitch" role="switch" aria-checked="true" aria-label="显示 Thinking"><i></i></button>
           </div>
@@ -8292,15 +8321,15 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     </button>
   </div>
 
-  <!-- Thought process bottom sheet -->
+  <!-- En silence bottom sheet: the thought as page marginalia -->
   <div class="thought-backdrop" id="thoughtBackdrop"></div>
-  <div class="thought-sheet" id="thoughtSheet" role="dialog" aria-modal="true" aria-label="Thought process">
+  <div class="thought-sheet" id="thoughtSheet" role="dialog" aria-modal="true" aria-label="En silence">
     <div class="thought-grab" id="thoughtGrab" aria-hidden="true"><i></i></div>
     <div class="thought-head" id="thoughtHead">
-      <button type="button" class="thought-close" id="thoughtClose" aria-label="关闭 Thought process">
+      <button type="button" class="thought-close" id="thoughtClose" aria-label="关闭 En silence">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
-      <div class="thought-title">Thought process</div>
+      <div class="thought-title" id="thoughtTitle">En silence</div>
       <button type="button" class="thought-translate" id="thoughtTranslate" aria-pressed="false" aria-label="把这段思考翻译成简体中文" title="翻译成简体中文">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3.5 6.2A2.7 2.7 0 0 1 6.2 3.5h6.1a2.7 2.7 0 0 1 2.7 2.7v4.1a2.7 2.7 0 0 1-2.7 2.7H8l-3.2 2.6v-2.6A2.7 2.7 0 0 1 3.5 10.3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
@@ -10743,7 +10772,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     });
   });
 
-  /* Thinking: "Thinking >" row opens the Thought process bottom sheet.
+  /* En silence: the marginalia label row opens the bottom sheet.
      Top-right A/文 button translates the thinking into Simplified Chinese
      with one plain request to the currently selected provider + model
      (thinking text + translation instruction only — no chat history, no
@@ -10752,6 +10781,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   var thoughtSheet = document.getElementById('thoughtSheet');
   var thoughtBackdrop = document.getElementById('thoughtBackdrop');
   var thoughtBody = document.getElementById('thoughtBody');
+  var thoughtTitle = document.getElementById('thoughtTitle');
   var thoughtStatus = document.getElementById('thoughtStatus');
   var thoughtTranslateBtn = document.getElementById('thoughtTranslate');
   var thoughtHeadBtn = null;
@@ -10831,7 +10861,11 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       translated: cached, translatedBy: cachedBy,
       showing: 'original', busy: false
     };
-    /* body only in here — no duration or provider/model footer line */
+    /* the sheet head repeats the row's label with its duration
+       (EN SILENCE · 3.8S); no provider/model footer line */
+    var metaEl = (head || block).querySelector('.t-meta');
+    var duration = metaEl ? metaEl.textContent.replace(/^·\s*/, '').trim() : '';
+    thoughtTitle.textContent = 'En silence' + (duration ? ' · ' + duration : '');
     renderThoughtBody(original);
     setThoughtStatus('', false);
     syncThoughtTranslateBtn();
@@ -11024,7 +11058,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       var on = sw.getAttribute('aria-checked') !== 'true';
       switches.forEach(function (s) { s.setAttribute('aria-checked', on ? 'true' : 'false'); });
       app.classList.toggle('hide-thinking', !on);
-      toast(on ? 'Thinking 显示，点开看 Thought process。' : 'Thinking 已隐藏，只留回复。');
+      toast(on ? 'En silence 显示，点开看思考。' : 'En silence 已隐藏，只留回复。');
     });
   });
 
@@ -16877,7 +16911,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     wrap.className = 'msg-status' + (msg.status === 'failed' ? ' failed' : '');
     var label = '';
     if (msg.status === 'sending') label = '发送中…';
-    else if (msg.status === 'thinking') label = 'Thinking';
+    else if (msg.status === 'thinking') label = 'En silence';
     else if (msg.status === 'streaming') label = '正在回复…';
     else if (msg.status === 'stopped') label = '已停止' + (msg.text ? '，上面是停下前收到的部分。' : '。');
     else if (msg.status === 'failed') {
@@ -16920,9 +16954,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     head.className = 'think-head';
     head.setAttribute('aria-haspopup', 'dialog');
     head.setAttribute('aria-expanded', 'false');
-    head.setAttribute('aria-label', '查看 Thought process');
+    head.setAttribute('aria-label', '查看 En silence 思考');
     head.innerHTML = '<span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
-      '<span class="t-title">Thinking</span><span class="t-meta">' + escHtml(secs) + '</span>' +
+      '<span class="t-title">En silence</span><span class="t-meta">' +
+      escHtml(secs ? '· ' + secs : '') + '</span>' +
       '<svg class="t-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>';
     var body = document.createElement('div');
     body.className = 'think-body';
@@ -18133,9 +18168,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
         if (first) first.textContent = msg.thinking;
         var meta = thinkBlock.querySelector('.t-meta');
         if (meta) {
-          meta.textContent = msg.thinkingMs
+          var elapsed = msg.thinkingMs
             ? (msg.thinkingMs / 1000).toFixed(1) + 's'
             : (msg.startedAt ? ((Date.now() - msg.startedAt) / 1000).toFixed(1) + 's' : '');
+          meta.textContent = elapsed ? '· ' + elapsed : '';
         }
       }
       if (shownText && replyMode === 'short') {
