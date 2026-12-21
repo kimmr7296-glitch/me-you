@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-text-color="auto" data-nav-autohide="on">
+<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-text-color="auto" data-nav-autohide="on" data-top-capsule="on">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -154,7 +154,7 @@
   .home-b-row:active .no, .home-b-row:active .zh { color: var(--ink); }
 
   /* Round thirty-eight: wx / wechat borrow shape only, never
-     colour — pearl (like every material) paints those bubbles
+     colour — retired (like every material) paints those bubbles
      through the same --bubble-* tokens as ME&YOU. */
 </style>
 <script>
@@ -222,7 +222,7 @@
     /* background photo tone, driven by the 美化-外观 sliders; the JS
        syncs --bg-blur to each mode/material default until she drags it.
        --bg-veil-scale + the filter components are the JS-computed
-       "reveal": untouched defaults keep the full pearl/obsidian veil
+       "reveal": untouched defaults keep the full light/obsidian veil
        and washed filter (scale 1), while 不透明度 100% + 模糊 0
        pulls the veil to 0 and eases the filter toward the raw image,
        so max 清晰/最浓 actually shows the photo instead of white haze.
@@ -268,9 +268,6 @@
        tip reaches only ~6px past the side wall — the old 13px strip
        let it stretch into a long flat wedge she called out. */
     --tail-strip: 8px;
-    /* pearl sheen gradients live in the pearl material blocks
-       (mode-specific); nothing here — round thirty-one retired
-       the refract ripple texture wholesale. */
   }
   [data-mode="light"] {
     color-scheme: light;
@@ -296,9 +293,6 @@
     --pill-liquid: rgba(255, 255, 255, .26);
     --pill-frosted: rgba(255, 255, 255, .64);
     --pill-matte: rgba(228, 229, 231, .97);
-    /* pearl specimen pill, light: white pearl, silver-grey
-       lustre, dark ink stays readable on it */
-    --pill-pearl: linear-gradient(118deg, rgba(255,255,255,.95), rgba(241,241,243,.92) 30%, rgba(226,230,235,.92) 52%, rgba(250,249,246,.95) 76%, rgba(255,255,255,.96));
     --spec: rgba(255,255,255,.27); --spec-soft: rgba(255,255,255,.06); --rim: rgba(255,255,255,.56); --rim-low: rgba(110,118,128,.30); --rim-line: rgba(255,255,255,.30);
     --edge: rgba(255, 255, 255, .75);
     --edge-low: rgba(255, 255, 255, .32);
@@ -323,7 +317,7 @@
     --think-body: #57534c;
     --think-rule: rgba(87, 83, 76, .30);
     --page: #c9ccd0;
-    /* sticky settings head / category bar: near-opaque pearl backing so
+    /* sticky settings head / category bar: near-opaque retired backing so
        scrolled text never shows through the pill (fig.1 bleed) */
     --head-bg: rgba(248, 248, 249, .80);
     --head-scrim: rgba(243, 243, 244, .88);
@@ -347,9 +341,6 @@
     --pill-liquid: rgba(255, 255, 255, .05);
     --pill-frosted: rgba(30, 33, 40, .70);
     --pill-matte: rgba(84, 89, 97, .97);
-    /* pearl specimen pill, dark: smoke pearl, deep enough for
-       white ink, sheen bands a step lighter */
-    --pill-pearl: linear-gradient(118deg, rgba(126,132,140,.94), rgba(96,101,109,.94) 34%, rgba(112,118,128,.94) 56%, rgba(88,93,101,.95) 80%, rgba(118,124,132,.94));
     --spec: rgba(255,255,255,.44); --spec-soft: rgba(255,255,255,.10); --rim: rgba(255,255,255,.58); --rim-low: rgba(255,255,255,.20); --rim-line: rgba(255,255,255,.23);
     --edge: rgba(255, 255, 255, .55);
     --edge-low: rgba(255, 255, 255, .12);
@@ -454,7 +445,7 @@
 
   /* ===== One global background, full-bleed ===== */
   /* page colour sits under the photo so lowering 背景不透明度 fades
-     the image toward pearl in light mode, obsidian in dark */
+     the image toward retired in light mode, obsidian in dark */
   /* Round twenty-eight: the layer is a BODY-level sibling before
      .app, not a child of it. It was fixed at the physical height
      (--bg-h 896) inside .app for rounds, on the theory that fixed
@@ -521,7 +512,7 @@
      still spill past the screen edges and .bg-layer's overflow
      would crop it — the opposite of 整图可见. At inset: 0 the image
      fits the layer exactly, never stretched, and the letterbox
-     bands show the layer's --page backing (pearl / obsidian),
+     bands show the layer's --page backing (light / obsidian),
      with veil + grain still over them like the rest of the page.
      铺满 (cover, the default) keeps the overscan rule above. */
   [data-bg-fit="contain"] .bg-photo {
@@ -532,7 +523,7 @@
   .bg-veil {
     position: absolute; inset: 0;
     background: linear-gradient(180deg, var(--veil-top) 0%, var(--veil) 26%, var(--veil) 100%);
-    /* element opacity scales the whole gradient: 1 = full pearl/
+    /* element opacity scales the whole gradient: 1 = full retired/
        obsidian veil at defaults, 0 = veil gone at 100% + 0 blur */
     opacity: var(--bg-veil-scale);
     transition: background .5s ease, opacity .18s ease;
@@ -819,8 +810,6 @@
      and a white edge in light mode). The couple pair casts a single soft
      shadow from its combined silhouette, so nothing crosses the join;
      round pair sits tangent, edges just kissing. */
-  .couple-avatars, .shape-spec.header-spec .pair {
-  }
   .couple-avatars .avatar, .shape-spec.header-spec .pair .avatar {
     box-shadow: none;
     transition: border-radius .45s var(--spring), margin-left .45s var(--spring);
@@ -910,7 +899,7 @@
        the tail's small protrusion it pooled into a faint grey halo
        hugging the tip (her circled screenshot, matte light) while
        the body's long edges hid theirs. Fill + rim carry the edge
-       in every material now — pearl runs shadowless too. */
+       in every material now — retired runs shadowless too. */
     box-shadow:
       inset 0 0 0 1px var(--rim-line),
       inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
@@ -1668,7 +1657,7 @@
     display: flex; padding: 4px; border-radius: 999px; margin-top: 20px;
   }
   /* Sticky bars get a real backing, unlike the clear liquid glass
-     elsewhere: dense pearl / obsidian fill + strong blur, so content
+     elsewhere: dense light / obsidian fill + strong blur, so content
      scrolling underneath is fully obscured instead of bleeding through
      as readable text (her fig.1). The ::after scrim extends past the
      pill — over the 10px strip above it and fading out below — so no
@@ -1763,16 +1752,15 @@
 
   /* Choice cards: material / layout / avatar shape */
   .choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  /* 2x2: four materials all on screen at phone width — the old
-     4-across row squeezed the fourth card out on her device.
+  /* Three materials: liquid + frosted on the first row, matte
+     spanning the second — all on screen at phone width.
      minmax(0,1fr) + min-width:0 keep min-content from overflowing. */
   .choice-grid.material-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .choice-grid.material-grid .choice-card { padding: 10px 10px 12px; min-width: 0; }
   .choice-grid.material-grid .choice-name { font-size: 14px; letter-spacing: .02em; white-space: nowrap; }
   .choice-grid.material-grid .choice-desc { font-size: 11px; letter-spacing: .02em; line-height: 1.5; }
   .choice-grid.material-grid .mat-pill { padding: 6px 14px 7px; font-size: 14px; }
-  /* four materials: plain 2x2 —
-     液态 / 半磨砂 / 珍珠 / 哑光, all on screen at phone width */
+  /* three materials: 液态 / 半磨砂 / 哑光, all on screen */
   .choice-grid.layout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .choice-grid.header-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .choice-grid.header-grid .choice-card { padding: 10px 8px 12px; }
@@ -1826,7 +1814,6 @@
        even when she swaps the global background. */
     background-image: var(--default-bg-img); background-size: cover; background-position: center 42%;
   }
-  [data-mode="light"] .mat-spec::before { }
   .mat-pill {
     position: relative; z-index: 1;
     padding: 7px 20px 8px; border-radius: 999px;
@@ -1841,16 +1828,6 @@
     background: var(--pill-matte);
     border-color: var(--line-soft);
     box-shadow: 0 3px 8px rgba(0,0,0,.12);
-  }
-  /* pearl specimen: the same diagonal iridescent sheen as the
-     real material, shown whatever material is currently
-     selected. Painted gradient only — no backdrop readback. */
-  .mat-spec.pearl .mat-pill {
-    background: var(--pill-pearl);
-    border-color: var(--rim);
-    box-shadow: inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
-      inset 0 8px 14px -8px var(--spec), inset 0 -8px 14px -10px var(--rim-low),
-      0 6px 16px rgba(0,0,0,.14);
   }
 
   .mini {
@@ -3036,7 +3013,7 @@
   html[data-tail="none"] .messages.ios .msg .bubble { --py: 8px; padding-left: 14px; padding-right: 14px; }
 
   /* ===== Refinement toward the GPT mockup's material feel (its wing
-     background ignored): pearl milk in light, obsidian smoke in dark,
+     background ignored): retired milk in light, obsidian smoke in dark,
      subtraction only — softer shadows, quieter rims, tiered glass.
      Liquid stays crystalline and transmissive; frosted stays matte.
      Each component tier gets its own opacity / blur so bubbles, input,
@@ -3061,7 +3038,7 @@
        a hard outline. Frosted inherits this; clear sets its own. */
     --rim-foot: rgba(255,255,255,.20);
     --edge: rgba(255, 255, 255, .52); --edge-low: rgba(255, 255, 255, .20);
-    /* AI = pearl-white light gray glass; user = deep gray glass.
+    /* AI = milk-white light gray glass; user = deep gray glass.
        Neither is a pure white / pure black block. */
     --bubble-ai: rgba(252, 252, 250, .40);
     --bubble-me: rgba(43, 46, 52, .60);
@@ -4027,11 +4004,7 @@
   [data-material="matte"] :is(.thought-sheet, .picker-sheet, .journal-sheet) {
     box-shadow: 0 -8px 24px rgba(0,0,0,.16);
   }
-  [data-material="matte"] .more-menu {
-  }
   [data-material="matte"] :is(.set-head, .cat-tabs),
-  [data-material="matte"] :is(.set-head, .cat-tabs)::after {
-  }
   [data-material="matte"] :is(.sheet-backdrop, .conv-dialog-backdrop) {
   }
 
@@ -4073,7 +4046,7 @@
   /* One silhouette, every material: fill clip and rim stroke derive
      from the same outline — wall, scoop root, tip reach and tip
      shape sit on identical pixels in liquid, frosted,
-     pearl and matte, light and dark, left and right, top and
+     retired and matte, light and dark, left and right, top and
      bottom tail. Matte is the reference read: solid fill, no rim,
      so its tail is a short blunt point melting into the body. The
      glass tiers used to read as a longer, sharper hook (her
@@ -4117,188 +4090,6 @@
       inset 0 -8px 12px -10px var(--rim-low);
   }
   html.no-clip[data-material="matte"] .msg .bubble { box-shadow: none; }
-
-  /* ===== Material: 珍珠 (round thirty-one — replaces 折射玻璃,
-     which she judged on-device: a PWA cannot bend the pixels
-     under a bubble). Pearl is a painted material, not a filter:
-     a milk-white / smoke-grey fill, carrying one soft diagonal iridescent sheen
-     (--pearl-sheen: silver-grey lustre inside the
-     black/white/grey palette — round thirty-three took the
-     pink/blue iridescence out at her word: 五颜六色), a soft bright edge, and no water ripple, no SVG
-     rim, no backdrop readback on glass/bubbles (XS Max: the
-     sheen is a static gradient, one cheap paint per surface,
-     cached by the compositor). Against its neighbours it
-     parts at a glance: 哑光 is flat pressed grey with no
-     sheen, 液态 is watery blur; pearl is the luminous solid with the diagonal
-     lustre. Light mode is white pearl, dark mode smoke pearl;
-     ink contrast comes from the fill, never a text halo.
-     Bubbles take the sheen through --spec-grad in the final
-     block (painted in the bubble's own fill layers, so the
-     tail wedge carries it untouched — same silhouette, same
-     tail length and colour as every material, tip never grey
-     or black); glass surfaces take it through ::before below.
-     Saved refract values migrate to pearl in
-     normalizeMaterial. ===== */
-  [data-material="pearl"] { --blur: 0px; --sat: 1.05; }
-  [data-mode="light"][data-material="pearl"] {
-    --veil: rgba(246, 244, 240, .42);
-    --veil-top: rgba(248, 246, 242, .54);
-    --glass: rgba(255, 255, 255, .46);
-    --glass-strong: rgba(255, 255, 255, .58);
-    --glass-border: rgba(255, 255, 255, .72);
-    --glass-bar: rgba(252, 251, 248, .56);
-    --glass-input: rgba(255, 255, 255, .58);
-    --glass-input-focus: rgba(255, 255, 255, .68);
-    --glass-bright: 1.02;
-    --sheet: rgba(255, 255, 255, .72);
-    --menu-bg: rgba(250, 250, 251, .97);
-    --head-bg: rgba(248, 248, 249, .72);
-    --head-scrim: rgba(243, 243, 244, .80);
-    --spec: rgba(255,255,255,.42); --spec-soft: rgba(255,255,255,.18);
-    --rim: rgba(255,255,255,.78); --rim-low: rgba(120,124,128,.28); --rim-line: rgba(255,255,255,.60);
-    --rim-ai: rgba(255,255,255,.66); --rim-me: rgba(255,255,255,.40);
-    /* foot stop: soft white under the wall line, same reason as
-       liquid light — grey rim-low vanishes on the grey web */
-    --rim-foot: rgba(255,255,255,.34);
-    --edge: rgba(255, 255, 255, .80); --edge-low: rgba(255, 255, 255, .36);
-    /* his bubble white pearl, hers deep smoke pearl — denser
-       than the glass tiers, luminous where 哑光 is flat grey */
-    --bubble-ai: rgba(253, 252, 249, .68);
-    --bubble-me: rgba(58, 62, 68, .72);
-    /* diagonal lustre: white into silver-grey, settling back
-       to pearl white — cold, not candy (round thirty-three:
-       the pink/blue drift is gone, only the band remains) */
-    --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.52) 0%, rgba(241,241,243,.30) 26%, rgba(226,230,235,.34) 46%, rgba(255,255,255,.10) 62%, rgba(236,235,233,.24) 82%, rgba(255,255,255,.44) 100%);
-    /* her dark bubble carries white ink: the same drift at a
-       third of the strength so no band can wash the words */
-    --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.20) 0%, rgba(242,240,241,.12) 28%, rgba(226,230,235,.14) 48%, rgba(255,255,255,.04) 64%, rgba(255,255,255,.16) 100%);
-    --shadow: 0 14px 34px rgba(96, 94, 90, .12), 0 2px 10px rgba(96, 94, 90, .06);
-    --blur-bubble: 0px; --blur-ai: 0px; --blur-me: 0px; --blur-input: 0px; --blur-bar: 0px;
-  }
-  [data-mode="dark"][data-material="pearl"] {
-    --veil: rgba(5, 6, 8, .20);
-    --veil-top: rgba(5, 6, 8, .30);
-    --glass: rgba(122, 128, 136, .42);
-    --glass-strong: rgba(142, 148, 156, .50);
-    --glass-border: rgba(255, 255, 255, .38);
-    --glass-bar: rgba(98, 104, 112, .48);
-    --glass-input: rgba(112, 118, 126, .46);
-    --glass-input-focus: rgba(126, 132, 140, .54);
-    --glass-bright: 1.03;
-    --sheet: rgba(72, 77, 84, .74);
-    --menu-bg: rgba(52, 56, 62, .96);
-    --head-bg: rgba(62, 66, 72, .78);
-    --head-scrim: rgba(42, 45, 50, .84);
-    --spec: rgba(255,255,255,.30); --spec-soft: rgba(255,255,255,.12);
-    --rim: rgba(255,255,255,.52); --rim-low: rgba(255,255,255,.20); --rim-line: rgba(255,255,255,.34);
-    --rim-ai: rgba(255,255,255,.44); --rim-me: rgba(255,255,255,.30);
-    --edge: rgba(255, 255, 255, .50); --edge-low: rgba(255, 255, 255, .18);
-    /* smoke pearl: his lighter, hers deeper — both far more
-       solid than the glass tiers, sheen carries the lustre */
-    --bubble-ai: rgba(150, 156, 164, .58);
-    --bubble-me: rgba(76, 81, 89, .72);
-    --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.22) 0%, rgba(233,233,236,.12) 26%, rgba(217,222,229,.14) 46%, rgba(255,255,255,.05) 62%, rgba(172,178,186,.12) 82%, rgba(255,255,255,.18) 100%);
-    --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.18) 0%, rgba(233,233,236,.10) 28%, rgba(217,222,229,.12) 48%, rgba(255,255,255,.04) 64%, rgba(255,255,255,.15) 100%);
-    --shadow: 0 14px 34px rgba(0, 0, 0, .26), 0 2px 10px rgba(0, 0, 0, .14);
-    --blur-bubble: 0px; --blur-ai: 0px; --blur-me: 0px; --blur-input: 0px; --blur-bar: 0px;
-  }
-  /* the sheen layer on glass surfaces. ::before takes over from
-     the rim hairline (mask cleared in the backdrop block — the
-     hairline mask would clip the sheen to a 1px ring; rim
-     tokens still light the border + inset stack). z-index -1
-     sits it above the fill, below every word; isolation keeps
-     it inside its host. Bubbles are excluded: their sheen is
-     the --spec-grad fill layer (final block), painted with the
-     bubble itself so nothing repaints a frame behind the fill
-     through the keyboard slide. Nothing here animates,
-     filters or reads the backdrop. */
-  [data-material="pearl"] :is(.glass, .thought-sheet, .picker-sheet, .journal-sheet)::before {
-    content: ""; position: absolute; inset: 0; z-index: -1; padding: 0;
-    border-radius: inherit; pointer-events: none;
-    background: var(--pearl-sheen);
-    opacity: .85;
-  }
-  /* big surfaces: same sheen, turned down, so headings and
-     rows never fight the lustre */
-  [data-material="pearl"] :is(.studio, .settings-list, .status-card, .chat-list, .widget, .quote-card, .journal-card, .memory-list, .mem-cat-list, .sheet, .thought-sheet, .picker-sheet, .journal-sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .chat-empty)::before {
-    opacity: .45;
-  }
-  [data-material="pearl"] :is(.composer, .composer-plus, .preview .pv-input)::before {
-    opacity: .7;
-  }
-  [data-material="pearl"] :is(.bottom-nav, .cat-tabs)::before {
-    opacity: .55;
-  }
-  /* toast is a passing whisper, not a surface to lustre: its
-     text wraps to the pill's edge */
-  [data-material="pearl"] .toast::before { display: none; }
-  /* perf + header priority (XS Max), kept from refract: the
-     chat header paints first and never joins the sheen stack —
-     its glass back button drops the layer, the couple pair
-     drops its drop-shadow filter, the row gets its own small
-     composited layer. The full-screen blend-mode grain stands
-     down too: it dusted the sheen and cost a blend pass. */
-  [data-material="pearl"] .chat-top { transform: translateZ(0); }
-  [data-material="pearl"] .chat-top .glass::before { display: none; }
-  [data-material="pearl"] :is(.status-card, .chat-list, .widget, .quote-card, .journal-card, .bubble)::after { display: none; }
-  [data-material="pearl"] .bg-grain { display: none; }
-  [data-material="pearl"] .view.active { animation: none; }
-  /* soft bright edge: light gathered along the top wall, a
-     quieter return at the foot — pearl's rounded lustre, not
-     thick-glass caustics and no outer shadow on bubbles */
-  [data-material="pearl"] .glass {
-    box-shadow:
-      inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
-      inset 1px 0 0 var(--spec-soft), inset -1px 0 0 var(--spec-soft),
-      inset 0 14px 22px -12px var(--spec), inset 0 -14px 24px -16px var(--rim-low),
-      var(--shadow);
-  }
-  [data-material="pearl"] .bubble-rim { opacity: .8; }
-  /* hard-coded blur components follow: drawers and
-     menus keep a breath of blur, sticky bars likewise, backdrops
-     go fully clear */
-  [data-material="pearl"] :is(.thought-sheet, .picker-sheet, .journal-sheet) {
-    box-shadow: inset 0 1px 0 var(--rim), 0 -12px 32px rgba(0,0,0,.18);
-  }
-  [data-material="pearl"] .more-menu {
-  }
-  [data-material="pearl"] :is(.set-head, .cat-tabs) {
-  }
-  [data-material="pearl"] :is(.set-head, .cat-tabs)::after {
-  }
-  [data-material="pearl"] :is(.sheet-backdrop, .conv-dialog-backdrop) {
-  }
-  /* perf: the sheen already sits over the fill, so the
-     saturate/brightness backdrop readback every glass/bubble
-     inherited was pure cost — each surface re-rastered its
-     backdrop on every view switch and scroll frame. Drop it in
-     pearl only; fill + sheen keep the look, and the drawers/
-     menus/sticky bars keep their breath of blur. isolation
-     keeps the sheen ::before (z-index -1) above the fill now
-     that backdrop-filter no longer makes the stacking context. */
-  [data-material="pearl"] :is(.glass, .bubble, .thought-sheet, .picker-sheet, .journal-sheet) { isolation: isolate; }
-  [data-material="pearl"] :is(.glass, .bubble):not(.sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .toast, .conv-dialog, .error-card) {
-  }
-  /* composer + nav: same restraint in the shadow stack; the
-     selected nav capsule keeps its solid fill untouched */
-  [data-material="pearl"] .composer {
-    box-shadow:
-      inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
-      inset 0 12px 18px -12px var(--spec),
-      var(--shadow);
-  }
-  [data-material="pearl"] .composer:focus-within {
-    box-shadow:
-      inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
-      inset 0 12px 18px -11px var(--spec),
-      var(--shadow);
-  }
-  [data-material="pearl"] .bottom-nav {
-    box-shadow:
-      inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
-      inset 0 10px 16px -12px var(--spec-soft),
-      var(--shadow);
-  }
 
   /* ===== Thinking spacing: the row belongs to the reply under it,
      so it hugs that message instead of floating in group-gap
@@ -4549,15 +4340,15 @@
         the surviving tokens — generic glass --blur, bubbles
         --blur-ai/--blur-me, composer --blur-input, bars
         --blur-bar, drawers/menus a breath (max(--blur-bar, 6px)
-        so clear/pearl, whose bar token is 0, still get one),
-        sticky heads --blur-bar, backdrops 6px (clear/pearl:
+        so clear/retired, whose bar token is 0, still get one),
+        sticky heads --blur-bar, backdrops 6px (clear/retired:
         fully clear, per their material notes; matte: a breath).
-        Pearl glass/bubbles keep NO readback (its painted sheen
+        Retired glass/bubbles keep NO readback (its painted sheen
         carries the look; drawers/menus/sticky excepted),
         bare surfaces (header peer, iOS plus/back, his bubble-off
         body) get none either — a blurred rectangle behind bare
         text is not glass. The rim hairline mask and the sticky
-        scrim mask are back; pearl's sheen layer un-masks.
+        scrim mask are back; the retired material's sheen layer un-masks.
         The experiment's denser compensation fills are gone with
         the block they lived in — the original translucent tokens
         above stand again. kb-anim still switches all of it off
@@ -4625,35 +4416,13 @@
     -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 58%, transparent 100%);
     mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 58%, transparent 100%);
   }
-  /* matte / pearl sticky bars + backdrops follow their
-     material notes: breath of blur on the bars; backdrops fully
-     clear in pearl, a breath in matte */
-  [data-material="pearl"] :is(.set-head, .cat-tabs).glass {
-    -webkit-backdrop-filter: blur(6px) saturate(var(--sat));
-    backdrop-filter: blur(6px) saturate(var(--sat));
-  }
   [data-material="matte"] :is(.set-head, .cat-tabs).glass {
     -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
   }
-  [data-material="pearl"] :is(.sheet-backdrop, .conv-dialog-backdrop) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
   [data-material="matte"] :is(.sheet-backdrop, .conv-dialog-backdrop) {
     -webkit-backdrop-filter: blur(3px);
     backdrop-filter: blur(3px);
-  }
-  /* pearl: no readback on glass/bubbles (painted sheen only),
-     drawers/menus/sticky above excepted; sheen layer un-masked
-     so it is not clipped to the rim hairline's 1px ring */
-  [data-material="pearl"] :is(.glass, .bubble):not(.sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .toast, .conv-dialog, .error-card, .set-head, .cat-tabs) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  [data-material="pearl"] :is(.glass, .thought-sheet, .picker-sheet, .journal-sheet)::before {
-    -webkit-mask: none;
-    mask: none;
   }
   /* bare surfaces carry no glass rectangle: header peer (every
      layout), iOS bare back/plus, his bubble-off body */
@@ -4681,11 +4450,10 @@
     filter: grayscale(.92) brightness(1.3) contrast(.8) blur(.5px);
   }
   /* couple pair: one soft shadow from the combined silhouette;
-     pearl's header drops it (perf, see its block) */
+     the retired material's header drops it (perf, see its block) */
   .couple-avatars, .shape-spec.header-spec .pair {
     filter: drop-shadow(0 6px 14px var(--couple-shadow));
   }
-  [data-material="pearl"] .couple-avatars { filter: none; }
   /* caption chip over the background preview: glass again, the
      experiment's denser fill stands down */
   .bg-preview .cap {
@@ -4738,7 +4506,7 @@
      --rim-ai/--rim-me on top, --rim-line down the walls,
      --rim-foot/--rim-low at the foot, scaled by --rim-a to
      the opacity each material gave the stroke (liquid .88,
-     frosted .72, pearl .80; matte keeps no rim).
+     frosted .72, retired .80; matte keeps no rim).
      The speaker-wall gradient stops ~10px short of the tail
      edge on the tail-carrying bubble, so no line runs through
      the butt into the scoop — the wedge stays fill alone,
@@ -4748,7 +4516,6 @@
   .bubble-rim { display: none !important; }
   html { --rim-a: 88%; }
   html[data-material="frosted"] { --rim-a: 72%; }
-  html[data-material="pearl"] { --rim-a: 80%; }
   :is(.messages, .preview) .msg .bubble {
     --rim-wall: color-mix(in srgb, var(--rim-line) var(--rim-a), transparent);
     --rim-foot-c: color-mix(in srgb, var(--rim-foot, var(--rim-low)) var(--rim-a), transparent);
@@ -4770,9 +4537,6 @@
   }
   [data-mode="light"] :is(.messages, .preview) .msg.me .bubble {
     --spec-grad: radial-gradient(90% 26% at 88% -12%, var(--spec-soft), transparent 72%);
-  }
-  html[data-material="pearl"] :is(.messages, .preview) .msg .bubble {
-    --glow: inset 0 10px 16px -10px var(--spec);
   }
   /* speaker wall stops short of the scoop on the tail carrier:
      bottom tail = group's last bubble, top tail = group's
@@ -4855,33 +4619,8 @@
   html.kb-fit .composer-zone {
     padding-bottom: var(--composer-pad, var(--kb-pad, 54px));
   }
-/* ===== Round thirty-one: pearl bubbles. The diagonal sheen
-   rides --spec-grad, one of the bubble's own fill layers
-   (round eighteen's stack: wall hairlines, then this), so it
-   paints with the bubble in the same layer, runs into the
-   tail wedge in the body's own gradient coordinates, and can
-   never repaint a frame behind the fill through the keyboard
-   slide. No ::before texture on bubbles, no thick-glass ring
-   (round thirty's 装厚 retired with refract), no outer shadow
-   to fringe the tip. Selector carries [data-mode] + body so
-   it beats the light-mode --spec-grad rules (0-5-0) in both
-   modes, chat and preview alike. His bubble-off body keeps
-   its !important shadow:none and bare background. ===== */
-[data-material="pearl"] .msg .bubble::before { display: none; }
-html[data-material="pearl"][data-mode] body :is(.messages, .preview) .msg.ai .bubble {
-  --spec-grad: var(--pearl-sheen);
-}
-html[data-material="pearl"][data-mode] body :is(.messages, .preview) .msg.me .bubble {
-  --spec-grad: var(--pearl-sheen-me);
-}
 /* voice pill + transcript are bubble surfaces too: same fill,
    same sheen, so a voice row never reads as another material */
-html[data-material="pearl"] .msg.ai :is(.voice-pill, .voice-transcript) {
-  background: var(--pearl-sheen), var(--bubble-ai);
-}
-html[data-material="pearl"] .msg.me :is(.voice-pill, .voice-transcript) {
-  background: var(--pearl-sheen-me), var(--bubble-me);
-}
 
 /* ===== 文字颜色 黑 / 白 — bubble body only. Default auto =
    the mode's own ink, exactly as before; old data without the
@@ -4927,7 +4666,7 @@ html[data-text-color="black"][data-ai-bubble-show="off"] :is(.messages, .preview
 html[data-text-color="white"][data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai :is(.bubble, .voice-transcript) { color: #f7f8f9; }
 
 /* ===== Round thirty-two: nav-under black band, third attempt +
-   material separation. Her 21:53-21:55 screenshots: pearl read
+   material separation. Her 21:53-21:55 screenshots: retired read
    as liquid, 半磨砂 as 哑光 (one brighter, one darker), and the
    ~52pt solid band under the nav survived round thirty-one.
 
@@ -4958,7 +4697,7 @@ html[data-text-color="white"][data-ai-bubble-show="off"] :is(.messages, .preview
       --canvas-bg; a mode veil gradient approximates the
       photo filter + veil the layer applies). The canvas
       demonstrably reaches the strip — it is what paints it
-      solid page colour today, pearl in light mode, obsidian
+      solid page colour today, retired in light mode, obsidian
       in dark — so if WebKit clips fixed layers at the layout
       viewport regardless of ancestor heights, the strip
       shows the web, toned, instead of a band. Where the
@@ -4970,9 +4709,9 @@ html[data-text-color="white"][data-ai-bubble-show="off"] :is(.messages, .preview
 
    MATERIALS — solidity belongs to the material, not to her
    scheme. Her pink/grey chosen colours were painted at
-   frosted .78 / pearl .38 alpha (applyBubbleColor), dense
+   frosted .78 / retired .38 alpha (applyBubbleColor), dense
    enough to swallow the blur and the sheen whole. Now:
-   pearl mixes her hue toward milk at .82 with a real diagonal
+   retired mixes her hue toward milk at .82 with a real diagonal
    bright band (bright + milky vs liquid's dark + transparent;
    liquid/clear untouched as the reference pair), frosted
    drops to .40 chosen / ~.34-.46 default fills with medium
@@ -4980,7 +4719,7 @@ html[data-text-color="white"][data-ai-bubble-show="off"] :is(.messages, .preview
    merely brighter), matte goes fully opaque and flat (no
    gradient, no rim, no sheen, soft shadow on glass only;
    bubbles keep no outer shadow so the tail tip never fringes).
-   Bubble ink flips where the fill turned light (pearl both
+   Bubble ink flips where the fill turned light (retired both
    modes); the 文字颜色 black/white override still outranks
    these tokens, and chosen colours flip ink in JS. Composer,
    nav and the specimen pills take the same fills/sheens.
@@ -5011,38 +4750,7 @@ html[data-text-color="white"][data-ai-bubble-show="off"] :is(.messages, .preview
 [data-mode="dark"][data-material="frosted"] { --canvas-v: .46; }
 [data-mode="light"][data-material="frosted"] { --canvas-v: .52; }
 
-/* --- 珍珠: bright and milky, one obvious diagonal band --- */
-[data-mode="light"][data-material="pearl"] {
-  --glass: rgba(255, 255, 255, .52);
-  --glass-strong: rgba(255, 255, 255, .64);
-  --glass-bar: rgba(253, 252, 249, .62);
-  --glass-input: rgba(253, 252, 249, .64);
-  --glass-input-focus: rgba(255, 255, 255, .74);
-  --bubble-ai: rgba(253, 252, 249, .82);
-  --bubble-ai-ink: #171a1f;
-  --bubble-me: rgba(226, 228, 232, .84);
-  --bubble-me-ink: #171a1f;
-  --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.72) 0%, rgba(241,241,243,.48) 24%, rgba(225,229,234,.50) 44%, rgba(255,255,255,.06) 62%, rgba(237,236,234,.30) 82%, rgba(255,255,255,.60) 100%);
-  --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.62) 0%, rgba(243,240,241,.40) 24%, rgba(225,229,234,.42) 44%, rgba(255,255,255,.04) 62%, rgba(255,255,255,.48) 100%);
-}
-[data-mode="dark"][data-material="pearl"] {
-  --glass: rgba(176, 182, 190, .40);
-  --glass-strong: rgba(188, 194, 202, .50);
-  --glass-bar: rgba(168, 174, 182, .48);
-  --glass-input: rgba(176, 182, 190, .50);
-  --glass-input-focus: rgba(190, 196, 204, .58);
-  --bubble-ai: rgba(206, 211, 217, .80);
-  --bubble-ai-ink: #171a1f;
-  --bubble-me: rgba(182, 188, 196, .82);
-  --bubble-me-ink: #171a1f;
-  --pearl-sheen: linear-gradient(118deg, rgba(255,255,255,.58) 0%, rgba(234,234,237,.36) 24%, rgba(217,222,229,.38) 44%, rgba(255,255,255,.07) 62%, rgba(221,224,229,.30) 82%, rgba(255,255,255,.50) 100%);
-  --pearl-sheen-me: linear-gradient(118deg, rgba(255,255,255,.48) 0%, rgba(236,233,235,.30) 24%, rgba(217,222,229,.32) 44%, rgba(255,255,255,.05) 62%, rgba(255,255,255,.40) 100%);
-}
 /* sheen at full strength on chrome; big surfaces a step up too */
-[data-material="pearl"] :is(.glass, .thought-sheet, .picker-sheet, .journal-sheet)::before { opacity: 1; }
-[data-material="pearl"] :is(.studio, .settings-list, .status-card, .chat-list, .widget, .quote-card, .journal-card, .memory-list, .mem-cat-list, .sheet, .thought-sheet, .picker-sheet, .journal-sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .chat-empty)::before { opacity: .6; }
-[data-material="pearl"] :is(.composer, .composer-plus, .preview .pv-input)::before { opacity: .85; }
-[data-material="pearl"] :is(.bottom-nav, .cat-tabs)::before { opacity: .8; }
 
 /* --- 半磨砂: clearly semi-transparent, medium blur, soft edge --- */
 [data-material="frosted"] { --blur: 12px; }
@@ -5116,12 +4824,10 @@ html[data-text-color="white"][data-ai-bubble-show="off"] :is(.messages, .preview
 [data-mode="light"] {
   --pill-frosted: rgba(255, 255, 255, .36);
   --pill-matte: rgb(228, 229, 231);
-  --pill-pearl: linear-gradient(118deg, rgba(255,255,255,.98), rgba(241,241,243,.94) 26%, rgba(225,229,234,.94) 46%, rgba(250,249,246,.96) 64%, rgba(255,255,255,.98));
 }
 [data-mode="dark"] {
   --pill-frosted: rgba(30, 33, 40, .38);
   --pill-matte: rgb(84, 89, 97);
-  --pill-pearl: linear-gradient(118deg, rgba(232,235,239,.97), rgba(229,229,232,.95) 26%, rgba(217,222,229,.95) 46%, rgba(214,218,224,.96) 64%, rgba(236,238,241,.97));
 }
 .mat-spec.frosted .mat-pill {
   -webkit-backdrop-filter: blur(10px) saturate(1.08);
@@ -5132,14 +4838,8 @@ html[data-text-color="white"][data-ai-bubble-show="off"] :is(.messages, .preview
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-[data-mode="dark"] .mat-spec.pearl .mat-pill { color: #22262c; }
-/* dark pearl chrome turned milky, so its words flip dark with
-   the bubbles — the flip itself lives in the round
-   thirty-three block below (always on: 黑/白 scopes to bubble
-   body text only and never reaches chrome) */
-
 /* ===== Round thirty-three: chat-only black band, top safe
-   area, pearl colour. Her 22:07-22:13 screenshots, measured:
+   area, retired colour. Her 22:07-22:13 screenshots, measured:
    nav capsule bottom ~854pt on BOTH Home and Chat, composer
    bottom ~796, and the strip below the nav paints the same
    pixels at both margins on both pages (10-14/255, continuous
@@ -5177,34 +4877,25 @@ html[data-text-color="white"][data-ai-bubble-show="off"] :is(.messages, .preview
    titles dissolve under the status bar instead of colliding
    with the clock. Phone only: the desktop card has no
    status bar to clear.
-   PEARL: her words — 咋这个珍珠五颜六色的呢. Round
+   RETIRED: her words — 咋这个旧材质五颜六色的呢. Round
    thirty-two's sheen stops (pink 244,214,228 / blue
    198,220,244 at .4-.54 alpha) were iridescence at full
-   strength; every --pearl-sheen / --pearl-sheen-me /
-   --pill-pearl stop is now silver-grey (channel spread
-   <= 9/255, a breath of cool drift in the diagonal band,
-   a whisper of warmth on hers), same alphas, same band
-   geometry — milk and lustre stay, colour goes. Her chosen
-   pink bubble hue is hers and stays (applyBubbleColor's
-   milk mix is unchanged). Ink: pearl bubbles already carry
-   dark ink tokens in both modes and the JS contrast flip
-   already lands dark on the milk fill; the flip now also
    accounts for the sheen lifting the painted fill, so a
    mid chosen colour cannot strand white words on a light
-   band. The dark-pearl chrome flip (nav/composer/header)
+   band. The dark retired chrome flip (nav/composer/header)
    gains the composer mic. (It originally stood down when she
    picked 白 text; since 黑/白 was re-scoped to bubble body
    text only, chrome always follows the mode and the flip
    always applies — see the rules at the end of this block.)
    ===== */
 #view-chat, .messages, .composer-zone { background: transparent; }
-.bottom-nav, [data-material="pearl"] .bottom-nav {
+.bottom-nav {
   box-shadow:
     inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
     inset 0 10px 16px -12px var(--spec-soft),
     0 6px 18px rgba(0, 0, 0, .22);
 }
-[data-mode="light"] .bottom-nav, [data-mode="light"][data-material="pearl"] .bottom-nav {
+[data-mode="light"] .bottom-nav {
   box-shadow:
     inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
     inset 0 10px 16px -12px var(--spec-soft),
@@ -5226,12 +4917,6 @@ html[data-text-color="white"][data-ai-bubble-show="off"] :is(.messages, .preview
   html:has(#view-journal.active) .top-scrim,
   html:has(#view-settings.active) .top-scrim { opacity: 1; }
 }
-/* No text-colour gate here any more: 黑/白 now scopes to bubble
-   body text only, so chrome always follows the mode — and on
-   dark pearl's milky chrome that means this dark flip always
-   applies, white bubble text included. */
-html[data-mode="dark"][data-material="pearl"] :is(.bottom-nav .nav-item:not(.active), .composer .composer-input, .composer .round, .preview .pv-input, .composer-plus, .chat-top .icon-btn, .toast) { color: #262a31; }
-html[data-mode="dark"][data-material="pearl"] .composer .composer-input:empty::before { color: rgba(38, 42, 49, .55); }
 
 /* ===== Round thirty-four: bottom nav capsule widened to the
    composer row. Her 12-18 arrows: the capsule (min(340px,
@@ -5285,7 +4970,7 @@ html[data-mode="dark"][data-material="pearl"] .composer .composer-input:empty::b
    mount / transcript / retract handlers in JS pair with
    this: pinned readers stay bottom-anchored, everyone else
    is scrolled just enough to clear the composer. Nav width
-   and position, keyboard logic, pearl and the top blur are
+   and position, keyboard logic, retired and the top blur are
    untouched. ===== */
 .messages:has(> .msg .voice-attach),
 .messages:has(> .msg-actions) { padding-bottom: 12px; }
@@ -5304,9 +4989,9 @@ html[data-mode="dark"][data-material="pearl"] .composer .composer-input:empty::b
       (progressive: stronger toward the top edge), name/avatar
       stay sharp above it. No opaque band: the tint is a
       page-toned gradient that reaches zero.
-   4. Pearl redone dark: smoke-grey base, one narrow lustre
+   4. Retired redone dark: smoke-grey base, one narrow lustre
       band, darkened edges, white ink in both modes. The scene
-      tokens flip with it so chrome and bubbles are one pearl.
+      tokens flip with it so chrome and bubbles are one retired.
    6/7/8. Third layout (wx), hook tail, WeChat bubble style. */
 
 /* --- 2. nav auto-hide in chat (round thirty-nine) ---
@@ -5390,67 +5075,7 @@ html.kb-anim .chat-top-blur span {
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 
-/* --- 4. pearl, dark base (both modes) --- */
-html[data-mode][data-material="pearl"] {
-  color-scheme: dark;
-  --ink: #f0f1f3; --ink-soft: #dde1e7; --muted: #b7bec8; --faint: #98a0ab;
-  --placeholder: rgba(226, 231, 238, .55);
-  --line: rgba(235, 238, 242, .20); --line-soft: rgba(235, 238, 242, .11);
-  --page: #0b0c0e;
-  --veil: rgba(6, 7, 9, .34); --veil-top: rgba(6, 7, 9, .48);
-  --glass: rgba(56, 61, 68, .88); --glass-strong: rgba(68, 74, 82, .92);
-  --glass-border: rgba(255, 255, 255, .30);
-  --glass-bar: rgba(50, 55, 62, .92); --glass-input: rgba(54, 59, 66, .92);
-  --glass-input-focus: rgba(64, 70, 78, .94);
-  --sheet: rgba(42, 46, 52, .96); --menu-bg: rgba(36, 40, 46, .97);
-  --head-bg: rgba(34, 38, 44, .88); --head-scrim: rgba(24, 27, 32, .92);
-  --bubble-ai: rgba(62, 68, 76, .94); --bubble-ai-ink: #f5f6f8;
-  --bubble-me: rgba(38, 42, 48, .96); --bubble-me-ink: #f5f6f8;
-  --spec: rgba(255,255,255,.34); --spec-soft: rgba(255,255,255,.10);
-  --rim: rgba(255,255,255,.55); --rim-low: rgba(0,0,0,.42);
-  --rim-line: rgba(255,255,255,.26); --rim-ai: rgba(255,255,255,.46);
-  --rim-me: rgba(255,255,255,.34); --rim-foot: rgba(0,0,0,.38);
-  --edge: rgba(255,255,255,.5); --edge-low: rgba(255,255,255,.14);
-  --solid: #eceef1; --solid-ink: #191c20;
-  --seg-track: rgba(235, 238, 242, .12); --seg-on: rgba(240, 242, 245, .94);
-  --think-ink: #b6bcc5; --dot: #a7adb6;
-  --shadow: 0 14px 34px rgba(0, 0, 0, .34), 0 2px 10px rgba(0, 0, 0, .18);
-  /* one narrow lustre band across a dark body: bright only
-     between ~38-52% of the diagonal, transparent elsewhere,
-     edges fall back to the smoke base (depth, not colour) */
-  --pearl-sheen: linear-gradient(118deg,
-    rgba(255,255,255,0) 0%, rgba(255,255,255,.05) 30%,
-    rgba(255,255,255,.30) 43%, rgba(255,255,255,.38) 48%,
-    rgba(255,255,255,.10) 56%, rgba(255,255,255,0) 68%,
-    rgba(255,255,255,.06) 100%);
-  --pearl-sheen-me: linear-gradient(118deg,
-    rgba(255,255,255,0) 0%, rgba(255,255,255,.04) 30%,
-    rgba(255,255,255,.24) 43%, rgba(255,255,255,.30) 48%,
-    rgba(255,255,255,.08) 56%, rgba(255,255,255,0) 68%,
-    rgba(255,255,255,.05) 100%);
-  --pill-pearl: linear-gradient(118deg, #454b54 0%, #565e68 38%, #7d858f 48%, #4a5058 58%, #33383f 100%);
-}
-/* pearl surfaces: darkened foot edge so the body reads curved,
-   bright top hairline; sheen layer at full strength on chrome,
-   turned down on big cards */
-[data-material="pearl"] .glass {
-  box-shadow:
-    inset 0 1px 0 var(--rim), inset 0 -1px 0 rgba(0,0,0,.45),
-    inset 1px 0 0 var(--spec-soft), inset -1px 0 0 var(--spec-soft),
-    inset 0 14px 22px -12px var(--spec),
-    inset 0 -18px 26px -14px rgba(0,0,0,.55),
-    var(--shadow);
-}
-[data-material="pearl"] :is(.glass, .thought-sheet, .picker-sheet, .journal-sheet)::before { opacity: 1; }
-[data-material="pearl"] :is(.studio, .settings-list, .status-card, .chat-list, .widget, .quote-card, .journal-card, .memory-list, .mem-cat-list, .sheet, .thought-sheet, .picker-sheet, .journal-sheet, .more-menu, .attach-panel, .send-confirm, .dream-result, .chat-empty)::before { opacity: .55; }
-[data-material="pearl"] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
-[data-material="pearl"] .nav-item.active {
-  background: radial-gradient(130% 140% at 50% -30%, rgba(255,255,255,.35), transparent 60%), rgba(226,229,233,.92);
-  color: #1b1e23;
-}
 /* the old milky-chrome dark-ink flip is retired with the milk */
-html[data-mode="dark"][data-material="pearl"] :is(.bottom-nav .nav-item:not(.active), .composer .composer-input, .composer .round, .preview .pv-input, .composer-plus, .chat-top .icon-btn, .toast) { color: var(--ink); }
-html[data-mode="dark"][data-material="pearl"] .composer .composer-input:empty::before { color: var(--placeholder); }
 
 /* --- 6. third layout: 仿微信/iMessage (wx) --- */
 html[data-layout="wx"] .chat-top { align-items: flex-start; }
@@ -5545,7 +5170,7 @@ html[data-tail="wechat"] :is(.messages, .preview) .voice-transcript { border-rad
    3. Nav hide/recall is one switch for every layout, ME&YOU
       included; the recall handle centres on its own axis.
    4. 文字颜色 black/white must win in every layout/tail/
-      material: the pearl token block (round thirty-seven)
+      material: the retired token block (round thirty-seven)
       sits after the round thirty-one text-colour tokens at
       equal specificity and was repainting the ink, and the
       wx/wechat fills set color directly on the bubble. The
@@ -5562,7 +5187,7 @@ html[data-text-color="black"] :is(.messages, .preview) .msg :is(.bubble, .voice-
 html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-pill, .voice-transcript) { color: #f7f8f9; }
 
 /* ===== Round forty-eight (her 09:52 fig.1 / 09:53 fig.2) =====
-   1. 小黑线: the pearl diagonal band fell from .38 alpha at
+   1. 小黑线: the retired diagonal band fell from .38 alpha at
       48% to .10 at 56% — that cliff edge read as a dark line
       laid across the bubble (Mach band against the bright
       core). The sheen is redrawn as a wide, cosine-like bell:
@@ -5575,8 +5200,8 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
       radial spec and on the shine-sweep band (its old
       42/50/58% core was the same cliff in motion); matte's
       spec tokens are transparent, so it never had an edge;
-      pearl's sweep is already display:none. The specimen
-      pill's solid pearl gradient gets intermediate stops too,
+      the retired material's sweep is already display:none. The specimen
+      pill's solid retired gradient gets intermediate stops too,
       so the comparison swatch matches the feathered material.
    2. 微信小三角分裂: the triangle was already one clip
       outline with the body, same fill, same gradient
@@ -5584,7 +5209,7 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
       hairline (round eighteen's 1px wall gradient) running
       straight through the triangle's base, drawing a seam
       where the point meets the body, its dark foot stop
-      ticking below the base in pearl. In wechat tail mode
+      ticking below the base in retired. In wechat tail mode
       the speaker wall is now two segments that stop 8px
       short of the triangle centre (JS writes --wx-tail-y
       from the same wty that draws the point) and fade out
@@ -5595,44 +5220,27 @@ html[data-text-color="white"] :is(.messages, .preview) .msg :is(.bubble, .voice-
       colour and the spec / sheen layer already paint the
       whole box including the tail strip, so the gradient
       continues into the point untouched. */
-html[data-mode][data-material="pearl"] {
-  --pearl-sheen: linear-gradient(118deg,
-    rgba(255,255,255,0) 0%, rgba(255,255,255,.015) 14%,
-    rgba(255,255,255,.06) 26%, rgba(255,255,255,.14) 36%,
-    rgba(255,255,255,.24) 44%, rgba(255,255,255,.30) 50%,
-    rgba(255,255,255,.32) 55%, rgba(255,255,255,.27) 61%,
-    rgba(255,255,255,.18) 69%, rgba(255,255,255,.09) 78%,
-    rgba(255,255,255,.035) 88%, rgba(255,255,255,.02) 100%);
-  --pearl-sheen-me: linear-gradient(118deg,
-    rgba(255,255,255,0) 0%, rgba(255,255,255,.012) 14%,
-    rgba(255,255,255,.05) 26%, rgba(255,255,255,.11) 36%,
-    rgba(255,255,255,.19) 44%, rgba(255,255,255,.24) 50%,
-    rgba(255,255,255,.26) 55%, rgba(255,255,255,.21) 61%,
-    rgba(255,255,255,.14) 69%, rgba(255,255,255,.07) 78%,
-    rgba(255,255,255,.03) 88%, rgba(255,255,255,.015) 100%);
-  --pill-pearl: linear-gradient(118deg, #454b54 0%, #4d545e 22%, #5d656f 38%, #6d757f 47%, #7d858f 52%, #6a727c 60%, #545b64 72%, #424852 86%, #33383f 100%);
-}
 /* liquid / frosted: radial spec falloff feathered —
    same peak, same reach, no linear-ramp ring at the edge.
-   Pearl is excluded (its spec layer is the sheen above) and
+   Retired is excluded (its spec layer is the sheen above) and
    matte's spec is transparent. */
-html:not([data-material="pearl"]):not([data-material="matte"]) :is(.messages, .preview) .msg.ai .bubble {
+html:not([data-material="matte"]) :is(.messages, .preview) .msg.ai .bubble {
   --spec-grad: radial-gradient(110% 60% at 12% -16%, var(--spec-soft) 0%, color-mix(in srgb, var(--spec-soft) 55%, transparent) 26%, color-mix(in srgb, var(--spec-soft) 20%, transparent) 42%, transparent 60%);
 }
-html:not([data-material="pearl"]):not([data-material="matte"]) :is(.messages, .preview) .msg.me .bubble {
+html:not([data-material="matte"]) :is(.messages, .preview) .msg.me .bubble {
   --spec-grad: radial-gradient(110% 60% at 88% -16%, var(--spec-soft) 0%, color-mix(in srgb, var(--spec-soft) 55%, transparent) 26%, color-mix(in srgb, var(--spec-soft) 20%, transparent) 42%, transparent 60%);
 }
-html[data-mode="light"]:not([data-material="pearl"]):not([data-material="matte"]) :is(.messages, .preview) .msg.ai .bubble {
+html[data-mode="light"]:not([data-material="matte"]) :is(.messages, .preview) .msg.ai .bubble {
   --spec-grad: radial-gradient(90% 26% at 12% -12%, var(--spec-soft) 0%, color-mix(in srgb, var(--spec-soft) 55%, transparent) 30%, color-mix(in srgb, var(--spec-soft) 20%, transparent) 52%, transparent 76%);
 }
-html[data-mode="light"]:not([data-material="pearl"]):not([data-material="matte"]) :is(.messages, .preview) .msg.me .bubble {
+html[data-mode="light"]:not([data-material="matte"]) :is(.messages, .preview) .msg.me .bubble {
   --spec-grad: radial-gradient(90% 26% at 88% -12%, var(--spec-soft) 0%, color-mix(in srgb, var(--spec-soft) 55%, transparent) 30%, color-mix(in srgb, var(--spec-soft) 20%, transparent) 52%, transparent 76%);
 }
 /* shine sweep (dark only; light's is already a whisper with no
    core): the band's bell is spread across the whole sweep
    element instead of a narrow 42-58% core, peak eased to
    compensate for the wider lit area. */
-html[data-mode="dark"]:not([data-material="pearl"]):not([data-material="matte"]) :is(.messages, .preview) .msg:not(:has(+ .msg.cont)) .bubble::after {
+html[data-mode="dark"]:not([data-material="matte"]) :is(.messages, .preview) .msg:not(:has(+ .msg.cont)) .bubble::after {
   background: linear-gradient(100deg,
     transparent 0%,
     color-mix(in srgb, var(--spec) 10%, transparent) 16%,
@@ -5664,13 +5272,13 @@ html[data-tail="wechat"]:not([data-material="matte"]) :is(.messages, .preview) .
   background-position: calc(100% - var(--tail-strip)) 0, calc(100% - var(--tail-strip)) calc(var(--wx-y) + 8px), 0 0, 0 0;
 }
 
-/* ===== Round forty-nine (her 10:02 verdict: 珍珠还是有黑线) =====
+/* ===== Round forty-nine (her 10:02 verdict: 旧材质还是有黑线) =====
    Round forty-eight feathered the diagonal band and she still
    read a dark line across the preview bubbles — a band with a
    direction always has two flanks, and the eye finds them.
-   So the band is gone entirely. Pearl's lustre is now a
+   So the band is gone entirely. The retired material's lustre is now a
    directionless radial glow: centre a breath brighter, edges
-   settling darker, the way light sits on a pearl bead. No
+   settling darker, the way light sits on a glass bead. No
    angle, no flank, nothing for a line to form along — on his
    grey and her pink alike, since both sheens (and the
    specimen pill's solid fill) are re-pointed here. Peak lift
@@ -5684,35 +5292,12 @@ html[data-tail="wechat"]:not([data-material="matte"]) :is(.messages, .preview) .
    shift the size list and squeeze the rim into a 1px strip —
    a line again. Premultiplied interpolation carries the
    white-to-black hand-off through a faint grey, no seam. */
-html[data-mode][data-material="pearl"] {
-  --pearl-sheen: radial-gradient(125% 150% at 50% 40%,
-    rgba(255,255,255,.30) 0%, rgba(255,255,255,.23) 30%,
-    rgba(255,255,255,.14) 55%, rgba(255,255,255,.05) 72%,
-    rgba(0,0,0,.03) 86%, rgba(0,0,0,.13) 100%);
-  --pearl-sheen-me: radial-gradient(125% 150% at 50% 40%,
-    rgba(255,255,255,.26) 0%, rgba(255,255,255,.20) 30%,
-    rgba(255,255,255,.12) 55%, rgba(255,255,255,.04) 72%,
-    rgba(0,0,0,.03) 86%, rgba(0,0,0,.13) 100%);
-  --pill-pearl: radial-gradient(125% 170% at 50% 36%,
-    #7d858f 0%, #646c76 38%, #4a5058 70%, #33383f 100%);
-}
-/* The specimen pill shows pearl even when another material is
-   active, and its root-level token still carried the old
-   diagonal — point it at the same radial smoke (with the
-   white ink the smoke needs) so the swatch never shows a
-   band the real material no longer has. */
-html[data-mode] {
-  --pill-pearl: radial-gradient(125% 170% at 50% 36%,
-    #7d858f 0%, #646c76 38%, #4a5058 70%, #33383f 100%);
-}
-html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
-
 /* ===== Round fifty (her 10:08 verdict: 聊天页还是有黑线) =====
-   Layer audit of a real chat bubble in pearl, top to bottom:
+   Layer audit of a real chat bubble in retired, top to bottom:
    chosen fill (applyBubbleColor writes only an rgba fill + ink,
    no JS gradient), two 1px wall hairlines, the sheen as
    --spec-grad, inset top/foot hairlines + top glow. The shine
-   sweep ::after and ::before are display:none in pearl, the
+   sweep ::after and ::before are display:none in retired, the
    SVG bubble-rim is display:none !important, backdrop readback
    is off. So the diagonal dark band was round forty-nine's own
    radial sheen: white centre handing off to a black rim
@@ -5720,38 +5305,18 @@ html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
    the bubble — its flanks cross the corners diagonally, wider
    chat bubbles show it where the small preview ones hid it,
    on her pink and his grey alike.
-   Fix: no closed shape, no black anywhere in the sheen. Pearl
+   Fix: no closed shape, no black anywhere in the sheen. Retired
    light is now a plain vertical falloff — a breath of white
    gathered at the top edge, easing to zero well before the
    foot — monotonic, so there is no flank for a line to form
    along at any bubble size. Peak is far under the old .30
    centre lift; the rim hairline and top glow carry the lustre.
-   The bubble's foot hairline also stops being black in pearl
+   The bubble's foot hairline also stops being black in retired
    (round thirty-seven's rgba(0,0,0,.38) foot read as a dark
    rule under every bubble); glass chrome keeps its darkened
    foot, bubbles get a faint light return instead. Sweep and
    ::before are re-asserted off at chat specificity so no
    later rule can resurrect a diagonal band on a bubble. */
-html[data-mode][data-material="pearl"] {
-  --pearl-sheen: linear-gradient(180deg,
-    rgba(255,255,255,.15) 0%, rgba(255,255,255,.09) 30%,
-    rgba(255,255,255,.035) 58%, rgba(255,255,255,0) 82%);
-  --pearl-sheen-me: linear-gradient(180deg,
-    rgba(255,255,255,.12) 0%, rgba(255,255,255,.07) 30%,
-    rgba(255,255,255,.03) 58%, rgba(255,255,255,0) 82%);
-  --pill-pearl: linear-gradient(180deg, #7d858f 0%, #5d656f 52%, #424852 100%);
-}
-html[data-mode] {
-  --pill-pearl: linear-gradient(180deg, #7d858f 0%, #5d656f 52%, #424852 100%);
-}
-html[data-material="pearl"] :is(.messages, .preview) .msg .bubble {
-  --rim-foot-c: rgba(255,255,255,.10);
-  --glow: inset 0 7px 16px -11px rgba(255,255,255,.20);
-}
-html[data-material="pearl"] :is(.messages, .preview) .msg .bubble::before,
-html[data-material="pearl"] :is(.messages, .preview) .msg .bubble::after {
-  display: none !important;
-}
 
 /* ===== Round fifty-one (her 10:14 verdict: 黑线还在) =====
    The line is the side wall itself. Round eighteen painted
@@ -5766,7 +5331,7 @@ html[data-material="pearl"] :is(.messages, .preview) .msg .bubble::after {
    gradient's colours — feathering the sheen (rounds
    forty-eight to fifty) could never touch it. So both
    wall hairlines are gone, in every material that had
-   them (liquid, frosted, clear, pearl; matte never did),
+   them (liquid, frosted, clear, retired; matte never did),
    chat and preview, left and right, every tail shape —
    including the wechat point's two wall segments, whose
    seam round forty-eight only faded. The bubble keeps
@@ -5782,13 +5347,13 @@ html[data-tail][data-mode]:not([data-material="matte"]) body :is(.messages, .pre
   background-repeat: no-repeat;
 }
 
-/* ===== Round fifty-two (her 11:40 verdict: 液态 / 半磨砂 / 珍珠
+/* ===== Round fifty-two (her 11:40 verdict: 液态 / 半磨砂 / 旧材质
    看起来材质好像差不多) =====
    Measured off her three screenshots, the three had converged:
    chosen colours painted liquid at .32 alpha and frosted at
    .40 with bubble blur 6/3px vs 11/9px over an already dark,
    veiled web — same tinted slab, blur difference invisible —
-   and pearl's .94 smoke slab differed only in brightness.
+   and the retired material's .94 smoke slab differed only in brightness.
    The three are now pulled apart on every axis at once, in
    preview and chat alike (same tokens), light and dark:
    - 液态玻璃: faintest fill (chosen .18, defaults .08/.30
@@ -5801,14 +5366,14 @@ html[data-tail][data-mode]:not([data-material="matte"]) body :is(.messages, .pre
      ghosts, never strands; rim and spec stepped down, edge
      diffuse, veil heavier. Semi-transparent and blurred is
      the whole read.
-   - 珍珠: near-solid (.98 chosen, .98 defaults, glass .96+),
+   - 旧材质: near-solid (.98 chosen, .98 defaults, glass .96+),
      almost no background through it, hue kept (smoke mix
      .28 -> .15 in JS) so her pink and his grey stay theirs,
      one monotonic vertical top light (no diagonal, no black
      anywhere — rounds forty-eight to fifty-one stand), white
      ink.
    哑光 is untouched: every rule below is scoped to
-   liquid / frosted / pearl, and the specimen pills (shown in
+   liquid / frosted / retired, and the specimen pills (shown in
    every material) take the same three reads. The occasional
    diagonal shine sweep leaves liquid/frosted bubbles too —
    no slanted band in any of the three. ===== */
@@ -5897,38 +5462,9 @@ html[data-material="frosted"] :is(.messages, .preview) .msg .bubble {
   --glow: inset 0 8px 16px -12px rgba(255,255,255,.14);
 }
 
-/* --- 珍珠: most solid, milky, top soft light, white ink --- */
-html[data-mode][data-material="pearl"] {
-  --veil: rgba(6, 7, 9, .30); --veil-top: rgba(6, 7, 9, .44);
-  --glass: rgba(60, 66, 74, .96); --glass-strong: rgba(72, 78, 86, .97);
-  --glass-bar: rgba(54, 59, 66, .97); --glass-input: rgba(58, 63, 70, .97);
-  --glass-input-focus: rgba(68, 74, 82, .98);
-  --sheet: rgba(46, 50, 56, .98); --menu-bg: rgba(40, 44, 50, .99);
-  --head-bg: rgba(38, 42, 48, .96); --head-scrim: rgba(28, 31, 36, .96);
-  --glass-border: rgba(255, 255, 255, .34);
-  --spec: rgba(255,255,255,.30); --spec-soft: rgba(255,255,255,.12);
-  --rim: rgba(255,255,255,.60); --rim-low: rgba(255,255,255,.14);
-  --rim-line: rgba(255,255,255,.30); --rim-ai: rgba(255,255,255,.50);
-  --rim-me: rgba(255,255,255,.40); --rim-foot: rgba(255,255,255,.12);
-  --bubble-ai: rgba(74, 80, 88, .98); --bubble-ai-ink: #f5f6f8;
-  --bubble-me: rgba(48, 53, 60, .98); --bubble-me-ink: #f5f6f8;
-  /* monotonic vertical top light, stronger than round fifty's
-     whisper, still no black and no angle */
-  --pearl-sheen: linear-gradient(180deg,
-    rgba(255,255,255,.24) 0%, rgba(255,255,255,.15) 32%,
-    rgba(255,255,255,.05) 60%, rgba(255,255,255,0) 85%);
-  --pearl-sheen-me: linear-gradient(180deg,
-    rgba(255,255,255,.20) 0%, rgba(255,255,255,.12) 32%,
-    rgba(255,255,255,.04) 60%, rgba(255,255,255,0) 85%);
-  --pill-pearl: linear-gradient(180deg, #8a929c 0%, #646c76 55%, #454b54 100%);
-}
-html[data-material="pearl"] :is(.messages, .preview) .msg .bubble {
-  --rim-foot-c: rgba(255,255,255,.12);
-  --glow: inset 0 9px 18px -11px rgba(255,255,255,.28);
-}
 
 /* no diagonal shine sweep on liquid / frosted bubbles
-   (pearl already runs without it; clear keeps its own) */
+   (retired already runs without it; clear keeps its own) */
 html[data-material="liquid"] :is(.messages, .preview) .msg .bubble::after,
 html[data-material="frosted"] :is(.messages, .preview) .msg .bubble::after {
   display: none !important;
@@ -5939,12 +5475,10 @@ html[data-material="frosted"] :is(.messages, .preview) .msg .bubble::after {
 html[data-mode="dark"] {
   --pill-liquid: rgba(255, 255, 255, .04);
   --pill-frosted: rgba(44, 48, 54, .54);
-  --pill-pearl: linear-gradient(180deg, #8a929c 0%, #646c76 55%, #454b54 100%);
 }
 html[data-mode="light"] {
   --pill-liquid: rgba(255, 255, 255, .14);
   --pill-frosted: rgba(255, 255, 255, .52);
-  --pill-pearl: linear-gradient(180deg, #8a929c 0%, #646c76 55%, #454b54 100%);
 }
 .mat-spec.liquid .mat-pill {
   -webkit-backdrop-filter: blur(1px) saturate(1.45);
@@ -5960,17 +5494,16 @@ html[data-mode="light"] {
   box-shadow: inset 0 1px 0 rgba(255,255,255,.26), inset 0 -1px 0 rgba(255,255,255,.10),
     0 6px 16px rgba(0,0,0,.16);
 }
-html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
 
 /* ===== Round fifty-three (her 13:30 call: four materials,
    液态 stays as the watery one) =====
    Measured off her two screenshots, round fifty-two had pulled
-   liquid away from frosted/pearl by making it the faintest,
+   liquid away from frosted/retired by making it the faintest,
    sharpest glass — straight into clear's seat: dark fills
    .045/.08 vs clear's .045/.085, spec .36/.14 vs .34/.12,
    rim .55 vs .52, chosen alpha .18 vs .20. Rather than split
    the twins, the fifth material retired outright: four remain
-   （液态 / 半磨砂 / 珍珠 / 哑光）, the picker card is gone, and
+   （液态 / 半磨砂 / 旧材质 / 哑光）, the picker card is gone, and
    normalizeMaterial migrates a saved 'clear' to liquid.
    Liquid keeps the watery read, preview and chat alike,
    light and dark: the fill carries a cool water tint and
@@ -5980,7 +5513,7 @@ html[data-mode] .mat-spec.pearl .mat-pill { color: #f5f6f8; }
    on glass, a fat soft top waterline on bubbles — and a
    monotonic top water-light sits over every surface.
    Saturation stays up (1.5), bubble blur stays 2px.
-   半磨砂 / 珍珠 / 哑光 are untouched — every rule below is
+   半磨砂 / 旧材质 / 哑光 are untouched — every rule below is
    scoped to liquid, specimen pill included. No wall
    hairlines return (round fifty-one stands: bubble light is
    top/foot inset + spec layer only, clipped with the body),
@@ -6086,11 +5619,11 @@ html[data-mode="light"] {
    rule across every bubble. This round turns the highlight
    down and spreads it out, in every material, without
    flattening the order round fifty-two pulled apart:
-   liquid still carries the brightest edge, pearl next,
+   liquid still carries the brightest edge, retired next,
    frosted faintest, matte none. Three moves:
    1. Highlight tokens (rim / rim-ai / rim-me / rim-line /
       spec / edge / glass-border) drop roughly a third in
-      liquid, a quarter in pearl, a fifth in frosted, light
+      liquid, a quarter in retired, a fifth in frosted, light
       and dark alike — bubbles, composer, nav and cards all
       read the same tokens, so the whole chrome softens
       together and no surface keeps the old bright edge.
@@ -6099,7 +5632,7 @@ html[data-mode="light"] {
       so the light feathers into the fill instead of ending
       at a line. Liquid's top waterline glow and top
       water-light drop in alpha and widen their falloff the
-      same way; pearl's sheen and frosted's glow follow.
+      same way; the retired material's sheen and frosted's glow follow.
    3. Liquid's 2px glass ring (composer, nav, cards) keeps
       its width but loses its glare, and the nav's top inset
       feathers like the bubbles'. Fills, blur, veil and ink
@@ -6136,19 +5669,6 @@ html[data-mode="light"][data-material="frosted"] {
   --rim-me: rgba(255,255,255,.14); --rim-foot: rgba(255,255,255,.12);
   --edge: rgba(255, 255, 255, .28);
 }
-html[data-mode][data-material="pearl"] {
-  --glass-border: rgba(255, 255, 255, .24);
-  --spec: rgba(255,255,255,.20); --spec-soft: rgba(255,255,255,.09);
-  --rim: rgba(255,255,255,.42); --rim-low: rgba(255,255,255,.11);
-  --rim-line: rgba(255,255,255,.20); --rim-ai: rgba(255,255,255,.34);
-  --rim-me: rgba(255,255,255,.27); --rim-foot: rgba(255,255,255,.10);
-  --pearl-sheen: linear-gradient(180deg,
-    rgba(255,255,255,.15) 0%, rgba(255,255,255,.09) 34%,
-    rgba(255,255,255,.03) 62%, rgba(255,255,255,0) 86%);
-  --pearl-sheen-me: linear-gradient(180deg,
-    rgba(255,255,255,.12) 0%, rgba(255,255,255,.07) 34%,
-    rgba(255,255,255,.025) 62%, rgba(255,255,255,0) 86%);
-}
 
 /* --- 2. bubble top/foot light feathers instead of ruling --- */
 html[data-tail][data-mode]:not([data-material="matte"]) body :is(.messages, .preview) .msg .bubble {
@@ -6178,9 +5698,6 @@ html[data-tail][data-mode][data-material="liquid"] body :is(.messages, .preview)
 html[data-material="frosted"] :is(.messages, .preview) .msg .bubble {
   --glow: inset 0 9px 20px -13px rgba(255,255,255,.10);
 }
-html[data-material="pearl"] :is(.messages, .preview) .msg .bubble {
-  --glow: inset 0 10px 22px -13px rgba(255,255,255,.17);
-}
 
 /* --- 3. composer / nav bright edges soften with the bubbles --- */
 html[data-material="liquid"] .glass::before {
@@ -6197,13 +5714,13 @@ html[data-material="liquid"] .glass {
     inset 0 16px 26px -14px var(--spec),
     var(--shadow);
 }
-.bottom-nav, [data-material="pearl"] .bottom-nav {
+.bottom-nav {
   box-shadow:
     inset 0 1.5px 3px -1px var(--rim), inset 0 -1px 2px -0.5px var(--rim-low),
     inset 0 10px 16px -12px var(--spec-soft),
     0 6px 18px rgba(0, 0, 0, .22);
 }
-[data-mode="light"] .bottom-nav, [data-mode="light"][data-material="pearl"] .bottom-nav {
+[data-mode="light"] .bottom-nav {
   box-shadow:
     inset 0 1.5px 3px -1px var(--rim), inset 0 -1px 2px -0.5px var(--rim-low),
     inset 0 10px 16px -12px var(--spec-soft),
@@ -6232,14 +5749,14 @@ html[data-material="liquid"] .glass {
      the 1px border alone, softened to --rim-line, with a
      feathered 1px top/foot inset instead of the converging
      stack. Material still reads through the fill, the bar
-     blur and the border token, so liquid / frosted / pearl /
+     blur and the border token, so liquid / frosted / retired /
      matte each keep their own disc.
    - the dots button takes .glass and the exact same rules
      as the back button — same 32px disc, same fill, same
      slim edge — so the header is symmetric left to right.
    Matte keeps its faint --glass-border edge (its rim tokens
    are transparent and its ::before already stands down) and
-   no inset light at all. Pearl keeps no backdrop readback
+   no inset light at all. Retired keeps no backdrop readback
    on the header, as before. In the iOS layout both discs
    stand down together, bare glyphs as that layout intends. */
 html[data-material] .chat-top :is(.icon-btn, .menu-btn).glass {
@@ -6251,7 +5768,7 @@ html[data-material] .chat-top :is(.icon-btn, .menu-btn).glass {
     inset 0 8px 14px -10px var(--spec-soft),
     0 6px 16px rgba(0, 0, 0, .18);
 }
-html[data-material]:not([data-material="pearl"]) .chat-top :is(.icon-btn, .menu-btn).glass {
+html[data-material] .chat-top :is(.icon-btn, .menu-btn).glass {
   -webkit-backdrop-filter: blur(var(--blur-bar)) saturate(var(--sat)) brightness(var(--glass-bright));
   backdrop-filter: blur(var(--blur-bar)) saturate(var(--sat)) brightness(var(--glass-bright));
 }
@@ -6548,10 +6065,8 @@ html[data-layout="mag"] .composer { border-radius: 22px; }
   transition: background .34s ease,
     -webkit-backdrop-filter .34s ease, backdrop-filter .34s ease;
 }
-/* pearl rests with no backdrop readback at all, so it never
-   enters the identity fade either — nothing to soften */
-html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .glass:not(.set-head):not(.cat-tabs):not(.bottom-nav):not(.composer),
-html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
+html :is(.scroll, .messages).is-scrolling .glass:not(.set-head):not(.cat-tabs):not(.bottom-nav):not(.composer),
+html :is(.scroll, .messages).is-scrolling .bubble,
 :is(.scroll, .messages).is-scrolling .mat-pill,
 :is(.scroll, .messages).is-scrolling .bg-preview .cap {
   -webkit-backdrop-filter: blur(0px) saturate(1) brightness(1) !important;
@@ -6579,12 +6094,12 @@ html:not([data-material="pearl"]) :is(.scroll, .messages).is-scrolling .bubble,
    fills are rgba(196,222,236)-family, and saturate(1.5) on
    the backdrop amplified it over her near-white custom
    background until the header, cards and nav all glowed
-   pale blue. She wants neutral pearl grey/white instead.
+   pale blue. She wants neutral neutral grey/white instead.
    Every light-liquid fill below keeps its exact alpha and
-   luminance, only the hue goes: R=G=B pearl greys, so
+   luminance, only the hue goes: R=G=B neutral greys, so
    contrast and the watery edge/highlight read are unchanged
    and nothing turns warmer either. Saturation eases to
-   1.12 (still livelier than frosted 1.08 / pearl 1.05) so
+   1.12 (still livelier than frosted 1.08 / retired 1.05) so
    the backdrop stops amplifying any residual colour in her
    photo. Dark liquid keeps its blue water untouched, as do
    the other three materials in both modes. */
@@ -6607,97 +6122,6 @@ html[data-mode="light"] {
 html[data-mode="light"] .mat-spec.liquid .mat-pill {
   border-color: rgba(255, 255, 255, .52);
 }
-
-/* ===== Round sixty-two (her 01:33 screenshot + 要！: 珍珠材质
-   是默认黑色系吗，没有珠光白色系吗) =====
-   Pearl was smoke in both modes (round thirty-seven's dark
-   base, round fifty-two's near-solid slab): picking 浅色 with
-   珍珠 still gave her a dark grey page, white ink and all.
-   Now pearl follows 昼夜 like every other material:
-   - 浅色珍珠 = 珠光白: milk-white near-solid fills (.96-.98,
-     pearl stays the most solid material), one soft vertical
-     top lustre settling to a whisper of silver-grey at the
-     foot (no diagonal band, no black — rounds forty-eight to
-     fifty-one stand), and dark ink everywhere, bubbles
-     included, so the old white-on-milk unreadability cannot
-     come back. His bubble is the brighter milk, hers a step
-     deeper silver-pearl, so the sides still read apart.
-   - 深色珍珠 is untouched: smoke base, white ink, exactly
-     the round fifty-two/fifty-four values.
-   The whole token set flips, not just the bubbles — ink,
-   veil, page, sheet/menu/head, seg, solid, shadow — because
-   the dark base had claimed all of them for both modes.
-   Chosen bubble colours follow in JS (applyBubbleColor):
-   light pearl milks the hue toward white and keeps dark ink,
-   dark pearl keeps deepening toward smoke. The specimen
-   pill previews whichever pearl the current 昼夜 would give,
-   whatever material is active. Her explicit 文字颜色 黑/白
-   still wins over the bubble ink, as before. */
-html[data-mode="light"][data-material="pearl"] {
-  color-scheme: light;
-  --ink: #1b1e23; --ink-soft: #2a2e35; --muted: #3a4049; --faint: #59616c;
-  --placeholder: rgba(52, 60, 70, .55);
-  --line: rgba(30, 33, 38, .18); --line-soft: rgba(30, 33, 38, .10);
-  --page: #e9eaec;
-  --veil: rgba(244, 244, 246, .46); --veil-top: rgba(248, 248, 250, .58);
-  --canvas-v: .48;
-  --glass: rgba(248, 248, 250, .96); --glass-strong: rgba(255, 255, 255, .97);
-  --glass-border: rgba(120, 126, 134, .28);
-  --glass-bar: rgba(246, 246, 248, .97); --glass-input: rgba(248, 248, 250, .97);
-  --glass-input-focus: rgba(255, 255, 255, .98);
-  --sheet: rgba(250, 250, 251, .98); --menu-bg: rgba(252, 252, 253, .99);
-  --head-bg: rgba(248, 248, 250, .96); --head-scrim: rgba(242, 242, 244, .96);
-  --glass-bright: 1;
-  --bubble-ai: rgba(252, 252, 253, .98); --bubble-ai-ink: #1b1e23;
-  --bubble-me: rgba(228, 230, 234, .98); --bubble-me-ink: #1b1e23;
-  --spec: rgba(255,255,255,.38); --spec-soft: rgba(255,255,255,.16);
-  --rim: rgba(255,255,255,.85); --rim-low: rgba(110,116,124,.22);
-  --rim-line: rgba(255,255,255,.55); --rim-ai: rgba(255,255,255,.70);
-  --rim-me: rgba(255,255,255,.55); --rim-foot: rgba(110,116,124,.18);
-  --edge: rgba(255,255,255,.70); --edge-low: rgba(110,116,124,.18);
-  --solid: #22252a; --solid-ink: #f4f5f6;
-  --seg-track: rgba(30, 33, 38, .10); --seg-on: rgba(255, 255, 255, .94);
-  --think-ink: #6f6a61; --dot: #59616c;
-  --avatar-edge: rgba(38, 41, 46, .30);
-  --couple-shadow: rgba(70, 68, 64, .18);
-  --model-sel: rgba(30, 33, 39, .15);
-  --shadow: 0 14px 36px rgba(30, 34, 40, .14), 0 2px 10px rgba(30, 34, 40, .08);
-  /* soft top lustre over milk, settling silver-grey at the
-     foot so the body reads curved; vertical only, feathered */
-  --pearl-sheen: linear-gradient(180deg,
-    rgba(255,255,255,.55) 0%, rgba(255,255,255,.30) 34%,
-    rgba(255,255,255,.08) 62%, rgba(205,210,216,.20) 100%);
-  --pearl-sheen-me: linear-gradient(180deg,
-    rgba(255,255,255,.48) 0%, rgba(255,255,255,.26) 34%,
-    rgba(255,255,255,.06) 62%, rgba(196,202,209,.22) 100%);
-  --pill-pearl: linear-gradient(180deg, #ffffff 0%, #f4f4f6 55%, #e2e5e9 100%);
-}
-/* light pearl surfaces: the dark base's black foot shadow
-   would stripe every milk card; the foot settles soft grey */
-html[data-mode="light"][data-material="pearl"] .glass {
-  box-shadow:
-    inset 0 1px 0 var(--rim), inset 0 -1px 0 rgba(110,116,124,.20),
-    inset 1px 0 0 var(--spec-soft), inset -1px 0 0 var(--spec-soft),
-    inset 0 14px 22px -12px var(--spec),
-    inset 0 -18px 26px -14px rgba(110,116,124,.16),
-    var(--shadow);
-}
-html[data-mode="light"][data-material="pearl"] :is(.messages, .preview) .msg .bubble {
-  --rim-foot-c: rgba(110,116,124,.16);
-  --glow: inset 0 10px 22px -13px rgba(255,255,255,.45);
-}
-/* nav capsule stays milk; the active pill takes the light
-   mode dark capsule so the current tab still pops */
-html[data-mode="light"][data-material="pearl"] .nav-item.active {
-  background: radial-gradient(130% 140% at 50% -30%, rgba(255,255,255,.28), transparent 60%), rgba(43,46,52,.92);
-  color: #f4f5f6;
-}
-/* specimen pill: milk pearl in 浅色, smoke pearl in 深色,
-   whichever material is active; ink flips with the pill */
-html[data-mode="light"] {
-  --pill-pearl: linear-gradient(180deg, #ffffff 0%, #f4f4f6 55%, #e2e5e9 100%);
-}
-html[data-mode="light"] .mat-spec.pearl .mat-pill { color: #23262c; }
 
 /* ===== Round sixty-three (her follow-up: 半磨砂拖拽气泡、切页
    时模式跟不上，会透明一下再模糊) =====
@@ -6722,7 +6146,7 @@ html[data-mode="light"] .mat-spec.pearl .mat-pill { color: #23262c; }
    through the specimen pills and caption; it rides along for
    the same stability. Liquid keeps the round fifty-nine
    stand-down (its flash is a whisper and the XS Max jitter
-   it cured was real), pearl keeps its painted no-readback.
+   it cured was real), retired keeps its painted no-readback.
    Magazine bubbles keep no backdrop in every material, and
    the bare-surface rules (bubble-off body, header peer)
    outrank these re-assertions by specificity, untouched. */
@@ -6772,6 +6196,173 @@ html:is([data-material="frosted"], [data-material="matte"]) .messages.mag.is-scr
 html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling .preview.mag .bubble {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+}
+
+/* ===== Round sixty-seven: three materials, top capsule,
+   liquid true-refraction engine =====
+   1. The near-solid fourth material is retired at her word
+      (colour in too many places, too busy): picker, tokens,
+      specimen and every rule are gone; saved values migrate
+      to liquid in normalizeMaterial. Three materials remain
+      — 液态 / 半磨砂 / 哑光 — matte spans the picker's
+      second row.
+   2. Top capsule: the wide header bar she liked, kept as
+      its own switch (设置 > 美化 > 头像, default on). One
+      capsule wraps back button, couple avatars + name and
+      the dots; its fill/blur follow the current material's
+      bar tier, so frosted/matte wear it in CSS and liquid
+      hands it to the refraction engine. Off restores the
+      separate discs + bare peer. The iOS layout keeps its
+      bare header either way.
+   3. Liquid engine: when 液态 is active and WebGL2 + the
+      background texture are ready, html.gl-liquid stands
+      the CSS fill/rim/backdrop down on every glass surface
+      the engine draws (bubbles with their tails, cards,
+      composer, header, nav, preview, specimen pill) and a
+      shared instanced SDF engine paints the same shapes
+      with true refraction of the global background under
+      the DOM text. Any failure removes the class and the
+      CSS liquid below stands exactly as before. Frosted
+      and matte never enter this block. */
+.choice-grid.material-grid .choice-card[data-material-pick="matte"] {
+  grid-column: span 2;
+}
+
+/* --- top capsule --- */
+html[data-top-capsule="on"]:not([data-layout="ios"]) #view-chat .chat-top {
+  left: 12px; right: 12px;
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  padding: 9px 10px 8px;
+  border-radius: 34px;
+  align-items: center;
+  background:
+    radial-gradient(120% 90% at 16% -30%, var(--spec-soft), transparent 55%),
+    var(--glass-bar);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
+    inset 0 12px 20px -14px var(--spec),
+    var(--shadow);
+  -webkit-backdrop-filter: blur(var(--blur-bar)) saturate(var(--sat)) brightness(var(--glass-bright));
+  backdrop-filter: blur(var(--blur-bar)) saturate(var(--sat)) brightness(var(--glass-bright));
+}
+/* children go bare inside the capsule: the bar is the glass */
+html[data-top-capsule="on"]:not([data-layout="ios"]) #view-chat .chat-top :is(.icon-btn, .menu-btn).glass,
+html[data-top-capsule="on"]:not([data-layout="ios"]) #view-chat .chat-top .chat-peer.glass {
+  background: none; border-color: transparent; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-top-capsule="on"]:not([data-layout="ios"]) #view-chat .chat-top :is(.icon-btn, .menu-btn).glass::before,
+html[data-top-capsule="on"]:not([data-layout="ios"]) #view-chat .chat-top .chat-peer.glass::before {
+  display: none;
+}
+/* the couple presentation, whatever 顶栏头像 says — that
+   setting governs the capsule-off header */
+html[data-top-capsule="on"]:not([data-layout="ios"]) #view-chat .chat-peer {
+  height: auto; flex-direction: column; align-items: center;
+  justify-content: center; gap: 3px; padding: 0;
+}
+html[data-top-capsule="on"]:not([data-layout="ios"]) #view-chat .chat-peer .peer-single {
+  display: none !important;
+}
+html[data-top-capsule="on"]:not([data-layout="ios"]) #view-chat .couple-avatars {
+  display: flex !important;
+}
+html[data-top-capsule="on"]:not([data-layout="ios"]) #view-chat .couple-avatars .avatar {
+  width: 40px; height: 40px; font-size: 16px;
+}
+html[data-top-capsule="on"]:not([data-layout="ios"]) #view-chat .chat-peer .who {
+  text-align: center;
+}
+html[data-top-capsule="on"]:not([data-layout="ios"]) #view-chat .chat-peer .who .name {
+  display: none !important;
+}
+html[data-top-capsule="on"]:not([data-layout="ios"]) #view-chat .couple-name {
+  display: block !important;
+  font-size: 13px; font-weight: 600; letter-spacing: .18em;
+  text-indent: .18em; color: var(--ink); white-space: nowrap;
+}
+html[data-top-capsule="on"]:not([data-layout="ios"]) #view-chat .chat-peer .sub {
+  display: block; margin-top: 1px;
+}
+
+/* --- liquid engine canvases ---
+   base: under the views (bubbles, cards, composer);
+   chat: inside the chat view above the scroll-edge blur,
+   below the header row (capsule / discs);
+   nav: above the views, below the nav capsule itself, so
+   scrolled text passes under its glass;
+   preview / specimen: inside their photo boxes, under
+   their text. All pointer-transparent. */
+.gl-canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block; pointer-events: none;
+}
+.gl-canvas-base { z-index: 0; }
+.gl-canvas-chat { z-index: 5; }
+.gl-canvas-nav { z-index: 5; }
+.preview > canvas.gl-canvas-preview:not(.pv-bg):not(.pv-veil) {
+  position: absolute; inset: 0; z-index: 0;
+}
+.gl-canvas-specimen { z-index: 0; }
+
+/* --- CSS liquid stands down where the engine draws --- */
+html.gl-liquid[data-material="liquid"] .view.active .glass:not(.set-head):not(.cat-tabs):not(.chat-peer):not(.pv-peer):not(.to-latest),
+html.gl-liquid[data-material="liquid"] .bottom-nav,
+html.gl-liquid[data-material="liquid"] .view.active .msg .bubble,
+html.gl-liquid[data-material="liquid"] .view.active .day-divider,
+html.gl-liquid[data-material="liquid"] .mat-spec.liquid .mat-pill,
+html.gl-liquid[data-material="liquid"][data-layout="mag"][data-header-avatar="single"]:not([data-top-capsule="on"]) #view-chat .chat-peer.glass,
+html.gl-liquid[data-material="liquid"][data-top-capsule="on"]:not([data-layout="ios"]) #view-chat .chat-top {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition: transform .45s var(--spring) !important;
+}
+html.gl-liquid[data-material="liquid"] .view.active .glass:not(.set-head):not(.cat-tabs):not(.chat-peer):not(.pv-peer):not(.to-latest)::before,
+html.gl-liquid[data-material="liquid"] .bottom-nav::before {
+  display: none !important;
+}
+/* the action discs floating over messages keep their CSS
+   glass — the engine never draws them */
+html.gl-liquid[data-material="liquid"] .msg-actions button.glass {
+  background:
+    radial-gradient(120% 65% at 14% -18%, var(--spec-soft), transparent 52%),
+    var(--glass) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow:
+    inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
+    var(--shadow) !important;
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat)) brightness(var(--glass-bright)) !important;
+  backdrop-filter: blur(var(--blur)) saturate(var(--sat)) brightness(var(--glass-bright)) !important;
+}
+html.gl-liquid[data-material="liquid"] .msg-actions button.glass::before {
+  display: block !important;
+}
+html.gl-liquid[data-material="liquid"] .msg-actions button.glass.is-on {
+  background:
+    radial-gradient(130% 140% at 50% -30%, var(--spec-soft), transparent 60%),
+    var(--solid) !important;
+}
+
+/* preview / specimen fall back to CSS fills if their own
+   canvas could not start (main surfaces already fell back
+   wholesale in that case) */
+html.gl-liquid.gl-css-preview[data-material="liquid"] .preview .msg.ai .bubble {
+  background: radial-gradient(120% 65% at 14% -18%, var(--spec-soft), transparent 52%), var(--bubble-ai) !important;
+}
+html.gl-liquid.gl-css-preview[data-material="liquid"] .preview .msg.me .bubble {
+  background: radial-gradient(120% 65% at 86% -18%, var(--spec-soft), transparent 52%), var(--bubble-me) !important;
+}
+html.gl-liquid.gl-css-preview[data-material="liquid"] .preview .pv-input {
+  background: radial-gradient(120% 65% at 14% -18%, var(--spec-soft), transparent 52%), var(--glass-input) !important;
+}
+html.gl-liquid.gl-css-specimen[data-material="liquid"] .mat-spec.liquid .mat-pill {
+  background: var(--pill-liquid) !important;
 }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
@@ -7325,7 +6916,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       <div class="cat-panel active" data-cat-panel="appearance">
         <div class="studio glass">
           <h3>昼夜与材质</h3>
-          <p class="sub">不再分色系。浅色是珍珠灰，深色是阴湿冷感，玻璃都浮在同一张背景上。</p>
+          <p class="sub">不再分色系。浅色是浅灰，深色是阴湿冷感，玻璃都浮在同一张背景上。</p>
           <div class="seg-label">昼夜</div>
           <div class="seg" role="group" aria-label="昼夜模式">
             <button data-appearance-pick="system" aria-pressed="true">跟随系统</button>
@@ -7344,12 +6935,6 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
               <span class="mat-spec frosted"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
               <span class="choice-name">半磨砂</span>
               <span class="choice-desc">半透 · 蛛网糊着透出来</span>
-              <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
-            </button>
-            <button class="choice-card" data-material-pick="pearl" aria-pressed="false">
-              <span class="mat-spec pearl"><span class="mat-pill serif" data-id-name="formal">Thibault</span></span>
-              <span class="choice-name">珍珠</span>
-              <span class="choice-desc">最实 · 浅色珠光白，深色烟灰</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
             <button class="choice-card" data-material-pick="matte" aria-pressed="false">
@@ -7448,13 +7033,13 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
               <span class="choice-desc">深色 · 液态玻璃</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
-            <button class="choice-card" data-scheme-pick="pearl" aria-pressed="false">
+            <button class="choice-card" data-scheme-pick="ash" aria-pressed="false">
               <span class="mini" aria-hidden="true" style="background:linear-gradient(170deg,rgba(255,255,255,.65),rgba(255,255,255,.3))">
                 <span class="mini-row"><i class="mini-av"></i><span class="mini-bar" style="width:56%;background:rgba(255,255,255,.8)"></span></span>
                 <span class="mini-row me"><span class="mini-bar solid" style="width:44%"></span><i class="mini-av light"></i></span>
                 <span class="mini-row"><i class="mini-av"></i><span class="mini-bar" style="width:38%;background:rgba(255,255,255,.8)"></span></span>
               </span>
-              <span class="choice-name">珍珠灰</span>
+              <span class="choice-name">浅灰</span>
               <span class="choice-desc">浅色 · 半磨砂</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
@@ -7604,7 +7189,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
             <button class="swatch is-default" data-color="" data-color-name="默认" aria-pressed="true" aria-label="默认，跟随昼夜" title="默认"></button>
             <button class="swatch" style="background:#23262b" data-color="#23262b" data-color-name="墨黑" aria-pressed="false" aria-label="墨黑" title="墨黑"></button>
             <button class="swatch" style="background:#878e97" data-color="#878e97" data-color-name="雾灰" aria-pressed="false" aria-label="雾灰" title="雾灰"></button>
-            <button class="swatch" style="background:#e9ebee" data-color="#e9ebee" data-color-name="珍珠白" aria-pressed="false" aria-label="珍珠白" title="珍珠白"></button>
+            <button class="swatch" style="background:#e9ebee" data-color="#e9ebee" data-color-name="月白" aria-pressed="false" aria-label="月白" title="月白"></button>
             <button class="swatch" style="background:#5b7186" data-color="#5b7186" data-color-name="冷蓝灰" aria-pressed="false" aria-label="冷蓝灰" title="冷蓝灰"></button>
             <button class="swatch" style="background:#5f7a72" data-color="#5f7a72" data-color-name="青灰" aria-pressed="false" aria-label="青灰" title="青灰"></button>
             <button class="swatch" style="background:#7a7288" data-color="#7a7288" data-color-name="雾紫" aria-pressed="false" aria-label="雾紫" title="雾紫"></button>
@@ -7618,7 +7203,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
             <button class="swatch is-default" data-color="" data-color-name="默认" aria-pressed="true" aria-label="默认，跟随昼夜" title="默认"></button>
             <button class="swatch" style="background:#23262b" data-color="#23262b" data-color-name="墨黑" aria-pressed="false" aria-label="墨黑" title="墨黑"></button>
             <button class="swatch" style="background:#878e97" data-color="#878e97" data-color-name="雾灰" aria-pressed="false" aria-label="雾灰" title="雾灰"></button>
-            <button class="swatch" style="background:#e9ebee" data-color="#e9ebee" data-color-name="珍珠白" aria-pressed="false" aria-label="珍珠白" title="珍珠白"></button>
+            <button class="swatch" style="background:#e9ebee" data-color="#e9ebee" data-color-name="月白" aria-pressed="false" aria-label="月白" title="月白"></button>
             <button class="swatch" style="background:#5b7186" data-color="#5b7186" data-color-name="冷蓝灰" aria-pressed="false" aria-label="冷蓝灰" title="冷蓝灰"></button>
             <button class="swatch" style="background:#5f7a72" data-color="#5f7a72" data-color-name="青灰" aria-pressed="false" aria-label="青灰" title="青灰"></button>
             <button class="swatch" style="background:#7a7288" data-color="#7a7288" data-color-name="雾紫" aria-pressed="false" aria-label="雾紫" title="雾紫"></button>
@@ -7752,6 +7337,13 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
               <span class="choice-desc">并排靠着 · 一起听</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
+          </div>
+          <div class="switch-row" style="margin-top:16px">
+            <div class="s-main">
+              <div class="s-name">顶栏胶囊</div>
+              <div class="s-desc">聊天页顶栏收成一整条胶囊，包住返回、双人头像和名字，材质跟着整体材质走。关掉恢复分开的按钮。仿 iOS 短信保持裸顶栏，不受影响。</div>
+            </div>
+            <button class="switch" data-top-capsule-toggle role="switch" aria-checked="true" aria-label="顶栏胶囊"><i></i></button>
           </div>
         </div>
 
@@ -8744,25 +8336,21 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       root.setAttribute('data-appearance', v);
       syncSeg('data-appearance-pick', v);
       resolveMode();
-      toast(v === 'system' ? '跟随系统，昼夜自动切。' : v === 'light' ? '浅色 · 珍珠灰。' : '深色 · 阴湿冷感。');
+      toast(v === 'system' ? '跟随系统，昼夜自动切。' : v === 'light' ? '浅色 · 浅灰。' : '深色 · 阴湿冷感。');
     });
   });
   if (mq.addEventListener) mq.addEventListener('change', resolveMode);
   resolveMode();
 
-  /* Material: 液态 / 半磨砂 / 珍珠 / 哑光磨砂. Round
-     thirty-one retired 折射玻璃: a saved 'refract' (old state,
-     old scheme, imported backup) migrates to pearl. Round
-     fifty-three retired the fifth material at her word: a
-     saved 'clear' migrates to liquid, its watery
-     sibling — never an error. Unknown or missing values also
-     fall back to 液态. Every entry point (picker, applyTheme,
-     state restore) passes through here, so no saved state,
-     scheme or backup can resurrect a retired material. */
+  /* Material: 液态 / 半磨砂 / 哑光磨砂. Retired materials
+     (refract, clear, and the near-solid fourth she cut in
+     round sixty-seven) migrate to liquid — never an error.
+     Unknown or missing values also fall back to 液态. Every
+     entry point (picker, applyTheme, state restore) passes
+     through here, so no saved state, scheme or backup can
+     resurrect a retired material. */
   function normalizeMaterial(v) {
-    if (v === 'refract') return 'pearl';
-    if (v === 'clear') return 'liquid';
-    return (v === 'frosted' || v === 'matte' || v === 'pearl') ? v : 'liquid';
+    return (v === 'frosted' || v === 'matte') ? v : 'liquid';
   }
   document.querySelectorAll('[data-material-pick]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -8773,9 +8361,6 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       applyBubbleColor('me', bubbleChosen.me);
       toast(v === 'liquid' ? '液态玻璃 · 水润，边缘厚水光，顶部有水光。'
         : v === 'matte' ? '哑光磨砂 · 完全不透，纯平，没有亮边。'
-        : v === 'pearl' ? (root.getAttribute('data-mode') === 'light'
-            ? '珍珠 · 珠光白，最实，奶润实色，顶部柔光，深字直接读。'
-            : '珍珠 · 烟灰珍珠，最实，顶部柔光，白字直接读。')
         : '半磨砂 · 半透，蛛网透过气泡看得见但糊。');
     });
   });
@@ -9808,6 +9393,30 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     });
   });
 
+  /* Top capsule (round sixty-seven): one glass capsule wraps
+     the whole chat header — back button, couple avatars +
+     name, dots — the wide bar she liked in the retired
+     material's light mode, now in every material. Default
+     on; off restores the separate discs + bare peer. The
+     iOS layout keeps its bare header either way (CSS gate).
+     Rides the theme like navAutohide, so backup and scheme
+     export/import carry it. */
+  function setTopCapsule(on, silent) {
+    root.setAttribute('data-top-capsule', on ? 'on' : 'off');
+    document.querySelectorAll('[data-top-capsule-toggle]').forEach(function (sw) {
+      sw.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    if (typeof syncChatTop === 'function') syncChatTop();
+    if (!silent) toast(on
+      ? '顶栏胶囊 · 开。返回、双人头像和名字收进一条胶囊里。'
+      : '顶栏胶囊 · 关。恢复分开的按钮和名字。');
+  }
+  document.querySelectorAll('[data-top-capsule-toggle]').forEach(function (sw) {
+    sw.addEventListener('click', function () {
+      setTopCapsule(root.getAttribute('data-top-capsule') !== 'on');
+    });
+  });
+
   /* Floating chat header (round thirty-seven): the header is
      an overlay now, so the message list needs its real height
      as top padding and the scroll-edge blur stack fades in
@@ -9816,7 +9425,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   var chatTopBlur = document.getElementById('chatTopBlur');
   function syncChatTop() {
     if (!chatTopEl) return;
-    var h = chatTopEl.offsetHeight;
+    /* offsetTop counts too: the top capsule floats below the
+       safe area instead of padding down from the screen edge,
+       and the message list must clear its real bottom */
+    var h = chatTopEl.offsetTop + chatTopEl.offsetHeight;
     if (h > 0) root.style.setProperty('--chat-top-h', h + 'px');
   }
   function syncTopBlur() {
@@ -10281,7 +9893,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
        outer ~2px under 0.8px tall, so the tip rendered as a
        coverage ramp (bg 126 -> 129/145/161/169/174 -> body 177
        across five columns) — a separate grey triangle in every
-       material, deepest in pearl where the sheen never
+       material, deepest in retired where the sheen never
        reached the corner. The first control now sits higher and
        a step inboard (landing ~33° at the preset), the
        second stands slightly off the wall, so
@@ -10619,81 +10231,27 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       return;
     }
     var rgb = hexRgb(hex);
-    /* Round thirty-two: the material, not the chosen colour, owns
-       solidity — her pink/grey scheme at the old alphas (frosted
-       .78, pearl .38) flattened every material into the same
-       solid tint, which is why pearl read as liquid and 半磨砂
-       as 哑光. Hue is hers, untouched; only alpha / milk changes:
-       matte fully opaque (1), frosted clearly semi-transparent
-       (.40, web shows through blurred), pearl mixes the hue
-       toward milk (bright, near-solid .82, sheen on top), liquid
-       and clear keep their old tints exactly. Ink: matte/pearl
-       are dense enough to flip by the painted colour's contrast;
-       frosted now sits translucent over the page, so its ink
-       follows light/dark mode like liquid. */
+    /* The material, not the chosen colour, owns solidity:
+       hue is hers, untouched; only alpha changes — matte
+       fully opaque (1), frosted clearly semi-transparent
+       (.54, web shows through blurred), liquid a faint wash
+       (.30, chosen colour reads as tinted water under its
+       thick edge light). Ink: matte is dense enough to flip
+       by the painted colour's contrast; liquid/frosted sit
+       translucent over the page, so ink follows light/dark
+       mode. Her explicit 文字颜色 黑/白 wins over both. */
     var material = root.getAttribute('data-material');
-    var dense = material === 'matte' || material === 'pearl';
-    /* Round fifty-two: the three alphas are pulled far apart —
-       liquid .18 (faint wash, web sharp through it), frosted
-       .54 (medium fill over 16px blur, web blurred), pearl .98
-       (near-solid). At .32/.40/.94 the three read as one slab
-       on her phone. Clear (.20) and matte (1) are unchanged.
-       Round fifty-three: liquid and clear had converged instead
-       (.18 vs .20 chosen, near-identical fills/spec/rim); she
-       retired clear outright and liquid rises to .30 — chosen
-       colour reads as tinted water under its thick edge light.
-       Frosted, pearl and matte alphas stand. */
-    var alpha = material === 'matte' ? '1' : material === 'frosted' ? '.54' : material === 'pearl' ? '.98' : '.30';
-    if (material === 'pearl') {
-      if (root.getAttribute('data-mode') === 'light') {
-        /* 珠光白 pearl (round sixty-two): the chosen hue is
-           milked toward white (.60) so it sits in the milk
-           family at .98 alpha and dark ink always reads —
-           even a black pick lands mid-silver, never smoke. */
-        var milk = [248, 248, 250];
-        rgb = rgb.map(function (v, i) { return Math.round(v * .40 + milk[i] * .60); });
-      } else {
-        /* dark pearl (round thirty-seven): the chosen hue is
-           deepened toward smoke, never milked toward white.
-           Round fifty-two eases the mix .28 -> .15 so her pink
-           and his grey stay recognisably theirs at .98 alpha. */
-        var smoke = [52, 57, 64];
-        rgb = rgb.map(function (v, i) { return Math.round(v * .85 + smoke[i] * .15); });
-      }
-    }
+    var alpha = material === 'matte' ? '1' : material === 'frosted' ? '.54' : '.30';
     root.style.setProperty(vars[0], 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + alpha + ')');
     var ink;
     var textColor = root.getAttribute('data-text-color');
     if (textColor === 'black' || textColor === 'white') {
-      /* her explicit 黑/白 wins over the contrast flip */
       ink = textColor === 'black' ? '#101216' : '#f7f8f9';
-    } else if (dense) {
-      /* Round thirty-three: pearl's diagonal sheen paints over
-         the fill and lifts it toward white, so judge ink
-         against the lifted colour, not the bare fill — a mid
-         chosen colour used to pass as dark enough for white
-         words, then the bright band washed them out (her
-         fig.6). Matte has no sheen and judges the fill as-is. */
-      var painted = material === 'pearl'
-        ? rgb.map(function (v) { return Math.round(v + (255 - v) * .08); })
-        : rgb;
-      var lum = luminance(painted);
-      if (material === 'pearl' && root.getAttribute('data-mode') === 'light') {
-        /* 珠光白 pearl (round sixty-two): the fill is milked
-           toward white above, so ink is always dark — the
-           white-on-milk failure she judged years of rounds ago
-           cannot return through a chosen colour either */
-        ink = '#1b1e23';
-      } else if (material === 'pearl') {
-        /* dark pearl reads white-on-solid (round fifty-two):
-           white ink unless the chosen colour is genuinely
-           pale, so a mid pink/grey never flips to dark words */
-        ink = lum > .50 ? '#1b1e23' : '#f4f5f6';
-      } else {
-        var vsDark = (lum + 0.05) / (luminance(hexRgb('#1b1e23')) + 0.05);
-        var vsLight = (luminance(hexRgb('#f4f5f6')) + 0.05) / (lum + 0.05);
-        ink = vsDark >= vsLight ? '#1b1e23' : '#f4f5f6';
-      }
+    } else if (material === 'matte') {
+      var lum = luminance(rgb);
+      var vsDark = (lum + 0.05) / (luminance(hexRgb('#1b1e23')) + 0.05);
+      var vsLight = (luminance(hexRgb('#f4f5f6')) + 0.05) / (lum + 0.05);
+      ink = vsDark >= vsLight ? '#1b1e23' : '#f4f5f6';
     } else {
       ink = root.getAttribute('data-mode') === 'dark' ? '#f4f5f6' : '#1d1f22';
     }
@@ -11100,7 +10658,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      back because nothing had ever been saved. */
   var customBg = '';
 
-  /* 珍珠 needs no JS: its sheen is a static CSS gradient.
+  /* No material needs JS lens alignment anymore.
      (Refract's old lens alignment measured every surface and
      rewrote CSS vars on scroll/tap/input, repainting
      displacement-filtered layers each time — that was the
@@ -11211,14 +10769,14 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      1.2px — and the slider follows until she drags it; from then her
      value sticks across mode/material switches.
 
-     Reveal: the pearl/obsidian veil and the washed photo filter used
+     Reveal: the light/obsidian veil and the washed photo filter used
      to sit at full strength no matter the sliders, so even 最清晰 +
      最浓 (blur 0, opacity 100%) stayed white-hazy — she was right to
      ask. Now both scale with how far she pushes past the defaults:
      reveal = clamp(1 - blur / modeDefaultBlur, 0, 1) * opacity/100,
      and only once she has actually dragged blur (untouched null, or
      blur at/above the mode default, keeps reveal 0 = the exact
-     previous pearl/obsidian look). Veil opacity = 1 - reveal, so at
+     previous light/obsidian look). Veil opacity = 1 - reveal, so at
      100% + 0px the veil is gone; the filter components ease from the
      mode row toward the near-raw row by the same reveal. Lowering
      不透明度 brings the veil back proportionally, and 恢复默认
@@ -11236,10 +10794,6 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
        pressed-solid surfaces sit on a quiet ground like Aru */
     'light-matte':   { blur: 2,   gray: 1,   bright: 1.32, contrast: .80, rawGray: .92, rawBright: 1.22, rawContrast: .92 },
     'dark-matte':    { blur: 1.2, gray: .96, bright: .82,  contrast: .88, rawGray: .88, rawBright: .96,  rawContrast: .98 },
-    /* 珍珠: photo present under the luminous fill, a step
-       calmer than the glass tiers so the sheen stays the brightest thing */
-    'light-pearl': { blur: 1.0, gray: .98, bright: 1.32, contrast: .84, rawGray: .92, rawBright: 1.22, rawContrast: .92 },
-    'dark-pearl':  { blur: 0.5, gray: .95, bright: .80,  contrast: .94, rawGray: .88, rawBright: .94,  rawContrast: .98 }
   };
   var bgOpacity = 100;
   var bgBlur = null;
@@ -16251,6 +15805,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       textColor: normalizeTextColor(root.getAttribute('data-text-color')),
       layout: root.getAttribute('data-layout'),
       navAutohide: root.getAttribute('data-nav-autohide') || 'on',
+      topCapsule: root.getAttribute('data-top-capsule') || 'on',
       /* legacy mirror for older exports: nav hidden <=> autohide on */
       navShow: root.getAttribute('data-nav-autohide') === 'on' ? 'off' : 'on',
       avatarShape: root.getAttribute('data-avatar-shape'),
@@ -16387,6 +15942,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
        hidden) => autohide on, 'on' (nav shown) => autohide off. */
     if (t.navAutohide === 'on' || t.navAutohide === 'off') setNavAutohide(t.navAutohide === 'on', true);
     else if (t.navShow === 'on' || t.navShow === 'off') setNavAutohide(t.navShow === 'off', true);
+    /* top capsule: only an explicit 'off' turns it off — old
+       schemes/backups without the field land on the default */
+    setTopCapsule(t.topCapsule !== 'off', true);
     if (t.tailFreq === 'every' || t.tailFreq === 'last') tailFreq = t.tailFreq;
     if (typeof t.tailRoundness === 'number') tailRoundness = Math.max(0, Math.min(100, t.tailRoundness));
     if (t.tail || t.tailFreq || typeof t.tailRoundness === 'number') applyTail();
@@ -16420,9 +15978,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     return true;
   }
   var schemes = {
-    damp:  { label: '阴湿蛛网', appearance: 'system', material: 'liquid', textColor: 'auto', layout: 'meyou', avatarShape: 'round', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'top', tailFreq: 'last', tailRoundness: 70, bubbleAi: '', bubbleMe: '' },
-    pearl: { label: '珍珠灰', appearance: 'light', material: 'frosted', textColor: 'auto', layout: 'meyou', avatarShape: 'square', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'top', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 85, bubbleAi: '', bubbleMe: '' },
-    mist:  { label: '雾紫短信', appearance: 'dark', material: 'liquid', textColor: 'auto', layout: 'ios', avatarShape: 'round', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 70, bubbleAi: '#7a7288', bubbleMe: '#9a7378' }
+    damp:  { label: '阴湿蛛网', appearance: 'system', material: 'liquid', textColor: 'auto', layout: 'meyou', avatarShape: 'round', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'top', tailFreq: 'last', tailRoundness: 70, topCapsule: 'on', bubbleAi: '', bubbleMe: '' },
+    ash:   { label: '浅灰', appearance: 'light', material: 'frosted', textColor: 'auto', layout: 'meyou', avatarShape: 'square', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'top', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 85, topCapsule: 'on', bubbleAi: '', bubbleMe: '' },
+    mist:  { label: '雾紫短信', appearance: 'dark', material: 'liquid', textColor: 'auto', layout: 'ios', avatarShape: 'round', avatarAiShow: 'on', avatarMeShow: 'on', avatarEdgeShow: 'off', avatarPos: 'first', nameShow: 'on', namePos: 'bubble', stampAiShow: 'on', stampMeShow: 'on', stampPos: 'below', receipt: 'text', tokenShow: 'on', aiBubbleShow: 'on', tail: 'round', tailPos: 'bottom', tailFreq: 'last', tailRoundness: 70, topCapsule: 'on', bubbleAi: '#7a7288', bubbleMe: '#9a7378' }
   };
   document.querySelectorAll('[data-scheme-pick]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -16578,7 +16136,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       summary: '黑白灰、潮湿蛛网、半透明气泡。阴湿冷感是底色，玻璃浮在背景上，字要稳。',
       source: '深夜长谈', tags: ['审美', '背景'], fav: false, pinned: false,
       quote: null,
-      ai: '底色定为黑白灰：潮湿蛛网做背景，气泡半透明浮在上面，浅色珍珠灰、深色阴湿冷感。透明度让位于可读性，字必须稳。' },
+      ai: '底色定为黑白灰：潮湿蛛网做背景，气泡半透明浮在上面，浅色浅灰、深色阴湿冷感。透明度让位于可读性，字必须稳。' },
     { id: 'r6', seq: 6, dateLabel: 'Someday', timeLabel: '以后', bucket: 'later', type: 'todo',
       title: '一起听歌',
       summary: '网易云的歌单还留着。等正式版把接口摸清楚，再把“一起听”接进来。',
@@ -18881,7 +18439,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       'data-avatar-ai-show', 'data-avatar-me-show', 'data-avatar-edge-show', 'data-avatar-pos', 'data-header-avatar',
       'data-composer-placeholder', 'data-name-show', 'data-name-pos',
       'data-stamp-ai-show', 'data-stamp-me-show', 'data-stamp-pos', 'data-receipt', 'data-token-show', 'data-model-show',
-      'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show', 'data-bg-fit', 'data-text-color', 'data-nav-autohide'
+      'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show', 'data-bg-fit', 'data-text-color', 'data-nav-autohide', 'data-top-capsule'
     ] });
   window.addEventListener('beforeunload', function () { saveState(); });
   window.addEventListener('offline', function () {
@@ -18902,7 +18460,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
       .then(function (reg) { if (reg.update) reg.update(); })
       .catch(function () {
-        return navigator.serviceWorker.register('data:application/javascript;base64,LyogTUUmWU9VIG9mZmxpbmUgc2hlbGwuIFRoaXMgZmlsZSBsaXZlcyB1bmRlciBhc3NldHMvIGluIHRoZSBzdGF0aWMKICAgYXJ0aWZhY3QgaG9zdCwgc28gaXRzIHNjb3BlIGlzIGFzc2V0cy8gdGhlcmU7IGRlcGxveWVkIGF0IHRoZSBzaXRlCiAgIHJvb3QgYXMgL3N3LmpzIGl0IGNvbnRyb2xzIHRoZSB3aG9sZSBhcHAuIEl0IG9ubHkgY2FjaGVzIHRoZSBhcHAKICAgc2hlbGwgYW5kIHN0YXRpYyBhc3NldHMg4oCUIG5ldmVyIEFQSSByZXF1ZXN0cyBvciBjaGF0IGRhdGEuCgogICBMYXVuY2ggc3BlZWQ6IHRoZSBvbGQgbmV0d29yay1maXJzdCBoYW5kbGVyIG1hZGUgZXZlcnkgaG9tZS1zY3JlZW4KICAgbGF1bmNoIHdhaXQgb24gdGhlIG5ldHdvcmsgZm9yIGluZGV4Lmh0bWwgYmVmb3JlIGFueXRoaW5nIHBhaW50ZWQKICAgKHRoZSB+M3MgYmxhY2sgc2NyZWVuKS4gTm93IGEgbmF2aWdhdGlvbiByYWNlcyB0aGUgbmV0d29yayBhZ2FpbnN0CiAgIGEgc2hvcnQgZ3JhY2UgcGVyaW9kIGFuZCBmYWxscyBiYWNrIHRvIHRoZSBjYWNoZWQgc2hlbGwsIGFuZCBzdGF0aWMKICAgYXNzZXRzIGFyZSBzdGFsZS13aGlsZS1yZXZhbGlkYXRlLCBzbyByZXBlYXQgbGF1bmNoZXMgcGFpbnQgZnJvbQogICBjYWNoZSBpbW1lZGlhdGVseSB3aGlsZSB1cGRhdGVzIGxhbmQgaW4gdGhlIGJhY2tncm91bmQuICovCi8qIHYxMjogY29tcG9zZXIgaXMgYSBjb250ZW50ZWRpdGFibGUgZGl2IG5vdywgc28gaU9TIHN0b3BzCiAgIHBpbm5pbmcgaXRzIGZvcm0gYWNjZXNzb3J5IHRvb2xiYXIg77yI5LiK5LiL566t5aS0ICsg5a6M5oiQ77yJIGFib3ZlIHRoZQogICBrZXlib2FyZCDigJQgYnVtcGVkIHNvIHBob25lcyBkcm9wIHRoZSBvbGQgc2hlbGwgaW5zdGVhZCBvZgogICBzZXJ2aW5nIGl0LiAqLwp2YXIgQ0FDSEUgPSAnbWV5b3Utc2hlbGwtdjEyJzsKLyogVGhpcyBzYW1lIGZpbGUgaXMgcmVnaXN0ZXJlZCBmcm9tIHR3byBwbGFjZXM6IGFzc2V0cy9zdy5qcyBpbiB0aGUKICAgYXJ0aWZhY3QgaG9zdCAoc2NvcGU6IGFzc2V0cy8pIGFuZCBzdy5qcyBiZXNpZGUgaW5kZXguaHRtbCB3aGVuCiAgIGRlcGxveWVkIGF0IGEgc2l0ZSByb290IChzY29wZTogdGhlIHdob2xlIGFwcCkuIERlcml2ZSB0aGUgc2hlbGwKICAgcGF0aHMgZnJvbSB3aGVyZSBpdCBhY3R1YWxseSBzaXRzLCBzbyB0aGUgcm9vdCByZWdpc3RyYXRpb24g4oCUCiAgIHRoZSBvbmUgdGhhdCBjb250cm9scyB0aGUgcGFnZSDigJQgY2FjaGVzIHRoZSByZWFsIGluZGV4IGFuZAogICBhc3NldHMgaW5zdGVhZCBvZiAuLi9pbmRleC5odG1sIGFib3ZlIHRoZSBzaXRlIHJvb3QuICovCnZhciBJTl9BU1NFVFMgPSAvXC9hc3NldHNcL3N3XC5qcyQvLnRlc3Qoc2VsZi5sb2NhdGlvbi5wYXRobmFtZSk7CnZhciBST09UID0gSU5fQVNTRVRTID8gJy4uLycgOiAnJzsKdmFyIEFTU0VUUyA9IElOX0FTU0VUUyA/ICcnIDogJ2Fzc2V0cy8nOwp2YXIgU0hFTEwgPSBbCiAgUk9PVCArICdpbmRleC5odG1sJywKICBBU1NFVFMgKyAnYXBwLWljb24ud2VicD92PTQnLAogIEFTU0VUUyArICdhcHAtaWNvbi01MTIucG5nP3Y9NCcsCiAgQVNTRVRTICsgJ2FwcGxlLXRvdWNoLWljb24ucG5nP3Y9NCcsCiAgQVNTRVRTICsgJ3NwbGFzaC1pY29uLndlYnA/dj0xJywKICBBU1NFVFMgKyAnZGFtcC13ZWIud2VicCcsCiAgQVNTRVRTICsgJ21hbmlmZXN0LndlYm1hbmlmZXN0P3Y9NCcKXTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbChjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgewogICAgcmV0dXJuIFByb21pc2UuYWxsKFNIRUxMLm1hcChmdW5jdGlvbiAodSkgewogICAgICAvKiBjYWNoZToncmVsb2FkJyDigJQgYSBwbGFpbiBjLmFkZCh1KSBjYW4gYmUgYW5zd2VyZWQgYnkgdGhlCiAgICAgICAgIEhUVFAgY2FjaGUsIHJlLWNhY2hpbmcgdGhlIHZlcnkgc2hlbGwgdGhpcyB2ZXJzaW9uIGV4aXN0cwogICAgICAgICB0byByZXBsYWNlLiAqLwogICAgICByZXR1cm4gZmV0Y2godSwgeyBjYWNoZTogJ3JlbG9hZCcgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHJldHVybiBjLnB1dCh1LCByZXMpOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7IC8qIHNoZWxsIGl0ZW0gdW5hdmFpbGFibGUgaGVyZSAqLyB9KTsKICAgIH0pKTsKICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsgfSkpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdhY3RpdmF0ZScsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoY2FjaGVzLmtleXMoKS50aGVuKGZ1bmN0aW9uIChrZXlzKSB7CiAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5maWx0ZXIoZnVuY3Rpb24gKGspIHsgcmV0dXJuIGsgIT09IENBQ0hFOyB9KQogICAgICAubWFwKGZ1bmN0aW9uIChrKSB7IHJldHVybiBjYWNoZXMuZGVsZXRlKGspOyB9KSk7CiAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGZ1bmN0aW9uIChlKSB7CiAgdmFyIHJlcSA9IGUucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gJ0dFVCcpIHJldHVybjsKICB2YXIgdXJsID0gbmV3IFVSTChyZXEudXJsKTsKICBpZiAodXJsLm9yaWdpbiAhPT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4pIHJldHVybjsgLyogQVBJIGNhbGxzOiB1bnRvdWNoZWQgKi8KCiAgZnVuY3Rpb24gZnJvbU5ldHdvcmsoKSB7CiAgICByZXR1cm4gZmV0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQocmVxLCBjb3B5KTsgfSk7CiAgICAgIHJldHVybiByZXM7CiAgICB9KTsKICB9CgogIHZhciBpc05hdiA9IHJlcS5tb2RlID09PSAnbmF2aWdhdGUnIHx8CiAgICAvKF58XC8pKGluZGV4XC5odG1sKT8kLy50ZXN0KHVybC5wYXRobmFtZSk7CiAgaWYgKGlzTmF2KSB7CiAgICAvKiBGcmVzaCBwYWdlIGlmIHRoZSBuZXR3b3JrIGFuc3dlcnMgcXVpY2tseTsgY2FjaGVkIHNoZWxsIGlmIGl0CiAgICAgICBpcyBzbG93IG9yIGdvbmUsIHNvIGxhdW5jaCBuZXZlciBzaXRzIG9uIGJsYWNrLiBUaGUgbmV0d29yawogICAgICAgY29weSBzdGlsbCB1cGRhdGVzIHRoZSBjYWNoZSBmb3IgbmV4dCB0aW1lIGVpdGhlciB3YXkuICovCiAgICB2YXIgbmV0ID0gZnJvbU5ldHdvcmsoKTsKICAgIGUud2FpdFVudGlsKG5ldC5jYXRjaChmdW5jdGlvbiAoKSB7IC8qIG9mZmxpbmU6IGNhY2hlIHNlcnZlZCAqLyB9KSk7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgICByZXR1cm4gaGl0IHx8IGNhY2hlcy5tYXRjaChST09UICsgJ2luZGV4Lmh0bWwnKTsKICAgICAgfSkudGhlbihmdW5jdGlvbiAoY2FjaGVkKSB7CiAgICAgICAgaWYgKCFjYWNoZWQpIHJldHVybiBuZXQ7CiAgICAgICAgcmV0dXJuIFByb21pc2UucmFjZShbCiAgICAgICAgICBuZXQuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gY2FjaGVkOyB9KSwKICAgICAgICAgIG5ldyBQcm9taXNlKGZ1bmN0aW9uIChyZXNvbHZlKSB7CiAgICAgICAgICAgIHNldFRpbWVvdXQoZnVuY3Rpb24gKCkgeyByZXNvbHZlKGNhY2hlZCk7IH0sIDkwMCk7CiAgICAgICAgICB9KQogICAgICAgIF0pOwogICAgICB9KQogICAgKTsKICAgIHJldHVybjsKICB9CgogIC8qIFN0YXRpYyBhc3NldHMgb25seSDigJQgYW55dGhpbmcgZWxzZSBzYW1lLW9yaWdpbiAoYSBwcm92aWRlciBwcm94eQogICAgIHBhdGgsIHNheSkgZ29lcyBzdHJhaWdodCB0byB0aGUgbmV0d29yaywgbmV2ZXIgdGhlIGNhY2hlLiAqLwogIGlmICghL1wuKHdlYnB8cG5nfGpwZT9nfGdpZnxzdmd8Y3NzfGpzfHdlYm1hbmlmZXN0fHdvZmYyPykkLy50ZXN0KHVybC5wYXRobmFtZSkpIHJldHVybjsKICBlLnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoY2FjaGVkKSB7CiAgICAgIHZhciBuZXQgPSBmcm9tTmV0d29yaygpLmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIGNhY2hlZDsgfSk7CiAgICAgIGUud2FpdFVudGlsKG5ldCk7CiAgICAgIHJldHVybiBjYWNoZWQgfHwgbmV0OwogICAgfSkKICApOwp9KTsK', { updateViaCache: 'none' });
+        return navigator.serviceWorker.register('assets/sw.js', { updateViaCache: 'none' });
       }).catch(function () { /* preview / host scope limits */ });
   }
 
@@ -19030,6 +18588,1102 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       requestAnimationFrame(window.__dismissSplash);
     });
   }
+})();
+</script>
+<script>
+/* ===== Round sixty-seven: liquid true-refraction engine =====
+   Her verdict on the sample: this liquid is better than the
+   CSS one, bubbles and the whole material move to it; the
+   near-solid fourth material is retired outright (above).
+   One instanced WebGL2 SDF engine (the sample's principle,
+   reimplemented here) draws every liquid glass surface:
+   bubbles with the existing four tails (none / round /
+   hook / wechat, top/bottom, every/last, left/right all
+   follow the current settings), cards, composer, header
+   capsule or discs, bottom nav, the settings preview and
+   the material specimen pill. Text stays DOM above the
+   glass. The background texture is the current global
+   background (custom photo, default web, cover/contain,
+   opacity/blur sliders, veil and tone filter all honoured
+   in the shader), sampled in one shared coordinate frame
+   so refraction bends the real backdrop at every edge.
+   Only viewport-visible shapes are instanced; rendering
+   wakes on scroll / resize / keyboard / page switch / new
+   message and stops when settled (XS Max first). WebGL2
+   or texture failure removes html.gl-liquid and the CSS
+   liquid stands exactly as before; frosted/matte never
+   enter here. */
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var app = document.getElementById('app');
+  if (!app) return;
+  var bgLayer = document.querySelector('.bg-layer');
+  var bgPhoto = document.getElementById('bgPhoto');
+  var chatView = document.getElementById('view-chat');
+  var messagesEl = document.getElementById('messages');
+  var previewEl = document.getElementById('preview');
+  var navEl = document.querySelector('.bottom-nav');
+  var chatTopEl = chatView ? chatView.querySelector('.chat-top') : null;
+  var specimenEl = document.querySelector('.mat-spec.liquid');
+  var pillEl = specimenEl ? specimenEl.querySelector('.mat-pill') : null;
+  if (!bgLayer || !bgPhoto || !chatView || !messagesEl || !navEl) return;
+
+  /* ---------- canvases ---------- */
+  function makeCanvas(cls, parent, before) {
+    var c = document.createElement('canvas');
+    c.className = 'gl-canvas ' + cls;
+    c.setAttribute('aria-hidden', 'true');
+    if (before && before.parentNode === parent) parent.insertBefore(c, before);
+    else parent.appendChild(c);
+    return c;
+  }
+  var baseCanvas = makeCanvas('gl-canvas-base', app, app.firstChild);
+  var blurEl = document.getElementById('chatTopBlur');
+  var chatCanvas = makeCanvas('gl-canvas-chat', chatView,
+    blurEl ? blurEl.nextSibling : chatView.firstChild);
+  var navCanvas = makeCanvas('gl-canvas-nav', app, navEl);
+  var previewCanvas = previewEl ? makeCanvas('gl-canvas-preview', previewEl, null) : null;
+  var specimenCanvas = specimenEl ? makeCanvas('gl-canvas-specimen', specimenEl, null) : null;
+
+  /* ---------- shaders ---------- */
+  var VERT = [
+    '#version 300 es',
+    'layout(location=0) in vec2 aCorner;',
+    'layout(location=1) in vec4 aRect;',   // x y w h, canvas CSS px
+    'layout(location=2) in vec4 aShape;',  // radius, tailKind, dirX, dirY
+    'layout(location=3) in vec4 aTail;',   // roundness, strip/wty, reach, alpha
+    'layout(location=4) in vec4 aTint;',   // rgb, amount
+    'layout(location=5) in vec4 aFx;',     // refraction, blur, edge, shadow
+    'layout(location=6) in vec4 aClip;',   // clip rect, canvas CSS px
+    'layout(location=7) in vec4 aMap;',    // background frame rect
+    'uniform vec2 uRes;',
+    'uniform float uPad;',
+    'out vec2 vP;',
+    'out vec4 vRect; out vec4 vShape; out vec4 vTail;',
+    'out vec4 vTint; out vec4 vFx; out vec4 vClip; out vec4 vMap;',
+    'void main(){',
+    '  vec2 pos = aRect.xy - uPad + aCorner * (aRect.zw + 2.0 * uPad);',
+    '  vP = pos; vRect = aRect; vShape = aShape; vTail = aTail;',
+    '  vTint = aTint; vFx = aFx; vClip = aClip; vMap = aMap;',
+    '  vec2 clip = pos / uRes * 2.0 - 1.0;',
+    '  clip.y = -clip.y;',
+    '  gl_Position = vec4(clip, 0.0, 1.0);',
+    '}'
+  ].join('\n');
+
+  var FRAG = [
+    '#version 300 es',
+    'precision highp float;',
+    'out vec4 fragColor;',
+    'in vec2 vP;',
+    'in vec4 vRect; in vec4 vShape; in vec4 vTail;',
+    'in vec4 vTint; in vec4 vFx; in vec4 vClip; in vec4 vMap;',
+    'uniform sampler2D uBg;',
+    'uniform int uPass;',          // 0 shadow, 1 glass
+    'uniform vec3 uPage;',
+    'uniform vec4 uVeilTop;',
+    'uniform vec4 uVeil;',
+    'uniform float uVeilScale;',
+    'uniform vec3 uFilter;',       // grayscale, brightness, contrast
+    'uniform float uSat;',
+    'uniform float uBright;',
+    'uniform float uSpec;',
+    '',
+    'float sdRoundRect4(vec2 p, vec2 c, vec2 b, vec4 r){',
+    '  vec2 q = p - c;',
+    '  float rad = q.x < 0.0 ? (q.y < 0.0 ? r.x : r.w)',
+    '                        : (q.y < 0.0 ? r.y : r.z);',
+    '  vec2 d = abs(q) - b + rad;',
+    '  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - rad;',
+    '}',
+    'float smin(float a, float b, float k){',
+    '  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);',
+    '  return mix(b, a, h) - k * h * (1.0 - h);',
+    '}',
+    'float smax(float a, float b, float k){ return -smin(-a, -b, k); }',
+    'float sdSeg(vec2 p, vec2 a, vec2 b){',
+    '  vec2 pa = p - a; vec2 ba = b - a;',
+    '  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);',
+    '  return length(pa - ba * h);',
+    '}',
+    '',
+    '/* One silhouette: rounded-rect body unioned with the tail.',
+    '   Canonical tail space: u = outward past the speaker wall,',
+    '   v = inward from the tail edge line (tip sits on v = 0).',
+    '   Geometry mirrors bubbleOutline: round = tip on the edge',
+    '   line, shallow concave scoop to the wall; hook = concave',
+    '   outer arc, root peak above the line, level fine tip;',
+    '   wechat = small side point. The tail corner itself is',
+    '   square in the body — wall and edge run straight into',
+    '   the tail, exactly as the clip outline draws them. */',
+    'float shapeSDF(vec2 p){',
+    '  vec2 c = vRect.xy + vRect.zw * 0.5;',
+    '  vec2 b = vRect.zw * 0.5;',
+    '  float r = vShape.x;',
+    '  float kind = vShape.y;',
+    '  float dirX = vShape.z;',
+    '  float dirY = vShape.w;',
+    '  vec4 rad = vec4(r);',
+    '  if (kind > 0.5 && kind < 2.5){',
+    '    if (dirX < 0.0 && dirY < 0.0) rad.x = 0.0;',
+    '    if (dirX > 0.0 && dirY < 0.0) rad.y = 0.0;',
+    '    if (dirX > 0.0 && dirY > 0.0) rad.z = 0.0;',
+    '    if (dirX < 0.0 && dirY > 0.0) rad.w = 0.0;',
+    '  }',
+    '  float sd = sdRoundRect4(p, c, b, rad);',
+    '  if (kind < 0.5) return sd;',
+    '  float wallX = dirX > 0.0 ? vRect.x + vRect.z : vRect.x;',
+    '  float u = dirX * (p.x - wallX);',
+    '  float v = dirY > 0.0 ? (vRect.y + vRect.w - p.y) : (p.y - vRect.y);',
+    '  float uu = clamp(vTail.x, 0.0, 1.0);',
+    '  if (kind < 1.5){',  // round
+    '    float strip = max(vTail.y, 1.0);',
+    '    float reach = min(mix(7.2, 5.7, uu), strip - 0.8);',
+    '    float ret = mix(10.5, 8.2, uu);',
+    '    float t = clamp(1.0 - v / ret, 0.0, 1.0);',
+    '    float us = reach * pow(t, 2.2);',
+    '    float dus = -reach * 2.2 / ret * pow(t, 1.2);',
+    '    float tail = max((u - us) / sqrt(1.0 + dus * dus), max(-v, v - ret));',
+    '    tail = max(tail, -(u + 3.0));',
+    '    return smin(sd, tail, 3.0);',
+    '  }',
+    '  if (kind < 2.5){',  // hook
+    '    float strip = max(vTail.y, 1.0);',
+    '    float reach = min(mix(6.8, 6.0, uu), strip - 0.8);',
+    '    float notchIn = mix(5.5, 4.8, uu);',
+    '    float notchUp = mix(3.2, 3.9, uu);',
+    '    float wallRun = mix(13.0, 11.5, uu);',
+    '    float scoopRun = notchIn + 9.5;',
+    '    float t = clamp(1.0 - v / wallRun, 0.0, 1.0);',
+    '    float uo = reach * pow(t, 2.6);',
+    '    float duo = -reach * 2.6 / wallRun * pow(t, 1.6);',
+    '    float fang = max((u - uo) / sqrt(1.0 + duo * duo), v - wallRun);',
+    '    fang = max(fang, -(u + 3.0));',
+    '    float hu = 0.0;',
+    '    if (u > -scoopRun && u < -notchIn)',
+    '      hu = notchUp * smoothstep(-scoopRun, -notchIn, u);',
+    '    else if (u >= -notchIn && u < reach)',
+    '      hu = notchUp * (1.0 - smoothstep(-notchIn, reach, u));',
+    '    return smax(smin(sd, fang, 2.5), hu - v, 1.5);',
+    '  }',
+    '  // wechat point',
+    '  float dy = p.y - (vRect.y + vTail.y);',
+    '  vec2 q = vec2(u, dy);',
+    '  float reach = vTail.z;',
+    '  float d = min(sdSeg(q, vec2(0.0, -6.0), vec2(reach, 0.0)),',
+    '                sdSeg(q, vec2(reach, 0.0), vec2(0.0, 6.0)));',
+    '  d = min(d, sdSeg(q, vec2(0.0, 6.0), vec2(0.0, -6.0)));',
+    '  float inside = (u > 0.0 && abs(dy) < 6.0 * (1.0 - u / reach)) ? -1.0 : 1.0;',
+    '  return smin(sd, d * inside, 1.5);',
+    '}',
+    '',
+    'vec3 bgColor(vec2 px){',
+    '  vec2 uv = clamp((px - vMap.xy) / vMap.zw, vec2(0.001), vec2(0.999));',
+    '  vec4 tex = texture(uBg, uv);',
+    '  vec3 col = tex.rgb;',
+    '  float lum = dot(col, vec3(0.299, 0.587, 0.114));',
+    '  col = mix(vec3(lum), col, 1.0 - uFilter.x);',
+    '  col = col * uFilter.y;',
+    '  col = (col - 0.5) * uFilter.z + 0.5;',
+    '  col = mix(uPage, col, tex.a);',
+    '  vec4 veil = mix(uVeilTop, uVeil, smoothstep(0.0, 0.26, clamp(uv.y, 0.0, 1.0)));',
+    '  col = mix(col, veil.rgb, veil.a * uVeilScale);',
+    '  float lum2 = dot(col, vec3(0.299, 0.587, 0.114));',
+    '  col = mix(vec3(lum2), col, uSat) * uBright;',
+    '  return col;',
+    '}',
+    'vec3 frosted(vec2 px, float blur){',
+    '  if (blur < 0.4) return bgColor(px);',
+    '  vec3 sum = bgColor(px) * 2.0;',
+    '  float wsum = 2.0;',
+    '  for (int i = 0; i < 8; i++){',
+    '    float a = float(i) * 0.7853981;',
+    '    sum += bgColor(px + vec2(cos(a), sin(a)) * blur);',
+    '    wsum += 1.0;',
+    '  }',
+    '  return sum / wsum;',
+    '}',
+    '',
+    'void main(){',
+    '  vec2 p = vP;',
+    '  float clipAlpha = smoothstep(vClip.x - 1.0, vClip.x + 1.0, p.x)',
+    '    * (1.0 - smoothstep(vClip.x + vClip.z - 1.0, vClip.x + vClip.z + 1.0, p.x))',
+    '    * smoothstep(vClip.y - 1.0, vClip.y + 1.0, p.y)',
+    '    * (1.0 - smoothstep(vClip.y + vClip.w - 1.0, vClip.y + vClip.w + 1.0, p.y));',
+    '  clipAlpha *= vTail.w;',
+    '  if (clipAlpha <= 0.003) discard;',
+    '  if (uPass == 0){',
+    '    float sdS = shapeSDF(p - vec2(0.0, 6.0));',
+    '    float sh = (1.0 - smoothstep(0.0, 24.0, sdS)) * vFx.w * clipAlpha;',
+    '    if (sh < 0.004) discard;',
+    '    fragColor = vec4(vec3(0.0), sh);',
+    '    return;',
+    '  }',
+    '  float sd = shapeSDF(p);',
+    '  if (sd > 0.8) discard;',
+    '  float e = 1.25;',
+    '  float gx = shapeSDF(p + vec2(e, 0.0)) - shapeSDF(p - vec2(e, 0.0));',
+    '  float gy = shapeSDF(p + vec2(0.0, e)) - shapeSDF(p - vec2(0.0, e));',
+    '  vec2 n = normalize(vec2(gx, gy) + vec2(1e-5));',
+    '  float inside = max(-sd, 0.0);',
+    '  float bevel = clamp(min(vRect.z, vRect.w) * 0.42, 10.0, 30.0);',
+    '  float t = clamp(inside / bevel, 0.0, 1.0);',
+    '  float refr = vFx.x;',
+    '  vec2 offset = -n * refr * pow(1.0 - t, 1.7);',
+    '  vec2 c = vRect.xy + vRect.zw * 0.5;',
+    '  vec2 b = max(vRect.zw * 0.5, vec2(1.0));',
+    '  vec2 local = (p - c) / b;',
+    '  offset += -local * refr * 0.17 * smoothstep(0.0, 0.55, t + 0.45);',
+    '  vec2 sp = p + offset;',
+    '  vec3 col = frosted(sp, vFx.y);',
+    '  float ca = (1.0 - t) * 0.06;',
+    '  col.r = mix(col.r, bgColor(sp + offset * ca).r, 0.55);',
+    '  col.b = mix(col.b, bgColor(sp - offset * ca).b, 0.55);',
+    '  col = mix(col, vTint.rgb, vTint.a);',
+    '  float vy = clamp(local.y * 0.5 + 0.5, 0.0, 1.0);',
+    '  col += vec3(uSpec) * (0.045 * (1.0 - vy) - 0.028 * vy);',
+    '  float lum = dot(col, vec3(0.299, 0.587, 0.114));',
+    '  float spec = 0.42 + 0.58 * pow(abs(dot(n, normalize(vec2(-0.35, -1.0)))), 1.4);',
+    '  float rim = exp(-inside / 1.45);',
+    '  float glow = exp(-inside / 9.0);',
+    '  float brightBg = smoothstep(0.35, 0.85, lum);',
+    '  vec3 rimCol = mix(vec3(1.0), vec3(0.45), brightBg);',
+    '  float rimAmt = clamp(vFx.z * (rim * 0.88 + glow * 0.2) * spec',
+    '    * mix(1.0, 0.55, brightBg), 0.0, 0.92);',
+    '  col = mix(col, rimCol, rimAmt);',
+    '  float alpha = (1.0 - smoothstep(-0.8, 0.8, sd)) * clipAlpha;',
+    '  fragColor = vec4(col, alpha);',
+    '}'
+  ].join('\n');
+
+  /* ---------- GL context wrapper ---------- */
+  var MAX_INST = 160;
+  var STRIDE = 28;
+  function compile(gl, type, src) {
+    var sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      if (window.console) console.warn('liquid glass shader:', gl.getShaderInfoLog(sh));
+      return null;
+    }
+    return sh;
+  }
+  function makeRenderer(canvas, cap) {
+    var gl = null;
+    try {
+      gl = canvas.getContext('webgl2', {
+        alpha: true, premultipliedAlpha: false, antialias: false,
+        depth: false, stencil: false, powerPreference: 'low-power'
+      });
+    } catch (err) { gl = null; }
+    if (!gl) return null;
+    var softGL = false;
+    try {
+      var dbg = gl.getExtension('WEBGL_debug_renderer_info');
+      var rendererName = dbg
+        ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+      softGL = /swiftshader|llvmpipe|software/i.test(rendererName);
+    } catch (err) { softGL = false; }
+    var vs = compile(gl, gl.VERTEX_SHADER, VERT);
+    var fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
+    if (!vs || !fs) return null;
+    var prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+    var vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    var quad = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    gl.bufferData(gl.ARRAY_BUFFER,
+      new Float32Array([0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    var data = new Float32Array(cap * STRIDE);
+    var instBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
+    for (var loc = 1; loc <= 7; loc++) {
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, STRIDE * 4, (loc - 1) * 16);
+      gl.vertexAttribDivisor(loc, 1);
+    }
+    var tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    var uni = {};
+    ['uBg', 'uRes', 'uPad', 'uPass', 'uPage', 'uVeilTop', 'uVeil',
+     'uVeilScale', 'uFilter', 'uSat', 'uBright', 'uSpec'
+    ].forEach(function (name) { uni[name] = gl.getUniformLocation(prog, name); });
+    gl.uniform1i(uni.uBg, 0);
+    gl.uniform1f(uni.uPad, 28);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    return {
+      canvas: canvas, gl: gl, prog: prog, vao: vao, instBuf: instBuf,
+      tex: tex, uni: uni, data: data, cap: cap, count: 0,
+      upload: function (texCanvas) {
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA,
+          gl.UNSIGNED_BYTE, texCanvas);
+      },
+      clear: function () {
+        var w = canvas.width, h = canvas.height;
+        if (!w || !h) return;
+        gl.viewport(0, 0, w, h);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+      },
+      draw: function (cssW, cssH, env) {
+        var dpr = Math.min(window.devicePixelRatio || 1, softGL ? 1 : 2);
+        var pw = Math.max(1, Math.round(cssW * dpr));
+        var ph = Math.max(1, Math.round(cssH * dpr));
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        gl.viewport(0, 0, pw, ph);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        if (!this.count) return;
+        gl.useProgram(prog);
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0,
+          data.subarray(0, this.count * STRIDE));
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.uniform2f(uni.uRes, cssW, cssH);
+        gl.uniform3f(uni.uPage, env.page[0], env.page[1], env.page[2]);
+        gl.uniform4f(uni.uVeilTop, env.veilTop[0], env.veilTop[1],
+          env.veilTop[2], env.veilTop[3]);
+        gl.uniform4f(uni.uVeil, env.veil[0], env.veil[1],
+          env.veil[2], env.veil[3]);
+        gl.uniform1f(uni.uVeilScale, env.veilScale);
+        gl.uniform3f(uni.uFilter, env.filter[0], env.filter[1], env.filter[2]);
+        gl.uniform1f(uni.uSat, env.sat);
+        gl.uniform1f(uni.uBright, env.bright);
+        gl.uniform1f(uni.uSpec, env.spec);
+        gl.uniform1i(uni.uPass, 0);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.count);
+        gl.uniform1i(uni.uPass, 1);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, this.count);
+      }
+    };
+  }
+
+  var baseR = makeRenderer(baseCanvas, MAX_INST);
+  var chatR = makeRenderer(chatCanvas, 8);
+  var navR = makeRenderer(navCanvas, 4);
+  var previewR = previewCanvas ? makeRenderer(previewCanvas, 16) : null;
+  var specimenR = specimenCanvas ? makeRenderer(specimenCanvas, 4) : null;
+  if (!baseR || !chatR || !navR) {
+    [baseCanvas, chatCanvas, navCanvas, previewCanvas, specimenCanvas]
+      .forEach(function (c) { if (c) c.style.display = 'none'; });
+    return; /* CSS liquid stands */
+  }
+  if (previewCanvas && !previewR) root.classList.add('gl-css-preview');
+  if (specimenCanvas && !specimenR) root.classList.add('gl-css-specimen');
+
+  var dead = false;
+  function fallback() {
+    if (dead) return;
+    dead = true;
+    root.classList.remove('gl-liquid');
+    [baseCanvas, chatCanvas, navCanvas, previewCanvas, specimenCanvas]
+      .forEach(function (c) { if (c) c.style.display = 'none'; });
+  }
+  [baseCanvas, chatCanvas, navCanvas].forEach(function (c) {
+    c.addEventListener('webglcontextlost', function (ev) {
+      ev.preventDefault();
+      fallback();
+    });
+  });
+  if (previewCanvas) previewCanvas.addEventListener('webglcontextlost',
+    function (ev) {
+      ev.preventDefault();
+      previewR = null;
+      root.classList.add('gl-css-preview');
+      previewCanvas.style.display = 'none';
+    });
+  if (specimenCanvas) specimenCanvas.addEventListener('webglcontextlost',
+    function (ev) {
+      ev.preventDefault();
+      specimenR = null;
+      root.classList.add('gl-css-specimen');
+      specimenCanvas.style.display = 'none';
+    });
+
+  /* ---------- tokens ---------- */
+  function parseColor(str, fallback) {
+    if (!str) return fallback;
+    str = String(str).trim();
+    var m = str.match(/rgba?\(([^)]+)\)/);
+    if (m) {
+      var parts = m[1].split(/[,\/]/).map(function (s) {
+        return parseFloat(s);
+      });
+      return [parts[0] / 255, parts[1] / 255, parts[2] / 255,
+        parts.length > 3 && !isNaN(parts[3]) ? parts[3] : 1];
+    }
+    m = str.match(/^#([0-9a-f]{6})$/i);
+    if (m) {
+      var n = parseInt(m[1], 16);
+      return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255,
+        (n & 255) / 255, 1];
+    }
+    m = str.match(/^#([0-9a-f]{3})$/i);
+    if (m) {
+      return m[1].split('').map(function (ch) {
+        return parseInt(ch + ch, 16) / 255;
+      }).concat([1]);
+    }
+    return fallback;
+  }
+  var TOK = null;
+  function refreshTokens() {
+    var cs = getComputedStyle(root);
+    function v(name) { return cs.getPropertyValue(name).trim(); }
+    function num(name, dflt) {
+      var n = parseFloat(v(name));
+      return isNaN(n) ? dflt : n;
+    }
+    var dark = root.getAttribute('data-mode') === 'dark';
+    TOK = {
+      dark: dark,
+      glass: parseColor(v('--glass'), [1, 1, 1, 0.1]),
+      glassStrong: parseColor(v('--glass-strong'), [1, 1, 1, 0.16]),
+      glassBar: parseColor(v('--glass-bar'), [1, 1, 1, 0.3]),
+      glassInput: parseColor(v('--glass-input'), [1, 1, 1, 0.36]),
+      glassInputFocus: parseColor(v('--glass-input-focus'), [1, 1, 1, 0.48]),
+      bubbleAi: parseColor(v('--bubble-ai'), [1, 1, 1, 0.2]),
+      bubbleMe: parseColor(v('--bubble-me'), [0.15, 0.16, 0.18, 0.55]),
+      page: parseColor(v('--page'), dark ? [0.02, 0.03, 0.03, 1] : [0.79, 0.8, 0.82, 1]),
+      veil: parseColor(v('--veil'), [0, 0, 0, 0.1]),
+      veilTop: parseColor(v('--veil-top'), [0, 0, 0, 0.16]),
+      veilScale: num('--bg-veil-scale', 1),
+      bgOpacity: num('--bg-opacity', 1),
+      bgBlur: num('--bg-blur', 0.5),
+      filter: [num('--bg-gray', 0.95), num('--bg-bright', 0.85),
+        num('--bg-contrast', 0.92)],
+      pvFilter: [num('--pv-gray', 0.95), num('--pv-bright', 0.85),
+        num('--pv-contrast', 0.92)],
+      sat: num('--sat', 1.3),
+      bright: num('--glass-bright', 1),
+      blur: num('--blur', 3),
+      blurAi: num('--blur-ai', 6),
+      blurMe: num('--blur-me', 3),
+      blurInput: num('--blur-input', 9),
+      blurBar: num('--blur-bar', 14)
+    };
+  }
+  refreshTokens();
+
+  function envGlobal() {
+    return {
+      page: TOK.page, veilTop: TOK.veilTop, veil: TOK.veil,
+      veilScale: TOK.veilScale, filter: TOK.filter,
+      sat: TOK.sat, bright: TOK.bright, spec: TOK.dark ? 1 : 0.55
+    };
+  }
+  function envPreview() {
+    var e = envGlobal();
+    e.filter = TOK.pvFilter;
+    return e;
+  }
+  function envSpecimen() {
+    return {
+      page: TOK.page, veilTop: TOK.veilTop, veil: TOK.veil,
+      veilScale: 0,
+      filter: TOK.dark ? [0, 1, 1] : [0.92, 1.3, 0.8],
+      sat: 1.4, bright: 1, spec: TOK.dark ? 1 : 0.55
+    };
+  }
+
+  /* ---------- background texture ---------- */
+  var bgImg = null;
+  var bgImgUrl = '';
+  var bgReady = false;
+  var specImg = null;
+  var specReady = false;
+  var texCanvas = document.createElement('canvas');
+  var pvTexCanvas = document.createElement('canvas');
+  var specTexCanvas = document.createElement('canvas');
+  var lastPaintAt = 0;
+  var paintSig = '';
+  var paintPending = false;
+
+  function extractUrl(str) {
+    if (!str) return '';
+    var a = str.indexOf('(');
+    var b = str.lastIndexOf(')');
+    if (a < 0 || b <= a) return '';
+    return str.slice(a + 1, b).trim().replace(/^["']|["']$/g, '');
+  }
+  function paintPhoto(canvas, img, frameW, frameH, fit, posY,
+      overX, overY, opacity, blurPx) {
+    var scale = Math.min(window.devicePixelRatio || 1, 1.75);
+    var W = Math.max(2, Math.round(frameW * scale));
+    var H = Math.max(2, Math.round(frameH * scale));
+    if (canvas.width !== W) canvas.width = W;
+    if (canvas.height !== H) canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, W, H);
+    if (!img || !img.naturalWidth) return false;
+    var bx, by, bw, bh;
+    if (fit === 'contain') {
+      bx = 0; by = 0; bw = frameW; bh = frameH;
+    } else {
+      bx = -overX * frameW; by = -overY * frameH;
+      bw = frameW * (1 + 2 * overX); bh = frameH * (1 + 2 * overY);
+    }
+    var s = fit === 'contain'
+      ? Math.min(bw / img.naturalWidth, bh / img.naturalHeight)
+      : Math.max(bw / img.naturalWidth, bh / img.naturalHeight);
+    var dw = img.naturalWidth * s;
+    var dh = img.naturalHeight * s;
+    var dx = bx + (bw - dw) / 2;
+    var dy = by + (bh - dh) * posY;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    if (blurPx > 0.4) {
+      /* downscale-upscale stands in for the photo blur slider;
+         the glass frosts on top of it anyway */
+      var f = 1 / (1 + blurPx * 0.6);
+      var small = document.createElement('canvas');
+      small.width = Math.max(2, Math.round(W * f));
+      small.height = Math.max(2, Math.round(H * f));
+      var sctx = small.getContext('2d');
+      sctx.imageSmoothingEnabled = true;
+      sctx.imageSmoothingQuality = 'high';
+      sctx.drawImage(img, dx * scale * f, dy * scale * f,
+        dw * scale * f, dh * scale * f);
+      ctx.drawImage(small, 0, 0, W, H);
+    } else {
+      ctx.drawImage(img, dx * scale, dy * scale, dw * scale, dh * scale);
+    }
+    if (opacity < 0.999) {
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.fillStyle = 'rgba(0,0,0,' + Math.max(0, opacity) + ')';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    return true;
+  }
+  function currentBgSig() {
+    var lr = bgLayer.getBoundingClientRect();
+    var pr = previewEl ? previewEl.getBoundingClientRect() : { width: 0, height: 0 };
+    return [bgImgUrl, root.getAttribute('data-bg-fit'),
+      TOK.bgOpacity, TOK.bgBlur,
+      Math.round(lr.width), Math.round(lr.height),
+      Math.round(pr.width), Math.round(pr.height)].join('|');
+  }
+  function paintTextures() {
+    if (!bgReady || dead) return;
+    var lr = bgLayer.getBoundingClientRect();
+    var fit = root.getAttribute('data-bg-fit') === 'contain'
+      ? 'contain' : 'cover';
+    if (paintPhoto(texCanvas, bgImg, lr.width, lr.height, fit,
+        fit === 'contain' ? 0.5 : 0.38, 0.07, 0.07,
+        TOK.bgOpacity, TOK.bgBlur)) {
+      baseR.upload(texCanvas);
+      chatR.upload(texCanvas);
+      navR.upload(texCanvas);
+    }
+    if (previewR && previewEl) {
+      var pr = previewEl.getBoundingClientRect();
+      if (pr.width > 4 && paintPhoto(pvTexCanvas, bgImg,
+          pr.width, pr.height, fit, fit === 'contain' ? 0.5 : 0.4,
+          0.09, 0.14, TOK.bgOpacity, TOK.bgBlur)) {
+        previewR.upload(pvTexCanvas);
+      }
+    }
+    if (specimenR && specReady && specimenEl) {
+      var sr = specimenEl.getBoundingClientRect();
+      if (sr.width > 4 && paintPhoto(specTexCanvas, specImg,
+          sr.width, sr.height, 'cover', 0.42, 0, 0, 1,
+          TOK.dark ? 0 : 0.5)) {
+        specimenR.upload(specTexCanvas);
+      }
+    }
+    paintSig = currentBgSig();
+    lastPaintAt = performance.now();
+    paintPending = false;
+  }
+  function loadBg() {
+    var url = extractUrl(bgPhoto.style.backgroundImage);
+    if (!url || url === bgImgUrl) return;
+    bgImgUrl = url;
+    var img = new Image();
+    img.onload = function () {
+      if (bgImgUrl !== url) return;
+      bgImg = img;
+      bgReady = true;
+      paintTextures();
+      syncMaterial();
+      wake(300);
+    };
+    img.onerror = function () {
+      if (bgImgUrl !== url) return;
+      if (!bgReady) fallback();
+    };
+    img.src = url;
+  }
+  function loadSpecimen() {
+    var cs = getComputedStyle(root);
+    var url = extractUrl(cs.getPropertyValue('--default-bg-img'));
+    if (!url) return;
+    var img = new Image();
+    img.onload = function () {
+      specImg = img;
+      specReady = true;
+      paintTextures();
+      wake(200);
+    };
+    img.onerror = function () { /* pill keeps CSS via gl-css-specimen */ 
+      if (specimenR) {
+        specimenR = null;
+        root.classList.add('gl-css-specimen');
+        if (specimenCanvas) specimenCanvas.style.display = 'none';
+      }
+    };
+    img.src = url;
+  }
+
+  /* ---------- instance collection ---------- */
+  var gen = 0;
+  var shapeCache = new WeakMap();
+  function cachedShape(el, bubble) {
+    var hit = shapeCache.get(el);
+    if (hit && hit.gen === gen) return hit;
+    var cs = getComputedStyle(el);
+    var out = { gen: gen };
+    if (bubble) {
+      out.hasTail = cs.getPropertyValue('--has-tail').trim() === '1';
+      out.strip = parseFloat(cs.getPropertyValue('--tail-strip')) || 0;
+      out.radius = Math.max(
+        parseFloat(cs.borderTopLeftRadius) || 0,
+        parseFloat(cs.borderTopRightRadius) || 0,
+        parseFloat(cs.borderBottomRightRadius) || 0,
+        parseFloat(cs.borderBottomLeftRadius) || 0, 6);
+    } else {
+      out.radius = parseFloat(cs.borderTopLeftRadius) || 0;
+    }
+    shapeCache.set(el, out);
+    return out;
+  }
+  function pushInst(R, rect, shape, tail, tint, fx, clip, map) {
+    if (R.count >= R.cap) return;
+    var o = R.count * STRIDE;
+    var d = R.data;
+    d[o] = rect.x; d[o + 1] = rect.y; d[o + 2] = rect.w; d[o + 3] = rect.h;
+    d[o + 4] = shape[0]; d[o + 5] = shape[1]; d[o + 6] = shape[2]; d[o + 7] = shape[3];
+    d[o + 8] = tail[0]; d[o + 9] = tail[1]; d[o + 10] = tail[2]; d[o + 11] = tail[3];
+    d[o + 12] = tint[0]; d[o + 13] = tint[1]; d[o + 14] = tint[2]; d[o + 15] = tint[3];
+    d[o + 16] = fx[0]; d[o + 17] = fx[1]; d[o + 18] = fx[2]; d[o + 19] = fx[3];
+    d[o + 20] = clip.x; d[o + 21] = clip.y; d[o + 22] = clip.w; d[o + 23] = clip.h;
+    d[o + 24] = map.x; d[o + 25] = map.y; d[o + 26] = map.w; d[o + 27] = map.h;
+    R.count++;
+  }
+  function relRect(r, origin) {
+    return { x: r.left - origin.x, y: r.top - origin.y,
+      w: r.width, h: r.height };
+  }
+  function intersects(a, b, pad) {
+    return a.x + a.w > b.x - pad && a.x < b.x + b.w + pad &&
+      a.y + a.h > b.y - pad && a.y < b.y + b.h + pad;
+  }
+  var tailRangeEl = document.getElementById('tailRange');
+  function tailParams() {
+    var mode = root.getAttribute('data-tail') || 'round';
+    return {
+      kind: mode === 'none' ? 0 : mode === 'hook' ? 2
+        : mode === 'wechat' ? 3 : 1,
+      dirY: root.getAttribute('data-tail-pos') === 'bottom' ? 1 : -1,
+      u: tailRangeEl ? (Number(tailRangeEl.value) || 70) / 100 : 0.7
+    };
+  }
+  function bubbleInst(R, el, origin, appRect, map, clipRect) {
+    var r = el.getBoundingClientRect();
+    if (r.width < 4 || r.height < 4) return;
+    var rect = relRect(r, origin);
+    if (!intersects(rect, appRect, 48)) return;
+    var row = el.closest('.msg');
+    var side = row && row.classList.contains('me') ? 'me' : 'ai';
+    var cs = cachedShape(el, true);
+    var tp = tailParams();
+    var kind = cs.hasTail ? tp.kind : 0;
+    var strip = kind ? cs.strip : 0;
+    var body = { x: rect.x, y: rect.y, w: rect.w, h: rect.h };
+    if (side === 'ai') { body.x += strip; body.w -= strip; }
+    else { body.w -= strip; }
+    var tail = [tp.u, strip, 0, 1];
+    if (kind === 3) {
+      tail[1] = Math.max(15, Math.min(rect.h / 2, 24, rect.h - 15));
+      tail[2] = Math.min(7, strip - 0.8);
+    }
+    var tint = side === 'me' ? TOK.bubbleMe : TOK.bubbleAi;
+    var blur = (side === 'me' ? TOK.blurMe : TOK.blurAi) * 0.55;
+    pushInst(R, body,
+      [Math.min(cs.radius, body.w / 2, body.h / 2), kind,
+        side === 'me' ? 1 : -1, tp.dirY],
+      tail, tint, [15, blur, 0.62, TOK.dark ? 0.15 : 0.09],
+      clipRect, map);
+  }
+  function chromeInst(R, el, origin, appRect, map, clipRect, tint, fx) {
+    var r = el.getBoundingClientRect();
+    if (r.width < 4 || r.height < 4) return;
+    var rect = relRect(r, origin);
+    if (!intersects(rect, appRect, 48)) return;
+    var cs = cachedShape(el, false);
+    var radius = Math.min(cs.radius || 18, rect.w / 2, rect.h / 2);
+    pushInst(R, rect, [radius, 0, 0, 0], [0, 0, 0, 1],
+      tint, fx, clipRect, map);
+  }
+
+  function collectAndDraw() {
+    if (dead || !bgReady) return;
+    if (root.getAttribute('data-material') !== 'liquid') return;
+    var appR = app.getBoundingClientRect();
+    var origin = { x: appR.left, y: appR.top };
+    var appRect = { x: 0, y: 0, w: appR.width, h: appR.height };
+    var lr = bgLayer.getBoundingClientRect();
+    var globalMap = { x: lr.left - origin.x, y: lr.top - origin.y,
+      w: lr.width, h: lr.height };
+    var layout = root.getAttribute('data-layout') || 'meyou';
+    var capsule = root.getAttribute('data-top-capsule') === 'on' &&
+      layout !== 'ios';
+    var activeView = document.querySelector('.view.active');
+    var shadowCard = TOK.dark ? 0.26 : 0.13;
+
+    /* --- base canvas --- */
+    baseR.count = 0;
+    if (activeView) {
+      var clipCache = new Map();
+      function clipFor(el) {
+        var anc = el.closest('.messages, .scroll');
+        if (!anc) return appRect;
+        if (!clipCache.has(anc)) {
+          clipCache.set(anc, relRect(anc.getBoundingClientRect(), origin));
+        }
+        return clipCache.get(anc);
+      }
+      var candidates = activeView.querySelectorAll(
+        '.glass, .msg .bubble, .day-divider');
+      candidates.forEach(function (el) {
+        if (el.closest('.chat-top, .preview, .msg-actions')) return;
+        if (el.classList.contains('set-head') ||
+            el.classList.contains('cat-tabs') ||
+            el.classList.contains('chat-peer') ||
+            el.classList.contains('pv-peer') ||
+            el.classList.contains('to-latest')) return;
+        var clip = clipFor(el);
+        if (el.classList.contains('bubble')) {
+          if (layout === 'mag') return;
+          var row = el.closest('.msg');
+          if (root.getAttribute('data-ai-bubble-show') === 'off' &&
+              row && !row.classList.contains('me')) return;
+          bubbleInst(baseR, el, origin, appRect, globalMap, clip);
+          return;
+        }
+        if (el.classList.contains('day-divider')) {
+          if (layout === 'mag') return;
+          chromeInst(baseR, el, origin, appRect, globalMap, clip,
+            TOK.glass, [10, 1.5, 0.5, 0.08]);
+          return;
+        }
+        var tint = TOK.glass;
+        var fx = [17, TOK.blur * 0.6, 0.6, shadowCard];
+        if (el.id === 'composer') {
+          tint = el.contains(document.activeElement)
+            ? TOK.glassInputFocus : TOK.glassInput;
+          fx = [20, TOK.blurInput * 0.55, 0.66, TOK.dark ? 0.3 : 0.16];
+        } else if (el.classList.contains('composer-plus')) {
+          if (layout === 'ios' || layout === 'wx') return;
+          tint = TOK.glassBar;
+          fx = [14, TOK.blurBar * 0.5, 0.6, 0.2];
+        } else if (el.classList.contains('quote-bar') ||
+                   el.classList.contains('attach-panel') ||
+                   el.classList.contains('send-confirm')) {
+          tint = TOK.glassStrong;
+          fx = [18, TOK.blur * 0.6, 0.62, shadowCard];
+        }
+        /* nested glass (dream result, attach chips) stacks on
+           its parent surface like the CSS fills did */
+        if (el.parentElement && el.parentElement.closest('.glass')) {
+          fx = [12, TOK.blur * 0.6, 0.55, 0.05];
+        }
+        chromeInst(baseR, el, origin, appRect, globalMap, clip, tint, fx);
+      });
+    }
+    baseR.draw(appRect.w, appRect.h, envGlobal());
+
+    /* --- chat header canvas --- */
+    chatR.count = 0;
+    if (chatView.classList.contains('active') && chatTopEl) {
+      if (capsule) {
+        chromeInst(chatR, chatTopEl, origin, appRect, globalMap, appRect,
+          TOK.glassBar, [20, TOK.blurBar * 0.5, 0.66, TOK.dark ? 0.3 : 0.16]);
+      } else if (layout !== 'ios') {
+        chatTopEl.querySelectorAll('.icon-btn.glass, .menu-btn.glass')
+          .forEach(function (el) {
+            chromeInst(chatR, el, origin, appRect, globalMap, appRect,
+              TOK.glassBar, [14, TOK.blurBar * 0.5, 0.6, 0.2]);
+          });
+        if (layout === 'mag' &&
+            root.getAttribute('data-header-avatar') === 'single') {
+          var peer = chatTopEl.querySelector('.chat-peer.glass');
+          if (peer) chromeInst(chatR, peer, origin, appRect, globalMap,
+            appRect, TOK.glassBar,
+            [18, TOK.blurBar * 0.5, 0.62, shadowCard]);
+        }
+      }
+    }
+    chatR.draw(appRect.w, appRect.h, envGlobal());
+
+    /* --- bottom nav canvas --- */
+    navR.count = 0;
+    var navOpacity = parseFloat(getComputedStyle(navEl).opacity);
+    if (isNaN(navOpacity)) navOpacity = 1;
+    if (navOpacity > 0.03 &&
+        getComputedStyle(navEl).visibility !== 'hidden') {
+      var nr = navEl.getBoundingClientRect();
+      var nrect = relRect(nr, origin);
+      if (intersects(nrect, appRect, 48)) {
+        var ncs = cachedShape(navEl, false);
+        pushInst(navR, nrect,
+          [Math.min(ncs.radius || 999, nrect.w / 2, nrect.h / 2), 0, 0, 0],
+          [0, 0, 0, navOpacity], TOK.glassBar,
+          [20, TOK.blurBar * 0.5, 0.66, TOK.dark ? 0.3 : 0.16],
+          appRect, globalMap);
+      }
+    }
+    navR.draw(appRect.w, appRect.h, envGlobal());
+
+    /* --- settings preview canvas --- */
+    if (previewR && previewEl) {
+      previewR.count = 0;
+      var pr = previewEl.getBoundingClientRect();
+      var pOrigin = { x: pr.left, y: pr.top };
+      var pRect = { x: 0, y: 0, w: pr.width, h: pr.height };
+      if (previewEl.closest('.view.active') && pr.width > 4) {
+        /* the preview texture is painted frame-sized (photo
+           overscan already cropped in), so it maps 1:1 */
+        var pvMap = pRect;
+        previewEl.querySelectorAll('.msg .bubble').forEach(function (el) {
+          if (layout === 'mag') return;
+          var row = el.closest('.msg');
+          if (root.getAttribute('data-ai-bubble-show') === 'off' &&
+              row && !row.classList.contains('me')) return;
+          bubbleInst(previewR, el, pOrigin, pRect, pvMap, pRect);
+        });
+        var pvInput = previewEl.querySelector('.pv-input');
+        if (pvInput) chromeInst(previewR, pvInput, pOrigin, pRect,
+          pvMap, pRect, TOK.glassInput,
+          [18, TOK.blurInput * 0.55, 0.62, 0.14]);
+      }
+      previewR.draw(Math.max(pr.width, 1), Math.max(pr.height, 1),
+        envPreview());
+    }
+
+    /* --- specimen pill canvas --- */
+    if (specimenR && specimenEl && pillEl) {
+      specimenR.count = 0;
+      var sr = specimenEl.getBoundingClientRect();
+      var sOrigin = { x: sr.left, y: sr.top };
+      var sRect = { x: 0, y: 0, w: sr.width, h: sr.height };
+      if (specimenEl.closest('.view.active') && sr.width > 4 && specReady) {
+        var pillTint = TOK.dark
+          ? [0.63, 0.76, 0.86, 0.2] : [0.86, 0.86, 0.86, 0.34];
+        chromeInst(specimenR, pillEl, sOrigin, sRect, sRect, sRect,
+          pillTint, [16, 1.2, 0.7, 0.18]);
+      }
+      specimenR.draw(Math.max(sr.width, 1), Math.max(sr.height, 1),
+        envSpecimen());
+    }
+  }
+
+  /* ---------- render loop: wake on activity, stop settled ---------- */
+  var rafId = 0;
+  var wakeUntil = 0;
+  var lastFrameAt = 0;
+  function loop() {
+    rafId = 0;
+    if (dead) return;
+    var now = performance.now();
+    if (now - lastFrameAt < 30 && now < wakeUntil) {
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
+    lastFrameAt = now;
+    if (paintPending && now - lastPaintAt > 60) {
+      paintTextures();
+    }
+    collectAndDraw();
+    var spent = performance.now() - now;
+    if (spent > 45) {
+      wakeUntil = Math.min(wakeUntil, performance.now() + 250);
+    }
+    if (performance.now() < wakeUntil ||
+        (paintPending && bgReady)) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+  function wake(ms) {
+    if (dead) return;
+    wakeUntil = Math.max(wakeUntil, performance.now() + (ms || 200));
+    if (!rafId) rafId = requestAnimationFrame(loop);
+  }
+  function syncMaterial() {
+    if (dead || !bgReady) return;
+    if (root.getAttribute('data-material') === 'liquid') {
+      root.classList.add('gl-liquid');
+      wake(400);
+    } else {
+      root.classList.remove('gl-liquid');
+      baseR.clear(); chatR.clear(); navR.clear();
+      if (previewR) previewR.clear();
+      if (specimenR) specimenR.clear();
+    }
+  }
+  function bgMaybeChanged() {
+    loadBg();
+    if (!bgReady) return;
+    if (currentBgSig() !== paintSig) {
+      paintPending = true;
+      wake(300);
+    }
+  }
+
+  /* ---------- activity sources ---------- */
+  document.querySelectorAll('.scroll, .messages').forEach(function (el) {
+    el.addEventListener('scroll', function () { wake(140); },
+      { passive: true });
+  });
+  app.addEventListener('touchmove', function () { wake(140); },
+    { passive: true });
+  app.addEventListener('wheel', function () { wake(140); },
+    { passive: true });
+  app.addEventListener('pointerdown', function () { wake(400); },
+    { passive: true });
+  app.addEventListener('pointerup', function () { wake(400); },
+    { passive: true });
+  app.addEventListener('input', function () { wake(350); }, true);
+  app.addEventListener('focusin', function () { wake(600); }, true);
+  app.addEventListener('focusout', function () { wake(600); }, true);
+  app.addEventListener('transitionend', function () { wake(150); }, true);
+  app.addEventListener('animationend', function () { wake(150); }, true);
+  window.addEventListener('resize', function () {
+    gen++;
+    bgMaybeChanged();
+    wake(500);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', function () {
+      bgMaybeChanged();
+      wake(700);
+    });
+    window.visualViewport.addEventListener('scroll', function () {
+      wake(300);
+    });
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) wake(400);
+  });
+  if (tailRangeEl) tailRangeEl.addEventListener('input', function () {
+    gen++;
+    wake(200);
+  });
+  ['bgOpacityRange', 'bgBlurRange'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', function () {
+      refreshTokens();
+      bgMaybeChanged();
+      wake(300);
+    });
+  });
+
+  /* root attribute / style changes: material, mode, layout,
+     tail, capsule, chosen bubble colours, background vars */
+  new MutationObserver(function (records) {
+    var classOnly = records.every(function (r) {
+      return r.attributeName === 'class';
+    });
+    if (classOnly) { wake(500); return; }
+    gen++;
+    refreshTokens();
+    bgMaybeChanged();
+    syncMaterial();
+    wake(450);
+  }).observe(root, { attributes: true });
+  new MutationObserver(function () {
+    bgMaybeChanged();
+    wake(400);
+  }).observe(bgPhoto, { attributes: true, attributeFilter: ['style'] });
+
+  /* page switches + header/nav/composer state */
+  document.querySelectorAll('.view').forEach(function (el) {
+    new MutationObserver(function () {
+      gen++;
+      bgMaybeChanged();
+      wake(450);
+    }).observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+  [navEl, chatTopEl, document.getElementById('composer'),
+   document.getElementById('quoteBar'),
+   document.getElementById('attachPanel'),
+   document.getElementById('sendConfirm'),
+   document.getElementById('attachPreview')].forEach(function (el) {
+    if (!el) return;
+    new MutationObserver(function () { wake(650); })
+      .observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
+  });
+  /* new messages / streaming / journal & whisper renders */
+  new MutationObserver(function () {
+    gen++;
+    wake(650);
+  }).observe(messagesEl, { childList: true });
+  if (previewEl) new MutationObserver(function (records) {
+    var structural = records.some(function (r) {
+      return r.addedNodes.length || r.removedNodes.length;
+    });
+    if (!structural) return;
+    gen++;
+    wake(300);
+  }).observe(previewEl, { childList: true, subtree: true });
+  var activeScrolls = document.querySelectorAll('.scroll');
+  activeScrolls.forEach(function (el) {
+    new MutationObserver(function (records) {
+      var outside = records.some(function (r) {
+        return !(r.target.closest && r.target.closest('.preview'));
+      });
+      if (outside) wake(400);
+    }).observe(el, { childList: true, subtree: true });
+  });
+
+  /* ---------- boot ---------- */
+  loadBg();
+  loadSpecimen();
+  syncMaterial();
+  wake(600);
+  window.addEventListener('load', function () {
+    gen++;
+    refreshTokens();
+    bgMaybeChanged();
+    wake(600);
+  });
 })();
 </script>
 </body>
