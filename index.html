@@ -6591,6 +6591,55 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   @media (prefers-reduced-motion: reduce) {
     html[data-header-capsule="on"] .peer-capsule { transition: none; }
   }
+
+  /* Round seventy-four (her fig.1: 聊天布局字体重叠了, then her
+     word: 整段直接拿掉; fig.2 vs fig.3: 上方单人头像有点小,
+     像图三那么大会好看吗):
+     1. The 聊天布局 seg is gone from the chat menu sheet
+        entirely — layout switching lives in 设置 → 美化 → 布局,
+        where the four layouts already sit as choice cards in a
+        2-column grid. The sheet keeps 选择模型 / 本窗缓存 /
+        回复模式 and the rest, spacing unchanged. Every other
+        seg was checked for the same overlap: two/three short
+        labels fit their row, the four-option voice/thinking
+        segs already wrap 2x2, tail-seg's four short labels fit
+        at 12.5px. As a guard so no seg label can ever paint
+        over its neighbour again, seg buttons clip with an
+        ellipsis instead of overflowing.
+     2. The centred single avatar (仿 iOS 短信 layout, 居中单人
+        header style, and 仿微信/iMessage which forces the same
+        centred single) grows from 34-38px to 60px, iMessage
+        header size, name centred under it at 14px. The header
+        is an overlay whose real height syncChatTop feeds into
+        the messages' top padding, so the taller header pushes
+        the chat down instead of squeezing it; the menu sheet
+        drops to clear the bigger avatar. Back/menu discs
+        re-centre on the avatar. The couple capsule is not
+        touched: capsule-on (non-iOS) still hides .peer-single
+        and shows the pair exactly as round seventy-three left
+        it, and iOS + 双人 keeps its pair at the old size. */
+  .seg button { overflow: hidden; text-overflow: ellipsis; }
+
+  html[data-layout="ios"] .chat-peer .peer-single,
+  html[data-header-avatar="centered"] .chat-peer .peer-single,
+  html[data-layout="wx"] .chat-peer .peer-single {
+    width: 60px; height: 60px; font-size: 24px;
+  }
+  html[data-layout="ios"] .chat-peer .name,
+  html[data-header-avatar="centered"] .chat-peer .name,
+  html[data-layout="wx"] .chat-peer .who .name { font-size: 14px; }
+  html[data-layout="ios"] .chat-top .chat-peer.glass,
+  html[data-header-avatar="centered"] .chat-top .chat-peer.glass,
+  html[data-layout="wx"] .chat-top .chat-peer.glass { gap: 5px; }
+  /* discs centred on the 60px avatar (32px disc, avatar top sits
+     ~5px into the header row) */
+  html[data-layout="ios"]:not([data-header-avatar="couple"]) .chat-top :is(.icon-btn, .menu-btn),
+  html[data-header-capsule="off"][data-header-avatar="centered"] .chat-top :is(.icon-btn, .menu-btn),
+  html[data-header-capsule="off"][data-layout="wx"] .chat-top :is(.icon-btn, .menu-btn) { margin-top: 14px; }
+  /* menu sheet clears the taller centred header */
+  [data-layout="ios"] .sheet { top: calc(env(safe-area-inset-top, 0px) + 126px); }
+  html[data-header-capsule="off"][data-header-avatar="centered"] .sheet,
+  html[data-header-capsule="off"][data-layout="wx"] .sheet { top: calc(env(safe-area-inset-top, 0px) + 120px); }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -8074,13 +8123,6 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     </div>
     <h3 style="margin-top:18px">这个窗口</h3>
     <p class="sheet-sub">当前供应商和模型写在上面。点「选择模型」手切，不替你选。</p>
-    <div class="seg-label">聊天布局</div>
-    <div class="seg" role="group" aria-label="聊天布局">
-      <button data-layout-pick="meyou" aria-pressed="true">ME&amp;YOU</button>
-      <button data-layout-pick="ios" aria-pressed="false">仿 iOS 短信</button>
-      <button data-layout-pick="wx" aria-pressed="false">仿微信/iMessage</button>
-      <button data-layout-pick="mag" aria-pressed="false">杂志</button>
-    </div>
     <div class="seg-label">回复模式</div>
     <div class="seg" role="group" aria-label="回复模式">
       <button data-reply-mode-pick="short" aria-pressed="true">短气泡</button>
