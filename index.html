@@ -6645,6 +6645,32 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   [data-layout="ios"] .sheet { top: calc(env(safe-area-inset-top, 0px) + 126px); }
   html[data-header-capsule="off"][data-header-avatar="centered"] .sheet,
   html[data-header-capsule="off"][data-layout="wx"] .sheet { top: calc(env(safe-area-inset-top, 0px) + 120px); }
+
+  /* Round seventy-seven (her: 想要，我想看看单人是什么样子的):
+     the capsule switch now wraps the centred single header too,
+     not just the couple. Same long flat pearl capsule as round
+     seventy-three (the .peer-capsule gradient / sheen / shadow /
+     softened border above are reused untouched, light and dark),
+     back and dots outside it, model row below it outside. Inside:
+     his avatar alone, centred, name centred under it; the couple
+     pair and couple name step aside instead. The avatar sits at
+     44px in the capsule so the whole pill stays close to the
+     couple capsule's height instead of swelling; capsule off
+     restores the bare 60px centred avatar exactly as round
+     seventy-four left it, and 仿 iOS 短信 keeps its bare header
+     either way. The couple capsule is not touched. */
+  html[data-header-capsule="on"][data-header-avatar="centered"]:not([data-layout="ios"]) .chat-peer .peer-single {
+    display: grid !important; width: 44px; height: 44px; font-size: 18px;
+  }
+  html[data-header-capsule="on"][data-header-avatar="centered"]:not([data-layout="ios"]) .couple-avatars,
+  html[data-header-capsule="on"][data-header-avatar="centered"]:not([data-layout="ios"]) .couple-name { display: none !important; }
+  html[data-header-capsule="on"][data-header-avatar="centered"]:not([data-layout="ios"]) .chat-peer .who .name {
+    display: block !important; font-size: 12.5px;
+  }
+  /* discs re-centre on the slightly taller single capsule */
+  html[data-header-capsule="on"][data-header-avatar="centered"]:not([data-layout="ios"]) .chat-top :is(.icon-btn, .menu-btn) { margin-top: 15px; }
+  /* menu sheet drops by the same extra height over the couple capsule */
+  html[data-header-capsule="on"][data-header-avatar="centered"]:not([data-layout="ios"]) .sheet { top: calc(env(safe-area-inset-top, 0px) + 62px); }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -7624,7 +7650,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           <div class="switch-row" style="margin-top:16px">
             <div class="s-main">
               <div class="s-name">顶栏胶囊</div>
-              <div class="s-desc">中间一条瘦胶囊包住双人头像和名字，返回和三点留在外边，模型行在胶囊外。关掉恢复原来的顶栏；仿 iOS 短信保持裸顶栏。</div>
+              <div class="s-desc">中间一条瘦胶囊包住头像和名字，居中单人和双人靠拢都套，返回和三点留在外边，模型行在胶囊外。关掉恢复原来的顶栏；仿 iOS 短信保持裸顶栏。</div>
             </div>
             <button type="button" class="switch" data-header-capsule-toggle role="switch" aria-checked="true" aria-label="顶栏胶囊"><i></i></button>
           </div>
@@ -9670,8 +9696,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     });
   });
 
-  /* Header capsule (round sixty-eight, her fig.2): one slim
-     capsule in the middle wraps the couple avatars + names;
+  /* Header capsule (round sixty-eight, her fig.2; round
+     seventy-seven adds the centred single): one slim
+     capsule in the middle wraps the header avatar(s) + name(s);
      back and dots stay outside as their own discs, the model
      row sits below the capsule, and 仿 iOS 短信 keeps its bare
      header. Off restores the header exactly as the 顶栏头像
@@ -9685,7 +9712,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     });
     if (typeof syncChatTop === 'function') syncChatTop();
     if (!silent) toast(on
-      ? '顶栏胶囊 · 开。双人头像和名字收进中间那条，返回和三点在外边。'
+      ? '顶栏胶囊 · 开。头像和名字收进中间那条，返回和三点在外边。'
       : '顶栏胶囊 · 关。顶栏恢复原来的样子。');
   }
   document.querySelectorAll('[data-header-capsule-toggle]').forEach(function (sw) {
