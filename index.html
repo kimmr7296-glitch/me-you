@@ -316,8 +316,10 @@
     --avatar-me-a: #d7dade; --avatar-me-b: #a9adb4; --avatar-me-ink: #26292e;
     --shadow: 0 14px 36px rgba(30, 34, 40, .14);
     --dot: #59616c;
-    /* En silence marginalia: warm gray ink + hairline rule */
-    --think-ink: #6f6a61;
+    /* En silence label: neutral gray to sit with the black/white
+       palette (round 76; was warm gray-brown). Drawer body keeps
+       its own marginalia ink below, untouched. */
+    --think-ink: #8a8a8a;
     --think-body: #57534c;
     --think-rule: rgba(87, 83, 76, .30);
     --page: #c9ccd0;
@@ -365,8 +367,8 @@
     --avatar-me-a: #c9ccd1; --avatar-me-b: #83898f; --avatar-me-ink: #1e2126;
     --shadow: 0 14px 36px rgba(0, 0, 0, .34);
     --dot: #a7adb6;
-    /* En silence marginalia: soft gray ink + hairline rule */
-    --think-ink: #aeb4bc;
+    /* En silence label: neutral light gray (round 76) */
+    --think-ink: #a6a6a6;
     --think-body: #c0c5cc;
     --think-rule: rgba(192, 197, 204, .28);
     --page: #060708;
@@ -1256,7 +1258,10 @@
   }
   .think-head .t-meta {
     font-size: 11.5px; font-weight: 500; letter-spacing: .18em;
-    color: var(--think-ink); opacity: .78; font-variant-numeric: tabular-nums;
+    color: var(--think-ink); opacity: .78;
+    /* lining figures: Cormorant's default old-style digits sit at
+       uneven heights (her "歪歪扭扭", round 76) */
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .think-head .t-chev {
     width: 11px; height: 11px; flex: none; color: var(--think-ink);
@@ -1299,7 +1304,7 @@
     font-family: "Cormorant Garamond", "Songti SC", "Noto Serif SC", serif;
     font-size: 13px; font-weight: 600; letter-spacing: .34em; text-indent: .34em;
     text-transform: uppercase; color: var(--think-ink); white-space: nowrap;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .thought-close {
     position: absolute; left: 14px; top: 50%; transform: translateY(-58%);
