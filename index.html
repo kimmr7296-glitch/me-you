@@ -13854,9 +13854,68 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     if (hapticsOn === false) return;
     if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} }
   }
-  function splitSentences(text) {
-    var parts = text.match(/[^。！？…]+(?:[。！？…]+|$)/g) || [text];
-    return parts.map(function (s) { return s.trim(); }).filter(Boolean);
+  /* A segment of nothing but punctuation / quotes / whitespace
+     never gets its own bubble: it rides on the segment before it
+     (or, at the very start, the one after it). While streaming, a
+     trailing punctuation-only segment is held back instead of
+     merged, because it may still grow into a sentence of its own
+     ("汐汐。) — merging it now and unmerging it then would shrink
+     a bubble she already saw. Once real text follows it, or the
+     reply ends, it merges for good. */
+  var PUNCT_ONLY_RE = /^[\s。！？…、；：·—–,.!?;:'"“”‘’「」『』（）()【】\[\]《》〈〉﹝﹞«»‹›%％*_`~#>|]+$/;
+  function mergePunctOnlySegments(segments, streaming) {
+    var out = [];
+    var pending = '';
+    segments.forEach(function (seg, idx) {
+      if (PUNCT_ONLY_RE.test(seg)) {
+        if (out.length) {
+          if (streaming && idx === segments.length - 1) return;
+          var prev = out[out.length - 1];
+          /* after a code fence or a table, a glued-on quote would
+             corrupt the block; give it its own line in the bubble */
+          out[out.length - 1] = /(```|~~~)\s*$/.test(prev) || /^\s*\|/.test(prev)
+            ? prev + '\n' + seg
+            : prev + seg;
+        } else {
+          pending += seg;
+        }
+        return;
+      }
+      out.push(pending + seg);
+      pending = '';
+    });
+    if (pending) {
+      if (out.length) out[out.length - 1] += pending;
+      else out.push(pending);
+    }
+    return out;
+  }
+  function splitSentences(text, keepPunctParts) {
+    /* Cut after each sentence ender, but closers glued to the
+       ender (" ' ” ’ 」 』 ） 】 ] ) …) and any enders interleaved
+       with them (。" ！）…」) belong to the sentence they close,
+       never to the next bubble. */
+    var END = '。！？…';
+    var CLOSE = '"\'”’」』）】])》〉﹞»›';
+    var parts = [];
+    var cur = '';
+    for (var i = 0; i < text.length; i++) {
+      cur += text[i];
+      if (END.indexOf(text[i]) !== -1) {
+        while (i + 1 < text.length &&
+               (END.indexOf(text[i + 1]) !== -1 || CLOSE.indexOf(text[i + 1]) !== -1)) {
+          cur += text[++i];
+        }
+        parts.push(cur);
+        cur = '';
+      }
+    }
+    if (cur) parts.push(cur);
+    parts = parts.map(function (s) { return s.trim(); }).filter(Boolean);
+    /* splitReplySegments merges punctuation-only parts itself,
+       with the whole reply in view, so a trailing quote is held
+       or folded based on what actually follows it */
+    return keepPunctParts ? parts : mergePunctOnlySegments(parts, false);
   }
 
   /* Short-bubble segmentation, prefix-stable by construction so a
@@ -13996,11 +14055,14 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       if (structured) {
         segments.push(unit.text.trim());
       } else {
-        splitSentences(unit.text).forEach(function (seg) { segments.push(seg); });
+        splitSentences(unit.text, true).forEach(function (seg) { segments.push(seg); });
       }
     });
     if (pendingHeading.length) segments.push(pendingHeading.join('\n'));
     segments = segments.filter(function (seg) { return seg && seg.trim(); });
+    /* a closing quote on its own line / paragraph is its own unit
+       above; fold it back onto the bubble it closes */
+    segments = mergePunctOnlySegments(segments, streaming);
     if (!segments.length && src.trim()) segments = [src.trim()];
     return segments;
   }
@@ -14021,7 +14083,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     var m;
     while ((m = re.exec(text))) {
       var tok = m[0];
-      if (/^[，。！？…、；：,.!?;:%）」』]$/.test(tok) && tokens.length) tokens[tokens.length - 1] += tok;
+      if (/^[，。！？…、；：,.!?;:%）」』"”’】\])]$/.test(tok) && tokens.length) tokens[tokens.length - 1] += tok;
       else tokens.push(tok);
     }
     return tokens;
