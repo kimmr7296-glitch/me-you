@@ -894,12 +894,18 @@
   .bubble-wrap { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
   .msg.me .bubble-wrap { align-items: flex-end; }
   .sender { font-size: 11px; font-weight: 500; letter-spacing: .06em; color: var(--ink-soft); margin: 0 6px 5px; }
+  /* Round 79 typography (rollback = Round 78 values): body
+     14.5px/1.42, padding 8px 12px, explicit black #101216.
+     Now 14px/1.48 with 9px 13px so the text sits lighter and
+     airier, closer to Aru; explicit black softens to #1c1c1e
+     (see the text-colour blocks). Bubble colours, tails,
+     materials and layout structure are untouched. */
   .bubble {
-    --py: 8px;
+    --py: 9px;
     --has-tail: 1;
     position: relative;
     width: fit-content; max-width: 100%;
-    padding: var(--py) 12px; font-size: 14.5px; font-weight: 400; line-height: 1.42; letter-spacing: 0;
+    padding: var(--py) 13px; font-size: 14px; font-weight: 400; line-height: 1.48; letter-spacing: 0;
     /* One silhouette: JS clips the bubble itself to a rounded rect whose
        outer corner sweeps out into a curved swoosh tail (iMessage-style).
        No pseudo-element wedge, nothing detached, no seam. No outer
@@ -930,8 +936,8 @@
   }
   /* every bubble reserves the tail strip on its outer side so the visible
      bodies of a group stay aligned whether or not they carry the tail */
-  .msg.ai .bubble { padding-left: calc(12px + var(--tail-strip)); }
-  .msg.me .bubble { padding-right: calc(12px + var(--tail-strip)); }
+  .msg.ai .bubble { padding-left: calc(13px + var(--tail-strip)); }
+  .msg.me .bubble { padding-right: calc(13px + var(--tail-strip)); }
   [data-tail="none"] { --tail-strip: 0px; }
   /* if clip-path: path() is unavailable, drop the strip and show a plain
      rounded bubble rather than a broken shape */
@@ -1148,9 +1154,9 @@
   [data-layout="ios"] .messages .msg:has(> .bubble-wrap > .sender) { padding-top: 0; }
   [data-layout="ios"][data-stamp-pos="side"] .messages .msg { max-width: 78%; }
   .messages.ios { --bubble-r: 18px; }
-  .messages.ios .bubble { --py: 8px; border-radius: var(--bubble-r); padding: var(--py) 12px; }
-  .messages.ios .msg.ai .bubble { padding-left: calc(12px + var(--tail-strip)); }
-  .messages.ios .msg.me .bubble { padding-right: calc(12px + var(--tail-strip)); }
+  .messages.ios .bubble { --py: 9px; border-radius: var(--bubble-r); padding: var(--py) 13px; }
+  .messages.ios .msg.ai .bubble { padding-left: calc(13px + var(--tail-strip)); }
+  .messages.ios .msg.me .bubble { padding-right: calc(13px + var(--tail-strip)); }
   /* grouped speaker corners stay a step tighter than the free corners
      (iMessage identity) but round — 5px read as a square butt */
   .messages.ios .msg.ai:has(+ .msg.cont) .bubble { border-bottom-left-radius: 18px; }
@@ -1592,8 +1598,8 @@
   .preview > *:not(.pv-bg):not(.pv-veil) { position: relative; z-index: 1; }
   .preview .msg { max-width: 72%; animation: none; }
   .preview .msg.group-start { margin-top: 11px; }
-  .preview .msg.ai .bubble { padding-left: calc(12px + var(--tail-strip)); }
-  .preview .msg.me .bubble { padding-right: calc(12px + var(--tail-strip)); }
+  .preview .msg.ai .bubble { padding-left: calc(13px + var(--tail-strip)); }
+  .preview .msg.me .bubble { padding-right: calc(13px + var(--tail-strip)); }
   .preview .thinking-block { margin: 8px 0 1px 47px; }
   .preview .pv-peer {
     align-self: center; display: none; align-items: center; gap: 8px;
@@ -2204,8 +2210,8 @@
   .voice-dur { flex: none; font-size: 13.5px; font-weight: 500; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
   .voice-transcript {
     margin-top: 6px; width: fit-content; max-width: 100%;
-    padding: 8px 12px; border-radius: var(--bubble-r);
-    font-size: 14.5px; line-height: 1.42; word-break: break-word;
+    padding: 9px 13px; border-radius: var(--bubble-r);
+    font-size: 14px; line-height: 1.48; word-break: break-word;
     box-shadow:
       inset 0 0 0 1px var(--rim-line),
       inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
@@ -3025,9 +3031,9 @@
   html[data-tail="none"] { --no-tail-r: 24px; }
   html[data-tail="none"] :is(.messages, .preview) .msg .bubble {
     border-radius: var(--no-tail-r) !important;
-    --py: 8px; padding-left: 14px; padding-right: 14px;
+    --py: 9px; padding-left: 14px; padding-right: 14px;
   }
-  html[data-tail="none"] .messages.ios .msg .bubble { --py: 8px; padding-left: 14px; padding-right: 14px; }
+  html[data-tail="none"] .messages.ios .msg .bubble { --py: 9px; padding-left: 14px; padding-right: 14px; }
 
   /* ===== Refinement toward the GPT mockup's material feel (its wing
      background ignored): pearl milk in light, obsidian smoke in dark,
@@ -4258,7 +4264,7 @@
     border-radius: 0 !important;
     box-shadow: none !important;
     clip-path: none !important;
-    font-size: 15px; line-height: 1.62;
+    font-size: 14.5px; line-height: 1.62;
     text-shadow: none;
   }
   html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble::before,
@@ -4290,7 +4296,7 @@
   html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .voice-transcript {
     width: 100%; padding: 0; background: none; color: var(--ink);
     border-radius: 0; box-shadow: none;
-    font-size: 15px; line-height: 1.62;
+    font-size: 14.5px; line-height: 1.62;
   }
   /* quote + image keep their own shape inside the bare body */
   html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .quote-block {
@@ -4766,8 +4772,8 @@
    mode+material token blocks (0-2-0); a chosen bubble colour
    writes its ink inline and applyBubbleColor already honours
    the black/white pick there. ===== */
-html[data-text-color-ai="black"][data-mode] { --bubble-ai-ink: #101216; }
-html[data-text-color-me="black"][data-mode] { --bubble-me-ink: #101216; }
+html[data-text-color-ai="black"][data-mode] { --bubble-ai-ink: #1c1c1e; }
+html[data-text-color-me="black"][data-mode] { --bubble-me-ink: #1c1c1e; }
 html[data-text-color-ai="white"][data-mode] { --bubble-ai-ink: #f7f8f9; }
 html[data-text-color-me="white"][data-mode] { --bubble-me-ink: #f7f8f9; }
 /* Markdown secondary text inside a bubble (quote, list marker)
@@ -4775,10 +4781,10 @@ html[data-text-color-me="white"][data-mode] { --bubble-me-ink: #f7f8f9; }
    black/white pick it follows the bubble body at lower alpha
    instead of stranding dark words in a white-text bubble (or
    the reverse). Auto is untouched. */
-html[data-text-color-ai="black"] :is(.messages, .preview) .msg.ai .bubble .md-body blockquote { color: rgba(16, 18, 22, .88); }
-html[data-text-color-ai="black"] :is(.messages, .preview) .msg.ai .bubble .md-body li::marker { color: rgba(16, 18, 22, .52); }
-html[data-text-color-me="black"] :is(.messages, .preview) .msg.me .bubble .md-body blockquote { color: rgba(16, 18, 22, .88); }
-html[data-text-color-me="black"] :is(.messages, .preview) .msg.me .bubble .md-body li::marker { color: rgba(16, 18, 22, .52); }
+html[data-text-color-ai="black"] :is(.messages, .preview) .msg.ai .bubble .md-body blockquote { color: rgba(28, 28, 30, .88); }
+html[data-text-color-ai="black"] :is(.messages, .preview) .msg.ai .bubble .md-body li::marker { color: rgba(28, 28, 30, .52); }
+html[data-text-color-me="black"] :is(.messages, .preview) .msg.me .bubble .md-body blockquote { color: rgba(28, 28, 30, .88); }
+html[data-text-color-me="black"] :is(.messages, .preview) .msg.me .bubble .md-body li::marker { color: rgba(28, 28, 30, .52); }
 html[data-text-color-ai="white"] :is(.messages, .preview) .msg.ai .bubble .md-body blockquote { color: rgba(247, 248, 249, .90); }
 html[data-text-color-ai="white"] :is(.messages, .preview) .msg.ai .bubble .md-body li::marker { color: rgba(247, 248, 249, .54); }
 html[data-text-color-me="white"] :is(.messages, .preview) .msg.me .bubble .md-body blockquote { color: rgba(247, 248, 249, .90); }
@@ -4788,7 +4794,7 @@ html[data-text-color-me="white"] :is(.messages, .preview) .msg.me .bubble .md-bo
    explicit black/white pick applies to it (and its voice
    transcript) exactly as it does inside a bubble. His name
    and stamp stay interface text and follow the mode. */
-html[data-text-color-ai="black"][data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai :is(.bubble, .voice-transcript) { color: #101216; }
+html[data-text-color-ai="black"][data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai :is(.bubble, .voice-transcript) { color: #1c1c1e; }
 html[data-text-color-ai="white"][data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai :is(.bubble, .voice-transcript) { color: #f7f8f9; }
 
 /* ===== Round thirty-two: nav-under black band, third attempt +
@@ -5343,15 +5349,15 @@ html[data-tail="wechat"] :is(.messages, .preview) .voice-transcript { border-rad
       fills are gone; these re-assert the ink tokens over
       every material block and pin body text directly, so no
       layout can strand her pick again. */
-html[data-text-color-ai="black"][data-mode][data-material] { --bubble-ai-ink: #101216; }
-html[data-text-color-me="black"][data-mode][data-material] { --bubble-me-ink: #101216; }
+html[data-text-color-ai="black"][data-mode][data-material] { --bubble-ai-ink: #1c1c1e; }
+html[data-text-color-me="black"][data-mode][data-material] { --bubble-me-ink: #1c1c1e; }
 html[data-text-color-ai="white"][data-mode][data-material] { --bubble-ai-ink: #f7f8f9; }
 html[data-text-color-me="white"][data-mode][data-material] { --bubble-me-ink: #f7f8f9; }
 /* the direct pins carry [data-mode][data-material] so they also
    outrank the magazine layout's bare-body ink and the
    ai-bubble-off bare ink, not just the material tokens */
-html[data-text-color-ai="black"][data-mode][data-material] :is(.messages, .preview) .msg.ai :is(.bubble, .voice-pill, .voice-transcript) { color: #101216; }
-html[data-text-color-me="black"][data-mode][data-material] :is(.messages, .preview) .msg.me :is(.bubble, .voice-pill, .voice-transcript) { color: #101216; }
+html[data-text-color-ai="black"][data-mode][data-material] :is(.messages, .preview) .msg.ai :is(.bubble, .voice-pill, .voice-transcript) { color: #1c1c1e; }
+html[data-text-color-me="black"][data-mode][data-material] :is(.messages, .preview) .msg.me :is(.bubble, .voice-pill, .voice-transcript) { color: #1c1c1e; }
 html[data-text-color-ai="white"][data-mode][data-material] :is(.messages, .preview) .msg.ai :is(.bubble, .voice-pill, .voice-transcript) { color: #f7f8f9; }
 html[data-text-color-me="white"][data-mode][data-material] :is(.messages, .preview) .msg.me :is(.bubble, .voice-pill, .voice-transcript) { color: #f7f8f9; }
 
@@ -6012,11 +6018,11 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
 :is(.messages.mag, .preview.mag) .bubble::after { display: none !important; }
 :is(.messages.mag, .preview.mag) .msg.ai .bubble {
   font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-  font-size: 16.5px; line-height: 1.78; letter-spacing: .02em;
+  font-size: 16px; line-height: 1.78; letter-spacing: .02em;
   color: var(--ink); text-align: left;
 }
 :is(.messages.mag, .preview.mag) .msg.me .bubble {
-  font-size: 14.5px; line-height: 1.72;
+  font-size: 14px; line-height: 1.72;
   color: var(--ink-soft); text-align: right;
 }
 :is(.messages.mag, .preview.mag) .msg.group-start {
@@ -10578,7 +10584,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     var textColor = root.getAttribute('data-text-color-' + side);
     if (textColor === 'black' || textColor === 'white') {
       /* that side's explicit 黑/白 wins over the contrast flip */
-      ink = textColor === 'black' ? '#101216' : '#f7f8f9';
+      ink = textColor === 'black' ? '#1c1c1e' : '#f7f8f9';
     } else if (dense) {
       /* matte is dense enough to flip by the painted colour's
          contrast; liquid/frosted ink follows light/dark below */
