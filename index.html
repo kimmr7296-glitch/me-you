@@ -65,7 +65,7 @@
   .home-b-avatars .avatar.home-face {
     width: 64px; height: 64px; font-size: 25px; border-radius: 50% !important;
     border: none;
-    box-shadow: 0 12px 28px rgba(0,0,0,.35);
+    box-shadow: var(--avatar-shadow-lg);
   }
   /* round thirty-eight: side by side, edges just kissing —
      same tangent pair as the chat header, no overlap squeeze */
@@ -301,7 +301,9 @@
     --edge: rgba(255, 255, 255, .75);
     --edge-low: rgba(255, 255, 255, .32);
     --avatar-edge: rgba(38, 41, 46, .30);
-    --couple-shadow: rgba(70, 68, 64, .18);
+    --couple-shadow: rgba(70, 68, 64, .10);
+    --avatar-shadow: 0 3px 9px rgba(30, 34, 40, .10);
+    --avatar-shadow-lg: 0 6px 18px rgba(30, 34, 40, .14);
     --bubble-ai: rgba(255, 255, 255, .45);
     --bubble-ai-ink: #111318;
     --bubble-me: rgba(30, 33, 39, .63);
@@ -352,7 +354,9 @@
     --edge: rgba(255, 255, 255, .55);
     --edge-low: rgba(255, 255, 255, .12);
     --avatar-edge: rgba(255, 255, 255, .55);
-    --couple-shadow: rgba(0, 0, 0, .40);
+    --couple-shadow: rgba(0, 0, 0, .28);
+    --avatar-shadow: 0 3px 10px rgba(0, 0, 0, .30);
+    --avatar-shadow-lg: 0 6px 18px rgba(0, 0, 0, .34);
     --bubble-ai: rgba(255, 255, 255, .10);
     --bubble-ai-ink: #f4f5f7;
     --bubble-me: rgba(255, 255, 255, .20);
@@ -598,15 +602,25 @@
     /* 头像边边 defaults hidden: no border/ring/inset highlight, just a
        soft shadow. The 美化 > 头像 toggle (data-avatar-edge-show) brings
        the thin edge back everywhere at once — message avatars, header
-       single/couple, previews. */
+       single/couple, previews.
+       Round 80: avatar shadows softened everywhere (she kept the
+       rounded-square shape; its corners showed the old halo). One
+       token per mode drives chat sides, header single/centred, Home
+       rows, settings previews and the menu status ring; the Home
+       pair uses the -lg token, the header couple pair keeps its
+       single combined drop-shadow (lightened via --couple-shadow).
+       Rollback to Round 79: base/edge-on 0 6px 16px rgba(0,0,0,.22)
+       both modes; Home pair 0 12px 28px rgba(0,0,0,.35); couple
+       drop-shadow(0 6px 14px …) with --couple-shadow light .18 /
+       dark .40; status ring 0 6px 16px rgba(0,0,0,.2). */
     border: none;
-    box-shadow: 0 6px 16px rgba(0,0,0,.22);
+    box-shadow: var(--avatar-shadow);
     font-family: "Cormorant Garamond", serif; font-weight: 600;
     transition: border-radius .45s var(--spring);
   }
   html[data-avatar-edge-show="on"] .avatar {
     border: 1px solid var(--avatar-edge);
-    box-shadow: inset 0 1px 0 var(--edge), 0 6px 16px rgba(0,0,0,.22);
+    box-shadow: inset 0 1px 0 var(--edge), var(--avatar-shadow);
   }
   /* square = rounded squircle, ~30% corners like her fig.2 reference */
   [data-avatar-shape="square"] .avatar { border-radius: 30%; }
@@ -1984,7 +1998,7 @@
   .sheet.open { display: block; animation: menuGrow .55s var(--spring); }
   @keyframes menuGrow { from { opacity: 0; transform: scale(.55) translateY(-14px); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
   .menu-identity { display: flex; align-items: center; gap: 13px; padding: 2px 2px 14px; border-bottom: 1px solid var(--line-soft); }
-  .status-ring { position: relative; flex: none; border-radius: 50%; padding: 2.5px; border: 1px solid var(--rim); box-shadow: inset 0 1px 0 var(--rim), 0 6px 16px rgba(0,0,0,.2); }
+  .status-ring { position: relative; flex: none; border-radius: 50%; padding: 2.5px; border: 1px solid var(--rim); box-shadow: inset 0 1px 0 var(--rim), var(--avatar-shadow); }
   .status-ring .presence { position: absolute; right: 1px; bottom: 2px; width: 11px; height: 11px; border: 2px solid var(--glass-strong); }
   .menu-identity .mi-main { flex: 1; min-width: 0; }
   .menu-identity .mi-name { font-size: 15px; font-weight: 600; }
@@ -4564,7 +4578,7 @@
   /* couple pair: one soft shadow from the combined silhouette;
      pearl's header drops it (perf, see its block) */
   .couple-avatars, .shape-spec.header-spec .pair {
-    filter: drop-shadow(0 6px 14px var(--couple-shadow));
+    filter: drop-shadow(0 3px 9px var(--couple-shadow));
   }
   
   /* caption chip over the background preview: glass again, the
