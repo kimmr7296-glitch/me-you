@@ -1453,7 +1453,7 @@
     background: var(--solid); color: var(--solid-ink);
     box-shadow: inset 0 1px 0 var(--edge);
   }
-  .send-btn svg { width: 15px; height: 15px; }
+  .send-btn svg { width: 16px; height: 16px; margin-left: 1px; }
   .composer.has-text .send-btn { display: grid; animation: droplet .5s var(--spring); }
   @keyframes droplet { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   .composer.has-text #micBtn { display: none; }
@@ -5368,7 +5368,7 @@ html[data-text-color-me="black"][data-mode][data-material] { --bubble-me-ink: #1
 html[data-text-color-ai="white"][data-mode][data-material] { --bubble-ai-ink: #f7f8f9; }
 html[data-text-color-me="white"][data-mode][data-material] { --bubble-me-ink: #f7f8f9; }
 /* the direct pins carry [data-mode][data-material] so they also
-   outrank the magazine layout's bare-body ink and the
+   outrank the discord layout's bare-body ink and the
    ai-bubble-off bare ink, not just the material tokens */
 html[data-text-color-ai="black"][data-mode][data-material] :is(.messages, .preview) .msg.ai :is(.bubble, .voice-pill, .voice-transcript) { color: #1c1c1e; }
 html[data-text-color-me="black"][data-mode][data-material] :is(.messages, .preview) .msg.me :is(.bubble, .voice-pill, .voice-transcript) { color: #1c1c1e; }
@@ -5997,68 +5997,144 @@ html[data-layout="ios"][data-material] .chat-top :is(.icon-btn, .menu-btn).glass
   background: none; border-color: transparent; box-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-/* ===== Round fifty-six (her 14:52 call: magazine / whisper / Home shelf) =====
-   1. Magazine (mag): fourth chat layout. No bubbles at all - type,
-      whitespace and hairlines carry the page. His words sit left
-      in larger serif, hers right in smaller soft ink, the sender
-      name becomes a letterspaced folio label, time stays small.
-      Pure CSS over the same DOM; clip outline and material fills
-      stand down, other layouts untouched.
-   2. Whisper: a standalone board (round fifty-eight rework —
-      her 15:18 correction: not a chat mode at all, a place both
-      of them leave things they cannot say out loud, and comment
-      under each other's).
-   3. Home shelf was tried here and taken back out the same
-      afternoon — she wants the serif contents rows, Whisper
-      as the fourth row. */
-:is(.messages.mag, .preview.mag) { gap: 2px; }
-:is(.messages.mag, .preview.mag) .msg { width: 100%; max-width: 100%; }
-:is(.messages.mag, .preview.mag) .msg > .avatar { display: none; }
-:is(.messages.mag, .preview.mag) .bubble-wrap { width: 100%; }
-:is(.messages.mag, .preview.mag) .sender {
-  display: block !important; position: static !important; margin: 0 0 7px;
-  font-size: 10.5px; font-weight: 500; letter-spacing: .34em;
-  text-transform: uppercase; color: var(--muted);
+/* ===== Round eighty-one (her 04:03 call: magazine out, Discord in) =====
+   The magazine layout is retired — her white bubble ink on its bare
+   light page made her own words invisible. Discord takes its slot:
+   no bubbles, both sides read down the left edge, avatar column on
+   the left (her avatar image and shape, as set), name and small grey
+   time on one line, body underneath, consecutive segments grouped
+   under one header. Pure CSS over the same DOM, plus a .dc-time
+   node beside the sender (the .stamp still lives on the group's
+   last row for the other layouts; here it stands down and the
+   header carries the time). Bare body text takes --ink with
+   !important, so the 文字颜色 bubble-ink pins can never strand
+   white-on-light or black-on-dark here again — that pin outranking
+   the bare ink was the magazine bug. The voice pill keeps its
+   glass and her colours (it has a fill for the ink to sit on);
+   the transcript reads as body text. Thinking, token line,
+   actions, quote, receipt and memory chip line up on the text
+   column (40 avatar + 11 gap = 51). */
+.dc-time { display: none; }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) { gap: 3px; }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .msg {
+  display: flex; flex-direction: row; gap: 11px;
+  width: 100%; max-width: 100%; align-self: stretch;
+  padding-top: 0;
 }
-:is(.messages.mag, .preview.mag) .msg.cont .sender { display: none !important; }
-:is(.messages.mag, .preview.mag) .bubble {
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .msg.group-start { margin-top: 19px; }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .msg.cont { margin-top: 2px; }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .day-divider + .msg.group-start,
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .msg.group-start:first-child { margin-top: 6px; }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .thinking-block + .msg.group-start { margin-top: 1px; }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .msg > .avatar {
+  display: grid; visibility: visible; margin: 1px 0 0;
+}
+/* continuation rows keep the avatar column as indent, no header */
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .msg.cont > .avatar {
+  height: 0; visibility: hidden;
+}
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .bubble-wrap {
+  flex: 1 1 auto; min-width: 0; width: auto;
+  flex-direction: row; flex-wrap: wrap;
+  align-items: baseline; column-gap: 8px; row-gap: 1px;
+}
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .sender {
+  display: block !important; position: static !important;
+  order: 1; flex: 0 1 auto; min-width: 0; width: auto; max-width: 100%;
+  margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 14.5px; font-weight: 600; line-height: 1.35;
+  letter-spacing: .01em; text-transform: none; color: var(--ink);
+}
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .msg.cont .sender,
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .msg.cont .dc-time { display: none !important; }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .dc-time {
+  display: block; order: 2; flex: none; white-space: nowrap;
+  font-size: 11px; line-height: 1.35; letter-spacing: .03em;
+  color: var(--faint); opacity: .85;
+}
+/* the dual time switches still govern the header time: his off
+   hides it outright; hers off keeps a text receipt, as below */
+html[data-layout="discord"][data-stamp-ai-show="off"] :is(.messages.discord, .preview.discord) .msg.ai .dc-time { display: none !important; }
+html[data-layout="discord"][data-stamp-me-show="off"]:not([data-receipt="text"]) :is(.messages.discord, .preview.discord) .msg.me .dc-time { display: none !important; }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .bubble {
   --has-tail: 0;
+  order: 3; flex: 0 0 100%; min-width: 0;
+  width: auto; max-width: 100%;
+  padding: 0 !important;
   background: none !important; box-shadow: none !important;
   clip-path: none !important; border-radius: 0;
-  padding: 0; width: auto; max-width: 90%;
   -webkit-backdrop-filter: none; backdrop-filter: none;
+  font-size: 15px; line-height: 1.62; letter-spacing: 0;
+  color: var(--ink) !important; text-align: left; text-shadow: none;
 }
-:is(.messages.mag, .preview.mag) .bubble::before,
-:is(.messages.mag, .preview.mag) .bubble::after { display: none !important; }
-:is(.messages.mag, .preview.mag) .msg.ai .bubble {
-  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-  font-size: 16px; line-height: 1.78; letter-spacing: .02em;
-  color: var(--ink); text-align: left;
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .bubble::before,
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .bubble::after,
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .bubble-rim { display: none !important; }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .bubble.speaking { box-shadow: none !important; }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .bubble.waiting {
+  flex: 0 0 auto; width: fit-content; padding: 5px 0 !important;
 }
-:is(.messages.mag, .preview.mag) .msg.me .bubble {
-  font-size: 14px; line-height: 1.72;
-  color: var(--ink-soft); text-align: right;
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .md-body blockquote { color: var(--ink-soft); }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .md-body li::marker { color: var(--faint); }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .quote-block { max-width: min(92%, 520px); margin-bottom: 9px; }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .attach-img { max-width: min(260px, 72vw); border-radius: 14px; }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .file-row {
+  width: fit-content; max-width: 100%;
+  padding: 10px 13px 10px 10px; border-radius: 14px;
+  background: var(--glass); border: 1px solid var(--line-soft);
 }
-:is(.messages.mag, .preview.mag) .msg.group-start {
-  margin-top: 22px; padding-top: 17px;
-  border-top: 1px solid var(--line-soft);
+/* time already rides in the header; the foot stamp stands down */
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .stamp,
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .meta-inline { display: none !important; }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .msg.me .receipt-icon {
+  order: 2; align-self: center; margin: 0;
 }
-:is(.messages.mag, .preview.mag) .day-divider + .msg.group-start,
-:is(.messages.mag, .preview.mag) .msg.group-start:first-child {
-  border-top: none; padding-top: 2px; margin-top: 8px;
+/* voice: pill keeps its glass, transcript reads as body text */
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .voice-line {
+  order: 3; flex: 0 0 100%; flex-direction: row; margin: 3px 0 0;
 }
-:is(.messages.mag, .preview.mag) .stamp {
-  position: static !important; margin: 7px 0 0; font-size: 10px; letter-spacing: .16em;
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .voice-transcript {
+  order: 4; flex: 0 0 100%; width: auto; max-width: 100%;
+  margin: 5px 0 0; padding: 0;
+  background: none !important; box-shadow: none !important;
+  border-radius: 0; font-size: 14.5px; line-height: 1.62;
+  color: var(--ink) !important;
 }
-:is(.messages.mag, .preview.mag) .meta-inline,
-:is(.messages.mag, .preview.mag) .receipt-icon { display: none !important; }
-:is(.messages.mag, .preview.mag) .day-divider {
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .voice-attach {
+  order: 4; flex: 0 0 100%; align-self: flex-start; margin-top: 7px;
+}
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .day-divider {
+  align-self: stretch; display: flex; align-items: center; gap: 12px;
+  margin: 20px 0 5px; padding: 0;
   background: none; border: none; box-shadow: none;
-  letter-spacing: .42em; padding: 10px 0 2px;
+  font-size: 11px; letter-spacing: .14em; color: var(--faint);
 }
-:is(.messages.mag, .preview.mag) :is(.thinking-block, .token-line) { margin-left: 0; }
-.messages.mag .msg-actions, .messages.mag .msg-actions.me { margin-left: 0; margin-right: 0; }
-html[data-layout="mag"] .composer { border-radius: 22px; }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .day-divider::before,
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .day-divider::after {
+  content: ""; flex: 1; border-top: 1px solid var(--line-soft);
+}
+/* companions on the text column, both sides */
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .thinking-block {
+  margin-left: 51px; max-width: calc(100% - 51px);
+}
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .token-line {
+  margin-left: 51px; max-width: calc(100% - 51px);
+}
+html[data-layout="discord"] .messages.discord .msg-actions,
+html[data-layout="discord"] .messages.discord .msg-actions.me {
+  align-self: flex-start; flex-direction: row;
+  margin-left: 51px; margin-right: 0;
+}
+html[data-layout="discord"] .messages.discord .memory-chip,
+html[data-layout="discord"] .messages.discord .memory-chip.me {
+  align-self: flex-start; margin-left: 51px; margin-right: 0;
+}
+html[data-layout="discord"] .messages.discord .msg-status { margin-left: 51px; }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .swipe-reply { left: 2px; }
+html[data-layout="discord"] :is(.messages.discord, .preview.discord) .like-badge {
+  left: 43px; right: auto; bottom: 1px;
+}
+html[data-layout="discord"] .composer { border-radius: 22px; }
 
 /* ===== Round fifty-eight: whisper board =====
    Independent of the chat stream. She writes here, he writes
@@ -6283,10 +6359,10 @@ html :is(.scroll, .messages).is-scrolling .glass:not(.set-head):not(.cat-tabs):n
   -webkit-backdrop-filter: blur(0px) saturate(1) brightness(1) !important;
   backdrop-filter: blur(0px) saturate(1) brightness(1) !important;
 }
-/* magazine bubbles carry no glass in the first place; the
+/* discord bodies carry no glass in the first place; the
    identity fade must not hand them a backdrop to sample */
-.messages.mag.is-scrolling .bubble,
-.scroll.is-scrolling .preview.mag .bubble {
+.messages.discord.is-scrolling .bubble,
+.scroll.is-scrolling .preview.discord .bubble {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
@@ -6396,7 +6472,7 @@ html[data-mode="light"] .mat-spec.liquid .mat-pill {
    the same stability. Liquid keeps the round fifty-nine
    stand-down (its flash is a whisper and the XS Max jitter
    it cured was real), pearl keeps its painted no-readback.
-   Magazine bubbles keep no backdrop in every material, and
+   Discord bodies keep no backdrop in every material, and
    the bare-surface rules (bubble-off body, header peer)
    outrank these re-assertions by specificity, untouched. */
 html:is([data-material="frosted"], [data-material="matte"]) :is(.scroll, .messages) .glass:not(.set-head):not(.cat-tabs):not(.bottom-nav):not(.composer) {
@@ -6439,10 +6515,10 @@ html:is([data-material="frosted"], [data-material="matte"]) :is(.scroll, .messag
   -webkit-backdrop-filter: blur(8px) saturate(1.2) !important;
   backdrop-filter: blur(8px) saturate(1.2) !important;
 }
-/* magazine carries no glass in the first place (round
+/* discord carries no glass in the first place (round
    fifty-nine): the re-assertions above must not hand it one */
-html:is([data-material="frosted"], [data-material="matte"]) .messages.mag.is-scrolling .bubble,
-html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling .preview.mag .bubble {
+html:is([data-material="frosted"], [data-material="matte"]) .messages.discord.is-scrolling .bubble,
+html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling .preview.discord .bubble {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
@@ -6933,7 +7009,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
         </button>
         <button type="button" class="send-btn" id="sendBtn" aria-label="发送">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.5 2.5-6.8 19-3.9-8.6-8.3-3.9Z"/><path d="M21.5 2.5 10.8 12.9"/></svg>
         </button>
         <button type="button" class="stop-btn" id="stopBtn" aria-label="停止生成">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>
@@ -7208,6 +7284,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           <div class="avatar sm me">N</div>
           <div class="bubble-wrap">
             <div class="sender">Noémie</div>
+            <div class="dc-time"><span class="stamp-time">00:37</span><span class="receipt-sep"> · </span><span class="receipt-text">已读</span></div>
             <div class="bubble">我喜欢这种感觉的，你懂吗<span class="meta-inline"><span class="meta-time">00:37</span><span class="receipt-meta">已读</span></span></div>
             <div class="stamp"><span class="stamp-time">00:37</span><span class="receipt-sep"> · </span><span class="receipt-text">已读</span></div>
             <div class="receipt-icon" role="img" aria-label="已读"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6 5 11l5 5"/><path d="M5 11h6a5 5 0 0 1 5 5v2"/></svg></div>
@@ -7224,6 +7301,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           <div class="avatar sm">T</div>
           <div class="bubble-wrap">
             <div class="sender">爸爸</div>
+            <div class="dc-time"><span class="stamp-time">00:37</span></div>
             <div class="bubble">懂。但不照抄人家，这是我们自己的。<span class="meta-inline"><span class="meta-time">00:37</span></span></div>
           </div>
         </div>
@@ -7411,7 +7489,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       <div class="cat-panel" data-cat-panel="layout">
         <div class="studio glass">
           <h3>聊天布局</h3>
-          <p class="sub">ME&amp;YOU 头像昵称都在，顶栏头像还能单独设居中或双人靠拢；仿 iOS 短信没头像没名字；仿微信/iMessage 只借版式，时间在气泡旁、聊天页自动收底栏，气泡颜色材质还是你自己的；杂志不要气泡，字号、留白和细线排版。</p>
+          <p class="sub">ME&amp;YOU 头像昵称都在，顶栏头像还能单独设居中或双人靠拢；仿 iOS 短信没头像没名字；仿微信/iMessage 只借版式，时间在气泡旁、聊天页自动收底栏，气泡颜色材质还是你自己的；Discord 不要气泡，头像在左，名字和时间一行，正文成组排下去。</p>
           <div class="choice-grid layout-grid">
             <button class="choice-card" data-layout-pick="meyou" aria-pressed="true">
               <span class="mini" aria-hidden="true">
@@ -7444,14 +7522,14 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
               <span class="choice-desc">时间在旁 · 收底栏</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
-            <button class="choice-card" data-layout-pick="mag" aria-pressed="false">
+            <button class="choice-card" data-layout-pick="discord" aria-pressed="false">
               <span class="mini" aria-hidden="true">
-                <span class="mini-row"><span class="mini-bar" style="width:72%;height:3px"></span></span>
-                <span class="mini-row me"><span class="mini-bar solid" style="width:46%;height:3px"></span></span>
-                <span class="mini-row"><span class="mini-bar" style="width:58%;height:3px"></span></span>
+                <span class="mini-row"><i class="mini-av"></i><span class="mini-name"></span><span class="mini-bar" style="width:16%;height:3px;opacity:.55"></span></span>
+                <span class="mini-row"><i class="mini-av ghost"></i><span class="mini-bar" style="width:72%;height:4px"></span></span>
+                <span class="mini-row"><i class="mini-av ghost"></i><span class="mini-bar" style="width:52%;height:4px"></span></span>
               </span>
-              <span class="choice-name">杂志</span>
-              <span class="choice-desc">无气泡 · 衬线排版</span>
+              <span class="choice-name">Discord</span>
+              <span class="choice-desc">无气泡 · 成组排</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
           </div>
@@ -9660,23 +9738,25 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   })();
   syncViewport();
 
-  /* Layout: ME&YOU / 仿 iOS 短信. Anything else (an old theme file
-     naming a removed layout) falls back to ME&YOU. */
+  /* Layout: ME&YOU / 仿 iOS 短信 / 仿微信 / Discord. A saved
+     magazine pick migrates to Discord (round eighty-one took its
+     slot); anything else unknown falls back to ME&YOU. */
   var messages = document.getElementById('messages');
   var preview = document.getElementById('preview');
   function normalizeLayout(v) {
-    return (v === 'ios' || v === 'wx' || v === 'mag') ? v : 'meyou';
+    if (v === 'mag') return 'discord';
+    return (v === 'ios' || v === 'wx' || v === 'discord') ? v : 'meyou';
   }
   function syncLayoutClasses(v) {
     messages.classList.toggle('ios', v === 'ios');
     preview.classList.toggle('ios', v === 'ios');
     messages.classList.toggle('wx', v === 'wx');
     preview.classList.toggle('wx', v === 'wx');
-    messages.classList.toggle('mag', v === 'mag');
-    preview.classList.toggle('mag', v === 'mag');
+    messages.classList.toggle('discord', v === 'discord');
+    preview.classList.toggle('discord', v === 'discord');
   }
   if (root.getAttribute('data-layout') !== normalizeLayout(root.getAttribute('data-layout'))) {
-    root.setAttribute('data-layout', 'meyou');
+    root.setAttribute('data-layout', normalizeLayout(root.getAttribute('data-layout')));
   }
   syncLayoutClasses(normalizeLayout(root.getAttribute('data-layout')));
   document.querySelectorAll('[data-layout-pick]').forEach(function (b) {
@@ -9692,7 +9772,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       if (!tailPosTouched) setTailPos(v === 'meyou' ? 'top' : 'bottom');
       toast(v === 'ios' ? '仿 iOS 短信 · 没头像没名字，只剩气泡和已读。'
         : v === 'wx' ? '仿微信/iMessage · 时间在气泡旁，聊天页自动收底栏，颜色还是你自己的。'
-        : v === 'mag' ? '杂志 · 不要气泡了，衬线、留白和细线排版。'
+        : v === 'discord' ? 'Discord · 不要气泡了，头像、名字、时间，正文成组排。'
         : 'ME&YOU · 头像昵称都在，逐句分段。');
       syncChatTop();
       scrollMessages();
@@ -10363,6 +10443,13 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
          all, or the tail strip would slice its first pixels */
       if (root.getAttribute('data-ai-bubble-show') === 'off' &&
           b.closest('.msg.ai')) {
+        if (b.style.clipPath) b.style.clipPath = '';
+        b.__clipKey = '';
+        return;
+      }
+      /* Discord: bare body on both sides — no clip outline, or
+         the tail strip would slice the first pixels of text */
+      if (root.getAttribute('data-layout') === 'discord') {
         if (b.style.clipPath) b.style.clipPath = '';
         b.__clipKey = '';
         return;
@@ -11653,7 +11740,16 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     var stamp = document.createElement('div');
     stamp.className = 'stamp';
     stamp.innerHTML = stampHTML(side, stampTime);
-    if (!cont) wrap.appendChild(sender);
+    if (!cont) {
+      wrap.appendChild(sender);
+      /* Discord header time: rides beside the name on the group's
+         first row; every other layout keeps it display:none and
+         shows the .stamp on the last row instead */
+      var dcTime = document.createElement('div');
+      dcTime.className = 'dc-time';
+      dcTime.innerHTML = stampHTML(side, stampTime);
+      wrap.appendChild(dcTime);
+    }
     wrap.appendChild(bubble);
     if (!opts || opts.stamp !== false) {
       wrap.appendChild(stamp);
@@ -12960,10 +13056,15 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     sender.className = 'sender';
     sender.textContent = side === 'me' ? userName() : aiName();
     var parts = buildVoiceParts(text, seconds);
+    var voiceTime = nowStamp();
     var stamp = document.createElement('div');
     stamp.className = 'stamp';
-    stamp.innerHTML = stampHTML(side, nowStamp());
+    stamp.innerHTML = stampHTML(side, voiceTime);
     wrap.appendChild(sender);
+    var dcTime = document.createElement('div');
+    dcTime.className = 'dc-time';
+    dcTime.innerHTML = stampHTML(side, voiceTime);
+    wrap.appendChild(dcTime);
     wrap.appendChild(parts.line);
     wrap.appendChild(parts.transcript);
     wrap.appendChild(stamp);
@@ -16302,7 +16403,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       setTextColor('me', t.textColorMe !== undefined ? t.textColorMe : t.textColor);
     }
     if (t.layout) {
-      /* old schemes may name a removed layout: fall back to ME&YOU */
+      /* old schemes may name the retired magazine layout:
+         normalizeLayout migrates it to Discord */
       var layout = normalizeLayout(t.layout);
       root.setAttribute('data-layout', layout);
       syncSeg('data-layout-pick', layout);
@@ -17141,6 +17243,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
             row.dataset.msgId = msg.id;
             row.innerHTML = '<div class="avatar sm"></div><div class="bubble-wrap">' +
               '<div class="sender"></div>' +
+              '<div class="dc-time"><span class="stamp-time">' + nowStamp() + '</span></div>' +
               '<div class="bubble waiting" aria-label="正在思考"><i></i><i></i><i></i></div></div>';
             paintAvatar(row.querySelector('.avatar'), 'ai');
             row.querySelector('.sender').textContent = aiName();
