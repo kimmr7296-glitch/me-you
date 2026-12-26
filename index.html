@@ -2331,16 +2331,48 @@
   .attach-opt .ao-ic svg { width: 20px; height: 20px; }
   .attach-opt .ao-desc { font-size: 10.5px; font-weight: 400; letter-spacing: .02em; color: var(--muted); line-height: 1.45; }
   .attach-note { margin: 11px 4px 0; font-size: 11px; line-height: 1.65; color: var(--muted); text-align: center; }
+  /* 待发预览：输入框上方一条横滑的缩略图带，图够大能看清选的是
+     哪张，点开看大图，右上角小叉删掉；文件仍是原来的小胶囊 */
   .attach-preview {
-    display: none; flex-wrap: wrap; gap: 8px;
-    margin: 2px 14px 8px; position: relative; z-index: 3;
+    display: none; flex-wrap: nowrap; gap: 10px; align-items: center;
+    margin: 2px 0 8px; padding: 8px 14px 4px;
+    position: relative; z-index: 3; flex: none;
+    overflow-x: auto; overflow-y: hidden;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
   }
+  .attach-preview::-webkit-scrollbar { display: none; }
   .attach-preview.show { display: flex; animation: viewIn .3s cubic-bezier(.22,.8,.3,1); }
   .attach-chip {
     display: flex; align-items: center; gap: 9px; max-width: 100%;
-    padding: 6px 7px 6px 6px; border-radius: 18px;
+    padding: 6px 7px 6px 6px; border-radius: 18px; flex: none;
   }
-  .attach-chip img { width: 40px; height: 40px; border-radius: 13px; object-fit: cover; display: block; flex: none; }
+  .attach-chip.is-image {
+    position: relative; padding: 0; border-radius: 18px;
+    background: none; border: none; box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .attach-chip.is-image .ac-thumb {
+    display: block; padding: 0; border: none; background: none;
+    border-radius: 18px; cursor: zoom-in;
+    transition: transform .45s var(--spring);
+  }
+  .attach-chip.is-image .ac-thumb:active { transform: scale(.95); }
+  .attach-chip.is-image img {
+    width: 78px; height: 78px; border-radius: 18px; object-fit: cover;
+    display: block; flex: none;
+    border: 1px solid var(--line-soft);
+    box-shadow: 0 8px 20px rgba(0,0,0,.18);
+    -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
+  }
+  .attach-chip.is-image .ac-remove {
+    position: absolute; top: -7px; right: -7px; z-index: 1;
+    width: 24px; height: 24px; color: #fff;
+    background: rgba(18, 20, 23, .82);
+    border: 1px solid rgba(255,255,255,.35);
+    box-shadow: 0 4px 12px rgba(0,0,0,.32);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
   .attach-chip .ac-file-ic {
     width: 40px; height: 40px; border-radius: 13px; flex: none;
     display: grid; place-items: center; color: var(--ink-soft);
@@ -2363,7 +2395,74 @@
   .attach-chip .ac-remove svg { width: 11px; height: 11px; }
   .bubble .attach-img {
     display: block; max-width: min(228px, 62vw); max-height: 300px;
-    border-radius: 15px; object-fit: cover;
+    border-radius: 15px; object-fit: cover; cursor: zoom-in;
+    -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
+  }
+  .bubble .attach-img + .attach-img { margin-top: 6px; }
+
+  /* ===== 图片查看器：点待发缩略图或已发图片全屏打开，黑底，
+     捏合 / 双击缩放、拖动平移、左右滑切图、下滑或点叉关闭 ===== */
+  .img-viewer {
+    position: fixed; inset: 0; z-index: 80; display: none;
+    background: #000; overflow: hidden;
+    touch-action: none; overscroll-behavior: none;
+    -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
+  }
+  .img-viewer.open { display: block; animation: ivIn .28s ease; }
+  .img-viewer.closing { opacity: 0; transition: opacity .24s ease; }
+  @keyframes ivIn { from { opacity: 0; } to { opacity: 1; } }
+  .iv-track {
+    position: absolute; inset: 0; display: flex; will-change: transform;
+  }
+  .iv-track.anim { transition: transform .34s cubic-bezier(.22,.8,.3,1); }
+  .iv-slide {
+    flex: none; width: 100%; height: 100%;
+    display: grid; place-items: center; overflow: hidden;
+  }
+  .iv-slide img {
+    max-width: 100%; max-height: 100%; display: block;
+    object-fit: contain; will-change: transform;
+    -webkit-user-drag: none;
+  }
+  .iv-slide img.anim { transition: transform .3s cubic-bezier(.22,.8,.3,1); }
+  .iv-top {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 2;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 12px;
+    transition: opacity .25s ease;
+  }
+  .iv-count {
+    font-size: 13px; font-weight: 600; letter-spacing: .14em;
+    color: rgba(255,255,255,.85); text-shadow: 0 1px 8px rgba(0,0,0,.6);
+    font-variant-numeric: tabular-nums;
+  }
+  .iv-close {
+    flex: none; width: 38px; height: 38px; border-radius: 50%;
+    display: grid; place-items: center; color: #fff;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.28);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    transition: transform .45s var(--spring), background .25s ease;
+  }
+  .iv-close:active { transform: scale(.9); background: rgba(255,255,255,.26); }
+  .iv-close svg { width: 15px; height: 15px; }
+  .iv-dots {
+    position: absolute; left: 0; right: 0; z-index: 2;
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 18px);
+    display: flex; justify-content: center; gap: 7px;
+    transition: opacity .25s ease; pointer-events: none;
+  }
+  .iv-dots i {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(255,255,255,.38);
+    transition: background .25s ease, transform .35s var(--spring);
+  }
+  .iv-dots i.on { background: #fff; transform: scale(1.35); }
+  .img-viewer.chrome-off .iv-top,
+  .img-viewer.chrome-off .iv-dots { opacity: 0; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .img-viewer.open { animation: none; }
+    .iv-track.anim, .iv-slide img.anim { transition: none; }
   }
   .bubble .attach-caption { margin-top: 8px; }
   .bubble .file-row { display: flex; align-items: center; gap: 11px; min-width: 196px; }
@@ -8427,6 +8526,18 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     </div>
   </div>
 
+  <!-- 图片查看器：待发预览与已发图片共用，黑底全屏 -->
+  <div class="img-viewer" id="imgViewer" role="dialog" aria-modal="true" aria-label="查看图片" aria-hidden="true">
+    <div class="iv-track" id="ivTrack"></div>
+    <div class="iv-top">
+      <span class="iv-count" id="ivCount"></span>
+      <button type="button" class="iv-close" id="ivClose" aria-label="关闭图片">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="iv-dots" id="ivDots" aria-hidden="true"></div>
+  </div>
+
   <div class="toast glass" id="toast" role="status"></div>
 </div>
 
@@ -11711,7 +11822,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
         var img = document.createElement('img');
         img.className = 'attach-img';
         img.src = src;
-        img.alt = '发送的照片';
+        img.alt = '发送的照片，点开看大图';
+        img.draggable = false;
         img.addEventListener('load', function () { refreshBubbleClips(); });
         bubble.appendChild(img);
       });
@@ -11771,6 +11883,335 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   /* Thinking blocks are built by the real chat layer from whatever
      thinking / summary the provider actually returns. */
 
+  /* ===== 图片查看器 =====
+     待发缩略图和聊天里已发的图片（双方、所有布局）共用一个黑底
+     全屏查看器：捏合缩放、双击缩放、放大后拖动平移、多图左右
+     滑切换、下滑或点叉关闭，单击收起/唤出顶栏。图片只在本机
+     显示，src 就是待发的 object URL 或已存的 data URL。 */
+  var ivEl = document.getElementById('imgViewer');
+  var ivTrack = document.getElementById('ivTrack');
+  var ivCount = document.getElementById('ivCount');
+  var ivDots = document.getElementById('ivDots');
+  var iv = { open: false, srcs: [], idx: 0, scale: 1, tx: 0, ty: 0 };
+  function ivImg() {
+    var slide = ivTrack.children[iv.idx];
+    return slide ? slide.querySelector('img') : null;
+  }
+  function ivClampPan() {
+    var img = ivImg();
+    if (!img) return;
+    var maxTx = Math.max(0, (img.offsetWidth * iv.scale - ivEl.clientWidth) / 2);
+    var maxTy = Math.max(0, (img.offsetHeight * iv.scale - ivEl.clientHeight) / 2);
+    iv.tx = Math.min(maxTx, Math.max(-maxTx, iv.tx));
+    iv.ty = Math.min(maxTy, Math.max(-maxTy, iv.ty));
+  }
+  function ivApply(anim) {
+    var img = ivImg();
+    if (!img) return;
+    img.classList.toggle('anim', !!anim && !reduceMotion.matches);
+    img.style.transform = 'translate(' + iv.tx + 'px,' + iv.ty + 'px) scale(' + iv.scale + ')';
+  }
+  function ivResetZoom(anim) {
+    iv.scale = 1; iv.tx = 0; iv.ty = 0;
+    ivApply(anim);
+  }
+  function ivLoadAround() {
+    for (var i = iv.idx - 1; i <= iv.idx + 1; i++) {
+      var slide = ivTrack.children[i];
+      if (!slide) continue;
+      var img = slide.querySelector('img');
+      if (img && !img.getAttribute('src')) img.src = iv.srcs[i];
+    }
+  }
+  function ivShow(idx, anim) {
+    iv.idx = Math.min(iv.srcs.length - 1, Math.max(0, idx));
+    /* leaving a zoomed slide resets it, so coming back is clean */
+    Array.prototype.forEach.call(ivTrack.querySelectorAll('img'), function (img) {
+      img.classList.remove('anim');
+      img.style.transform = '';
+    });
+    iv.scale = 1; iv.tx = 0; iv.ty = 0;
+    ivTrack.classList.toggle('anim', !!anim && !reduceMotion.matches);
+    ivTrack.style.transform = 'translateX(' + (-iv.idx * ivEl.clientWidth) + 'px)';
+    ivCount.textContent = iv.srcs.length > 1
+      ? (iv.idx + 1) + ' / ' + iv.srcs.length : '';
+    Array.prototype.forEach.call(ivDots.children, function (dot, i) {
+      dot.classList.toggle('on', i === iv.idx);
+    });
+    ivLoadAround();
+  }
+  function openImageViewer(srcs, idx) {
+    srcs = (srcs || []).filter(Boolean);
+    if (!srcs.length) return;
+    if (document.activeElement && document.activeElement.blur) {
+      document.activeElement.blur();
+    }
+    iv.srcs = srcs;
+    ivTrack.innerHTML = '';
+    srcs.forEach(function () {
+      var slide = document.createElement('div');
+      slide.className = 'iv-slide';
+      var img = document.createElement('img');
+      img.alt = '图片';
+      img.draggable = false;
+      slide.appendChild(img);
+      ivTrack.appendChild(slide);
+    });
+    ivDots.innerHTML = '';
+    if (srcs.length > 1 && srcs.length <= 9) {
+      srcs.forEach(function () {
+        ivDots.appendChild(document.createElement('i'));
+      });
+    }
+    ivEl.style.background = '';
+    ivEl.classList.remove('closing', 'chrome-off');
+    ivEl.classList.add('open');
+    ivEl.setAttribute('aria-hidden', 'false');
+    iv.open = true;
+    ivShow(idx || 0, false);
+    haptic(6);
+  }
+  function closeImageViewer(fromDrag) {
+    if (!iv.open) return;
+    iv.open = false;
+    var img = ivImg();
+    if (fromDrag && img && !reduceMotion.matches) {
+      img.classList.add('anim');
+      img.style.transform = 'translateY(' + Math.round(ivEl.clientHeight * 0.55) + 'px) scale(.92)';
+    }
+    ivEl.classList.add('closing');
+    setTimeout(function () {
+      ivEl.classList.remove('open', 'closing', 'chrome-off');
+      ivEl.setAttribute('aria-hidden', 'true');
+      ivEl.style.background = '';
+      ivTrack.innerHTML = '';
+      ivDots.innerHTML = '';
+      iv.srcs = [];
+    }, reduceMotion.matches ? 0 : 250);
+    haptic(6);
+  }
+  /* 已发图片：整窗图片排成一册，点哪张从哪张看起，左右滑翻册 */
+  function openChatImage(imgEl) {
+    var imgs = Array.prototype.slice.call(
+      messages.querySelectorAll('.attach-img'));
+    var idx = imgs.indexOf(imgEl);
+    if (idx < 0) return;
+    openImageViewer(imgs.map(function (im) {
+      return im.currentSrc || im.src;
+    }), idx);
+  }
+  document.getElementById('ivClose').addEventListener('click', function () {
+    closeImageViewer(false);
+  });
+  ivEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  document.addEventListener('keydown', function (e) {
+    if (!iv.open) return;
+    if (e.key === 'Escape') closeImageViewer(false);
+    else if (e.key === 'ArrowRight') ivShow(iv.idx + 1, true);
+    else if (e.key === 'ArrowLeft') ivShow(iv.idx - 1, true);
+  });
+  window.addEventListener('resize', function () {
+    if (iv.open) ivShow(iv.idx, false);
+  });
+  /* 桌面滚轮缩放，以光标为中心 */
+  ivEl.addEventListener('wheel', function (e) {
+    if (!iv.open) return;
+    e.preventDefault();
+    var rect = ivEl.getBoundingClientRect();
+    var mx = e.clientX - rect.left - rect.width / 2;
+    var my = e.clientY - rect.top - rect.height / 2;
+    var next = Math.min(4, Math.max(1,
+      iv.scale * Math.exp(-e.deltaY * 0.0016)));
+    if (next === iv.scale) return;
+    iv.tx = mx - (mx - iv.tx) * (next / iv.scale);
+    iv.ty = my - (my - iv.ty) * (next / iv.scale);
+    iv.scale = next;
+    if (iv.scale <= 1.01) ivResetZoom(false);
+    else { ivClampPan(); ivApply(false); }
+  }, { passive: false });
+
+  var ivPointers = {};
+  var ivGesture = null;
+  var ivLastTap = null;
+  var ivTapTimer = null;
+  function ivPointerList() {
+    return Object.keys(ivPointers).map(function (k) { return ivPointers[k]; });
+  }
+  ivEl.addEventListener('pointerdown', function (e) {
+    if (!iv.open) return;
+    if (e.target.closest && e.target.closest('.iv-close')) return;
+    if (e.button !== undefined && e.button > 0) return;
+    try { ivEl.setPointerCapture(e.pointerId); } catch (err) {}
+    ivPointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var pts = ivPointerList();
+    if (pts.length === 2) {
+      clearTimeout(ivTapTimer);
+      var dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
+      ivGesture = {
+        mode: 'pinch',
+        startDist: Math.max(1, Math.hypot(dx, dy)),
+        startScale: iv.scale, startTx: iv.tx, startTy: iv.ty,
+        startMidX: (pts[0].x + pts[1].x) / 2,
+        startMidY: (pts[0].y + pts[1].y) / 2
+      };
+    } else if (pts.length === 1) {
+      ivGesture = {
+        mode: 'pending', x: e.clientX, y: e.clientY,
+        dx: 0, dy: 0, axis: '', t: Date.now(),
+        startTx: iv.tx, startTy: iv.ty,
+        samples: [{ t: Date.now(), x: e.clientX, y: e.clientY }]
+      };
+      var img = ivImg();
+      if (img) img.classList.remove('anim');
+      ivTrack.classList.remove('anim');
+    }
+  });
+  ivEl.addEventListener('pointermove', function (e) {
+    if (!iv.open || !ivGesture || !ivPointers[e.pointerId]) return;
+    ivPointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var g = ivGesture;
+    if (g.mode === 'pinch') {
+      var pts = ivPointerList();
+      if (pts.length < 2) return;
+      var dist = Math.max(1, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
+      var rect = ivEl.getBoundingClientRect();
+      var mx = (pts[0].x + pts[1].x) / 2 - rect.left - rect.width / 2;
+      var my = (pts[0].y + pts[1].y) / 2 - rect.top - rect.height / 2;
+      var smx = g.startMidX - rect.left - rect.width / 2;
+      var smy = g.startMidY - rect.top - rect.height / 2;
+      var next = Math.min(4, Math.max(1, g.startScale * dist / g.startDist));
+      /* 指下那一点钉住：q 是它在图片坐标里的位置 */
+      iv.tx = mx - (smx - g.startTx) * (next / g.startScale);
+      iv.ty = my - (smy - g.startTy) * (next / g.startScale);
+      iv.scale = next;
+      ivClampPan();
+      ivApply(false);
+      return;
+    }
+    g.dx = e.clientX - g.x;
+    g.dy = e.clientY - g.y;
+    g.samples.push({ t: Date.now(), x: e.clientX, y: e.clientY });
+    while (g.samples.length > 2 &&
+           Date.now() - g.samples[0].t > 110) g.samples.shift();
+    if (iv.scale > 1.01) {
+      g.mode = 'pan';
+      iv.tx = g.startTx + g.dx;
+      iv.ty = g.startTy + g.dy;
+      ivClampPan();
+      ivApply(false);
+      return;
+    }
+    if (!g.axis && Math.hypot(g.dx, g.dy) > 9) {
+      g.axis = Math.abs(g.dx) >= Math.abs(g.dy) ? 'x' : 'y';
+      g.mode = g.axis === 'x' ? 'swipe' : 'dismiss';
+    }
+    if (g.mode === 'swipe') {
+      var dx = g.dx;
+      /* 首尾橡皮筋 */
+      if ((iv.idx === 0 && dx > 0) ||
+          (iv.idx === iv.srcs.length - 1 && dx < 0)) dx *= 0.35;
+      ivTrack.style.transform =
+        'translateX(' + (-iv.idx * ivEl.clientWidth + dx) + 'px)';
+    } else if (g.mode === 'dismiss') {
+      var dy = Math.max(0, g.dy);
+      var img = ivImg();
+      if (img) {
+        img.style.transform = 'translateY(' + dy + 'px) scale(' +
+          (1 - Math.min(dy, 420) / 2400) + ')';
+      }
+      ivEl.style.background = 'rgba(0,0,0,' +
+        (1 - Math.min(dy, 460) / 620) + ')';
+      ivEl.classList.toggle('chrome-off', dy > 24);
+    }
+  });
+  function ivEndPointer(e, cancelled) {
+    if (!ivPointers[e.pointerId]) return;
+    delete ivPointers[e.pointerId];
+    var g = ivGesture;
+    if (!g) return;
+    if (g.mode === 'pinch') {
+      var pts = ivPointerList();
+      if (pts.length === 1) {
+        /* 松开一指：剩下那指接着拖，不跳 */
+        ivGesture = {
+          mode: 'pending', x: pts[0].x, y: pts[0].y, dx: 0, dy: 0,
+          axis: iv.scale > 1.01 ? 'pan' : '', t: Date.now(),
+          startTx: iv.tx, startTy: iv.ty,
+          samples: [{ t: Date.now(), x: pts[0].x, y: pts[0].y }]
+        };
+        if (iv.scale <= 1.05) ivResetZoom(true);
+        return;
+      }
+      ivGesture = null;
+      if (iv.scale <= 1.05) ivResetZoom(true);
+      return;
+    }
+    ivGesture = null;
+    if (cancelled || !iv.open) {
+      ivShow(iv.idx, true);
+      ivEl.style.background = '';
+      return;
+    }
+    var first = g.samples[0];
+    var last = g.samples[g.samples.length - 1];
+    var dt = Math.max(1, last.t - first.t);
+    var vx = (last.x - first.x) / dt;
+    var vy = (last.y - first.y) / dt;
+    if (g.mode === 'pending') {
+      /* 没拖动 = 点按：双击缩放，单击收放顶栏 */
+      if (Date.now() - g.t > 400) return;
+      var now = Date.now();
+      if (ivLastTap && now - ivLastTap.t < 330 &&
+          Math.hypot(e.clientX - ivLastTap.x, e.clientY - ivLastTap.y) < 44) {
+        ivLastTap = null;
+        clearTimeout(ivTapTimer);
+        if (iv.scale > 1.01) ivResetZoom(true);
+        else {
+          var rect = ivEl.getBoundingClientRect();
+          var px = e.clientX - rect.left - rect.width / 2;
+          var py = e.clientY - rect.top - rect.height / 2;
+          iv.scale = 2.5;
+          iv.tx = px * (1 - iv.scale);
+          iv.ty = py * (1 - iv.scale);
+          ivClampPan();
+          ivApply(true);
+        }
+        haptic(6);
+      } else {
+        ivLastTap = { t: now, x: e.clientX, y: e.clientY };
+        clearTimeout(ivTapTimer);
+        ivTapTimer = setTimeout(function () {
+          ivLastTap = null;
+          if (iv.open) ivEl.classList.toggle('chrome-off');
+        }, 340);
+      }
+      return;
+    }
+    if (g.mode === 'swipe') {
+      var go = 0;
+      if (g.dx < -56 || vx < -0.45) go = 1;
+      else if (g.dx > 56 || vx > 0.45) go = -1;
+      ivShow(iv.idx + go, true);
+      if (go) haptic(6);
+      return;
+    }
+    if (g.mode === 'dismiss') {
+      if (g.dy > 110 || vy > 0.55) {
+        closeImageViewer(true);
+      } else {
+        ivEl.style.background = '';
+        ivEl.classList.remove('chrome-off');
+        ivResetZoom(true);
+      }
+      return;
+    }
+    /* pan 松手：贴边收回（拖动时已 clamp，这里只补动画感） */
+    ivClampPan();
+    ivApply(true);
+  }
+  ivEl.addEventListener('pointerup', function (e) { ivEndPointer(e, false); });
+  ivEl.addEventListener('pointercancel', function (e) { ivEndPointer(e, true); });
+
   /* Attachments from the plus menu: photo / camera / file.
      Prototype only — object URLs in this page, nothing is uploaded. */
   var pendingAttachments = [];
@@ -11788,52 +12229,78 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     composerHasText = has;
     composer.classList.toggle('has-text', has);
   }
+  var attachPreviewCount = 0;
   function renderAttachPreview() {
+    var prevScroll = attachPreview.scrollLeft;
+    var grew = pendingAttachments.length > attachPreviewCount;
+    attachPreviewCount = pendingAttachments.length;
     attachPreview.innerHTML = '';
     attachPreview.classList.toggle('show', pendingAttachments.length > 0);
     pendingAttachments.forEach(function (att, idx) {
       var chip = document.createElement('div');
-      chip.className = 'attach-chip glass';
-      if (att.kind === 'image') {
-        var img = document.createElement('img');
-        img.src = att.url;
-        img.alt = att.file.name || '待发送照片';
-        chip.appendChild(img);
-      } else {
-        var ic = document.createElement('span');
-        ic.className = 'ac-file-ic';
-        ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8L19 8.5v12H6v-17Z"/><path d="M13.5 3.5v5.5H19"/></svg>';
-        chip.appendChild(ic);
-      }
-      var main = document.createElement('div');
-      main.className = 'ac-main';
-      var nm = document.createElement('div');
-      nm.className = 'ac-name';
-      nm.textContent = att.file.name || (att.kind === 'image' ? '照片' : '文件');
-      var meta = document.createElement('div');
-      meta.className = 'ac-meta';
-      meta.textContent = (att.kind === 'image' ? '照片'
-        : att.kind === 'pdf' ? 'PDF' : '文本文件') +
-        ' · ' + formatSize(att.file.size) +
-        (att.tokens ? ' · 约 ' + att.tokens.toLocaleString('en-US') + ' token' : ' · 本机预览');
-      main.appendChild(nm);
-      main.appendChild(meta);
-      chip.appendChild(main);
       var rm = document.createElement('button');
       rm.type = 'button';
       rm.className = 'ac-remove';
       rm.setAttribute('aria-label', '移除 ' + (att.file.name || '附件'));
       rm.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-      rm.addEventListener('click', function () {
+      rm.addEventListener('click', function (e) {
+        e.stopPropagation();
         if (att.url) URL.revokeObjectURL(att.url);
         pendingAttachments.splice(idx, 1);
         renderAttachPreview();
         syncComposerState();
         haptic(6);
       });
-      chip.appendChild(rm);
+      if (att.kind === 'image') {
+        /* 待发图：大缩略图，点开全屏看，叉在右上角 */
+        chip.className = 'attach-chip is-image';
+        var thumb = document.createElement('button');
+        thumb.type = 'button';
+        thumb.className = 'ac-thumb';
+        thumb.setAttribute('aria-label',
+          '预览待发送照片' + (att.file.name ? ' ' + att.file.name : ''));
+        var img = document.createElement('img');
+        img.src = att.url;
+        img.alt = att.file.name || '待发送照片';
+        img.draggable = false;
+        thumb.appendChild(img);
+        thumb.addEventListener('click', function () {
+          var imgs = pendingAttachments.filter(function (a) {
+            return a.kind === 'image';
+          });
+          openImageViewer(imgs.map(function (a) { return a.url; }),
+            imgs.indexOf(att));
+        });
+        chip.appendChild(thumb);
+        chip.appendChild(rm);
+      } else {
+        chip.className = 'attach-chip glass';
+        var ic = document.createElement('span');
+        ic.className = 'ac-file-ic';
+        ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8L19 8.5v12H6v-17Z"/><path d="M13.5 3.5v5.5H19"/></svg>';
+        chip.appendChild(ic);
+        var main = document.createElement('div');
+        main.className = 'ac-main';
+        var nm = document.createElement('div');
+        nm.className = 'ac-name';
+        nm.textContent = att.file.name || '文件';
+        var meta = document.createElement('div');
+        meta.className = 'ac-meta';
+        meta.textContent = (att.kind === 'pdf' ? 'PDF' : '文本文件') +
+          ' · ' + formatSize(att.file.size) +
+          (att.tokens ? ' · 约 ' + att.tokens.toLocaleString('en-US') + ' token' : ' · 本机预览');
+        main.appendChild(nm);
+        main.appendChild(meta);
+        chip.appendChild(main);
+        chip.appendChild(rm);
+      }
       attachPreview.appendChild(chip);
     });
+    /* 新选的图滚到眼前；删图时停在原地不跳 */
+    if (pendingAttachments.length) {
+      attachPreview.scrollLeft = grew
+        ? attachPreview.scrollWidth : prevScroll;
+    }
   }
   /* File send (round thirty-seven): text files are read on
      this phone and fenced into the outgoing message; PDFs go
@@ -13914,6 +14381,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0,
       row: row, bubble: bubble, mode: 'pending', crossed: false, t: Date.now(),
       voice: bubble.classList.contains('voice-pill'),
+      /* 点在图片上：短按开查看器，长按仍是操作菜单，右滑仍是引用 */
+      img: (e.target.closest && e.target.closest('.attach-img')) || null,
       voiceHost: bubble.classList.contains('voice-pill') ? voiceHostOf(bubble) : null,
       /* where on the pill the tap started: the play circle keeps
          play / pause, the body (waveform / duration) retracts a
@@ -13979,7 +14448,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
        scroll are not taps: none of them retract or toggle */
     if (cancelled || g.mode !== 'pending') return;
     if (Date.now() - g.t < 450) {
-      if (g.voice) {
+      if (g.img) {
+        closeActions(true);
+        openChatImage(g.img);
+      } else if (g.voice) {
         var host = g.voiceHost || g.row;
         /* manual attachment: tap the body to fold it away, tap the
            play circle to play / pause. An AI voice message always
