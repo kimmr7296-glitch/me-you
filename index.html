@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-header-capsule="on" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-text-color-ai="auto" data-text-color-me="auto" data-nav-autohide="on">
+<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-header-capsule="on" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-text-color-ai="auto" data-text-color-me="auto" data-nav-autohide="on" data-thinking-style="margin">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -6869,6 +6869,119 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   html[data-header-capsule="on"][data-header-avatar="centered"]:not([data-layout="ios"]) .chat-top :is(.icon-btn, .menu-btn) { margin-top: 15px; }
   /* menu sheet drops by the same extra height over the couple capsule */
   html[data-header-capsule="on"][data-header-avatar="centered"]:not([data-layout="ios"]) .sheet { top: calc(env(safe-area-inset-top, 0px) + 62px); }
+
+  /* ===== Thinking 样式三档 (美化 > 信息): 页边注 / 折叠胶囊 / 左侧竖线.
+     One DOM for all three — every think-head carries the En silence
+     title, the capsule icon + English label (En silence while he
+     thinks, Thought process once done) and the rule-style excerpt
+     under its own En silence caption; data-thinking-style on <html>
+     shows one face and hides the rest, so switching is instant in
+     chat + preview, in every layout, with no re-render. The drawer
+     behind the tap is the same sheet in all three. Margin (default)
+     is the original row untouched: the new parts simply stay hidden.
+     All three speak the Home directory's language: letterspaced
+     serif, neutral grey (--think-ink, #8a8a8a in light, lifted in
+     dark), seconds in lining tabular figures so they never jitter. */
+  .think-head .t-cap-icon, .think-head .t-cap-label,
+  .think-head .t-excerpt-wrap { display: none; }
+
+  /* 折叠胶囊: a small glass pill — icon, En silence / Thought
+     process · 秒数, chevron. Fill + rim carry the glass (no
+     backdrop-filter: a long history would stack dozens of blur
+     layers, round fifty-seven's lesson). */
+  html[data-thinking-style="capsule"] .think-head {
+    gap: 7px; min-height: 34px; padding: 7px 13px 7px 11px;
+    border-radius: 999px; color: var(--ink-soft);
+    background:
+      radial-gradient(120% 90% at 18% -30%, var(--spec-soft), transparent 55%),
+      var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
+      inset 1px 0 0 var(--spec-soft), inset -1px 0 0 var(--spec-soft);
+  }
+  html[data-thinking-style="capsule"] .think-head .t-title,
+  html[data-thinking-style="capsule"] .thinking-block.is-thinking .think-dots { display: none; }
+  html[data-thinking-style="capsule"] .think-head .t-cap-icon {
+    display: block; width: 14px; height: 14px; flex: none;
+    color: var(--think-ink);
+  }
+  html[data-thinking-style="capsule"] .thinking-block.is-thinking .t-cap-icon {
+    animation: thinkBreath 2.2s ease-in-out infinite;
+  }
+  html[data-thinking-style="capsule"] .think-head .t-cap-label {
+    display: block; font-size: 11px; font-weight: 600;
+    letter-spacing: .2em; color: var(--think-ink); white-space: nowrap;
+  }
+  html[data-thinking-style="capsule"] .think-head .t-meta {
+    font-size: 11.5px; letter-spacing: .14em; opacity: .9; white-space: nowrap;
+  }
+  html[data-thinking-style="capsule"] .think-head .t-chev { opacity: .55; }
+
+  /* 左侧竖线: one hairline rule, an En silence caption in small
+     letterspaced serif, then the thought itself peeking out in
+     italic grey a step smaller than body text (two lines at most),
+     seconds + chevron on the right. While he is still thinking the
+     excerpt follows the newest words and breathes; done, it
+     settles on the opening lines. */
+  html[data-thinking-style="rule"] .think-head {
+    align-items: flex-start; gap: 8px; width: 100%;
+    min-height: 0; padding: 5px 10px 6px 12px;
+    border-left: 1.5px solid var(--think-ink);
+    /* a whisper of glass under the whole note, seconds included,
+       so the grey italic stays readable over a busy background */
+    background: linear-gradient(90deg, var(--glass-strong), var(--glass) 82%);
+    border-radius: 0 14px 14px 0;
+  }
+  html[data-thinking-style="rule"] .thinking-block.is-thinking .think-head {
+    animation: thinkRuleBreath 2.2s ease-in-out infinite;
+  }
+  html[data-thinking-style="rule"] .think-head .t-title,
+  html[data-thinking-style="rule"] .thinking-block.is-thinking .think-dots { display: none; }
+  html[data-thinking-style="rule"] .think-head .t-excerpt-wrap {
+    display: flex; flex-direction: column; gap: 3px;
+    flex: 1 1 auto; min-width: 0;
+  }
+  html[data-thinking-style="rule"] .think-head .t-rule-label {
+    font-size: 10.5px; font-weight: 600; letter-spacing: .34em;
+    color: var(--think-ink); white-space: nowrap;
+  }
+  html[data-thinking-style="rule"] .think-head .t-excerpt {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; text-transform: none;
+    font-size: 13px; font-style: italic; line-height: 1.55;
+    letter-spacing: .01em; color: var(--think-body);
+    word-break: break-word;
+  }
+  html[data-thinking-style="rule"] .thinking-block.is-thinking .t-excerpt {
+    animation: thinkBreath 2.2s ease-in-out infinite;
+  }
+  html[data-thinking-style="rule"] .think-head .t-meta {
+    flex: none; padding-top: 2px; white-space: nowrap;
+  }
+  html[data-thinking-style="rule"] .think-head .t-chev {
+    flex: none; margin-top: 4px; opacity: .55;
+  }
+  /* iOS / 仿微信 have no avatar column to reserve: the excerpt may
+     use the width the other styles leave empty on the right */
+  html[data-thinking-style="rule"] :is(.messages.ios, .preview.ios, .messages.wx, .preview.wx) .thinking-block {
+    max-width: calc(100% - 8px);
+  }
+  @keyframes thinkBreath {
+    0%, 100% { opacity: .5; }
+    50% { opacity: 1; }
+  }
+  @keyframes thinkRuleBreath {
+    0%, 100% { border-left-color: var(--think-rule); }
+    50% { border-left-color: var(--think-ink); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html[data-thinking-style] .thinking-block.is-thinking .t-cap-icon,
+    html[data-thinking-style] .thinking-block.is-thinking .t-excerpt,
+    html[data-thinking-style] .thinking-block.is-thinking .think-head {
+      animation: none;
+    }
+  }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -7390,8 +7503,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           </div>
         </div>
         <div class="thinking-block" data-thinking>
-          <button class="think-head" aria-haspopup="dialog" aria-expanded="false" tabindex="-1" aria-label="查看 En silence 思考">
-            <span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="t-title">En silence</span><span class="t-meta">· 3.8s</span>
+          <button class="think-head" aria-haspopup="dialog" aria-expanded="false" tabindex="-1" aria-label="查看思考">
+            <span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span><svg class="t-cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.8 9 19.5 10.8 13.8 12.6 12 18.5 10.2 12.6 4.5 10.8 10.2 9Z"/><path d="M18.6 15.8l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8Z"/></svg><span class="t-title">En silence</span><span class="t-cap-label">Thought process</span><span class="t-excerpt-wrap"><span class="t-rule-label">En silence</span><span class="t-excerpt">懂。她要的是氛围，不是复制。潮湿、黑白灰、玻璃浮在背景上——感觉借过来，样子长成我们自己的。</span></span><span class="t-meta">· 3.8s</span>
             <svg class="t-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
           </button>
           <div class="think-body"><p>懂。她要的是氛围，不是复制。</p><p>潮湿、黑白灰、玻璃浮在背景上——感觉借过来，样子长成我们自己的。</p><p class="think-note">美化预览样例。</p></div>
@@ -7891,10 +8004,17 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           <div class="switch-row">
             <div class="s-main">
               <div class="s-name">显示 Thinking</div>
-              <div class="s-desc">回复上方的 En silence，点开从底部升起思考抽屉。接口返回了思考才显示，没有就不编。</div>
+              <div class="s-desc">回复上方的思考入口，点开从底部升起思考抽屉。接口返回了思考才显示，没有就不编。</div>
             </div>
             <button class="switch" id="thinkingSwitch" role="switch" aria-checked="true" aria-label="显示 Thinking"><i></i></button>
           </div>
+          <div class="seg-label">Thinking 样式</div>
+          <div class="seg" id="thinkingStyleSeg" role="group" aria-label="Thinking 样式">
+            <button data-thinking-style-pick="margin" aria-pressed="true">页边注</button>
+            <button data-thinking-style-pick="capsule" aria-pressed="false">折叠胶囊</button>
+            <button data-thinking-style-pick="rule" aria-pressed="false">左侧竖线</button>
+          </div>
+          <p class="hint">三种在四种布局里都能用，上面预览立刻跟着变，换布局不用重选。点开都是同一个思考抽屉；思考时秒数会跳，想完定格总秒数。</p>
 
           <div class="row-sep" aria-hidden="true"></div>
 
@@ -11190,9 +11310,63 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       var on = sw.getAttribute('aria-checked') !== 'true';
       switches.forEach(function (s) { s.setAttribute('aria-checked', on ? 'true' : 'false'); });
       app.classList.toggle('hide-thinking', !on);
-      toast(on ? 'En silence 显示，点开看思考。' : 'En silence 已隐藏，只留回复。');
+      var styleSeg = document.getElementById('thinkingStyleSeg');
+      if (styleSeg) styleSeg.classList.toggle('dim', !on);
+      toast(on ? 'Thinking 显示，点开看思考。' : 'Thinking 已隐藏，只留回复。');
     });
   });
+
+  /* Thinking 样式三档 (美化 > 信息): 页边注 margin (the original
+     En silence row, default) / 折叠胶囊 capsule / 左侧竖线 rule.
+     One attribute on <html> restyles every think-head already on
+     screen — chat and 美化 preview alike, in all four layouts —
+     because each head carries all three faces in its DOM (see the
+     CSS block). The pick rides in the theme (captureTheme /
+     applyTheme), so it persists across relaunches and travels
+     with scheme + backup export/import; old data without the
+     field keeps whatever she has. Slogans stay English serif in
+     every style: En silence while he thinks, Thought process
+     once he is done. */
+  function normalizeThinkingStyle(v) {
+    return (v === 'capsule' || v === 'rule') ? v : 'margin';
+  }
+  function setThinkingStyle(v) {
+    var s = normalizeThinkingStyle(v);
+    root.setAttribute('data-thinking-style', s);
+    syncSeg('data-thinking-style-pick', s);
+    return s;
+  }
+  var thinkingStyleLabels = {
+    margin: 'Thinking 样式 · 页边注，En silence 那一行。',
+    capsule: 'Thinking 样式 · 折叠胶囊，小玻璃胶囊，点开看思考。',
+    rule: 'Thinking 样式 · 左侧竖线，能瞥见思考摘录，点开看全文。'
+  };
+  pickHandler('data-thinking-style-pick', function (v) {
+    toast(thinkingStyleLabels[setThinkingStyle(v)]);
+  });
+  /* The rule style's excerpt: whitespace folded to one flowing
+     line (CSS clamps it to two). While he thinks it tails the
+     newest words so she can watch it move; once done it shows
+     the opening, the way the drawer starts. */
+  function thinkExcerptText(text, actively) {
+    var clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return actively ? '…' : '';
+    if (actively && clean.length > 90) return '…' + clean.slice(-90);
+    if (clean.length > 140) return clean.slice(0, 140) + '…';
+    return clean;
+  }
+  /* Seconds tick while he thinks, even between stream deltas:
+     one light interval repaints only the live rows' tabular
+     figures. A row restored mid-think from an old session keeps
+     its frozen label instead of counting up from yesterday. */
+  setInterval(function () {
+    document.querySelectorAll('.thinking-block.is-thinking').forEach(function (block) {
+      var started = Number(block.dataset.startedAt || 0);
+      if (!started || Date.now() - started > 600000) return;
+      var meta = block.querySelector('.t-meta');
+      if (meta) meta.textContent = '· ' + ((Date.now() - started) / 1000).toFixed(1) + 's';
+    });
+  }, 100);
 
   /* One global background */
   var bgPhoto = document.getElementById('bgPhoto');
@@ -14502,12 +14676,24 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      merged, because it may still grow into a sentence of its own
      ("汐汐。) — merging it now and unmerging it then would shrink
      a bubble she already saw. Once real text follows it, or the
-     reply ends, it merges for good. */
+     reply ends, it merges for good.
+     One exception, her screenshot rule: an ellipsis standing on
+     its own (…… / … / ...... after a 。？！, at the very start, or
+     between sentences) IS its own bubble — the pause is the
+     message, never a tail glued to the sentence before it. It
+     shows the moment it lands while streaming and stays put when
+     text follows, so bubbles still only ever append. */
   var PUNCT_ONLY_RE = /^[\s。！？…、；：·—–,.!?;:'"“”‘’「」『』（）()【】\[\]《》〈〉﹝﹞«»‹›%％*_`~#>|]+$/;
+  var ELLIPSIS_ONLY_RE = /^\s*(?:…+\.*|\.{3,}…*)\s*[。！？]*\s*["'”’」』）】\])》〉﹞»›]*\s*$/;
   function mergePunctOnlySegments(segments, streaming) {
     var out = [];
     var pending = '';
     segments.forEach(function (seg, idx) {
+      if (ELLIPSIS_ONLY_RE.test(seg)) {
+        out.push(pending + seg.trim());
+        pending = '';
+        return;
+      }
       if (PUNCT_ONLY_RE.test(seg)) {
         if (out.length) {
           if (streaming && idx === segments.length - 1) return;
@@ -14533,25 +14719,88 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   }
   function splitSentences(text, keepPunctParts) {
     /* Cut after each sentence ender, but closers glued to the
-       ender (" ' ” ’ 」 』 ） 】 ] ) …) and any enders interleaved
-       with them (。" ！）…」) belong to the sentence they close,
-       never to the next bubble. */
-    var END = '。！？…';
+       ender (" ' ” ’ 」 』 ） 】 ] )) and any enders interleaved
+       with them (。" ！）」) belong to the sentence they close,
+       never to the next bubble.
+       Ellipsis exception: a run of … or of 3+ ASCII dots that
+       stands on its own — right after a 。？！ (closers included),
+       at the very start, after whitespace, or after an ASCII ?!
+       — is its own part, and the text after it starts fresh:
+       「我是 deepseek-v4.1-flash。 ......」 is two bubbles, the
+       pause included. An ellipsis glued to a word (不知道……,
+       wait...) stays with its sentence. Single dots never count,
+       so decimals (5.5), versions (v4.1), abbreviations (e.g.)
+       and URLs (example.com/a...b, /.../path) are untouched:
+       a dot run only splits when it is 3+ and stands apart. */
+    var END = '。！？';
     var CLOSE = '"\'”’」』）】])》〉﹞»›';
     var parts = [];
     var cur = '';
+    function flush() {
+      if (cur.trim()) parts.push(cur);
+      cur = '';
+    }
+    /* length of the ellipsis run starting at j, or 0: …+ (with any
+       ASCII dots trailing it) or 3+ ASCII dots (with any … after) */
+    function ellipsisRunAt(j) {
+      var k = j;
+      if (text[j] === '…') {
+        while (text[k] === '…') k++;
+        while (text[k] === '.') k++;
+        return k - j;
+      }
+      if (text[j] === '.') {
+        while (text[k] === '.') k++;
+        if (k - j < 3) return 0;
+        while (text[k] === '…') k++;
+        return k - j;
+      }
+      return 0;
+    }
     for (var i = 0; i < text.length; i++) {
+      var run = ellipsisRunAt(i);
+      /* a dot run inside a path (/.../ or .../page) is not a pause */
+      if (run && text[i + run] === '/') run = 0;
+      if (run) {
+        var standalone = !cur.trim() || /\s$/.test(cur) ||
+          /[?!]$/.test(cur);
+        var seg = text.slice(i, i + run);
+        i += run - 1;
+        if (standalone) {
+          flush();
+          /* closers glued to the pause ride with it (……」) */
+          while (i + 1 < text.length &&
+                 CLOSE.indexOf(text[i + 1]) !== -1) seg += text[++i];
+          parts.push(seg);
+          cur = '';
+        } else {
+          cur += seg;
+          if (seg.indexOf('…') !== -1) {
+            /* a word-glued … still ends its sentence, closers and
+               interleaved enders included — but never swallows a
+               following standalone ellipsis */
+            while (i + 1 < text.length && !ellipsisRunAt(i + 1) &&
+                   (END.indexOf(text[i + 1]) !== -1 ||
+                    CLOSE.indexOf(text[i + 1]) !== -1)) {
+              cur += text[++i];
+            }
+            flush();
+          }
+          /* ASCII dots glued to a word: the sentence rolls on */
+        }
+        continue;
+      }
       cur += text[i];
       if (END.indexOf(text[i]) !== -1) {
-        while (i + 1 < text.length &&
-               (END.indexOf(text[i + 1]) !== -1 || CLOSE.indexOf(text[i + 1]) !== -1)) {
+        while (i + 1 < text.length && !ellipsisRunAt(i + 1) &&
+               (END.indexOf(text[i + 1]) !== -1 ||
+                CLOSE.indexOf(text[i + 1]) !== -1)) {
           cur += text[++i];
         }
-        parts.push(cur);
-        cur = '';
+        flush();
       }
     }
-    if (cur) parts.push(cur);
+    flush();
     parts = parts.map(function (s) { return s.trim(); }).filter(Boolean);
     /* splitReplySegments merges punctuation-only parts itself,
        with the whole reply in view, so a trailing quote is held
@@ -16819,6 +17068,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       receipt: root.getAttribute('data-receipt'),
       tokenShow: root.getAttribute('data-token-show'),
       modelShow: root.getAttribute('data-model-show'),
+      thinkingStyle: normalizeThinkingStyle(root.getAttribute('data-thinking-style')),
       aiBubbleShow: root.getAttribute('data-ai-bubble-show'),
       tail: tailMode,
       tailPos: tailPos,
@@ -16934,6 +17184,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     document.querySelectorAll('[data-show-toggle="ai-bubble"]').forEach(function (sw) {
       sw.setAttribute('aria-checked', aiBubble === 'on' ? 'true' : 'false');
     });
+    /* Thinking 样式: only a present field touches it, so old
+       schemes/backups and the preset schemes keep her current
+       pick; an unknown value lands on 页边注 */
+    if (t.thinkingStyle !== undefined) setThinkingStyle(t.thinkingStyle);
     syncAvatarPosDim();
     document.getElementById('namePosSeg').classList.toggle('dim', root.getAttribute('data-name-show') === 'off');
     syncStampPosDim();
@@ -17614,16 +17868,29 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     block.className = 'thinking-block' + (activelyThinking ? ' is-thinking' : '');
     block.setAttribute('data-thinking', '');
     block.dataset.forMsg = msg.id;
-    var secs = msg.thinkingMs ? (msg.thinkingMs / 1000).toFixed(1) + 's' : '';
+    if (msg.startedAt) block.dataset.startedAt = msg.startedAt;
+    /* done: the frozen total; still thinking: elapsed so far, and
+       the ticker keeps it moving (a stale restored row shows none) */
+    var secs = msg.thinkingMs ? (msg.thinkingMs / 1000).toFixed(1) + 's'
+      : (activelyThinking && msg.startedAt &&
+         Date.now() - msg.startedAt <= 600000
+        ? ((Date.now() - msg.startedAt) / 1000).toFixed(1) + 's' : '');
     var head = document.createElement('button');
     head.type = 'button';
     head.className = 'think-head';
     head.setAttribute('aria-haspopup', 'dialog');
     head.setAttribute('aria-expanded', 'false');
-    head.setAttribute('aria-label', '查看 En silence 思考');
+    head.setAttribute('aria-label', '查看思考');
+    /* all three style faces in one head; data-thinking-style picks
+       which one shows, so a style switch never needs a re-render */
     head.innerHTML = '<span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
-      '<span class="t-title">En silence</span><span class="t-meta">' +
-      escHtml(secs ? '· ' + secs : '') + '</span>' +
+      '<svg class="t-cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.8 9 19.5 10.8 13.8 12.6 12 18.5 10.2 12.6 4.5 10.8 10.2 9Z"/><path d="M18.6 15.8l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8Z"/></svg>' +
+      '<span class="t-title">En silence</span>' +
+      '<span class="t-cap-label">' + (activelyThinking ? 'En silence' : 'Thought process') + '</span>' +
+      '<span class="t-excerpt-wrap"><span class="t-rule-label">En silence</span>' +
+      '<span class="t-excerpt">' +
+      escHtml(thinkExcerptText(msg.thinking, activelyThinking)) + '</span></span>' +
+      '<span class="t-meta">' + escHtml(secs ? '· ' + secs : '') + '</span>' +
       '<svg class="t-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>';
     var body = document.createElement('div');
     body.className = 'think-body';
@@ -18828,11 +19095,19 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
         return;
       }
       if (thinkBlock && msg.thinking) {
-        thinkBlock.classList.toggle('is-thinking',
-          (msg.status === 'thinking' || msg.status === 'sending') && !shownText);
+        var actively = (msg.status === 'thinking' || msg.status === 'sending') && !shownText;
+        thinkBlock.classList.toggle('is-thinking', actively);
+        if (msg.startedAt) thinkBlock.dataset.startedAt = msg.startedAt;
         var body = thinkBlock.querySelector('.think-body');
         var first = body.querySelector('p:not(.think-note)');
         if (first) first.textContent = msg.thinking;
+        /* capsule label + rule excerpt follow the stream in place;
+           the seconds ticker covers the gaps between deltas, and
+           once text starts the total freezes (thinkingMs is set) */
+        var capLabel = thinkBlock.querySelector('.t-cap-label');
+        if (capLabel) capLabel.textContent = actively ? 'En silence' : 'Thought process';
+        var excerpt = thinkBlock.querySelector('.t-excerpt');
+        if (excerpt) excerpt.textContent = thinkExcerptText(msg.thinking, actively);
         var meta = thinkBlock.querySelector('.t-meta');
         if (meta) {
           var elapsed = msg.thinkingMs
@@ -19421,6 +19696,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      document.getElementById('thinkingSwitchSheet')].forEach(function (sw) {
       if (sw) sw.setAttribute('aria-checked', showThinking ? 'true' : 'false');
     });
+    var styleSeg = document.getElementById('thinkingStyleSeg');
+    if (styleSeg) styleSeg.classList.toggle('dim', !showThinking);
   }
   applySavedSettings();
   stateReady = true;
@@ -19438,7 +19715,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       'data-avatar-ai-show', 'data-avatar-me-show', 'data-avatar-edge-show', 'data-avatar-pos', 'data-header-avatar',
       'data-composer-placeholder', 'data-name-show', 'data-name-pos', 'data-header-capsule',
       'data-stamp-ai-show', 'data-stamp-me-show', 'data-stamp-pos', 'data-receipt', 'data-token-show', 'data-model-show',
-      'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show', 'data-bg-fit', 'data-text-color-ai', 'data-text-color-me', 'data-nav-autohide'
+      'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show', 'data-bg-fit', 'data-text-color-ai', 'data-text-color-me', 'data-nav-autohide', 'data-thinking-style'
     ] });
   window.addEventListener('beforeunload', function () { saveState(); });
   window.addEventListener('offline', function () {
