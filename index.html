@@ -655,6 +655,110 @@
   @media (prefers-reduced-motion: reduce) {
     .avatar.pat-wiggle, .avatar.pat-wiggle::after { animation: none; }
   }
+  /* ===== Fidget toys (弹弹乐 / 河豚 / 哒哒哒 / 亲亲捏脸):
+     one overlay stage inside the chat view. Clones of her own two
+     avatars play on it; the real header pair, capsule, layouts and
+     bubbles are never moved — originals only hide while their clone
+     is out, then pop back. Stage itself takes no touches: only
+     fallen characters, the kiss hint pill and the held avatar do,
+     so scrolling, typing and bubble menus stay untouched. ===== */
+  #fidgetStage {
+    position: absolute; inset: 0; z-index: 18;
+    overflow: hidden; pointer-events: none;
+    color: var(--ink-soft);
+  }
+  #view-chat .chat-peer .avatar,
+  #messages .msg > .avatar {
+    touch-action: none; cursor: grab;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+  }
+  #view-chat .chat-peer .avatar img,
+  #messages .msg > .avatar img { -webkit-user-drag: none; pointer-events: none; }
+  .fidget-hidden { visibility: hidden !important; }
+  .avatar.fidget-clone {
+    position: absolute; left: 0; top: 0; margin: 0;
+    pointer-events: none; will-change: transform;
+    box-shadow: 0 10px 26px rgba(30, 34, 40, .22);
+  }
+  html[data-mode="dark"] .avatar.fidget-clone {
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .45);
+  }
+  .fidget-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    overflow: visible; pointer-events: none;
+  }
+  /* 河豚: her avatar inflated in place, a whisper of spikes around it */
+  .avatar.fidget-puffed { position: relative; z-index: 8; }
+  .avatar.fidget-puffed::before {
+    content: ""; position: absolute; inset: -24%; border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg,
+      var(--ink-soft) 0deg 2deg, transparent 2deg 15deg);
+    opacity: .38; pointer-events: none; z-index: -1;
+    -webkit-mask-image: radial-gradient(closest-side, transparent 76%, #000 77%, #000 90%, transparent 91%);
+    mask-image: radial-gradient(closest-side, transparent 76%, #000 77%, #000 90%, transparent 91%);
+    animation: fidgetSpikes 14s linear infinite;
+  }
+  @keyframes fidgetSpikes { to { transform: rotate(360deg); } }
+  /* 哒哒哒: the bubble being emptied, and its fallen characters */
+  .bubble.fidget-shooting { opacity: .42; }
+  .bubble.fidget-shooting { transition: opacity .3s ease; }
+  .fidget-char {
+    position: absolute; left: 0; top: 0;
+    width: 23px; height: 23px; display: grid; place-items: center;
+    border-radius: 7px; font-size: 13px; font-weight: 600; line-height: 1;
+    color: var(--ink);
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--rim), 0 3px 8px rgba(30, 34, 40, .12);
+    pointer-events: none; will-change: transform;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .fidget-char.settled {
+    pointer-events: auto; touch-action: none; cursor: grab;
+  }
+  .fidget-char.dragging { cursor: grabbing; z-index: 5; }
+  .fidget-heart {
+    position: absolute; left: 0; top: 0; pointer-events: none;
+    color: #c4838f; will-change: transform, opacity;
+  }
+  .fidget-pop {
+    position: absolute; left: 0; top: 0; pointer-events: none;
+    font-family: "Cormorant Garamond", "Songti SC", serif;
+    font-size: 21px; font-weight: 600; color: #c4838f;
+    will-change: transform, opacity;
+  }
+  .fidget-blush {
+    position: absolute; top: 56%; width: 34%; height: 24%;
+    border-radius: 50%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(232, 150, 160, .8), transparent);
+    filter: blur(2px); opacity: 0; transition: opacity .35s ease;
+  }
+  .fidget-blush.left { left: 2%; }
+  .fidget-blush.right { right: 2%; }
+  .fidget-hint {
+    position: absolute; left: 50%;
+    bottom: calc(152px + var(--safe-b));
+    transform: translateX(-50%);
+    padding: 9px 16px; border-radius: 999px; white-space: nowrap;
+    font-size: 12.5px; font-weight: 500; letter-spacing: .05em;
+    color: var(--ink-soft);
+    background: radial-gradient(130% 90% at 50% -10%, var(--spec-soft), transparent 55%), var(--menu-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow);
+    pointer-events: auto; touch-action: none; cursor: pointer;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    animation: fidgetHintIn .45s var(--spring);
+  }
+  @keyframes fidgetHintIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(10px) scale(.9); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .avatar.fidget-puffed::before, .fidget-hint { animation: none; }
+  }
   /* 头像与昵称 editor (美化 > 头像, first card) */
   .identity-block { padding: 16px 2px 6px; }
   .identity-block + .identity-block { margin-top: 14px; border-top: 1px solid var(--line-soft); }
@@ -7152,6 +7256,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     <div class="messages" id="messages">
       <button type="button" class="load-earlier" id="loadEarlierBtn">加载更早消息</button>
     </div>
+    <div id="fidgetStage" aria-hidden="true"></div>
 
     <button class="to-latest glass" id="toLatest" aria-label="回到最新消息">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg>
@@ -8534,6 +8639,14 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     <button type="button" data-more-action="forget" role="menuitem">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16"/><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 9.5 5.6M15 5.9a4.6 4.6 0 0 1 5 3.9c0 3-2.2 5.9-4.4 7.9"/></svg>
       删除记忆
+    </button>
+    <button type="button" data-more-action="gun" role="menuitem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>
+      哒哒哒
+    </button>
+    <button type="button" data-more-action="puff" role="menuitem" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="6.5"/><path d="M12 3.5v3M5.5 6l2 2.2M18.5 6l-2 2.2M3.5 13h2.6M17.9 13h2.6M9.5 12.5h.01M14.5 12.5h.01"/></svg>
+      河豚
     </button>
     <button type="button" data-more-action="delete" class="danger" role="menuitem">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>
@@ -15129,6 +15242,1053 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   bindDoubleTap(document.querySelector('.chat-peer .avatar'), function () { return 'ai'; });
   document.querySelectorAll('.couple-avatars .avatar').forEach(function (av) {
     bindDoubleTap(av, function () { return av.classList.contains('me') ? 'me' : 'ai'; });
+  });
+
+  /* ===== Fidget toys: 弹弹乐 / 河豚 / 哒哒哒 / 亲亲捏脸 =====
+     Gestures on the chat avatars she already has, in every layout:
+       drag any avatar      -> jelly pull, spring back or slingshot away
+       long-press her avatar -> puffs up breath by breath; again, it
+                                darts off like a loose balloon
+       tap / long-press his  -> he reaches over, pulls her in, kisses,
+                                pinches her cheek; rapid taps escape,
+                                a long press makes him let go
+       bubble menu 哒哒哒    -> the bubble's characters machine-gun
+                                the other avatar and litter the floor
+     Double-tap 拍一拍 keeps working: a single tap on his avatar waits
+     out the double-tap window before the kiss starts. Everything
+     plays with clones on #fidgetStage; originals hide and pop back,
+     so header capsule, layouts and Thinking styles are untouched.
+     Layouts without her avatar (仿 iOS 短信) spawn her clone beside
+     his for the kiss and as the 哒哒哒 target. */
+  var fidgetStage = document.getElementById('fidgetStage');
+  var chatView = document.getElementById('view-chat');
+  var fidgetBusy = null; /* 'fling' | 'puff' | 'kiss' | 'gun' */
+  var fidgetGen = 0; /* bumped on cleanup to retire running loops */
+  var puffedEl = null;
+  var kissState = null;
+  var gunState = null;
+  var fallenChars = [];
+  var pendingKissTimer = null;
+  var lastAiTapAt = 0;
+  var puffHintShown = false;
+  var gunHintShown = false;
+
+  function stageSize() {
+    var r = fidgetStage.getBoundingClientRect();
+    return { w: r.width, h: r.height, left: r.left, top: r.top };
+  }
+  function relRect(el) {
+    var s = fidgetStage.getBoundingClientRect();
+    var r = el.getBoundingClientRect();
+    return {
+      left: r.left - s.left, top: r.top - s.top,
+      width: r.width, height: r.height,
+      cx: r.left - s.left + r.width / 2,
+      cy: r.top - s.top + r.height / 2
+    };
+  }
+  function isVisibleAvatar(el) {
+    if (!el) return false;
+    var r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8) return false;
+    var cs = getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' &&
+      Number(cs.opacity) > 0.05;
+  }
+  function avatarSide(el) {
+    var msg = el.closest ? el.closest('.msg') : null;
+    if (msg) return msg.classList.contains('me') ? 'me' : 'ai';
+    return el.classList.contains('me') ? 'me' : 'ai';
+  }
+  function findAvatar(side) {
+    var cands = [];
+    if (side === 'me') {
+      cands.push(document.querySelector('.couple-avatars .avatar.me'));
+    } else {
+      cands.push(document.querySelector('.couple-avatars .avatar:not(.me)'));
+      cands.push(document.querySelector('.chat-peer .peer-single'));
+    }
+    var msgs = messages.querySelectorAll('.msg.' + side + ' > .avatar');
+    for (var i = msgs.length - 1; i >= 0; i--) cands.push(msgs[i]);
+    for (var j = 0; j < cands.length; j++) {
+      if (isVisibleAvatar(cands[j])) return cands[j];
+    }
+    return null;
+  }
+  function makeClone(side, cx, cy, size) {
+    var el = document.createElement('div');
+    el.className = 'avatar fidget-clone' + (side === 'me' ? ' me' : '');
+    paintAvatar(el, side);
+    el._size = size;
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.fontSize = Math.round(size * 0.42) + 'px';
+    fidgetStage.appendChild(el);
+    setClone(el, cx, cy, 1, 0);
+    return el;
+  }
+  function setClone(el, cx, cy, scale, rot, sx, sy) {
+    var size = el._size || el.offsetWidth || 40;
+    el._cx = cx; el._cy = cy;
+    var t = 'translate(' + (cx - size / 2) + 'px,' + (cy - size / 2) + 'px)' +
+      ' rotate(' + (rot || 0) + 'deg)' +
+      ' scale(' + (sx != null ? sx : scale) + ',' + (sy != null ? sy : scale) + ')';
+    el.style.transform = t;
+  }
+  function hideOriginal(el) {
+    if (el && isVisibleAvatar(el)) {
+      el.classList.add('fidget-hidden');
+      return el;
+    }
+    return null;
+  }
+  function restoreOriginal(el, pop) {
+    if (!el) return;
+    el.classList.remove('fidget-hidden');
+    if (pop && el.animate && !reduceMotion.matches) {
+      el.animate([
+        { transform: 'scale(.15)' },
+        { transform: 'scale(1.18)', offset: 0.62 },
+        { transform: 'scale(1)' }
+      ], { duration: 440, easing: 'cubic-bezier(.34,1.4,.5,1)' });
+    }
+  }
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function easeBack(t) {
+    var c = 1.70158;
+    return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
+  }
+  function tween(dur, fn, done, ease) {
+    var gen = fidgetGen;
+    var start = performance.now();
+    function frame(now) {
+      if (gen !== fidgetGen) return;
+      var t = Math.min(1, (now - start) / dur);
+      fn(ease ? ease(t) : t, t);
+      if (t < 1) requestAnimationFrame(frame);
+      else if (done) done();
+    }
+    requestAnimationFrame(frame);
+  }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function cancelPendingKiss(keepTap) {
+    if (pendingKissTimer) { clearTimeout(pendingKissTimer); pendingKissTimer = null; }
+    if (!keepTap) lastAiTapAt = 0;
+  }
+  function cleanupFidgets() {
+    fidgetGen++;
+    cancelPendingKiss();
+    if (kissState && kissState.autoTimer) clearTimeout(kissState.autoTimer);
+    kissState = null;
+    gunState = null;
+    fidgetBusy = null;
+    fallenChars = [];
+    if (puffedEl) {
+      if (puffedEl.getAnimations) puffedEl.getAnimations().forEach(function (a) { a.cancel(); });
+      puffedEl.classList.remove('fidget-puffed');
+      puffedEl.style.transform = '';
+      puffedEl.style.zIndex = '';
+      puffedEl = null;
+    }
+    document.querySelectorAll('.fidget-hidden').forEach(function (el) {
+      el.classList.remove('fidget-hidden');
+    });
+    document.querySelectorAll('.bubble.fidget-shooting').forEach(function (el) {
+      el.classList.remove('fidget-shooting');
+    });
+    if (fidgetStage) fidgetStage.innerHTML = '';
+  }
+  /* switching layout / header style / leaving chat retires every toy
+     and puts the real avatars back exactly as they were */
+  new MutationObserver(function () { cleanupFidgets(); }).observe(root, {
+    attributes: true,
+    attributeFilter: ['data-layout', 'data-header-avatar', 'data-header-capsule']
+  });
+  new MutationObserver(function () {
+    if (!chatView.classList.contains('active')) cleanupFidgets();
+  }).observe(chatView, { attributes: true, attributeFilter: ['class'] });
+
+  /* ---------- 弹弹乐: drag, jelly, spring back or slingshot ---------- */
+  var avGesture = null;
+  function startDragClone(g) {
+    if (fidgetBusy) { g.mode = 'blocked'; return; }
+    fidgetBusy = 'fling';
+    if (g.el === puffedEl) {
+      puffedEl = null;
+      if (g.el.getAnimations) g.el.getAnimations().forEach(function (a) { a.cancel(); });
+      g.el.classList.remove('fidget-puffed');
+      g.el.style.transform = '';
+      g.el.style.zIndex = '';
+    }
+    g.clone = makeClone(g.side, g.cx, g.cy, g.size);
+    g.hidden = hideOriginal(g.el);
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'fidget-svg');
+    svg.innerHTML =
+      '<circle class="fb-ring" fill="none" stroke-width="1.5" stroke-dasharray="3 5" opacity="0"/>' +
+      '<line class="fb-band" stroke-width="2.5" stroke-linecap="round" opacity="0"/>' +
+      '<line class="fb-band" stroke-width="2.5" stroke-linecap="round" opacity="0"/>';
+    fidgetStage.insertBefore(svg, g.clone);
+    g.bandSvg = svg;
+    haptic(6);
+  }
+  function updateDragClone(g, px, py) {
+    var s = stageSize();
+    var vx = px - g.cx, vy = py - g.cy;
+    var dist = Math.hypot(vx, vy);
+    var cx = clamp(g.cx + vx * 0.94, g.size / 2, s.w - g.size / 2);
+    var cy = clamp(g.cy + vy * 0.94, g.size / 2, s.h - g.size / 2);
+    var stretch = clamp(dist / 320, 0, 0.42);
+    var ang = Math.atan2(vy, vx) * 180 / Math.PI;
+    var size = g.size;
+    g.clone.style.transform =
+      'translate(' + (cx - size / 2) + 'px,' + (cy - size / 2) + 'px)' +
+      ' rotate(' + ang + 'deg) scale(' + (1 + stretch) + ',' + (1 - stretch * 0.5) + ')' +
+      ' rotate(' + (-ang) + 'deg)';
+    g.clone._cx = cx; g.clone._cy = cy;
+    g.dragDist = dist; g.dragVx = vx; g.dragVy = vy;
+    if (g.bandSvg) {
+      var show = dist > 34;
+      var ring = g.bandSvg.querySelector('.fb-ring');
+      ring.setAttribute('cx', g.cx); ring.setAttribute('cy', g.cy);
+      ring.setAttribute('r', g.size / 2 + 3);
+      ring.setAttribute('stroke', 'currentColor');
+      ring.setAttribute('opacity', show ? 0.5 : 0);
+      var nx = dist ? -vy / dist : 0, ny = dist ? vx / dist : 1;
+      var off = g.size * 0.3;
+      var hot = dist > 105;
+      g.bandSvg.querySelectorAll('.fb-band').forEach(function (line, i) {
+        var sgn = i === 0 ? 1 : -1;
+        line.setAttribute('x1', g.cx + nx * off * sgn);
+        line.setAttribute('y1', g.cy + ny * off * sgn);
+        line.setAttribute('x2', cx + nx * off * 0.6 * sgn);
+        line.setAttribute('y2', cy + ny * off * 0.6 * sgn);
+        line.setAttribute('stroke', hot ? '#c4838f' : 'currentColor');
+        line.setAttribute('opacity', show ? (hot ? 0.95 : 0.55) : 0);
+      });
+    }
+  }
+  function finishFling(g) {
+    if (g.bandSvg) g.bandSvg.remove();
+    if (g.clone) g.clone.remove();
+    restoreOriginal(g.hidden || g.el, true);
+    fidgetBusy = null;
+  }
+  function springBack(g) {
+    var clone = g.clone;
+    var x = clone._cx, y = clone._cy;
+    var vx = 0, vy = 0;
+    var gen = fidgetGen;
+    var last = performance.now();
+    function frame(now) {
+      if (gen !== fidgetGen || !clone.isConnected) return;
+      var dt = Math.min(0.032, (now - last) / 1000);
+      last = now;
+      var k = 190, damp = 13;
+      vx += (-k * (x - g.cx) - damp * vx) * dt;
+      vy += (-k * (y - g.cy) - damp * vy) * dt;
+      x += vx * dt; y += vy * dt;
+      var speed = Math.hypot(vx, vy);
+      var squash = clamp(speed / 2600, 0, 0.22);
+      var ang = Math.atan2(vy, vx) * 180 / Math.PI;
+      clone.style.transform =
+        'translate(' + (x - g.size / 2) + 'px,' + (y - g.size / 2) + 'px)' +
+        ' rotate(' + ang + 'deg) scale(' + (1 + squash) + ',' + (1 - squash * 0.6) + ')' +
+        ' rotate(' + (-ang) + 'deg)';
+      if (Math.hypot(x - g.cx, y - g.cy) < 1.2 && speed < 26) {
+        finishFling(g);
+        return;
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  function flingFly(g) {
+    var clone = g.clone;
+    var s = stageSize();
+    var floor = s.h - 148;
+    var x = clone._cx, y = clone._cy;
+    var vx = -g.dragVx * 5.4, vy = -g.dragVy * 5.4 - 160;
+    var rot = 0, vrot = clamp(vx * 0.55, -540, 540);
+    var bounces = 0, squashT = 0;
+    var gen = fidgetGen;
+    var start = performance.now();
+    var last = start;
+    haptic([14, 30, 10]);
+    function frame(now) {
+      if (gen !== fidgetGen || !clone.isConnected) return;
+      var dt = Math.min(0.032, (now - last) / 1000);
+      last = now;
+      vy += 1550 * dt;
+      x += vx * dt; y += vy * dt; rot += vrot * dt;
+      var half = g.size / 2;
+      if (x < half) { x = half; vx = Math.abs(vx) * 0.66; vrot *= 0.7; bounces++; squashT = 1; }
+      if (x > s.w - half) { x = s.w - half; vx = -Math.abs(vx) * 0.66; vrot *= 0.7; bounces++; squashT = 1; }
+      if (y < half + 6) { y = half + 6; vy = Math.abs(vy) * 0.6; bounces++; squashT = 1; }
+      if (y > floor) {
+        y = floor;
+        if (Math.abs(vy) > 180) { vy = -Math.abs(vy) * 0.58; vx *= 0.82; bounces++; squashT = 1; haptic(5); }
+        else { vy = 0; vx *= Math.pow(0.12, dt); vrot *= Math.pow(0.1, dt); }
+      }
+      squashT = Math.max(0, squashT - dt * 6);
+      var sq = squashT * 0.28;
+      setClone(clone, x, y, 1, rot, 1 + sq, 1 - sq);
+      var settled = y >= floor - 1 && Math.abs(vx) < 34 && vy === 0;
+      if ((settled && bounces >= 1) || now - start > 2400) {
+        tween(300, function (t) {
+          setClone(clone, x, y - t * 8, 1 - t * 0.85, rot, null, null);
+          clone.style.opacity = String(1 - t);
+        }, function () { finishFling(g); }, easeOut);
+        return;
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  function endDrag(g, cancelled) {
+    if (g.bandSvg) { g.bandSvg.remove(); g.bandSvg = null; }
+    if (!cancelled && !reduceMotion.matches && (g.dragDist || 0) > 105) flingFly(g);
+    else springBack(g);
+  }
+
+  /* ---------- 河豚: long-press her avatar ---------- */
+  function togglePuff(el) {
+    if (fidgetBusy) return;
+    if (puffedEl) { deflatePuff(); return; }
+    puffedEl = el;
+    el.classList.add('fidget-puffed');
+    el.style.zIndex = '8';
+    haptic([10, 50, 10, 50, 14]);
+    var steps = reduceMotion.matches ? [1.35] : [1.3, 1.58, 1.84, 2.02];
+    var frames = [{ transform: 'scale(1)' }];
+    steps.forEach(function (sc, i) {
+      frames.push({
+        transform: 'scale(' + sc + ',' + (sc * 0.94) + ')',
+        offset: (i + 0.72) / steps.length
+      });
+      frames.push({
+        transform: 'scale(' + sc + ')',
+        offset: (i + 1) / steps.length
+      });
+    });
+    if (el.animate) {
+      var anim = el.animate(frames, {
+        duration: steps.length * 430, easing: 'ease-in-out', fill: 'forwards'
+      });
+      anim.onfinish = function () {
+        if (puffedEl === el) el.style.transform = 'scale(' + steps[steps.length - 1] + ')';
+        anim.cancel();
+      };
+    } else {
+      el.style.transform = 'scale(' + steps[steps.length - 1] + ')';
+    }
+    if (!puffHintShown) {
+      puffHintShown = true;
+      toast('鼓成河豚了。再长按她一次，就会撒气乱窜。');
+    }
+  }
+  function deflatePuff() {
+    var el = puffedEl;
+    puffedEl = null;
+    fidgetBusy = 'puff';
+    var r = relRect(el);
+    var clone = makeClone('me', r.cx, r.cy, Math.max(r.width, 40));
+    el.classList.remove('fidget-puffed');
+    el.style.transform = '';
+    el.style.zIndex = '';
+    if (el.getAnimations) el.getAnimations().forEach(function (a) { a.cancel(); });
+    var hidden = hideOriginal(el);
+    dartClone(clone, r.cx, r.cy, function () {
+      restoreOriginal(hidden || el, true);
+    });
+  }
+  function dartClone(clone, startX, startY, done) {
+    var s = stageSize();
+    var x = startX, y = startY;
+    var ang = Math.random() * Math.PI * 2;
+    var speed = 560;
+    var vx = Math.cos(ang) * speed, vy = Math.sin(ang) * speed - 120;
+    var rot = 0;
+    var gen = fidgetGen;
+    var start = performance.now();
+    var last = start, lastTrail = 0, nextTurn = 0;
+    haptic([16, 40, 8]);
+    function frame(now) {
+      if (gen !== fidgetGen || !clone.isConnected) return;
+      var dt = Math.min(0.032, (now - last) / 1000);
+      last = now;
+      var t = (now - start) / 1450;
+      if (now > nextTurn) {
+        nextTurn = now + 170 + Math.random() * 190;
+        var na = Math.atan2(vy, vx) + (Math.random() - 0.5) * 2.4;
+        var ns = speed * (1 - t * 0.35);
+        vx = Math.cos(na) * ns; vy = Math.sin(na) * ns;
+      }
+      x += vx * dt; y += vy * dt;
+      rot += vx * dt * 0.9;
+      var half = 16;
+      if (x < half) { x = half; vx = Math.abs(vx); }
+      if (x > s.w - half) { x = s.w - half; vx = -Math.abs(vx); }
+      if (y < half + 30) { y = half + 30; vy = Math.abs(vy); }
+      if (y > s.h - 150) { y = s.h - 150; vy = -Math.abs(vy); }
+      var scale = Math.max(0.04, 1 - t * t * 0.98);
+      setClone(clone, x, y, scale, rot,
+        scale * (1 + Math.sin(now / 46) * 0.08),
+        scale * (1 - Math.sin(now / 46) * 0.08));
+      if (now - lastTrail > 74 && t < 0.92) {
+        lastTrail = now;
+        var puff = document.createElement('span');
+        puff.className = 'fidget-heart';
+        puff.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="7"/></svg>';
+        puff.style.color = 'var(--ink-soft)';
+        fidgetStage.appendChild(puff);
+        var px = x, py = y;
+        tween(460, function (tt) {
+          puff.style.transform = 'translate(' + (px - 5) + 'px,' + (py - 5 - tt * 16) + 'px) scale(' + (0.5 + tt) + ')';
+          puff.style.opacity = String(0.5 * (1 - tt));
+        }, function () { puff.remove(); }, easeOut);
+      }
+      if (t >= 1) {
+        clone.remove();
+        fidgetBusy = null;
+        haptic(8);
+        if (done) done();
+        return;
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- 亲亲捏脸: tap / long-press his avatar ---------- */
+  function heartBurst(cx, cy, n) {
+    for (var i = 0; i < n; i++) {
+      (function (i) {
+        var heart = document.createElement('span');
+        heart.className = 'fidget-heart';
+        var sz = 13 + (i % 3) * 5;
+        heart.innerHTML = '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7Z"/></svg>';
+        fidgetStage.appendChild(heart);
+        var ang = -Math.PI / 2 + (i - (n - 1) / 2) * 0.55;
+        var dist = 42 + (i % 3) * 17;
+        tween(820, function (t) {
+          var x = cx + Math.cos(ang) * dist * t;
+          var y = cy + Math.sin(ang) * dist * t - t * t * 26;
+          heart.style.transform = 'translate(' + (x - sz / 2) + 'px,' + (y - sz / 2) + 'px)' +
+            ' rotate(' + (i - (n - 1) / 2) * 16 * t + 'deg) scale(' + (0.4 + 0.6 * Math.sin(Math.min(1, t * 1.6) * Math.PI / 2)) + ')';
+          heart.style.opacity = String(t < 0.65 ? 1 : 1 - (t - 0.65) / 0.35);
+        }, function () { heart.remove(); }, easeOut);
+      })(i);
+    }
+  }
+  function kissArmSvg(z) {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'fidget-svg');
+    svg.style.zIndex = String(z);
+    fidgetStage.appendChild(svg);
+    return svg;
+  }
+  function drawKissArm(k, handX, handY, grip) {
+    var ax = k.aiX + k.size * 0.34, ay = k.cy + k.size * 0.22;
+    var mx = (ax + handX) / 2, my = Math.max(ay, handY) + 30;
+    k.armSvg.innerHTML =
+      '<path d="M' + ax + ' ' + ay + ' Q' + mx + ' ' + my + ' ' + handX + ' ' + handY + '"' +
+      ' fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" opacity="0.88"/>' +
+      '<path d="M' + ax + ' ' + (ay - 3) + ' Q' + mx + ' ' + (my - 3) + ' ' + handX + ' ' + (handY - 3) + '"' +
+      ' fill="none" stroke="var(--glass-strong)" stroke-width="4" stroke-linecap="round" opacity="0.7"/>';
+    var spread = grip ? 3 : 9;
+    k.handSvg.innerHTML =
+      '<g transform="translate(' + handX + ' ' + handY + ')">' +
+      '<circle r="11.5" fill="var(--menu-bg)" stroke="currentColor" stroke-width="2"/>' +
+      '<path d="M-3 -9 q-3 -9 ' + (-spread) + ' -11" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/>' +
+      '<path d="M4 -10 q0 -10 ' + (spread * 0.4) + ' -12" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/>' +
+      '<path d="M10 -5 q6 -6 10 -4" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/>' +
+      '</g>';
+  }
+  function startKiss(triggerEl) {
+    if (fidgetBusy || kissState) return;
+    fidgetBusy = 'kiss';
+    var aiEl = findAvatar('ai') || triggerEl;
+    var meEl = findAvatar('me');
+    var s = stageSize();
+    var size = s.w < 360 ? 62 : 70;
+    var cx = s.w / 2;
+    var cy = clamp(s.h * 0.3, 158, s.h - 240);
+    var aiStart = aiEl ? relRect(aiEl) : { cx: cx - 90, cy: cy, width: size };
+    var meStart = meEl ? relRect(meEl)
+      : { cx: Math.min(s.w - 52, cx + 118), cy: cy + 30, width: size };
+    var k = {
+      phase: 'enter', taps: 0, size: size, cx: cx, cy: cy,
+      aiX: cx - size * 0.94, meX: cx + size * 1.62, holdX: cx + size * 0.9,
+      aiStart: aiStart, meStart: meStart, meSpawned: !meEl,
+      autoTimer: null, hint: null
+    };
+    kissState = k;
+    k.armSvg = kissArmSvg(1);
+    k.aiClone = makeClone('ai', aiStart.cx, aiStart.cy, size);
+    k.meClone = makeClone('me', meStart.cx, meStart.cy, size);
+    k.aiClone.style.zIndex = '2';
+    k.meClone.style.zIndex = '2';
+    k.handSvg = kissArmSvg(3);
+    var blushL = document.createElement('span');
+    blushL.className = 'fidget-blush left';
+    var blushR = document.createElement('span');
+    blushR.className = 'fidget-blush right';
+    k.meClone.appendChild(blushL);
+    k.meClone.appendChild(blushR);
+    k.blush = [blushL, blushR];
+    k.hiddenAi = hideOriginal(aiEl);
+    k.hiddenMe = hideOriginal(meEl);
+    var aiFromScale = Math.max(aiStart.width, 20) / size;
+    var meFromScale = Math.max(meStart.width, 20) / size;
+    setClone(k.aiClone, aiStart.cx, aiStart.cy, aiFromScale, 0);
+    setClone(k.meClone, meStart.cx, meStart.cy, meFromScale, 0);
+    drawKissArm(k, k.aiX + size * 0.4, cy + size * 0.2, false);
+    k.armSvg.style.opacity = '0';
+    k.handSvg.style.opacity = '0';
+    haptic(8);
+    /* enter: the pair grows out of the header into the stage */
+    tween(reduceMotion.matches ? 160 : 500, function (t) {
+      setClone(k.aiClone, lerp(aiStart.cx, k.aiX, t), lerp(aiStart.cy, cy, t),
+        lerp(aiFromScale, 1, t), -4 * t);
+      setClone(k.meClone, lerp(meStart.cx, k.meX, t), lerp(meStart.cy, cy, t),
+        lerp(meFromScale, 1, t), 5 * t);
+    }, function () {
+      if (kissState !== k) return;
+      k.phase = 'reach';
+      k.armSvg.style.opacity = '1';
+      k.handSvg.style.opacity = '1';
+      var fromX = k.aiX + size * 0.42, fromY = cy + size * 0.22;
+      var toX = k.meX - size * 0.46, toY = cy + size * 0.1;
+      tween(reduceMotion.matches ? 140 : 400, function (t) {
+        drawKissArm(k, lerp(fromX, toX, t), lerp(fromY, toY, t - Math.sin(t * Math.PI) * 0.12), t > 0.86);
+        setClone(k.meClone, k.meX, cy, 1, 5 + Math.sin(t * 9) * 2 * t);
+      }, function () {
+        if (kissState !== k) return;
+        k.phase = 'pull';
+        haptic([10, 40, 12]);
+        tween(reduceMotion.matches ? 200 : 640, function (t) {
+          var x = lerp(k.meX, k.holdX, t);
+          var wiggle = Math.sin(t * 22) * (1 - t) * 5;
+          setClone(k.meClone, x, cy + Math.abs(Math.sin(t * 11)) * -4, 1,
+            lerp(5, -6, t) + wiggle * 0.5, 1 - Math.abs(wiggle) * 0.008, 1 + Math.abs(wiggle) * 0.006);
+          setClone(k.aiClone, k.aiX, cy, 1, lerp(-4, 7, t));
+          drawKissArm(k, x - size * 0.46, cy + size * 0.1, true);
+        }, function () {
+          if (kissState !== k) return;
+          k.phase = 'kiss';
+          haptic([12, 50, 16]);
+          heartBurst(cx + size * 0.05, cy - size * 0.34, 5);
+          var pop = document.createElement('span');
+          pop.className = 'fidget-pop';
+          pop.textContent = '啾';
+          fidgetStage.appendChild(pop);
+          tween(760, function (t) {
+            pop.style.transform = 'translate(' + (cx - 8) + 'px,' + (cy - size * 0.92 - t * 24) + 'px)' +
+              ' rotate(-8deg) scale(' + (0.5 + easeBack(Math.min(1, t * 1.8)) * 0.7) + ')';
+            pop.style.opacity = String(t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4);
+          }, function () { pop.remove(); }, easeOut);
+          tween(reduceMotion.matches ? 200 : 560, function (t) {
+            var lean = Math.sin(Math.min(1, t * 1.25) * Math.PI);
+            setClone(k.aiClone, k.aiX + lean * 9, cy, 1, 7 + lean * 7);
+            setClone(k.meClone, k.holdX - lean * 3, cy, 1, -6 - lean * 4,
+              1 - lean * 0.13, 1 + lean * 0.07);
+            drawKissArm(k, k.holdX - size * 0.46, cy + size * 0.1, true);
+          }, function () {
+            if (kissState !== k) return;
+            k.phase = 'pinch';
+            k.blush.forEach(function (b) { b.style.opacity = '1'; });
+            var cheekX = k.holdX + size * 0.42, cheekY = cy + size * 0.14;
+            tween(reduceMotion.matches ? 260 : 1050, function (t) {
+              var move = easeInOut(Math.min(1, t * 2.4));
+              var pinch = t > 0.42 ? Math.abs(Math.sin((t - 0.42) * 16)) : 0;
+              drawKissArm(k, lerp(k.holdX - size * 0.46, cheekX - pinch * 5, move),
+                lerp(cy + size * 0.1, cheekY, move), pinch > 0.4);
+              setClone(k.meClone, k.holdX, cy, 1, -6 + pinch * 3,
+                1 - pinch * 0.16, 1 + pinch * 0.1);
+              setClone(k.aiClone, k.aiX, cy + Math.sin(t * 12) * 1.6, 1, 7);
+              if (pinch > 0.92 && !k._pinchBuzz) { k._pinchBuzz = true; haptic(6); }
+              if (pinch < 0.3) k._pinchBuzz = false;
+            }, function () {
+              if (kissState !== k) return;
+              kissHold(k);
+            });
+          });
+        }, easeInOut);
+      }, easeInOut);
+    }, easeOut);
+  }
+  function kissHold(k) {
+    k.phase = 'hold';
+    var hint = document.createElement('div');
+    hint.className = 'fidget-hint';
+    hint.textContent = '狂点她挣开 · 长按松手';
+    fidgetStage.appendChild(hint);
+    k.hint = hint;
+    k.meClone.style.pointerEvents = 'auto';
+    k.meClone.style.touchAction = 'none';
+    k.meClone.style.cursor = 'pointer';
+    var gen = fidgetGen;
+    function wiggle(now) {
+      if (gen !== fidgetGen || kissState !== k || k.phase !== 'hold') return;
+      var shift = k.taps * 4.5;
+      setClone(k.meClone, k.holdX + shift + Math.sin(now / 130) * 2.4,
+        k.cy + Math.cos(now / 170) * 2, 1, -6 + Math.sin(now / 150) * 3.4,
+        1 - Math.abs(Math.sin(now / 150)) * 0.05, 1 + Math.abs(Math.sin(now / 150)) * 0.04);
+      setClone(k.aiClone, k.aiX, k.cy + Math.sin(now / 210) * 1.8, 1, 7);
+      drawKissArm(k, k.holdX + shift + k.size * 0.42, k.cy + k.size * 0.14, true);
+      requestAnimationFrame(wiggle);
+    }
+    requestAnimationFrame(wiggle);
+    k.autoTimer = setTimeout(function () { releaseKiss('auto'); }, 5600);
+    function pressStart(e) {
+      if (k.phase !== 'hold') return;
+      e.preventDefault();
+      k._pressT = Date.now();
+      k._longTimer = setTimeout(function () { releaseKiss('long'); }, 470);
+    }
+    function pressEnd(e) {
+      if (k.phase !== 'hold') return;
+      e.preventDefault();
+      if (k._longTimer) { clearTimeout(k._longTimer); k._longTimer = null; }
+      if (Date.now() - (k._pressT || 0) < 360) {
+        k.taps++;
+        haptic(7);
+        if (k.taps >= 6) releaseKiss('escape');
+        else if (k.hint) k.hint.textContent = '再点 ' + (6 - k.taps) + ' 下挣开 · 长按松手';
+      }
+    }
+    [k.meClone, hint].forEach(function (el) {
+      el.addEventListener('pointerdown', pressStart);
+      el.addEventListener('pointerup', pressEnd);
+      el.addEventListener('pointercancel', function () {
+        if (k._longTimer) { clearTimeout(k._longTimer); k._longTimer = null; }
+      });
+      el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    });
+  }
+  function releaseKiss(how) {
+    var k = kissState;
+    if (!k || k.phase === 'release') return;
+    k.phase = 'release';
+    if (k.autoTimer) clearTimeout(k.autoTimer);
+    if (k._longTimer) clearTimeout(k._longTimer);
+    if (k.hint) k.hint.remove();
+    k.meClone.style.pointerEvents = 'none';
+    haptic(how === 'escape' ? [10, 40, 14] : 8);
+    if (how === 'escape') heartBurst(k.holdX, k.cy - k.size * 0.4, 4);
+    var meFromX = k.meClone._cx, meFromY = k.meClone._cy;
+    var aiFromX = k.aiClone._cx, aiFromY = k.aiClone._cy;
+    var aiToScale = Math.max(k.aiStart.width, 20) / k.size;
+    var meToScale = Math.max(k.meStart.width, 20) / k.size;
+    tween(reduceMotion.matches ? 180 : 560, function (t) {
+      var hop = Math.sin(t * Math.PI) * (how === 'escape' ? 26 : 8);
+      setClone(k.meClone,
+        lerp(meFromX, k.meStart.cx, t), lerp(meFromY, k.meStart.cy, t) - hop,
+        lerp(1, meToScale, t), lerp(-6, 0, t));
+      setClone(k.aiClone,
+        lerp(aiFromX, k.aiStart.cx, t), lerp(aiFromY, k.aiStart.cy, t),
+        lerp(1, aiToScale, t), lerp(7, 0, t));
+      k.armSvg.style.opacity = String(1 - Math.min(1, t * 2.2));
+      k.handSvg.style.opacity = String(1 - Math.min(1, t * 2.2));
+      if (k.meSpawned) k.meClone.style.opacity = String(1 - t * t);
+    }, function () {
+      k.aiClone.remove();
+      k.meClone.remove();
+      k.armSvg.remove();
+      k.handSvg.remove();
+      restoreOriginal(k.hiddenAi, true);
+      restoreOriginal(k.hiddenMe, true);
+      kissState = null;
+      fidgetBusy = null;
+      if (how === 'escape') toast('挣开啦，他还想捏。');
+      else if (how === 'long') toast('他松手了。');
+    }, easeInOut);
+  }
+
+  /* ---------- 哒哒哒: bubble characters vs the other avatar ---------- */
+  function charFloorY() {
+    var s = stageSize();
+    var composer = document.querySelector('.composer-zone');
+    var floor = s.h - 150;
+    if (composer) floor = Math.min(floor, relRect(composer).top - 15);
+    return Math.max(190, floor);
+  }
+  function dropChar(el, x, y, vx, vy, rot) {
+    var s = stageSize();
+    var floor = charFloorY();
+    var gen = fidgetGen;
+    var last = performance.now();
+    el.classList.remove('settled');
+    function frame(now) {
+      if (gen !== fidgetGen || !el.isConnected) return;
+      if (el.classList.contains('dragging')) return;
+      var dt = Math.min(0.032, (now - last) / 1000);
+      last = now;
+      vy += 1650 * dt;
+      x += vx * dt; y += vy * dt;
+      rot += vx * dt * 0.55;
+      if (x < 12) { x = 12; vx = Math.abs(vx) * 0.55; }
+      if (x > s.w - 12) { x = s.w - 12; vx = -Math.abs(vx) * 0.55; }
+      if (y >= floor) {
+        y = floor;
+        if (Math.abs(vy) > 230) {
+          vy = -Math.abs(vy) * 0.42;
+          vx *= 0.78;
+        } else {
+          el._x = x; el._y = y; el._rot = clamp(rot % 40, -16, 16);
+          el.style.transform = 'translate(' + (x - 11.5) + 'px,' + (y - 11.5) + 'px)' +
+            ' rotate(' + el._rot + 'deg)';
+          el.classList.add('settled');
+          if (fallenChars.indexOf(el) === -1) fallenChars.push(el);
+          while (fallenChars.length > 130) {
+            var old = fallenChars.shift();
+            if (old && old !== el) old.remove();
+          }
+          return;
+        }
+      }
+      el._x = x; el._y = y; el._rot = rot;
+      el.style.transform = 'translate(' + (x - 11.5) + 'px,' + (y - 11.5) + 'px)' +
+        ' rotate(' + rot + 'deg)';
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  function clearFallen() {
+    var chars = fallenChars.slice();
+    fallenChars = [];
+    chars.forEach(function (el, i) {
+      el.classList.remove('settled');
+      var x = el._x || 0, y = el._y || 0;
+      tween(320 + (i % 5) * 36, function (t) {
+        el.style.transform = 'translate(' + (x - 11.5) + 'px,' + (y - 11.5 - t * 22) + 'px)' +
+          ' rotate(' + (el._rot || 0) + 'deg) scale(' + (1 - t) + ')';
+        el.style.opacity = String(1 - t);
+      }, function () { el.remove(); }, easeOut);
+    });
+    if (chars.length) haptic(8);
+  }
+  function startBubbleGun(target) {
+    if (fidgetBusy || !target || !target.bubble) return;
+    var text = bubbleText(target.bubble);
+    var chars = Array.from(text).filter(function (ch) { return ch.trim(); });
+    if (!chars.length) { toast('这句没有字，哒不起来。'); return; }
+    var trimmed = chars.length > 110;
+    chars = chars.slice(0, 110);
+    fidgetBusy = 'gun';
+    var targetSide = target.side === 'me' ? 'ai' : 'me';
+    var targetEl = findAvatar(targetSide);
+    var s = stageSize();
+    var bubbleR = relRect(target.bubble);
+    var size = 56, tx, ty;
+    if (targetEl) {
+      var tr = relRect(targetEl);
+      tx = tr.cx; ty = tr.cy;
+      size = clamp(Math.max(tr.width, 50), 50, 64);
+    } else {
+      tx = targetSide === 'me' ? s.w - 58 : 58;
+      ty = 168;
+    }
+    var clone = makeClone(targetSide, tx, ty, size);
+    clone.style.zIndex = '3';
+    var hidden = hideOriginal(targetEl);
+    var srcX = tx > bubbleR.cx ? bubbleR.left + bubbleR.width - 4 : bubbleR.left + 4;
+    var srcY = clamp(bubbleR.cy, 90, s.h - 170);
+    target.bubble.classList.add('fidget-shooting');
+    var g = {
+      clone: clone, hidden: hidden, bubble: target.bubble,
+      tx: tx, ty: ty, size: size, flinch: 0, done: false
+    };
+    gunState = g;
+    var gen = fidgetGen;
+    function targetLoop() {
+      if (gen !== fidgetGen || gunState !== g) return;
+      g.flinch *= 0.82;
+      var f = g.flinch;
+      setClone(clone, tx + (targetSide === 'me' ? 1 : -1) * f * 5, ty,
+        1, (targetSide === 'me' ? 1 : -1) * f * 7,
+        1 - f * 0.16, 1 + f * 0.11);
+      if (!g.done) requestAnimationFrame(targetLoop);
+    }
+    requestAnimationFrame(targetLoop);
+    var interval = clamp(2300 / chars.length, 26, 92);
+    var idx = 0;
+    haptic([8, 30, 8]);
+    function shoot() {
+      if (gen !== fidgetGen || gunState !== g) return;
+      if (idx >= chars.length) {
+        setTimeout(function () {
+          if (gen !== fidgetGen || gunState !== g) return;
+          g.done = true;
+          target.bubble.classList.remove('fidget-shooting');
+          tween(340, function (t) {
+            var back = targetEl ? Math.max(relRect(targetEl).width, 20) / size : 0.2;
+            setClone(clone, tx, ty, lerp(1, back, t), 0);
+            if (!targetEl) clone.style.opacity = String(1 - t);
+          }, function () {
+            clone.remove();
+            restoreOriginal(hidden, true);
+            gunState = null;
+            fidgetBusy = null;
+            if (trimmed) toast('太长了，先哒前 110 个字。字能拖，双击清掉。');
+            else if (!gunHintShown) {
+              gunHintShown = true;
+              toast('字掉一地了，能拖着玩。双击任意一个字清掉。');
+            }
+          }, easeInOut);
+        }, 620);
+        return;
+      }
+      var ch = chars[idx++];
+      var el = document.createElement('span');
+      el.className = 'fidget-char';
+      el.textContent = ch;
+      fidgetStage.appendChild(el);
+      var jx = (Math.random() - 0.5) * size * 0.72;
+      var jy = (Math.random() - 0.5) * size * 0.72;
+      var fromX = srcX + (Math.random() - 0.5) * 8;
+      var fromY = srcY + (Math.random() - 0.5) * 14;
+      var flight = reduceMotion.matches ? 150 : 250 + Math.random() * 90;
+      tween(flight, function (t) {
+        var x = lerp(fromX, tx + jx, t);
+        var y = lerp(fromY, ty + jy, t) - Math.sin(t * Math.PI) * 16;
+        el.style.transform = 'translate(' + (x - 11.5) + 'px,' + (y - 11.5) + 'px)' +
+          ' rotate(' + (t * 260 - 130) + 'deg) scale(' + (1.25 - t * 0.25) + ')';
+        el._x = x; el._y = y;
+      }, function () {
+        g.flinch = 1;
+        if (idx % 4 === 0) haptic(4);
+        dropChar(el, tx + jx, ty + jy,
+          (Math.random() - 0.5) * 260 + (targetSide === 'me' ? -60 : 60),
+          -40 - Math.random() * 130,
+          (Math.random() - 0.5) * 50);
+      }, easeOut);
+      if (idx % 3 === 0) {
+        var flash = document.createElement('span');
+        flash.className = 'fidget-heart';
+        flash.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2Z"/></svg>';
+        flash.style.color = '#c4838f';
+        fidgetStage.appendChild(flash);
+        tween(190, function (t) {
+          flash.style.transform = 'translate(' + (srcX - 7.5) + 'px,' + (srcY - 7.5) + 'px)' +
+            ' rotate(' + t * 70 + 'deg) scale(' + (0.5 + t) + ')';
+          flash.style.opacity = String(1 - t);
+        }, function () { flash.remove(); }, easeOut);
+      }
+      g.timer = setTimeout(shoot, interval);
+    }
+    shoot();
+  }
+  /* layouts with no visible own avatar (仿 iOS 短信单人顶栏) get the
+     河豚 through her own bubble menu instead: a clone pops in beside
+     his avatar, puffs up, then darts off. Hidden everywhere else. */
+  function spawnPuffClone() {
+    if (fidgetBusy) return;
+    fidgetBusy = 'puff';
+    var s = stageSize();
+    var cx = s.w - 62, cy = 176;
+    var clone = makeClone('me', cx, cy, 56);
+    clone.style.zIndex = '3';
+    haptic([10, 50, 10, 50, 14]);
+    var steps = reduceMotion.matches ? [1.35] : [1.3, 1.58, 1.84, 2.02];
+    var total = steps.length * 430;
+    tween(total, function (t) {
+      var pos = t * steps.length;
+      var i = Math.min(steps.length - 1, Math.floor(pos));
+      var from = i === 0 ? 1 : steps[i - 1];
+      var local = easeInOut(Math.min(1, pos - i));
+      var sc = lerp(from, steps[i], local);
+      var breathe = Math.sin(Math.min(1, pos - i) * Math.PI) * 0.05;
+      setClone(clone, cx, cy, sc, 0, sc * (1 + breathe), sc * (1 - breathe));
+    }, function () {
+      if (!clone.isConnected) return;
+      setTimeout(function () {
+        if (!clone.isConnected) return;
+        clone._size = 56 * steps[steps.length - 1];
+        clone.style.width = clone._size + 'px';
+        clone.style.height = clone._size + 'px';
+        clone.style.fontSize = Math.round(clone._size * 0.42) + 'px';
+        setClone(clone, cx, cy, 1, 0);
+        dartClone(clone, cx, cy, null);
+      }, 850);
+    });
+    if (!puffHintShown) {
+      puffHintShown = true;
+      toast('鼓成河豚了，一会儿自己撒气乱窜。');
+    }
+  }
+  var puffBtn = document.querySelector('[data-more-action="puff"]');
+  if (puffBtn) {
+    puffBtn.addEventListener('click', function () {
+      closeActions();
+      spawnPuffClone();
+    });
+    function syncPuffBtn(e) {
+      if (e.target.closest && e.target.closest('[data-action="more"]')) {
+        puffBtn.hidden = !(actionTarget && actionTarget.side === 'me' && !findAvatar('me'));
+      }
+    }
+    document.addEventListener('pointerdown', syncPuffBtn, true);
+    document.addEventListener('click', syncPuffBtn, true);
+  }
+  var gunBtn = document.querySelector('[data-more-action="gun"]');
+  if (gunBtn) {
+    gunBtn.addEventListener('click', function () {
+      if (!actionTarget) return;
+      var target = actionTarget;
+      closeActions();
+      startBubbleGun(target);
+    });
+  }
+  /* fallen characters: drag, toss, double-tap to clear the floor */
+  var charDrag = null;
+  fidgetStage.addEventListener('pointerdown', function (e) {
+    var el = e.target.closest ? e.target.closest('.fidget-char.settled') : null;
+    if (!el) return;
+    e.preventDefault();
+    var now = Date.now();
+    if (now - (el._lastTap || 0) < 340) {
+      el._lastTap = 0;
+      clearFallen();
+      return;
+    }
+    el._lastTap = now;
+    var s = stageSize();
+    charDrag = {
+      id: e.pointerId, el: el,
+      dx: (e.clientX - s.left) - (el._x || 0),
+      dy: (e.clientY - s.top) - (el._y || 0),
+      lastX: e.clientX, lastY: e.clientY, lastT: now, vx: 0, vy: 0
+    };
+    el.classList.add('dragging');
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  fidgetStage.addEventListener('pointermove', function (e) {
+    var d = charDrag;
+    if (!d || e.pointerId !== d.id) return;
+    var s = stageSize();
+    var now = Date.now();
+    var dt = Math.max(1, now - d.lastT) / 1000;
+    d.vx = (e.clientX - d.lastX) / dt;
+    d.vy = (e.clientY - d.lastY) / dt;
+    d.lastX = e.clientX; d.lastY = e.clientY; d.lastT = now;
+    var x = clamp(e.clientX - s.left - d.dx, 12, s.w - 12);
+    var y = clamp(e.clientY - s.top - d.dy, 40, s.h - 60);
+    d.el._x = x; d.el._y = y;
+    d.el.style.transform = 'translate(' + (x - 11.5) + 'px,' + (y - 11.5) + 'px)' +
+      ' rotate(' + (d.el._rot || 0) + 'deg) scale(1.14)';
+  });
+  function endCharDrag(e) {
+    var d = charDrag;
+    if (!d || e.pointerId !== d.id) return;
+    charDrag = null;
+    d.el.classList.remove('dragging');
+    dropChar(d.el, d.el._x || 0, d.el._y || 0,
+      clamp(d.vx, -720, 720), clamp(d.vy, -720, 720), d.el._rot || 0);
+  }
+  fidgetStage.addEventListener('pointerup', endCharDrag);
+  fidgetStage.addEventListener('pointercancel', endCharDrag);
+
+  /* ---------- avatar gesture routing ---------- */
+  function onAvatarLong(g) {
+    if (g.side === 'me') togglePuff(g.el);
+    else startKiss(g.el);
+  }
+  function onAvatarTap(g) {
+    if (g.side === 'ai') {
+      var now = Date.now();
+      if (g.secondTap || now - lastAiTapAt < 390) {
+        /* second tap: 拍一拍 owns this one */
+        cancelPendingKiss();
+        return;
+      }
+      lastAiTapAt = now;
+      pendingKissTimer = setTimeout(function () {
+        pendingKissTimer = null;
+        lastAiTapAt = 0;
+        startKiss(g.el);
+      }, 380);
+    } else if (g.el.animate && !reduceMotion.matches && g.el !== puffedEl) {
+      g.el.animate([
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.12,.88)', offset: 0.4 },
+        { transform: 'scale(.97,1.04)', offset: 0.72 },
+        { transform: 'scale(1)' }
+      ], { duration: 420, easing: 'ease-out' });
+    }
+  }
+  chatView.addEventListener('pointerdown', function (e) {
+    if (e.button !== undefined && e.button > 0) return;
+    var av = e.target.closest ? e.target.closest('.avatar') : null;
+    if (!av || av.closest('#fidgetStage')) { cancelPendingKiss(); return; }
+    if (!av.closest('.chat-peer') && !av.closest('#messages')) return;
+    if (!isVisibleAvatar(av)) return;
+    var wasPendingKiss = !!pendingKissTimer;
+    cancelPendingKiss(true);
+    if (fidgetBusy === 'kiss' || fidgetBusy === 'gun' || fidgetBusy === 'puff') return;
+    var r = relRect(av);
+    var g = {
+      id: e.pointerId, el: av, side: avatarSide(av),
+      x: e.clientX, y: e.clientY, cx: r.cx, cy: r.cy,
+      size: Math.max(r.width, r.height),
+      mode: 'pending', t: Date.now(), clone: null, bandSvg: null,
+      secondTap: wasPendingKiss && avatarSide(av) === 'ai',
+      dragDist: 0, dragVx: 0, dragVy: 0, hidden: null
+    };
+    avGesture = g;
+    try { av.setPointerCapture(e.pointerId); } catch (err) {}
+    g.timer = setTimeout(function () {
+      if (avGesture === g && g.mode === 'pending') {
+        g.mode = 'long';
+        onAvatarLong(g);
+      }
+    }, 480);
+  });
+  window.addEventListener('pointermove', function (e) {
+    var g = avGesture;
+    if (!g || e.pointerId !== g.id) return;
+    var dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (g.mode === 'pending' && Math.hypot(dx, dy) > 9) {
+      g.mode = 'drag';
+      clearTimeout(g.timer);
+      startDragClone(g);
+      if (g.mode === 'blocked') return;
+    }
+    if (g.mode === 'drag' && g.clone) {
+      var s = stageSize();
+      updateDragClone(g, e.clientX - s.left, e.clientY - s.top);
+    }
+  }, { passive: true });
+  function endAvatarGesture(e, cancelled) {
+    var g = avGesture;
+    if (!g || e.pointerId !== g.id) return;
+    avGesture = null;
+    clearTimeout(g.timer);
+    if (g.mode === 'drag' || g.mode === 'long' || g.mode === 'blocked') {
+      cancelPendingKiss();
+      /* consumed: keep 拍一拍 and bubble gestures out of it */
+      e.stopPropagation();
+      e.preventDefault();
+      if (g.mode === 'drag' && g.clone) endDrag(g, cancelled);
+      return;
+    }
+    if (!cancelled && Date.now() - g.t < 460) onAvatarTap(g);
+  }
+  window.addEventListener('pointerup', function (e) { endAvatarGesture(e, false); }, true);
+  window.addEventListener('pointercancel', function (e) { endAvatarGesture(e, true); }, true);
+  chatView.addEventListener('contextmenu', function (e) {
+    if (e.target.closest && e.target.closest('.chat-peer .avatar, #messages .msg > .avatar')) {
+      e.preventDefault();
+    }
+  });
+  messages.addEventListener('scroll', cancelPendingKiss, { passive: true });
+  document.querySelectorAll('.chat-peer .avatar').forEach(function (av) {
+    av.title = av.classList.contains('me')
+      ? '拖一拖弹弹乐 · 长按河豚 · 双击拍一拍'
+      : '拖一拖弹弹乐 · 点一下亲亲捏脸 · 双击拍一拍';
   });
 
   /* ===== Local-first state + provider layer (first real segment) =====
