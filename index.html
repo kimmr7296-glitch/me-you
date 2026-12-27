@@ -668,14 +668,19 @@
     color: var(--ink-soft);
   }
   #view-chat .chat-peer .avatar,
-  #messages .msg > .avatar {
+  #messages .msg .avatar {
     touch-action: none; cursor: grab;
     -webkit-user-select: none; user-select: none;
     -webkit-touch-callout: none;
   }
   #view-chat .chat-peer .avatar img,
-  #messages .msg > .avatar img { -webkit-user-drag: none; pointer-events: none; }
-  .fidget-hidden { visibility: hidden !important; }
+  #messages .msg .avatar img { -webkit-user-drag: none; pointer-events: none; }
+  /* opacity, never visibility:hidden — the dragged original holds
+     pointer capture, and iOS Safari drops that capture (and every
+     pointermove/pointerup after it) when the captured element
+     becomes visibility:hidden. That froze the clone mid-stretch
+     while the list scrolled underneath: 拉一半拉不长、卡住. */
+  .fidget-hidden { opacity: 0 !important; }
   .avatar.fidget-clone {
     position: absolute; left: 0; top: 0; margin: 0;
     pointer-events: none; will-change: transform;
@@ -714,7 +719,9 @@
     pointer-events: none; will-change: transform;
     -webkit-user-select: none; user-select: none;
     -webkit-touch-callout: none;
+    transition: opacity .9s ease;
   }
+  .fidget-char.fading { opacity: 0; }
   .fidget-char.settled {
     pointer-events: auto; touch-action: none; cursor: grab;
   }
@@ -15380,6 +15387,11 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   function cleanupFidgets() {
     fidgetGen++;
     cancelPendingKiss();
+    if (typeof avGesture !== 'undefined' && avGesture) {
+      clearTimeout(avGesture.timer);
+      avGesture = null;
+    }
+    if (typeof charDrag !== 'undefined') charDrag = null;
     if (kissState && kissState.autoTimer) clearTimeout(kissState.autoTimer);
     kissState = null;
     gunState = null;
@@ -15415,6 +15427,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   function startDragClone(g) {
     if (fidgetBusy) { g.mode = 'blocked'; return; }
     fidgetBusy = 'fling';
+    g._started = true;
     if (g.el === puffedEl) {
       puffedEl = null;
       if (g.el.getAnimations) g.el.getAnimations().forEach(function (a) { a.cancel(); });
@@ -15438,9 +15451,15 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     var s = stageSize();
     var vx = px - g.cx, vy = py - g.cy;
     var dist = Math.hypot(vx, vy);
+    /* soft cap: past ~300px the clone keeps following with rubber
+       resistance instead of hitting a hard wall, and the stretch
+       keeps growing a little — pulling further never feels dead */
+    var eff = dist > 300 ? 300 + (dist - 300) * 0.16 : dist;
+    var k = dist ? eff / dist : 1;
+    vx *= k; vy *= k;
     var cx = clamp(g.cx + vx * 0.94, g.size / 2, s.w - g.size / 2);
     var cy = clamp(g.cy + vy * 0.94, g.size / 2, s.h - g.size / 2);
-    var stretch = clamp(dist / 320, 0, 0.42);
+    var stretch = clamp(eff / 280, 0, 0.58);
     var ang = Math.atan2(vy, vx) * 180 / Math.PI;
     var size = g.size;
     g.clone.style.transform =
@@ -15471,19 +15490,26 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     }
   }
   function finishFling(g) {
+    if (g._finished) return;
+    g._finished = true;
     if (g.bandSvg) g.bandSvg.remove();
     if (g.clone) g.clone.remove();
     restoreOriginal(g.hidden || g.el, true);
-    fidgetBusy = null;
+    if (g._started && fidgetBusy === 'fling') fidgetBusy = null;
   }
   function springBack(g) {
     var clone = g.clone;
+    if (!clone || clone._cx == null) { finishFling(g); return; }
     var x = clone._cx, y = clone._cy;
     var vx = 0, vy = 0;
     var gen = fidgetGen;
-    var last = performance.now();
+    var start = performance.now();
+    var last = start;
     function frame(now) {
-      if (gen !== fidgetGen || !clone.isConnected) return;
+      if (gen !== fidgetGen) return;
+      /* clone gone or spring overdue: restore the original anyway,
+         never leave fidgetBusy stuck on 'fling' */
+      if (!clone.isConnected || now - start > 1700) { finishFling(g); return; }
       var dt = Math.min(0.032, (now - last) / 1000);
       last = now;
       var k = 190, damp = 13;
@@ -15518,7 +15544,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     var last = start;
     haptic([14, 30, 10]);
     function frame(now) {
-      if (gen !== fidgetGen || !clone.isConnected) return;
+      if (gen !== fidgetGen) return;
+      if (!clone.isConnected) { finishFling(g); return; }
       var dt = Math.min(0.032, (now - last) / 1000);
       last = now;
       vy += 1550 * dt;
@@ -15549,6 +15576,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   }
   function endDrag(g, cancelled) {
     if (g.bandSvg) { g.bandSvg.remove(); g.bandSvg = null; }
+    if (!g.clone) { finishFling(g); return; }
     if (!cancelled && !reduceMotion.matches && (g.dragDist || 0) > 105) flingFly(g);
     else springBack(g);
   }
@@ -15614,9 +15642,21 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     var gen = fidgetGen;
     var start = performance.now();
     var last = start, lastTrail = 0, nextTurn = 0;
+    var dartDone = false;
+    function finishDart() {
+      if (dartDone) return;
+      dartDone = true;
+      clone.remove();
+      if (fidgetBusy === 'puff') fidgetBusy = null;
+      haptic(8);
+      if (done) done();
+    }
+    /* hard deadline: a stalled rAF must not strand the clone */
+    setTimeout(function () { if (gen === fidgetGen) finishDart(); }, 2600);
     haptic([16, 40, 8]);
     function frame(now) {
-      if (gen !== fidgetGen || !clone.isConnected) return;
+      if (gen !== fidgetGen || dartDone) return;
+      if (!clone.isConnected) { finishDart(); return; }
       var dt = Math.min(0.032, (now - last) / 1000);
       last = now;
       var t = (now - start) / 1450;
@@ -15650,13 +15690,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           puff.style.opacity = String(0.5 * (1 - tt));
         }, function () { puff.remove(); }, easeOut);
       }
-      if (t >= 1) {
-        clone.remove();
-        fidgetBusy = null;
-        haptic(8);
-        if (done) done();
-        return;
-      }
+      if (t >= 1) { finishDart(); return; }
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
@@ -15726,6 +15760,12 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       autoTimer: null, hint: null
     };
     kissState = k;
+    /* hard deadline past enter+reach+pull+kiss+pinch+hold: if any
+       tween in the chain stalls, he still lets go and both real
+       avatars come back */
+    setTimeout(function () {
+      if (kissState === k && k.phase !== 'release') releaseKiss('auto');
+    }, 11000);
     k.armSvg = kissArmSvg(1);
     k.aiClone = makeClone('ai', aiStart.cx, aiStart.cy, size);
     k.meClone = makeClone('me', meStart.cx, meStart.cy, size);
@@ -15916,11 +15956,38 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     if (composer) floor = Math.min(floor, relRect(composer).top - 15);
     return Math.max(190, floor);
   }
+  /* fallen characters tidy themselves away: six seconds after
+     landing they fade out and are removed, so they never pile up
+     over the bubbles at the bottom. Grabbing one pauses the clock
+     (cancelCharFade on pointerdown); letting go re-lands it and
+     the six seconds start again from that landing. */
+  function cancelCharFade(el) {
+    if (el._fadeTimer) { clearTimeout(el._fadeTimer); el._fadeTimer = null; }
+    if (el._fadeRemoveTimer) { clearTimeout(el._fadeRemoveTimer); el._fadeRemoveTimer = null; }
+    el.classList.remove('fading');
+  }
+  function scheduleCharFade(el) {
+    cancelCharFade(el);
+    var gen = fidgetGen;
+    el._fadeTimer = setTimeout(function () {
+      el._fadeTimer = null;
+      if (gen !== fidgetGen || !el.isConnected) return;
+      if (el.classList.contains('dragging')) return;
+      el.classList.add('fading');
+      el._fadeRemoveTimer = setTimeout(function () {
+        el._fadeRemoveTimer = null;
+        var i = fallenChars.indexOf(el);
+        if (i > -1) fallenChars.splice(i, 1);
+        el.remove();
+      }, 950);
+    }, 6000);
+  }
   function dropChar(el, x, y, vx, vy, rot) {
     var s = stageSize();
     var floor = charFloorY();
     var gen = fidgetGen;
     var last = performance.now();
+    cancelCharFade(el);
     el.classList.remove('settled');
     function frame(now) {
       if (gen !== fidgetGen || !el.isConnected) return;
@@ -15945,8 +16012,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           if (fallenChars.indexOf(el) === -1) fallenChars.push(el);
           while (fallenChars.length > 130) {
             var old = fallenChars.shift();
-            if (old && old !== el) old.remove();
+            if (old && old !== el) { cancelCharFade(old); old.remove(); }
           }
+          scheduleCharFade(el);
           return;
         }
       }
@@ -15961,6 +16029,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     var chars = fallenChars.slice();
     fallenChars = [];
     chars.forEach(function (el, i) {
+      cancelCharFade(el);
+      el.style.transition = 'none';
       el.classList.remove('settled');
       var x = el._x || 0, y = el._y || 0;
       tween(320 + (i % 5) * 36, function (t) {
@@ -16004,6 +16074,18 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     };
     gunState = g;
     var gen = fidgetGen;
+    /* hard deadline: the bubble must never stay faded (文字重叠感)
+       and the target avatar must always come back */
+    setTimeout(function () {
+      if (gen !== fidgetGen || gunState !== g) return;
+      g.done = true;
+      if (g.timer) clearTimeout(g.timer);
+      target.bubble.classList.remove('fidget-shooting');
+      clone.remove();
+      restoreOriginal(hidden, true);
+      gunState = null;
+      if (fidgetBusy === 'gun') fidgetBusy = null;
+    }, 8000);
     function targetLoop() {
       if (gen !== fidgetGen || gunState !== g) return;
       g.flinch *= 0.82;
@@ -16033,10 +16115,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
             restoreOriginal(hidden, true);
             gunState = null;
             fidgetBusy = null;
-            if (trimmed) toast('太长了，先哒前 110 个字。字能拖，双击清掉。');
+            if (trimmed) toast('太长了，先哒前 110 个字。字能拖，六秒后自己消失。');
             else if (!gunHintShown) {
               gunHintShown = true;
-              toast('字掉一地了，能拖着玩。双击任意一个字清掉。');
+              toast('字掉一地了，能拖着玩，六秒后自己消失。');
             }
           }, easeInOut);
         }, 620);
@@ -16156,6 +16238,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       return;
     }
     el._lastTap = now;
+    cancelCharFade(el); /* held: the six-second clock pauses */
     var s = stageSize();
     charDrag = {
       id: e.pointerId, el: el,
@@ -16220,8 +16303,46 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       ], { duration: 420, easing: 'ease-out' });
     }
   }
+  /* A drag must ALWAYS end cleanly — spring back or slingshot,
+     original restored, clone gone. iOS can swallow pointerup /
+     pointercancel (capture lost, finger slides off-screen, system
+     gesture, scroll takeover), so every exit path funnels into
+     finishAvatarGesture: up, cancel, lostpointercapture, touchend,
+     blur, tab hidden, list scrolling under a frozen clone, a fresh
+     touch after a stale drag, and a watchdog for a finger that
+     simply never reports again. */
+  var fidgetSuppressId = null;
+  var fidgetSuppressUntil = 0;
+  function finishAvatarGesture(g, cancelled, fromPointerEvent) {
+    if (avGesture === g) avGesture = null;
+    clearTimeout(g.timer);
+    if (g.mode === 'drag' || g.mode === 'long' || g.mode === 'blocked') {
+      cancelPendingKiss();
+      if (!fromPointerEvent) {
+        /* the real pointerup may still arrive late: eat it so
+           拍一拍 does not count the release of a cancelled drag */
+        fidgetSuppressId = g.id;
+        fidgetSuppressUntil = Date.now() + 1500;
+      }
+      if (g.mode === 'drag') endDrag(g, cancelled);
+      return true;
+    }
+    if (!cancelled && Date.now() - g.t < 460) onAvatarTap(g);
+    return false;
+  }
   chatView.addEventListener('pointerdown', function (e) {
     if (e.button !== undefined && e.button > 0) return;
+    if (avGesture) {
+      var old = avGesture;
+      if (old.mode === 'drag' && Date.now() - old.lastMoveAt > 1200) {
+        /* previous drag went silent and she has moved on: retire
+           it cleanly instead of letting it freeze on stage */
+        finishAvatarGesture(old, true, false);
+      } else {
+        /* a second finger never orphans the first gesture */
+        return;
+      }
+    }
     var av = e.target.closest ? e.target.closest('.avatar') : null;
     if (!av || av.closest('#fidgetStage')) { cancelPendingKiss(); return; }
     if (!av.closest('.chat-peer') && !av.closest('#messages')) return;
@@ -16236,7 +16357,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       size: Math.max(r.width, r.height),
       mode: 'pending', t: Date.now(), clone: null, bandSvg: null,
       secondTap: wasPendingKiss && avatarSide(av) === 'ai',
-      dragDist: 0, dragVx: 0, dragVy: 0, hidden: null
+      dragDist: 0, dragVx: 0, dragVy: 0, hidden: null,
+      lastMoveAt: Date.now(),
+      scrollBase: messages.scrollTop, lastScrollTop: messages.scrollTop
     };
     avGesture = g;
     try { av.setPointerCapture(e.pointerId); } catch (err) {}
@@ -16250,6 +16373,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   window.addEventListener('pointermove', function (e) {
     var g = avGesture;
     if (!g || e.pointerId !== g.id) return;
+    g.lastMoveAt = Date.now();
+    g.scrollBase = messages.scrollTop;
+    g.lastScrollTop = messages.scrollTop;
     var dx = e.clientX - g.x, dy = e.clientY - g.y;
     if (g.mode === 'pending' && Math.hypot(dx, dy) > 9) {
       g.mode = 'drag';
@@ -16264,27 +16390,75 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   }, { passive: true });
   function endAvatarGesture(e, cancelled) {
     var g = avGesture;
-    if (!g || e.pointerId !== g.id) return;
-    avGesture = null;
-    clearTimeout(g.timer);
-    if (g.mode === 'drag' || g.mode === 'long' || g.mode === 'blocked') {
-      cancelPendingKiss();
+    if (!g || e.pointerId !== g.id) {
+      if (fidgetSuppressId === e.pointerId && Date.now() < fidgetSuppressUntil &&
+          (!g || g.id !== e.pointerId)) {
+        fidgetSuppressId = null;
+        e.stopPropagation();
+        e.preventDefault();
+      }
+      return;
+    }
+    fidgetSuppressId = null;
+    if (finishAvatarGesture(g, cancelled, true)) {
       /* consumed: keep 拍一拍 and bubble gestures out of it */
       e.stopPropagation();
       e.preventDefault();
-      if (g.mode === 'drag' && g.clone) endDrag(g, cancelled);
-      return;
     }
-    if (!cancelled && Date.now() - g.t < 460) onAvatarTap(g);
   }
   window.addEventListener('pointerup', function (e) { endAvatarGesture(e, false); }, true);
   window.addEventListener('pointercancel', function (e) { endAvatarGesture(e, true); }, true);
+  window.addEventListener('lostpointercapture', function (e) {
+    var g = avGesture;
+    if (g && e.pointerId === g.id && e.target === g.el) {
+      finishAvatarGesture(g, true, false);
+    }
+    if (charDrag && e.pointerId === charDrag.id) endCharDrag(e);
+  });
+  function fidgetTouchGone(e) {
+    if (e.touches && e.touches.length) return;
+    if (avGesture) finishAvatarGesture(avGesture, true, false);
+    if (charDrag) endCharDrag({ pointerId: charDrag.id });
+  }
+  document.addEventListener('touchend', fidgetTouchGone, { passive: true });
+  document.addEventListener('touchcancel', fidgetTouchGone, { passive: true });
+  window.addEventListener('blur', function () {
+    if (avGesture) finishAvatarGesture(avGesture, true, false);
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && avGesture) finishAvatarGesture(avGesture, true, false);
+  });
+  setInterval(function () {
+    var g = avGesture;
+    if (!g) return;
+    var now = Date.now();
+    if ((g.mode === 'drag' && now - g.lastMoveAt > 5000) ||
+        (g.mode !== 'drag' && now - g.t > 6000)) {
+      finishAvatarGesture(g, true, false);
+    }
+  }, 600);
   chatView.addEventListener('contextmenu', function (e) {
-    if (e.target.closest && e.target.closest('.chat-peer .avatar, #messages .msg > .avatar')) {
+    if (e.target.closest && e.target.closest('.chat-peer .avatar, #messages .msg .avatar')) {
       e.preventDefault();
     }
   });
-  messages.addEventListener('scroll', cancelPendingKiss, { passive: true });
+  messages.addEventListener('scroll', function () {
+    cancelPendingKiss();
+    var g = avGesture;
+    if (!g || g.mode !== 'drag' || !g.clone) return;
+    var st = messages.scrollTop;
+    if (Date.now() - g.lastMoveAt > 1200 && Math.abs(st - g.scrollBase) > 80) {
+      /* list is scrolling but the clone stopped following: the
+         pointer was taken away — spring back, do not freeze */
+      finishAvatarGesture(g, true, false);
+      return;
+    }
+    /* list auto-scrolled under a held clone: the band anchor
+       follows the real avatar to its new spot */
+    var dy = st - g.lastScrollTop;
+    g.lastScrollTop = st;
+    if (dy) g.cy -= dy;
+  }, { passive: true });
   document.querySelectorAll('.chat-peer .avatar').forEach(function (av) {
     av.title = av.classList.contains('me')
       ? '拖一拖弹弹乐 · 长按河豚 · 双击拍一拍'
