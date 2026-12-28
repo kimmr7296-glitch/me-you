@@ -17241,7 +17241,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     var tz = '';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
     if (tz) line += '她所在时区为 ' + tz + '。';
-    line += '消息前的[月日 时:分]是该条发送时间，这是内部标记，只用来判断早晚和间隔。你可以自然地提现在几点、今天几号、星期几；只是不要在回复开头带方括号时间戳或场景戳，不要复述或模仿这个时间前缀，包括只写时分的[时:分]，也包括在括号里加地点、星期等词的变体，回复直接从话本身开始。';
+    line += '消息前的[月日 时:分]是该条发送时间，这是内部标记，只用来判断早晚和间隔。你可以自然地提现在几点、今天几号、星期几；只是不要在回复开头或任何段落开头带方括号时间戳或场景戳，不要复述或模仿这个时间前缀，包括只写时分的[时:分]，也包括在括号里加地点、星期等词的变体，每段都直接从话本身开始。';
     return line;
   }
   function msgTimePrefix(ts) {
@@ -17253,37 +17253,51 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       String(d.getHours()).padStart(2, '0') + ':' +
       String(d.getMinutes()).padStart(2, '0') + '] ';
   }
-  /* He sometimes parrots the [月日 时:分] stamp back at the head of
-     his reply — trimmed to [时:分] ("[02:11] 又来了"), or dressed
-     up with a scene word and weekday ("[卧室xxx · 12月28日 星期一
-     14:07]", round 87: GLM kept inventing that variant, it leaked
-     into history, and history taught it back). So the rule is by
-     content, not shape: a bracketed chunk at the very start whose
-     inside holds a date, a time or a weekday is a stamp and goes,
-     however he decorates it; consecutive stamps all go. Stripped
+  /* He sometimes parrots the [月日 时:分] stamp back — trimmed to
+     [时:分] ("[02:11] 又来了"), or dressed up with a scene word
+     and weekday ("[卧室xxx · 12月28日 星期一 14:07]", round 87:
+     GLM kept inventing that variant, it leaked into history, and
+     history taught it back). Round 87 stripped only the head of
+     the reply; round 88 (2026-12-28 screenshot) he moved it to a
+     paragraph head mid-reply — "[12月28日 14:36] 操。" as its own
+     bubble after three clean paragraphs. So the rule is by
+     content, not shape, at every line start (reply head, after a
+     newline, after a blank line): a bracketed chunk whose inside
+     holds a date, a time or a weekday is a stamp and goes,
+     however he decorates it; consecutive stamps at one line start
+     all go. Only the stamp and its surrounding blanks on that
+     line are removed, so paragraph breaks survive. Stripped
      before display and before re-entering the context (every
-     caller shares this function), so it stops teaching itself.
-     A leading bracket with no date/time inside is his own words
-     ([笑], 【悄悄话】) and stays, as does any time mentioned
-     mid-text or said naturally ("都下午两点了"). The 40-char cap
+     caller shares this function), so a stamp already sitting in
+     history stops teaching itself. A line-head bracket with no
+     date/time inside is his own words ([笑], 【悄悄话】) and
+     stays, as does a bracketed time mid-sentence ("他说[14:00]见")
+     or a time said naturally ("都下午两点了"). The 40-char cap
      keeps a long bracketed sentence that merely mentions a time.
-     While streaming, an unclosed leading bracket that could still
-     close into a stamp is held back entirely so it never flashes;
-     it is released the moment it closes without date/time, runs
-     past stamp length, or hits a newline or sentence punctuation,
-     so ordinary bracket-opening text is never swallowed for good. */
+     While streaming, an unclosed bracket at the head of the last
+     line that could still close into a stamp is held back (only
+     that partial chunk; earlier paragraphs already show) so it
+     never flashes; it is released the moment it closes without
+     date/time, runs past stamp length, or hits sentence
+     punctuation, so ordinary bracket-opening text is never
+     swallowed for good. */
   var TIME_STAMP_INNER_RE = /(?:\d{1,2}月\d{1,2}日|\d{1,2}[:：]\d{2}|(?:星期|周)[一二三四五六日天])/;
-  var TIME_STAMP_RE = /^\s*[\[【]([^\[\]【】\n]{0,40})[\]】]\s*/;
-  var TIME_STAMP_PARTIAL_RE = /^\s*[\[【]([^\[\]【】\n]{0,40})$/;
+  var TIME_STAMP_LINE_RE = /^[ \t　]*[\[【]([^\[\]【】\n\r]{0,40})[\]】][ \t　\r]*/;
+  var TIME_STAMP_PARTIAL_LINE_RE = /^[ \t　]*[\[【]([^\[\]【】\n\r]{0,40})$/;
   function stripTimePrefix(text) {
-    var t = String(text || '');
-    var m;
-    while ((m = t.match(TIME_STAMP_RE)) && TIME_STAMP_INNER_RE.test(m[1])) {
-      t = t.slice(m[0].length);
+    var lines = String(text || '').split('\n');
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      var m;
+      while ((m = line.match(TIME_STAMP_LINE_RE)) &&
+             TIME_STAMP_INNER_RE.test(m[1])) {
+        line = line.slice(m[0].length);
+      }
+      lines[i] = line;
     }
-    var p = t.match(TIME_STAMP_PARTIAL_RE);
-    if (p && !/[。！？!?；;，,、]/.test(p[1])) return '';
-    return t;
+    var p = lines[lines.length - 1].match(TIME_STAMP_PARTIAL_LINE_RE);
+    if (p && !/[。！？!?；;，,、]/.test(p[1])) lines[lines.length - 1] = '';
+    return lines.join('\n');
   }
   /* His whisper marker: a line holding only the tag splits his
      reply — words before it are chat, words after it are a
