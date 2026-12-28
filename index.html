@@ -7333,16 +7333,19 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   /* 系统字体颜色 黑/白: interface text only (settings, header,
      names, stamps, nav, composer) via the ink tokens. Bubble body
      keeps its own Round-78 per-side pick (--bubble-*-ink is not
-     touched). Readability guard: the pick only bites in the mode
-     where it can be read — 黑 in light, 白 in dark; the mismatched
-     pairing keeps the mode's own ink instead of stranding black
-     words on the dark background (or white on light), and the
-     picker toast says so. 跟随 (default) matches nothing. */
-  html[data-system-text="black"][data-mode="light"] {
+     touched). Round ninety-four: the pick is literal in BOTH
+     modes — 黑 is black and 白 is white regardless of 昼夜. The
+     old readability guard keyed off data-mode, but her background
+     photo can be light while the mode is dark, so the guard
+     flipped her chosen black to invisible white on a pale
+     background. No auto-flip anymore; the picker toast may warn
+     it could be hard to read, but never overrides her pick.
+     跟随 (default) matches nothing and keeps the mode's ink. */
+  html[data-system-text="black"] {
     --ink: #000; --ink-soft: #0a0a0c; --muted: #14161a;
     --faint: #26292e; --placeholder: rgba(0, 0, 0, .55);
   }
-  html[data-system-text="white"][data-mode="dark"] {
+  html[data-system-text="white"] {
     --ink: #fff; --ink-soft: #f7f8f9; --muted: #eceef1;
     --faint: #d7dade; --placeholder: rgba(255, 255, 255, .6);
   }
@@ -8007,7 +8010,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
             <button data-system-text-pick="black" aria-pressed="false">黑</button>
             <button data-system-text-pick="white" aria-pressed="false">白</button>
           </div>
-          <p class="hint">只管界面文字：设置、顶栏名字、消息名字、时间、导航。气泡正文还是听上面他/你各自的文字颜色。深色里选黑、浅色里选白会看不清，那种搭配会自动按能看清的那边显示。</p>
+          <p class="hint">只管界面文字：设置、顶栏名字、消息名字、时间、导航。气泡正文还是听上面他/你各自的文字颜色。选黑就是黑、选白就是白，不再自动改边；和背景同色时会看不清，换一档就行。</p>
         </div>
 
         <div class="studio glass">
@@ -9570,9 +9573,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   });
   /* Round 93 系统字体颜色: interface text only, black/white/auto
      like the bubble picks but a separate attribute so the two
-     never fight. The CSS guard keeps a mismatched pairing
-     (black on dark / white on light) readable; the toast says
-     which side is actually showing. */
+     never fight. Round 94: black/white are literal in both
+     modes (her background photo's brightness need not match
+     昼夜, so the old mode-keyed readability guard flipped her
+     pick wrong). The toast may warn, never overrides. */
   function setSystemText(v) {
     var value = normalizeTextColor(v);
     root.setAttribute('data-system-text', value);
@@ -9584,9 +9588,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       setSystemText(v);
       var mode = root.getAttribute('data-mode');
       if (v === 'black' && mode === 'dark') {
-        toast('系统字体颜色 · 黑。深色底上黑字看不清，先按白色显示，换浅色就是纯黑。');
+        toast('系统字体颜色 · 黑。已经是黑了，深色底上可能看不清。');
       } else if (v === 'white' && mode === 'light') {
-        toast('系统字体颜色 · 白。浅色底上白字看不清，先按黑色显示，换深色就是纯白。');
+        toast('系统字体颜色 · 白。已经是白了，浅色底上可能看不清。');
       } else {
         toast(v === 'black' ? '系统字体颜色 · 黑。'
           : v === 'white' ? '系统字体颜色 · 白。'
