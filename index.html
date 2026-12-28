@@ -1147,16 +1147,6 @@
      bodies of a group stay aligned whether or not they carry the tail */
   .msg.ai .bubble { padding-left: calc(13px + var(--tail-strip)); }
   .msg.me .bubble { padding-right: calc(13px + var(--tail-strip)); }
-  /* Round 112: capsule radius stays full; one-line short bubbles
-     get a min body width of ~1.5x their height so a single
-     character closes as a capsule, not a ball. Long bubbles
-     are already wider; Discord keeps its own min-width: 0. */
-  /* Round 113: min-width/centering only for tailed modes (hook/down);
-     none/round/wechat keep original sizing and avatar spacing. */
-  html:is([data-tail="hook"], [data-tail="down"], [data-tail="round"]) :is(.messages, .preview) .bubble:not(.waiting) {
-    min-width: calc(var(--tail-strip) + 1.5 * (var(--chat-font-size) * 1.48 + 2 * var(--py)));
-  }
-  html:is([data-tail="hook"], [data-tail="down"], [data-tail="round"]) .bubble.short-bubble { text-align: center; }
   [data-tail="none"] { --tail-strip: 0px; }
   /* if clip-path: path() is unavailable, drop the strip and show a plain
      rounded bubble rather than a broken shape */
@@ -7294,34 +7284,6 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     --tail-corner: calc(var(--bubble-radius-user) * 12 / 19);
   }
 
-  /* Round 115 (Claude diagnosis): fixed 18px bubble radius in
-     every tail mode; radius never scales with bubble height, so
-     multi-line bubbles stop swelling. Tail drawn separately. */
-  /* Round 116: 18px stays the ceiling, but a one-line bubble is
-     only ~36px tall, so r=18 left ~0px of straight side wall and
-     the two corner arcs met as a lemon point at both heads
-     ("头和尾还是微尖"). Cap the effective radius 3px shy of
-     half the one-line height so ~6px of straight wall survives
-     and both ends close blunt-round; multi-line bubbles keep
-     the same blunt corner instead of swelling. WeChat tail
-     keeps its own 6px. bubbleOutline mirrors this cap. */
-  html[data-bubble-radius] :is(.messages, .preview),
-  html[data-bubble-radius] :is(.messages, .preview) .msg .bubble,
-  html :is(.messages, .preview),
-  html :is(.messages, .preview) .msg .bubble {
-    --bubble-r: min(18px, calc((var(--chat-font-size) * 1.48 + 2 * var(--py) - 6px) / 2));
-  }
-  /* Round 120: --py is undefined at html level, so the calc above
-     invalidated --no-tail-r to 0 and no-tail bubbles went square.
-     Literal 16px, and no clip path on this mode at all. */
-  html[data-tail="none"], html[data-bubble-radius][data-tail="none"] {
-    --no-tail-r: 16px;
-  }
-  html[data-tail="none"] :is(.messages, .preview) .msg .bubble {
-    clip-path: none !important;
-    border-radius: 16px !important;
-  }
-
   /* ===== Round ninety-one: 气泡松紧 slider (美化 > 气泡) =====
      Untouched, nothing here applies: --py 9px everywhere, gap
      6px (ME&YOU / ios / preview), 3px (wx), Discord gap 3px +
@@ -11315,29 +11277,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     var rTR = cornerRadius(cs, 'borderTopRightRadius');
     var rBR = cornerRadius(cs, 'borderBottomRightRadius');
     var rBL = cornerRadius(cs, 'borderBottomLeftRadius');
-    /* Round 109: her 圆润度 sits near half the one-line bubble
-       height, so short bubbles close as a ball / lemon point
-       ("还是有点啊 这真的不是我的错觉吧"). Cap the corner
-       radius for short one-liners, easing back to her full
-       radius as the bubble widens, so long bubbles keep their
-       look. Both heads share the cap. (Round 110's 0.30 cap +
-       min-width read too square — "我打死你！你改成啥了！" —
-       reverted in round 111.) */
-    var bodyW = x1 - x0, bodyH = y1 - y0;
-    /* Round 114: against her reference fig.1 ("对比图一！"),
-       down/round/hook share one radius cap of ~0.42x bubble
-       height — fig.1's proportion — so the far head stops
-       closing as a ball/point and the near top corner stops
-       deforming, while short bubbles keep the min-width
-       widening. none/wechat untouched (full capsule / 6px). */
-    bubble.classList.toggle('short-bubble', bodyH <= 56 && bodyW < bodyH * 1.9);
-    /* Round 116: true circular arcs (rx=ry) capped 3px shy of
-       half the body height — at r=18 on a ~36px one-liner the
-       top/bottom arcs overlapped/met with no straight wall,
-       pinching both heads to a point. ~6px straight wall now
-       survives; 18px remains the ceiling for taller bubbles. */
-    var capR = Math.min(18, Math.max(6, (bodyH - 6) / 2));
-    var maxR = Math.min(bodyW / 2, capR);
+    var maxR = Math.min((x1 - x0) / 2, (y1 - y0) / 2);
     rTL = Math.min(rTL, maxR); rTR = Math.min(rTR, maxR);
     rBR = Math.min(rBR, maxR); rBL = Math.min(rBL, maxR);
     /* every corner keeps the full round radius — the butt included.
@@ -11428,12 +11368,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
        the down tail — expected, per the pasted code. One clip
        outline in the body's own fill, no grey point, no seam. */
     if (tailMode === 'down' && hasTail) {
+      var drFloor = root.getAttribute('data-bubble-radius') === 'on'
+        ? (parseFloat(cs.getPropertyValue('--bubble-r')) || 19) : 19;
       var B = H - 5; // --tail-drop
-      /* Round 108 rollback: body corners are exactly the pre-down-tail
-         CSS radii. No 19px floor and no far-head clamp — that floor
-         overrode her 圆润度 pick and deformed short bubbles. Only
-         the tail segment below keeps rounds 102/103/105 geometry. */
-      var R = Math.min(18, (W - strip) / 2, Math.max(6, (B - 6) / 2)); // round 116 blunt heads, tail geometry untouched
+      var R = Math.min(Math.max(rTL, rTR, rBR, rBL, drFloor), (W - strip) / 2, B / 2);
       var x0 = strip, x1 = W, K = 0.5523, s = scale;
       /* round 106 远端头部与说话侧同半径 rF=R:两头对称、上下镜像,短泡胶囊收圆,不再压成蛋形 */
       var rF = R;
