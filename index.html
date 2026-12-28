@@ -7084,7 +7084,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
 
   /* ===== Thinking 样式三档 (美化 > 信息): 简约 / 折叠胶囊 / 左侧竖线.
      One DOM for all three — every think-head carries the simple
-     Subtext label, the capsule icon + English label (En silence
+     Inner Notes label, the capsule icon + English label (En silence
      while he thinks, Thought process once done) and the rule-style
      excerpt under its own En silence caption; data-thinking-style
      on <html> shows one face and hides the rest, so switching is
@@ -7100,7 +7100,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      stays in the DOM only as the other faces' neighbour */
   .think-head .t-title { display: none; }
 
-  /* 简约: "Subtext ⌄" (round 101, her own word for the label)
+  /* 简约: "Inner Notes ⌄" (round 104, her own words for the label)
      — plain small fine sans, left-aligned
      with the bubble group (the block already rides the avatar
      column), chevron pointing down, flipping up once expanded.
@@ -8269,7 +8269,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
         </div>
         <div class="thinking-block" data-thinking>
           <button class="think-head" aria-haspopup="dialog" aria-expanded="false" tabindex="-1" aria-label="查看思考">
-            <span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span><svg class="t-cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.8 9 19.5 10.8 13.8 12.6 12 18.5 10.2 12.6 4.5 10.8 10.2 9Z"/><path d="M18.6 15.8l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8Z"/></svg><span class="t-simple-label">Subtext</span><span class="t-title">En silence</span><span class="t-cap-label">Thought process</span><span class="t-excerpt-wrap"><span class="t-rule-label">En silence</span><span class="t-excerpt">懂。她要的是氛围，不是复制。潮湿、黑白灰、玻璃浮在背景上——感觉借过来，样子长成我们自己的。</span></span><span class="t-meta">· 3.8s</span>
+            <span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span><svg class="t-cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.8 9 19.5 10.8 13.8 12.6 12 18.5 10.2 12.6 4.5 10.8 10.2 9Z"/><path d="M18.6 15.8l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8Z"/></svg><span class="t-simple-label">Inner Notes</span><span class="t-title">En silence</span><span class="t-cap-label">Thought process</span><span class="t-excerpt-wrap"><span class="t-rule-label">En silence</span><span class="t-excerpt">懂。她要的是氛围，不是复制。潮湿、黑白灰、玻璃浮在背景上——感觉借过来，样子长成我们自己的。</span></span><span class="t-meta">· 3.8s</span>
             <svg class="t-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
           </button>
           <div class="think-body"><p>懂。她要的是氛围，不是复制。</p><p>潮湿、黑白灰、玻璃浮在背景上——感觉借过来，样子长成我们自己的。</p><p class="think-note">美化预览样例。</p></div>
@@ -9614,9 +9614,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   function userName() { return identity.userName; }
   /* formal name shown beside provider info; only the default 爸爸 maps to Thibault */
   function aiFormalName() { return identity.aiName === DEFAULT_IDENTITY.aiName ? 'Thibault' : identity.aiName; }
-  /* 简约 Thinking label (round 101): her own word, "Subtext" —
+  /* 简约 Thinking label (round 104): her own words, "Inner Notes" —
      no AI name in front of it */
-  function subtextLabel() { return 'Subtext'; }
+  function subtextLabel() { return 'Inner Notes'; }
   function coupleName() {
     if (identity.aiName === DEFAULT_IDENTITY.aiName &&
         identity.userName === DEFAULT_IDENTITY.userName) return 'Thibault & Noémie';
