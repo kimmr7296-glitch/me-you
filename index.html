@@ -7394,6 +7394,112 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     padding-right: calc(var(--chat-avatar-size) + 13px);
     color: var(--muted); letter-spacing: .04em;
   }
+
+  /* ===== Round ninety-five: 阴影跟字体颜色走，控件按底色反差 =====
+     Round ninety-four made 系统字体颜色 literal, but the Home
+     title/greeting halo still took its colour from --page (the
+     mode's page colour): black words on her pale background in
+     dark mode wore a near-black bloom. Now the halo follows the
+     pick itself — 黑 gets only a whisper of light separation,
+     白 keeps a dark halo to stand on a pale photo — and the same
+     halo token covers every page-level word that sits directly
+     on the background (Home title/greeting/contents/recent,
+     header name, message names, stamps), so no spot reads
+     heavier than another. 跟随 matches nothing: mode ink and
+     the old --page halo stand exactly as before.
+     Words inside a control that carries its own backing
+     (bottom nav, settings cards, composer, sheets, menus...)
+     contrast with that backing instead: when the pick fights
+     the mode (黑 in dark / 白 in light) those interiors take
+     the mode's ink tokens locally, while page words stay
+     literally her pick. Only backings that are actually
+     opaque enough flip — matte fills are solid in both modes,
+     so every filled surface flips there; liquid/frosted fills
+     are translucent and the background she picked the colour
+     for shows through, so only their near-opaque surfaces
+     (menus, sticky head/tabs, header capsule) flip, plus
+     frosted sheets under 白+light where the white sheet fill
+     over a dark photo lands mid-grey. Bubble body ink, tails,
+     Thinking, materials and saved settings are untouched. */
+  html[data-system-text="black"] { --text-halo: 0 1px 10px rgba(255, 255, 255, .38); }
+  html[data-system-text="white"] { --text-halo: 0 1px 12px rgba(8, 10, 12, .45), 0 0 3px rgba(8, 10, 12, .28); }
+  html:is([data-system-text="black"], [data-system-text="white"]) :is(
+    .home-b-names .names, .home-b-names .me, .home-b-greet,
+    .home-b-contents-head, .home-b-row, .home-b-recent-head,
+    .home-b .new-chat-btn, .home-b .chat-row-name, .home-b .chat-row-preview,
+    .chat-peer .name, .chat-peer .sub,
+    .messages .sender, .preview .sender,
+    .stamp, .token-line, .msg-status
+  ) { text-shadow: var(--text-halo); }
+  /* couple name bare on the background (capsule off / iOS layout)
+     takes the same halo; inside the capsule it contrasts with
+     the capsule fill below and wears no halo */
+  html:is([data-system-text="black"], [data-system-text="white"]):is([data-header-capsule="off"], [data-layout="ios"]) .couple-name {
+    text-shadow: var(--text-halo);
+  }
+  /* near-opaque backings flip in every material */
+  html[data-mode="dark"][data-system-text="black"] :is(.set-head, .cat-tabs, .more-menu, .conv-dialog, .fidget-hint) {
+    --ink: #f0f1f3; --ink-soft: #dde1e7; --muted: #bfc6d0;
+    --faint: #9aa2ad; --placeholder: rgba(226, 231, 238, .58);
+    color: var(--ink);
+  }
+  html[data-mode="light"][data-system-text="white"] :is(.set-head, .cat-tabs, .more-menu, .conv-dialog, .fidget-hint) {
+    --ink: #14161a; --ink-soft: #1f232a; --muted: #222933;
+    --faint: #39424d; --placeholder: rgba(52, 60, 70, .55);
+    color: var(--ink);
+  }
+  /* header capsule + its flanking discs: opaque dome fill */
+  html[data-mode="dark"][data-system-text="black"][data-header-capsule="on"]:not([data-layout="ios"]) :is(.peer-capsule .couple-name, .chat-top .icon-btn, .chat-top .menu-btn) {
+    color: #f0f1f3;
+  }
+  html[data-mode="light"][data-system-text="white"][data-header-capsule="on"]:not([data-layout="ios"]) :is(.peer-capsule .couple-name, .chat-top .icon-btn, .chat-top .menu-btn) {
+    color: #14161a;
+  }
+  /* frosted sheets under 白+light: white sheet fill over a dark
+     photo is mid-grey, white words drown in it */
+  html[data-mode="light"][data-system-text="white"][data-material="frosted"] :is(.sheet, .thought-sheet, .picker-sheet, .journal-sheet) {
+    --ink: #14161a; --ink-soft: #1f232a; --muted: #222933;
+    --faint: #39424d; --placeholder: rgba(52, 60, 70, .55);
+    color: var(--ink);
+  }
+  /* matte fills are solid mode colours: every filled surface
+     (nav, settings cards, composer, sheets, pills) contrasts
+     with its own backing; page words stay her literal pick */
+  html[data-mode="dark"][data-system-text="black"][data-material="matte"] :is(
+    .bottom-nav, .composer, .quote-bar, .attach-panel, .send-confirm,
+    .to-latest, .summon-pill, .toast, .studio, .settings-list,
+    .mem-cat-list, .memory-list, .whisper-compose, .dream-result,
+    .journal-card, .j-search, .sheet, .thought-sheet, .picker-sheet,
+    .journal-sheet, .pv-input, .day-divider, .load-earlier
+  ),
+  html[data-mode="dark"][data-system-text="black"][data-material="matte"] .preview:not(.ios) .pv-peer {
+    --ink: #f0f1f3; --ink-soft: #dde1e7; --muted: #bfc6d0;
+    --faint: #9aa2ad; --placeholder: rgba(226, 231, 238, .58);
+    color: var(--ink);
+  }
+  html[data-mode="light"][data-system-text="white"][data-material="matte"] :is(
+    .bottom-nav, .composer, .quote-bar, .attach-panel, .send-confirm,
+    .to-latest, .summon-pill, .toast, .studio, .settings-list,
+    .mem-cat-list, .memory-list, .whisper-compose, .dream-result,
+    .journal-card, .j-search, .sheet, .thought-sheet, .picker-sheet,
+    .journal-sheet, .pv-input, .day-divider, .load-earlier
+  ),
+  html[data-mode="light"][data-system-text="white"][data-material="matte"] .preview:not(.ios) .pv-peer {
+    --ink: #14161a; --ink-soft: #1f232a; --muted: #222933;
+    --faint: #39424d; --placeholder: rgba(52, 60, 70, .55);
+    color: var(--ink);
+  }
+  /* matte discs / plus button carry the solid bar fill too
+     (bare in iOS layout, plus also bare in wx — those keep
+     her pick, they sit on the background) */
+  html[data-mode="dark"][data-system-text="black"][data-material="matte"]:not([data-layout="ios"]) .chat-top :is(.icon-btn, .menu-btn),
+  html[data-mode="dark"][data-system-text="black"][data-material="matte"]:not([data-layout="ios"]):not([data-layout="wx"]) .composer-plus {
+    color: #f0f1f3;
+  }
+  html[data-mode="light"][data-system-text="white"][data-material="matte"]:not([data-layout="ios"]) .chat-top :is(.icon-btn, .menu-btn),
+  html[data-mode="light"][data-system-text="white"][data-material="matte"]:not([data-layout="ios"]):not([data-layout="wx"]) .composer-plus {
+    color: #14161a;
+  }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -8010,7 +8116,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
             <button data-system-text-pick="black" aria-pressed="false">黑</button>
             <button data-system-text-pick="white" aria-pressed="false">白</button>
           </div>
-          <p class="hint">只管界面文字：设置、顶栏名字、消息名字、时间、导航。气泡正文还是听上面他/你各自的文字颜色。选黑就是黑、选白就是白，不再自动改边；和背景同色时会看不清，换一档就行。</p>
+          <p class="hint">只管界面文字：设置、顶栏名字、消息名字、时间、导航。气泡正文还是听上面他/你各自的文字颜色。选黑就是黑、选白就是白，不再自动改边；导航、设置卡片这种自带底色的控件内部会按底色反差，免得字沉进底里。页面文字和背景同色时会看不清，换一档就行。</p>
         </div>
 
         <div class="studio glass">
