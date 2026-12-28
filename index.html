@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-header-capsule="on" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-text-color-ai="auto" data-text-color-me="auto" data-name-font="system" data-system-text="auto" data-nav-autohide="on" data-thinking-style="margin">
+<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-header-capsule="on" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-home-bg="follow" data-chat-bg="follow" data-text-color-ai="auto" data-text-color-me="auto" data-name-font="system" data-system-text="auto" data-nav-autohide="on" data-thinking-style="margin">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -587,6 +587,32 @@
     transition: opacity .18s ease;
     background-image: radial-gradient(rgba(255,255,255,.14) .5px, transparent .6px);
     background-size: 3px 3px;
+  }
+  /* Round ninety-six: Home / Chat page wallpapers. Extra photo
+     layers stacked over the global one, under veil+grain so the
+     opacity/blur/veil treatment is identical. Shown only while
+     their view is active and the page is not following global;
+     both photos stay decoded in the stack, so switching pages
+     toggles visibility in the same frame as the view swap — no
+     wrong-image flash, no crossfade through the global photo.
+     Settings/Journal/Whisper have no layer: always global. */
+  /* The page layer is an opaque wrapper (page-colour backing,
+     like .bg-layer itself) around its own .bg-photo: lowering
+     背景不透明度 fades the page photo toward page colour and
+     完整显示 letterboxes onto page colour — the global photo
+     underneath never bleeds through. Show/hide is instant (no
+     opacity transition) so a page switch paints one photo. */
+  .bg-layer .bg-photo-page {
+    position: absolute; inset: 0;
+    background: var(--page);
+    opacity: 0; visibility: hidden;
+    transition: background .5s ease;
+  }
+  html[data-home-bg="custom"]:has(#view-home.active) #bgPhotoHome,
+  html[data-home-bg="default"]:has(#view-home.active) #bgPhotoHome,
+  html[data-chat-bg="custom"]:has(#view-chat.active) #bgPhotoChat,
+  html[data-chat-bg="default"]:has(#view-chat.active) #bgPhotoChat {
+    opacity: 1; visibility: visible;
   }
 
   .glass {
@@ -1667,6 +1693,7 @@
   }
   .seg button:active { transform: scale(.96); }
   .seg.dim { opacity: .38; pointer-events: none; }
+  .seg button:disabled { opacity: .38; }
   .seg + .seg { margin-top: 10px; }
   .seg-label { margin: 16px 2px 8px; font-size: 12px; letter-spacing: .14em; color: var(--muted); }
   .seg-label:first-of-type { margin-top: 4px; }
@@ -7595,6 +7622,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      paints to the physical bottom, like the splash. -->
 <div class="bg-layer" aria-hidden="true">
   <div class="bg-photo" id="bgPhoto"></div>
+  <div class="bg-photo-page" id="bgPhotoHome"><div class="bg-photo"></div></div>
+  <div class="bg-photo-page" id="bgPhotoChat"><div class="bg-photo"></div></div>
   <div class="bg-veil"></div>
   <div class="bg-grain"></div>
 </div>
@@ -8121,7 +8150,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
 
         <div class="studio glass">
           <h3>背景图</h3>
-          <p class="sub">一张图作所有页面的背景。默认是这张潮湿蛛网，换成你自己的也行。</p>
+          <p class="sub">全局背景图：没单独设壁纸的页面都用它。默认是这张潮湿蛛网，换成你自己的也行。Home 和聊天可以在下面单独换。</p>
           <div class="bg-preview">
             <!-- src is set from DEFAULT_BG in JS (one reference to the
                  big photo in the whole file, not one per use) -->
@@ -8163,7 +8192,47 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           <div class="bg-actions">
             <button class="btn ghost" id="bgToneReset">不透明度与模糊恢复默认</button>
           </div>
-          <p class="hint">拖动滑杆、切换填充方式立刻生效，所有页面和上面的预览一起变。完整显示不裁图，留白处是页面底色。自定义背景图会压缩后保存在本机，退出重开还在；不透明度、模糊和填充方式也一起保存，并随美化方案和备份导出。</p>
+          <p class="hint">拖动滑杆、切换填充方式立刻生效，跟随全局的页面和上面的预览一起变；不透明度、模糊、填充方式对下面 Home / 聊天壁纸也一样生效。完整显示不裁图，留白处是页面底色。自定义背景图会压缩后保存在本机，退出重开还在；不透明度、模糊和填充方式也一起保存，并随美化方案和备份导出。</p>
+        </div>
+
+        <div class="studio glass">
+          <h3>Home 壁纸</h3>
+          <p class="sub">只换 Home 页，聊天、设置、Journal、Whisper 不受影响。默认跟随全局背景图，不单独设就和现在一样。</p>
+          <div class="bg-preview">
+            <img id="homeBgPreviewImg" alt="当前 Home 壁纸预览" loading="lazy" decoding="async" />
+            <span class="cap" id="homeBgCap">跟随全局</span>
+          </div>
+          <div class="seg-label">Home 页用哪张</div>
+          <div class="seg" role="group" aria-label="Home 壁纸来源">
+            <button data-home-bg-pick="follow" aria-pressed="true">跟随全局</button>
+            <button data-home-bg-pick="custom" aria-pressed="false" disabled>我选的图</button>
+            <button data-home-bg-pick="default" aria-pressed="false">默认蛛网</button>
+          </div>
+          <div class="bg-actions">
+            <label class="btn primary" for="homeBgFile" style="cursor:pointer" id="homeBgPickLabel">从相册选图</label>
+          </div>
+          <input type="file" id="homeBgFile" accept="image/*" hidden />
+          <p class="hint">选的图会压缩后存在本机，退出重开还在，随美化方案和备份一起导出。不透明度、模糊、填充方式跟全局背景共用上面那一套，字看不清就把模糊拉高一点。</p>
+        </div>
+
+        <div class="studio glass">
+          <h3>聊天壁纸</h3>
+          <p class="sub">只换聊天页，Home、设置、Journal、Whisper 不受影响。默认跟随全局背景图；上面美化预览里看到的就是聊天页这张。</p>
+          <div class="bg-preview">
+            <img id="chatBgPreviewImg" alt="当前聊天壁纸预览" loading="lazy" decoding="async" />
+            <span class="cap" id="chatBgCap">跟随全局</span>
+          </div>
+          <div class="seg-label">聊天页用哪张</div>
+          <div class="seg" role="group" aria-label="聊天壁纸来源">
+            <button data-chat-bg-pick="follow" aria-pressed="true">跟随全局</button>
+            <button data-chat-bg-pick="custom" aria-pressed="false" disabled>我选的图</button>
+            <button data-chat-bg-pick="default" aria-pressed="false">默认蛛网</button>
+          </div>
+          <div class="bg-actions">
+            <label class="btn primary" for="chatBgFile" style="cursor:pointer" id="chatBgPickLabel">从相册选图</label>
+          </div>
+          <input type="file" id="chatBgFile" accept="image/*" hidden />
+          <p class="hint">选的图会压缩后存在本机，退出重开还在，随美化方案和备份一起导出。不透明度、模糊、填充方式跟全局背景共用上面那一套，字看不清就把模糊拉高一点。</p>
         </div>
 
         <div class="studio glass">
@@ -9528,7 +9597,15 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
 
   /* Navigation */
   var views = { home: 'view-home', chat: 'view-chat', journal: 'view-journal', whisper: 'view-whisper', settings: 'view-settings' };
+  var currentView = 'home';
   function goto(name) {
+    currentView = name;
+    /* round ninety-six: the root-canvas strip under the nav
+       carries the incoming view's wallpaper; swap it in the same
+       synchronous block as the view toggle below so no frame
+       paints the previous page's photo. The page photo layers
+       themselves are pure CSS on #view-*.active. */
+    if (typeof refreshPageBg === 'function') refreshPageBg();
     /* nav auto-hide is pure CSS on #view-chat.active (round
        thirty-nine): entering chat slides it away, leaving
        brings it back — nothing to reset here. */
@@ -12052,64 +12129,154 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     });
   }, 100);
 
-  /* One global background */
+  /* Backgrounds: one global photo + optional per-page wallpapers
+     for Home and Chat (round ninety-six). Each page wallpaper is
+     follow (the default: the global photo, exactly the old look),
+     custom (her own picked photo) or default (the spiderweb
+     preset, even when the global photo is custom). Page photos
+     sit in their own .bg-photo layers stacked over the global
+     one inside .bg-layer and are shown by CSS only while their
+     view is active — pre-decoded, visibility toggles in the same
+     frame as the view swap, so switching pages never flashes
+     the wrong photo; veil/grain and the opacity/blur/fit
+     treatment are shared with the global photo. Settings,
+     Journal and Whisper have no layer and always show the
+     global photo. The root-canvas strip under the nav
+     (--canvas-bg) carries the current view's photo, and the
+     美化 chat preview shows the chat page's photo. All three
+     images ride in the theme (captureTheme/applyTheme), persist
+     in localStorage and travel in backups and scheme exports;
+     old data without the fields lands on follow. */
   var bgPhoto = document.getElementById('bgPhoto');
   var pvBg = document.getElementById('pvBg');
   var bgPreviewImg = document.getElementById('bgPreviewImg');
   var bgRestore = document.getElementById('bgRestore');
   var bgCap = document.getElementById('bgCap');
   var DEFAULT_BG = 'bg.webp';
-  /* Her custom background as a compressed data URL ('' = default
-     spiderweb). It rides in the theme (captureTheme/applyTheme,
-     next to bgOpacity/bgBlur/bgFit), so it persists in
-     localStorage with everything else and travels in backups and
-     scheme exports. Round sixty-one: it used to be a bare
-     objectURL — pretty until she quit the app, then the web was
-     back because nothing had ever been saved. */
+  /* Her custom global background as a compressed data URL
+     ('' = default spiderweb). Round sixty-one: it used to be a
+     bare objectURL — pretty until she quit the app, then the
+     web was back because nothing had ever been saved. */
   var customBg = '';
-
-  /* 珍珠 needs no JS: its sheen is a static CSS gradient.
-     (Refract's old lens alignment measured every surface and
-     rewrote CSS vars on scroll/tap/input, repainting
-     displacement-filtered layers each time — that was the
-     nav-switch stutter and the vanishing couple header on her
-     XS Max. All removed, and refract itself retired in round
-     thirty-one.) */
-  function setBg(url) {
-    bgPhoto.style.backgroundImage = 'url("' + url + '")';
-    pvBg.style.backgroundImage = 'url("' + url + '")';
+  var pageBg = {
+    home: { mode: 'follow', image: '', pageName: 'Home 页',
+      layer: document.querySelector('#bgPhotoHome .bg-photo'),
+      img: document.getElementById('homeBgPreviewImg'),
+      cap: document.getElementById('homeBgCap'),
+      pickLabel: document.getElementById('homeBgPickLabel'),
+      segAttr: 'data-home-bg-pick', rootAttr: 'data-home-bg' },
+    chat: { mode: 'follow', image: '', pageName: '聊天页',
+      layer: document.querySelector('#bgPhotoChat .bg-photo'),
+      img: document.getElementById('chatBgPreviewImg'),
+      cap: document.getElementById('chatBgCap'),
+      pickLabel: document.getElementById('chatBgPickLabel'),
+      segAttr: 'data-chat-bg-pick', rootAttr: 'data-chat-bg' }
+  };
+  function globalBgUrl() { return customBg || DEFAULT_BG; }
+  function pageBgUrl(which) {
+    var p = pageBg[which];
+    if (p.mode === 'custom' && p.image) return p.image;
+    if (p.mode === 'default') return DEFAULT_BG;
+    return globalBgUrl();
+  }
+  function effectiveBgUrl(view) {
+    return (view === 'home' || view === 'chat')
+      ? pageBgUrl(view) : globalBgUrl();
+  }
+  /* Repaint every wallpaper surface from state: the two page
+     layers, their settings thumbnails/captions/segs, the chat
+     preview and the root-canvas strip. Idempotent; called on
+     any background change and on every goto(). */
+  function refreshPageBg() {
+    ['home', 'chat'].forEach(function (which) {
+      var p = pageBg[which];
+      var url = pageBgUrl(which);
+      p.layer.style.backgroundImage = 'url("' + url + '")';
+      if (root.getAttribute(p.rootAttr) !== p.mode) {
+        root.setAttribute(p.rootAttr, p.mode);
+      }
+      if (p.img.getAttribute('src') !== url) p.img.src = url;
+      p.cap.textContent = (p.mode === 'custom' && p.image)
+        ? '自定义 · 只换' + p.pageName
+        : p.mode === 'default'
+          ? '默认蛛网 · 只换' + p.pageName
+          : '跟随全局' + (p.image ? ' · 你选的那张还留着' : '');
+      p.pickLabel.textContent = p.image ? '换一张' : '从相册选图';
+      document.querySelectorAll('[' + p.segAttr + ']').forEach(function (b) {
+        var v = b.getAttribute(p.segAttr);
+        b.setAttribute('aria-pressed', v === p.mode ? 'true' : 'false');
+        if (v === 'custom') b.disabled = !p.image;
+      });
+    });
+    /* the 美化 preview is a chat mock: the chat page's photo */
+    pvBg.style.backgroundImage = 'url("' + pageBgUrl('chat') + '")';
     /* Round thirty-two: the same photo on the root canvas (CSS
        at the end of the stylesheet, phone widths only). The
        canvas is the one painter that already reaches the strip
-       under the nav — it paints that strip page colour today —
-       so if WebKit still clips every fixed layer at the 852
-       layout viewport, the canvas carries the photo into the
-       strip instead of a solid band. Where the bg-layer does
-       paint, it covers the canvas exactly. */
-    root.style.setProperty('--canvas-bg', 'url("' + url + '")');
+       under the nav, so if WebKit still clips every fixed layer
+       at the layout viewport, the canvas carries the photo into
+       the strip instead of a solid band. Where the bg-layer
+       does paint, it covers the canvas exactly. Round
+       ninety-six: the strip follows the current view, so Home
+       and Chat carry their own wallpaper into it too. */
+    root.style.setProperty('--canvas-bg', 'url("' +
+      effectiveBgUrl(typeof currentView !== 'undefined'
+        ? currentView : 'home') + '")');
+  }
+  function setBg(url) {
+    bgPhoto.style.backgroundImage = 'url("' + url + '")';
+    refreshPageBg();
   }
   setBg(DEFAULT_BG);
   /* The settings thumbnail and the material specimen read the same
      single DEFAULT_BG reference instead of naming the file again. */
   bgPreviewImg.src = DEFAULT_BG;
   root.style.setProperty('--default-bg-img', 'url("' + DEFAULT_BG + '")');
-  /* Paint a custom background (data URL) or, for '', the default
-     web; keeps the settings thumbnail/caption/restore button in
-     step. Silent — callers toast. applyTheme calls this on launch
-     with the saved image, before the splash lifts. */
+  /* Paint a custom global background (data URL) or, for '', the
+     default web; keeps the settings thumbnail/caption/restore
+     button in step, and refreshPageBg repaints any page that
+     follows global. Silent — callers toast. applyTheme calls
+     this on launch with the saved image, before the splash
+     lifts. */
   function setCustomBg(dataUrl) {
     customBg = dataUrl || '';
     setBg(customBg || DEFAULT_BG);
     bgPreviewImg.src = customBg || DEFAULT_BG;
-    bgCap.textContent = customBg ? '自定义 · 全局共用' : '默认 · 潮湿蛛网';
+    bgCap.textContent = customBg ? '自定义 · 全局背景' : '默认 · 潮湿蛛网';
     bgRestore.disabled = !customBg;
+  }
+  /* Set one page wallpaper (undefined fields keep their current
+     value). Custom without a usable image lands on follow, so
+     a corrupt or half-written theme can never blank a page.
+     Silent — callers toast and save. */
+  function setPageBg(which, mode, image) {
+    var p = pageBg[which];
+    if (mode !== undefined) p.mode = mode;
+    if (image !== undefined) p.image = image;
+    if (p.mode === 'custom' && !p.image) p.mode = 'follow';
+    refreshPageBg();
+  }
+  /* Save after a page-wallpaper change; if localStorage cannot
+     fit it, put the previous wallpaper back and say so — never
+     show a photo that silently reverts on the next launch, and
+     never lose the settings she already had. */
+  function commitPageBg(which, prev, okToast) {
+    if (typeof saveState === 'function' && !saveState()) {
+      setPageBg(which, prev.mode, prev.image);
+      toast('壁纸没存下，本机存储可能满了。先导出备份、清一点空间再换，刚才的改动没生效。');
+      return;
+    }
+    toast(okToast);
   }
   /* Downscale + JPEG-compress a picked photo until its data URL
      fits localStorage alongside her chats and avatars (target
-     ~850K chars, stepping size/quality down). Aspect is kept —
-     cover/contain cropping stays a CSS choice. Resolves '' if
-     the file cannot be read as an image. */
-  function bgFileToDataUrl(file) {
+     ~850K chars for the global photo, ~600K for a page
+     wallpaper so all three together stay in quota, stepping
+     size/quality down). Aspect is kept — cover/contain cropping
+     stays a CSS choice. Resolves '' if the file cannot be read
+     as an image. */
+  function bgFileToDataUrl(file, target) {
+    var limit = target || 850000;
     return new Promise(function (resolve) {
       if (!file || !/^image\//.test(file.type || '')) { resolve(''); return; }
       var url = URL.createObjectURL(file);
@@ -12130,7 +12297,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             out = canvas.toDataURL('image/jpeg', steps[i][1]);
-            if (out.length <= 850000) break;
+            if (out.length <= limit) break;
           }
           URL.revokeObjectURL(url);
           resolve(out);
@@ -12160,7 +12327,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
         toast('背景没存下，本机存储可能满了。先导出备份、清一点空间再换，刚才那张没生效。');
         return;
       }
-      toast('背景已换好，所有页面一起换，退出重开也在。');
+      toast((pageBg.home.mode !== 'follow' || pageBg.chat.mode !== 'follow')
+        ? '全局背景已换好。跟随全局的页面一起换，单独设了壁纸的页面不变。'
+        : '背景已换好，所有页面一起换，退出重开也在。');
     });
   });
   bgRestore.addEventListener('click', function () {
@@ -12169,7 +12338,47 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       toast('已恢复默认蛛网，但没存下，重新打开可能还是你那张。先导出备份清一点空间。');
       return;
     }
-    toast('已恢复默认蛛网。');
+    toast((pageBg.home.mode !== 'follow' || pageBg.chat.mode !== 'follow')
+      ? '全局背景已恢复默认蛛网，单独设了壁纸的页面不变。'
+      : '已恢复默认蛛网。');
+  });
+  /* Page wallpaper pickers + source segs （跟随全局 / 我选的图 /
+     默认蛛网）. Picking a photo switches that page to custom;
+     switching back to follow/default keeps her picked photo
+     stored, so 我选的图 can bring it back without re-picking. */
+  ['home', 'chat'].forEach(function (which) {
+    var p = pageBg[which];
+    document.getElementById(which + 'BgFile')
+      .addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        bgFileToDataUrl(file, 600000).then(function (dataUrl) {
+          if (!dataUrl) {
+            toast('这张图读不出来，换一张 JPG 或 PNG 试试。');
+            return;
+          }
+          var prev = { mode: p.mode, image: p.image };
+          setPageBg(which, 'custom', dataUrl);
+          commitPageBg(which, prev,
+            p.pageName + '壁纸已换好，只换这一页，退出重开也在。');
+        });
+      });
+    document.querySelectorAll('[' + p.segAttr + ']').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute(p.segAttr);
+        if (v === p.mode) return;
+        if (v === 'custom' && !p.image) return;
+        var prev = { mode: p.mode, image: p.image };
+        setPageBg(which, v);
+        haptic(6);
+        commitPageBg(which, prev, v === 'follow'
+          ? p.pageName + '壁纸已跟随全局背景。'
+          : v === 'default'
+            ? p.pageName + '壁纸已换回默认蛛网，只换这一页。'
+            : p.pageName + '壁纸已用回你选的那张。');
+      });
+    });
   });
 
   /* Background tone: 不透明度 + 模糊 sliders, live on the global photo,
@@ -19147,6 +19356,14 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
          sixty-one: without this her photo never survived a
          relaunch) */
       bgImage: customBg,
+      /* per-page wallpapers (round ninety-six): mode follow /
+         custom / default + her picked photo ('' = none yet);
+         the photo is kept while following/default so 我选的图
+         can bring it back without re-picking */
+      homeBgMode: pageBg.home.mode,
+      homeBgImage: pageBg.home.image,
+      chatBgMode: pageBg.chat.mode,
+      chatBgImage: pageBg.chat.image,
       bubbleAi: bubbleChosen.ai,
       bubbleMe: bubbleChosen.me,
       replyMode: replyMode,
@@ -19311,6 +19528,24 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           t.bgImage.indexOf('data:image/') === 0 &&
           t.bgImage.length <= 1600000) setCustomBg(t.bgImage);
     }
+    /* Per-page wallpapers: only present fields touch them, so
+       old schemes/backups and the preset schemes keep hers, and
+       old saved state without the fields stays on follow (the
+       pre-round-ninety-six look). A corrupt/oversized image is
+       ignored rather than clearing what she has; custom without
+       a usable image lands on follow inside setPageBg. */
+    [['home', t.homeBgMode, t.homeBgImage],
+     ['chat', t.chatBgMode, t.chatBgImage]].forEach(function (row) {
+      if (row[1] === undefined && row[2] === undefined) return;
+      var mode = (row[1] === 'follow' || row[1] === 'custom' ||
+        row[1] === 'default') ? row[1] : undefined;
+      var image;
+      if (row[2] === '') image = '';
+      else if (typeof row[2] === 'string' &&
+          row[2].indexOf('data:image/') === 0 &&
+          row[2].length <= 1600000) image = row[2];
+      setPageBg(row[0], mode, image);
+    });
     if (t.bubbleAi !== undefined) { applyBubbleColor('ai', t.bubbleAi || ''); syncSwatches('ai', t.bubbleAi || ''); }
     if (t.bubbleMe !== undefined) { applyBubbleColor('me', t.bubbleMe || ''); syncSwatches('me', t.bubbleMe || ''); }
     if (t.replyMode) { replyMode = t.replyMode; syncSeg('data-reply-mode-pick', replyMode); }
@@ -21977,7 +22212,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       'data-avatar-ai-show', 'data-avatar-me-show', 'data-avatar-edge-show', 'data-avatar-pos', 'data-header-avatar',
       'data-composer-placeholder', 'data-name-show', 'data-name-pos', 'data-header-capsule',
       'data-stamp-ai-show', 'data-stamp-me-show', 'data-stamp-pos', 'data-receipt', 'data-token-show', 'data-model-show',
-      'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show', 'data-bg-fit', 'data-text-color-ai', 'data-text-color-me', 'data-name-font', 'data-system-text', 'data-nav-autohide', 'data-thinking-style'
+      'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show', 'data-bg-fit', 'data-home-bg', 'data-chat-bg', 'data-text-color-ai', 'data-text-color-me', 'data-name-font', 'data-system-text', 'data-nav-autohide', 'data-thinking-style'
     ] });
   window.addEventListener('beforeunload', function () { saveState(); });
   window.addEventListener('offline', function () {
