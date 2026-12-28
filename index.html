@@ -11336,26 +11336,23 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
        leaves the tip steeply
        (5*scale inboard, B + 0.6*scale) and climbs back to
        the corner arc's 45-degree point. The far head (ai right
-       end, me left, mirrored via p()) gets its own radius rF.
-       Round 103 clamped it to 21% of the body width (floor
-       9px); her round-105 verdict on the real phone — her
-       one-char bubble and his three-char one both still
-       deformed at the far head — is that 21% was not enough:
-       a one-line body is only ~32px tall, so 21% of a 70px
-       body is a 14.6px radius leaving a 2.5px straight, and
-       the head closes as a pointed oval. Round 105 caps rF
-       three ways, all scaled by s so the 气泡-tab preview
-       keeps the same proportions: 17% of the body width
-       (floor 7px, rounded, never square), and 27% of the
-       body height B plus 0.22px per px of body width past
-       90px — the height cap is what guarantees a clear
-       straight on the far wall (~46% of B on a one-liner:
-       rF ~7px on her one-char bubble, ~8.6px on his
-       three-char one, straights ~18px and ~15px), and the
-       width term relaxes it as the bubble grows so a long
-       bubble (body >= ~180px) caps above 28px, the 圆润度
-       slider's max, and is untouched. rF never exceeds R,
-       so a low 圆润度 still rules both heads. Round 105's
+       end, me left, mirrored via p()) carries the SAME radius
+       as the speaker head: rF = R. Rounds 103/105 capped rF
+       below R (21% of body width, then 17% / 27% of height)
+       chasing a pointed far head, and her round-106 verdict
+       named the real fault — "不是尖 是变形": with rF < R
+       the two heads are different curves, the far head a
+       squashed egg against the speaker head's round one, and
+       against the capsule heads of the no-tail cont bubbles
+       stacked right above it (his 一半。 round, 不要糊弄我。
+       deformed). Equal radii restore the symmetry: far head
+       top and bottom arcs mirror each other, far and speaker
+       heads match, and a one-liner (B ~32px, R capped at
+       B/2) closes as a capsule at both ends like her
+       reference. Long bubbles are untouched — there R is
+       the plain corner radius and rF already equalled it.
+       A low 圆润度 slider still rules both heads together.
+       Round 105's
        second micro-adjust, her fig.1 vs fig.2 — "尾巴尖尖
        再稍微瘦窄一点点 就一点点": only the waist's first
        control moves, from 5*scale inboard / B + 0.6*scale
@@ -11376,11 +11373,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       var B = H - 5; // --tail-drop
       var R = Math.min(Math.max(rTL, rTR, rBR, rBL, drFloor), (W - strip) / 2, B / 2);
       var x0 = strip, x1 = W, K = 0.5523, s = scale;
-      /* round 105 远端头部半径:宽17%(下限7)与高27%双钳,宽过90后高钳渐放宽,长泡(≥180)不触顶 */
-      var bodyW = x1 - x0;
-      var rF = Math.min(R,
-        Math.max(7 * s, bodyW * 0.17),
-        B * 0.27 + Math.max(0, bodyW - 90 * s) * 0.22);
+      /* round 106 远端头部与说话侧同半径 rF=R:两头对称、上下镜像,短泡胶囊收圆,不再压成蛋形 */
+      var rF = R;
       function p(x, y) {
         return f(side === 'ai' ? x : W - x) + ' ' + f(y) + ' ';
       }
@@ -15606,18 +15600,30 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   }
   function senderName(side) { return side === 'me' ? userName() : aiName(); }
   function groupOf(row) {
+    /* one MESSAGE's rows (an assistant reply's segments).
+       Round 106: a user run's rows are also .cont for the
+       visual grouping, but each queued message stays its own
+       message for copy / like / delete / remember — so the
+       walk stops where the msgId changes. Rows without a
+       msgId (preview samples) keep the old walk. */
     var side = row.classList.contains('me') ? 'me' : 'ai';
+    var msgId = row.dataset ? row.dataset.msgId : null;
+    function sameMsg(el) {
+      return !msgId || (el.dataset && el.dataset.msgId === msgId);
+    }
     var start = row;
     while (start.classList.contains('cont') &&
            start.previousElementSibling &&
            start.previousElementSibling.classList.contains('msg') &&
-           start.previousElementSibling.classList.contains(side)) {
+           start.previousElementSibling.classList.contains(side) &&
+           sameMsg(start.previousElementSibling)) {
       start = start.previousElementSibling;
     }
     var group = [start];
     var next = start.nextElementSibling;
     while (next && next.classList.contains('msg') &&
-           next.classList.contains(side) && next.classList.contains('cont')) {
+           next.classList.contains(side) && next.classList.contains('cont') &&
+           sameMsg(next)) {
       group.push(next);
       next = next.nextElementSibling;
     }
@@ -20642,7 +20648,26 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     } else {
       var shown = conv.messages.slice(-visibleCount(conv));
       var lastDay = '';
-      shown.forEach(function (msg) {
+      /* Round 106 逐条发送分组: consecutive user messages (a
+         queued run, the same run after summoning clears the
+         queued flags, or any back-to-back user messages in
+         history) render as ONE visual group, exactly like an
+         assistant reply's segments — cont rows tight under the
+         first, no group-start margin, and the existing group
+         rules take over: avatar on the group's last row in
+         尾句旁 (ghost placeholders keep alignment), tail on
+         the last bubble, stamp/receipt only on the last,
+         queued status line only under the last. A failed
+         message never groups with the next (its status line
+         and stamp stay its own), and a day divider breaks
+         the run. Assistant groups are untouched. */
+      function userRunJoin(a, b) {
+        return !!(a && b && a.role === 'user' && b.role === 'user' &&
+          a.status !== 'failed' && dayLabel(a.ts) === dayLabel(b.ts));
+      }
+      shown.forEach(function (msg, msgIdx) {
+        var contFromPrev = userRunJoin(shown[msgIdx - 1], msg);
+        var groupWithNext = userRunJoin(msg, shown[msgIdx + 1]);
         var day = dayLabel(msg.ts);
         if (day !== lastDay) {
           lastDay = day;
@@ -20685,15 +20710,18 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
             row.querySelector('.sender').textContent = aiName();
             messages.appendChild(row);
           } else {
-            row = addBubble(side, seg, false, i > 0,
+            row = addBubble(side, seg, false, i > 0 || contFromPrev,
               i === 0 ? msg.quote : null, null, {
                 msgId: msg.id,
                 segIndex: i,
                 time: fmtTime(msg.ts),
                 /* no stamp while short-mode segments are still
                    arriving: it lands on the last bubble at the end
-                   instead of hopping down segment by segment */
-                stamp: isLast && !(streaming && msg.role === 'assistant' &&
+                   instead of hopping down segment by segment;
+                   in a user run it lands on the run's last
+                   message only, never hopping per queued bubble */
+                stamp: isLast && !groupWithNext &&
+                  !(streaming && msg.role === 'assistant' &&
                   replyMode === 'short'),
                 liked: !!msg.liked,
                 streaming: streaming,
@@ -20725,7 +20753,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           }
         }
         if (msg.liked) syncLikeBadge(rows, true);
-        var status = statusLineFor(msg);
+        /* queued status rides under the run's last bubble only:
+           a label between run rows would also break the
+           adjacent-sibling group rules (avatar/tail) */
+        var status = groupWithNext ? null : statusLineFor(msg);
         if (status) messages.appendChild(status);
         if (msg.role === 'assistant' && !streaming &&
             (msg.usage || msg.status === 'completed' || msg.status === 'stopped')) {
