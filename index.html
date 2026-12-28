@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-header-capsule="on" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-home-bg="follow" data-chat-bg="follow" data-text-color-ai="auto" data-text-color-me="auto" data-name-font="system" data-system-text="auto" data-nav-autohide="on" data-thinking-style="margin">
+<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-header-capsule="on" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-home-bg="follow" data-chat-bg="follow" data-text-color-ai="auto" data-text-color-me="auto" data-name-font="system" data-system-text="auto" data-nav-autohide="on" data-thinking-style="simple">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -7079,20 +7079,65 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   /* menu sheet drops by the same extra height over the couple capsule */
   html[data-header-capsule="on"][data-header-avatar="centered"]:not([data-layout="ios"]) .sheet { top: calc(env(safe-area-inset-top, 0px) + 62px); }
 
-  /* ===== Thinking 样式三档 (美化 > 信息): 页边注 / 折叠胶囊 / 左侧竖线.
-     One DOM for all three — every think-head carries the En silence
-     title, the capsule icon + English label (En silence while he
-     thinks, Thought process once done) and the rule-style excerpt
-     under its own En silence caption; data-thinking-style on <html>
-     shows one face and hides the rest, so switching is instant in
-     chat + preview, in every layout, with no re-render. The drawer
-     behind the tap is the same sheet in all three. Margin (default)
-     is the original row untouched: the new parts simply stay hidden.
-     All three speak the Home directory's language: letterspaced
-     serif, neutral grey (--think-ink, #8a8a8a in light, lifted in
-     dark), seconds in lining tabular figures so they never jitter. */
-  .think-head .t-cap-icon, .think-head .t-cap-label,
-  .think-head .t-excerpt-wrap { display: none; }
+  /* ===== Thinking 样式三档 (美化 > 信息): 简约 / 折叠胶囊 / 左侧竖线.
+     One DOM for all three — every think-head carries the simple
+     Murmurs label, the capsule icon + English label (En silence
+     while he thinks, Thought process once done) and the rule-style
+     excerpt under its own En silence caption; data-thinking-style
+     on <html> shows one face and hides the rest, so switching is
+     instant in chat + preview, in every layout, with no re-render.
+     简约 (round ninety-eight, her fig.2) is one small grey text
+     label over the bubble group — no capsule, border or shadow —
+     and expands the thought inline; 胶囊 / 竖线 keep the bottom
+     sheet. Neutral grey throughout (--think-ink, #8a8a8a in
+     light, lifted in dark). */
+  .think-head .t-simple-label, .think-head .t-cap-icon,
+  .think-head .t-cap-label, .think-head .t-excerpt-wrap { display: none; }
+  /* the old En silence title face retired with 页边注; the element
+     stays in the DOM only as the other faces' neighbour */
+  .think-head .t-title { display: none; }
+
+  /* 简约: "Claude's Murmurs ⌄" — plain small sans, left-aligned
+     with the bubble group (the block already rides the avatar
+     column), chevron pointing down, flipping up once expanded.
+     While he thinks the three dots ride after the label. */
+  html[data-thinking-style="simple"] .think-head {
+    gap: 4px; min-height: 28px; padding: 4px 2px;
+    background: none; border: none; box-shadow: none;
+    text-transform: none;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Helvetica Neue", sans-serif;
+  }
+  html[data-thinking-style="simple"] .think-head .t-simple-label {
+    display: block; font-size: 13.5px; font-weight: 500;
+    letter-spacing: .01em; color: var(--think-ink); white-space: nowrap;
+  }
+  /* light mode: #8a8a8a small sans vanishes over the web photo;
+     one step darker keeps it a whisper but readable */
+  html[data-mode="light"][data-thinking-style="simple"] .t-simple-label { color: #6f6f6f; }
+  html[data-thinking-style="simple"] .think-head .t-meta { display: none; }
+  html[data-thinking-style="simple"] .think-head .t-chev {
+    width: 12px; height: 12px; opacity: .6;
+    transform: rotate(90deg);
+    transition: transform .35s var(--spring);
+  }
+  html[data-thinking-style="simple"] .thinking-block.expanded .t-chev {
+    transform: rotate(-90deg);
+  }
+  /* expanded inline: the thought itself, plain neutral grey in
+     the sheet body's serif, no rule, no card */
+  html[data-thinking-style="simple"] .thinking-block.expanded .think-body {
+    display: block; padding: 2px 4px 8px 2px;
+    font-family: "Cormorant Garamond", "Songti SC", "STSong",
+      "Noto Serif SC", serif;
+    font-size: 15px; line-height: 1.95; letter-spacing: .015em;
+    color: var(--think-body);
+  }
+  html[data-thinking-style="simple"] .think-body p {
+    margin: 0 0 12px; white-space: pre-wrap;
+  }
+  html[data-thinking-style="simple"] .think-body p:last-child { margin-bottom: 0; }
+  html[data-thinking-style="simple"] .think-body .think-note { display: none; }
 
   /* 折叠胶囊: a small glass pill — icon, En silence / Thought
      process · 秒数, chevron. Fill + rim carry the glass (no
@@ -7334,7 +7379,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      The capsule's inset rim highlight sat tight inside its
      1px border and read as a second line along the top edge;
      the shadow goes entirely, the thin border and the glass
-     gradient stay. 页边注 / 竖线 are untouched. */
+     gradient stay. 简约 / 竖线 are untouched. */
   html[data-thinking-style="capsule"] .think-head { box-shadow: none; }
   .app:not(.hide-thinking) :is(.messages, .preview) .thinking-block + .msg.group-start { margin-top: 0; }
   html[data-layout="discord"] .app:not(.hide-thinking) :is(.messages.discord, .preview.discord) .thinking-block + .msg.group-start { margin-top: 1px; }
@@ -8165,7 +8210,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
         </div>
         <div class="thinking-block" data-thinking>
           <button class="think-head" aria-haspopup="dialog" aria-expanded="false" tabindex="-1" aria-label="查看思考">
-            <span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span><svg class="t-cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.8 9 19.5 10.8 13.8 12.6 12 18.5 10.2 12.6 4.5 10.8 10.2 9Z"/><path d="M18.6 15.8l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8Z"/></svg><span class="t-title">En silence</span><span class="t-cap-label">Thought process</span><span class="t-excerpt-wrap"><span class="t-rule-label">En silence</span><span class="t-excerpt">懂。她要的是氛围，不是复制。潮湿、黑白灰、玻璃浮在背景上——感觉借过来，样子长成我们自己的。</span></span><span class="t-meta">· 3.8s</span>
+            <span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span><svg class="t-cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.8 9 19.5 10.8 13.8 12.6 12 18.5 10.2 12.6 4.5 10.8 10.2 9Z"/><path d="M18.6 15.8l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8Z"/></svg><span class="t-simple-label">Thibault&#39;s Murmurs</span><span class="t-title">En silence</span><span class="t-cap-label">Thought process</span><span class="t-excerpt-wrap"><span class="t-rule-label">En silence</span><span class="t-excerpt">懂。她要的是氛围，不是复制。潮湿、黑白灰、玻璃浮在背景上——感觉借过来，样子长成我们自己的。</span></span><span class="t-meta">· 3.8s</span>
             <svg class="t-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
           </button>
           <div class="think-body"><p>懂。她要的是氛围，不是复制。</p><p>潮湿、黑白灰、玻璃浮在背景上——感觉借过来，样子长成我们自己的。</p><p class="think-note">美化预览样例。</p></div>
@@ -8804,17 +8849,17 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           <div class="switch-row">
             <div class="s-main">
               <div class="s-name">显示 Thinking</div>
-              <div class="s-desc">回复上方的思考入口，点开从底部升起思考抽屉。接口返回了思考才显示，没有就不编。</div>
+              <div class="s-desc">回复上方的思考入口。接口返回了思考才显示，没有就不编。</div>
             </div>
             <button class="switch" id="thinkingSwitch" role="switch" aria-checked="true" aria-label="显示 Thinking"><i></i></button>
           </div>
           <div class="seg-label">Thinking 样式</div>
           <div class="seg" id="thinkingStyleSeg" role="group" aria-label="Thinking 样式">
-            <button data-thinking-style-pick="margin" aria-pressed="true">页边注</button>
+            <button data-thinking-style-pick="simple" aria-pressed="true">简约</button>
             <button data-thinking-style-pick="capsule" aria-pressed="false">折叠胶囊</button>
             <button data-thinking-style-pick="rule" aria-pressed="false">左侧竖线</button>
           </div>
-          <p class="hint">三种在四种布局里都能用，上面预览立刻跟着变，换布局不用重选。点开都是同一个思考抽屉；思考时秒数会跳，想完定格总秒数。</p>
+          <p class="hint">三种在四种布局里都能用，上面预览立刻跟着变，换布局不用重选。简约是一行小字，点开就在原地展开思考；折叠胶囊和左侧竖线点开从底部升起思考抽屉，思考时秒数会跳。</p>
 
           <div class="row-sep" aria-hidden="true"></div>
 
@@ -9510,6 +9555,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   function userName() { return identity.userName; }
   /* formal name shown beside provider info; only the default 爸爸 maps to Thibault */
   function aiFormalName() { return identity.aiName === DEFAULT_IDENTITY.aiName ? 'Thibault' : identity.aiName; }
+  /* 简约 Thinking label, her fig.2: "Claude's Murmurs" */
+  function murmursLabel() { return aiFormalName() + "'s Murmurs"; }
   function coupleName() {
     if (identity.aiName === DEFAULT_IDENTITY.aiName &&
         identity.userName === DEFAULT_IDENTITY.userName) return 'Thibault & Noémie';
@@ -9560,6 +9607,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       el.textContent = k === 'user' ? identity.userName
         : k === 'couple' ? coupleName()
         : k === 'formal' ? aiFormalName() : identity.aiName;
+    });
+    document.querySelectorAll('.t-simple-label').forEach(function (el) {
+      el.textContent = murmursLabel();
     });
     document.querySelectorAll('.msg .sender').forEach(function (el) {
       var row = el.closest('.msg');
@@ -12210,7 +12260,13 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   function bindThinking(scope) {
     scope.querySelectorAll('.think-head').forEach(function (head) {
       head.addEventListener('click', function () {
-        openThought(head.closest('[data-thinking]'), head);
+        var block = head.closest('[data-thinking]');
+        if (root.getAttribute('data-thinking-style') === 'simple') {
+          var open = block.classList.toggle('expanded');
+          head.setAttribute('aria-expanded', open ? 'true' : 'false');
+          return;
+        }
+        openThought(block, head);
       });
     });
   }
@@ -12261,8 +12317,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     });
   });
 
-  /* Thinking 样式三档 (美化 > 信息): 页边注 margin (the original
-     En silence row, default) / 折叠胶囊 capsule / 左侧竖线 rule.
+  /* Thinking 样式三档 (美化 > 信息): 简约 simple (default) /
+     折叠胶囊 capsule / 左侧竖线 rule.
      One attribute on <html> restyles every think-head already on
      screen — chat and 美化 preview alike, in all four layouts —
      because each head carries all three faces in its DOM (see the
@@ -12273,16 +12329,29 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      every style: En silence while he thinks, Thought process
      once he is done. */
   function normalizeThinkingStyle(v) {
-    return (v === 'capsule' || v === 'rule') ? v : 'margin';
+    /* round ninety-eight retired 页边注 (margin): saved schemes,
+       backups and settings carrying it land on 简约, never revive */
+    return (v === 'capsule' || v === 'rule') ? v : 'simple';
   }
   function setThinkingStyle(v) {
     var s = normalizeThinkingStyle(v);
     root.setAttribute('data-thinking-style', s);
     syncSeg('data-thinking-style-pick', s);
+    /* 简约 expands inline (no dialog); the other two open the
+       sheet. Leaving 简约 folds any inline thought back up. */
+    document.querySelectorAll('.think-head').forEach(function (head) {
+      if (s === 'simple') head.removeAttribute('aria-haspopup');
+      else head.setAttribute('aria-haspopup', 'dialog');
+      if (s !== 'simple') {
+        var block = head.closest('[data-thinking]');
+        if (block) block.classList.remove('expanded');
+        head.setAttribute('aria-expanded', 'false');
+      }
+    });
     return s;
   }
   var thinkingStyleLabels = {
-    margin: 'Thinking 样式 · 页边注，En silence 那一行。',
+    simple: 'Thinking 样式 · 简约，一行小字，点开原地展开。',
     capsule: 'Thinking 样式 · 折叠胶囊，小玻璃胶囊，点开看思考。',
     rule: 'Thinking 样式 · 左侧竖线，能瞥见思考摘录，点开看全文。'
   };
@@ -19675,7 +19744,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     });
     /* Thinking 样式: only a present field touches it, so old
        schemes/backups and the preset schemes keep her current
-       pick; an unknown value lands on 页边注 */
+       pick; 页边注 / unknown values land on 简约 */
     if (t.thinkingStyle !== undefined) setThinkingStyle(t.thinkingStyle);
     syncAvatarPosDim();
     document.getElementById('namePosSeg').classList.toggle('dim', root.getAttribute('data-name-show') === 'off');
@@ -20414,13 +20483,16 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     var head = document.createElement('button');
     head.type = 'button';
     head.className = 'think-head';
-    head.setAttribute('aria-haspopup', 'dialog');
+    if (root.getAttribute('data-thinking-style') !== 'simple') {
+      head.setAttribute('aria-haspopup', 'dialog');
+    }
     head.setAttribute('aria-expanded', 'false');
     head.setAttribute('aria-label', '查看思考');
     /* all three style faces in one head; data-thinking-style picks
        which one shows, so a style switch never needs a re-render */
     head.innerHTML = '<span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
       '<svg class="t-cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.8 9 19.5 10.8 13.8 12.6 12 18.5 10.2 12.6 4.5 10.8 10.2 9Z"/><path d="M18.6 15.8l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8Z"/></svg>' +
+      '<span class="t-simple-label">' + escHtml(murmursLabel()) + '</span>' +
       '<span class="t-title">En silence</span>' +
       '<span class="t-cap-label">' + (activelyThinking ? 'En silence' : 'Thought process') + '</span>' +
       '<span class="t-excerpt-wrap"><span class="t-rule-label">En silence</span>' +
@@ -22389,6 +22461,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   /* ===== Restore settings + init ===== */
   function applySavedSettings() {
     if (S.settings.theme) applyTheme(S.settings.theme);
+    /* sync the seg + head aria even when saved data predates the
+       field (fresh install lands on 简约, the html default) */
+    setThinkingStyle(root.getAttribute('data-thinking-style'));
     identity = sanitizeIdentity(S.settings.identity);
     applyIdentity();
     syncSenderPlacement();
