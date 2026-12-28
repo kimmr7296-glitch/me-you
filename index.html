@@ -7294,6 +7294,15 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     --tail-corner: calc(var(--bubble-radius-user) * 12 / 19);
   }
 
+  /* Round 115 (Claude diagnosis): fixed 18px bubble radius in
+     every tail mode; radius never scales with bubble height, so
+     multi-line bubbles stop swelling. Tail drawn separately. */
+  html[data-bubble-radius] :is(.messages, .preview),
+  html[data-bubble-radius] :is(.messages, .preview) .msg .bubble,
+  html :is(.messages, .preview),
+  html :is(.messages, .preview) .msg .bubble { --bubble-r: 18px; }
+  html[data-tail="none"], html[data-bubble-radius][data-tail="none"] { --no-tail-r: 18px; }
+
   /* ===== Round ninety-one: 气泡松紧 slider (美化 > 气泡) =====
      Untouched, nothing here applies: --py 9px everywhere, gap
      6px (ME&YOU / ios / preview), 3px (wx), Discord gap 3px +
@@ -11303,8 +11312,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
        deforming, while short bubbles keep the min-width
        widening. none/wechat untouched (full capsule / 6px). */
     bubble.classList.toggle('short-bubble', bodyH <= 56 && bodyW < bodyH * 1.9);
-    var capR = (tailMode === 'down' || tailMode === 'round' || tailMode === 'hook')
-      ? bodyH * 0.42 : bodyH / 2;
+    var capR = 18; // round 115 fixed radius, never height-derived
     var maxR = Math.min(bodyW / 2, capR);
     rTL = Math.min(rTL, maxR); rTR = Math.min(rTR, maxR);
     rBR = Math.min(rBR, maxR); rBL = Math.min(rBL, maxR);
@@ -11401,7 +11409,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
          CSS radii. No 19px floor and no far-head clamp — that floor
          overrode her 圆润度 pick and deformed short bubbles. Only
          the tail segment below keeps rounds 102/103/105 geometry. */
-      var R = Math.min(Math.max(rTL, rTR, rBR, rBL), (W - strip) / 2, B * 0.42); // round 114 fig.1 cap
+      var R = Math.min(18, (W - strip) / 2); // round 115 fixed 18px
       var x0 = strip, x1 = W, K = 0.5523, s = scale;
       /* round 106 远端头部与说话侧同半径 rF=R:两头对称、上下镜像,短泡胶囊收圆,不再压成蛋形 */
       var rF = R;
