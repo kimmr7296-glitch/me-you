@@ -268,6 +268,15 @@
        tip reaches only ~6px past the side wall — the old 13px strip
        let it stretch into a long flat wedge she called out. */
     --tail-strip: 8px;
+    /* Round 89 (her ask: 头像难道不能选择调节吗): message avatar
+       size + bubble max-width, driven by the 美化 sliders
+       (头像 > 头像大小 / 气泡 > 气泡宽度). Defaults are the
+       long-standing 40px / 72%, so untouched installs look
+       exactly as before. Header/Home avatars never read these;
+       every companion indent below is calc() off the avatar
+       size so name/stamp/token/Thinking stay on the column. */
+    --chat-avatar-size: 40px;
+    --msg-max-width: 72%;
     /* pearl sheen gradients live in the pearl material blocks
        (mode-specific); nothing here — round thirty-one retired
        the refract ripple texture wholesale. */
@@ -1007,12 +1016,13 @@
     background: var(--glass);
     box-shadow: inset 0 1px 0 var(--edge);
   }
-  .msg { display: flex; gap: 7px; width: fit-content; max-width: 84%; }
+  .msg { display: flex; gap: 7px; width: fit-content; max-width: var(--msg-max-width); }
   .msg.ai { align-self: flex-start; }
   .msg.me { align-self: flex-end; flex-direction: row-reverse; }
   .msg.group-start { margin-top: 16px; }
-  /* chat avatars at fig.2 size: 40px, up from 32 — she found them small */
-  .msg .avatar { width: 40px; height: 40px; font-size: 17px; margin-top: 1px; }
+  /* chat avatars: 40px default (up from 32 — she found them small),
+     slider-adjustable 28-52px since round 89; letter scales with it */
+  .msg .avatar { width: var(--chat-avatar-size); height: var(--chat-avatar-size); font-size: calc(var(--chat-avatar-size) * .425); margin-top: 1px; }
   .msg .avatar.ghost { visibility: hidden; }
   @keyframes arrive { from { opacity: 0; transform: translate(-12px, 10px); } to { opacity: 1; transform: none; } }
   @keyframes arriveMe { from { opacity: 0; transform: translate(12px, 10px); } to { opacity: 1; transform: none; } }
@@ -1159,8 +1169,8 @@
     position: absolute; top: -20px; z-index: 2; margin: 0;
     font-size: 12px; line-height: 1.35; font-weight: 600; color: var(--ink-soft);
   }
-  [data-name-pos="above"] .msg.ai:has(> .bubble-wrap > .sender) .sender { left: -27px; transform: translateX(-50%); }
-  [data-name-pos="above"] .msg.me:has(> .bubble-wrap > .sender) .sender { right: -27px; transform: translateX(50%); }
+  [data-name-pos="above"] .msg.ai:has(> .bubble-wrap > .sender) .sender { left: calc(-7px - var(--chat-avatar-size) / 2); transform: translateX(-50%); }
+  [data-name-pos="above"] .msg.me:has(> .bubble-wrap > .sender) .sender { right: calc(-7px - var(--chat-avatar-size) / 2); transform: translateX(50%); }
   /* names hidden: no name line to reserve */
   [data-name-show="off"][data-name-pos="above"] .msg:has(> .bubble-wrap > .sender) { padding-top: 0; }
   /* stamp positions — one setting, both layouts, chat + preview.
@@ -1179,7 +1189,7 @@
     display: inline-flex; align-items: center; gap: 3px; float: right;
     margin: 9px -4px -2px 12px; font-size: 10.5px; letter-spacing: .03em; opacity: .62; white-space: nowrap;
   }
-  html[data-stamp-pos="side"] :is(.messages, .preview) .msg { max-width: 70%; }
+  html[data-stamp-pos="side"] :is(.messages, .preview) .msg { max-width: min(calc(var(--msg-max-width) - 2%), calc(100% - 44px)); }
   html[data-stamp-pos="side"] :is(.messages, .preview) .bubble-wrap { position: relative; }
   html[data-stamp-pos="side"] :is(.messages, .preview) .stamp { position: absolute; bottom: 3px; margin: 0; white-space: nowrap; }
   html[data-stamp-pos="side"] :is(.messages, .preview) .msg.ai .stamp { left: calc(100% + 9px); }
@@ -1193,11 +1203,11 @@
      stay at the bubble's foot */
   html[data-receipt="icon"][data-stamp-pos="side"] .msg.me .stamp { bottom: 23px; }
   .token-line {
-    align-self: flex-start; margin: 2px 0 2px 49px;
+    align-self: flex-start; margin: 2px 0 2px calc(var(--chat-avatar-size) + 9px);
     font-size: 10.5px; font-weight: 500; letter-spacing: .05em; color: var(--muted); white-space: nowrap;
   }
   [data-token-show="off"] .token-line { display: none; }
-  .preview .token-line { margin-left: 49px; }
+  .preview .token-line { margin-left: calc(var(--chat-avatar-size) + 9px); }
 
   /* ===== Avatar position (ME&YOU layout only; iOS keeps its own
      identity): 首句旁 first bubble, 每句旁 every bubble, 尾句旁 last
@@ -1245,11 +1255,11 @@
   }
   html[data-layout="meyou"][data-avatar-ai-show="on"][data-avatar-pos="top"][data-name-pos="above"] :is(.messages, .preview) .msg.ai:not(.cont) .sender,
   html[data-layout="meyou"][data-avatar-me-show="on"][data-avatar-pos="top"][data-name-pos="above"] :is(.messages, .preview) .msg.me:not(.cont) .sender {
-    position: absolute; top: -65px; margin: 0; z-index: 2;
+    position: absolute; top: calc(-25px - var(--chat-avatar-size)); margin: 0; z-index: 2;
     font-size: 12px; line-height: 1.35; font-weight: 600; color: var(--ink-soft);
   }
-  html[data-layout="meyou"][data-avatar-ai-show="on"][data-avatar-pos="top"][data-name-pos="above"] :is(.messages, .preview) .msg.ai:not(.cont) .sender { left: 20px; right: auto; transform: translateX(-50%); }
-  html[data-layout="meyou"][data-avatar-me-show="on"][data-avatar-pos="top"][data-name-pos="above"] :is(.messages, .preview) .msg.me:not(.cont) .sender { right: 20px; left: auto; transform: translateX(50%); }
+  html[data-layout="meyou"][data-avatar-ai-show="on"][data-avatar-pos="top"][data-name-pos="above"] :is(.messages, .preview) .msg.ai:not(.cont) .sender { left: calc(var(--chat-avatar-size) / 2); right: auto; transform: translateX(-50%); }
+  html[data-layout="meyou"][data-avatar-me-show="on"][data-avatar-pos="top"][data-name-pos="above"] :is(.messages, .preview) .msg.me:not(.cont) .sender { right: calc(var(--chat-avatar-size) / 2); left: auto; transform: translateX(50%); }
   /* one side's avatar hidden: that side reserves no column, its
      bubbles sit flush; the other side is untouched. The header
      avatar is governed by 顶栏头像, never by these switches. */
@@ -1274,11 +1284,11 @@
 
   /* --- 仿 iOS 短信 layout: no avatars, no names, tail on the last bubble of a group --- */
   .messages.ios { gap: 5px; padding-left: 14px; padding-right: 14px; }
-  .messages.ios .msg { max-width: 77%; }
+  .messages.ios .msg { max-width: var(--msg-max-width); }
   .messages.ios .msg.group-start { margin-top: 16px; }
   .messages.ios .msg .avatar, .messages.ios .msg .sender { display: none; }
   [data-layout="ios"] .messages .msg:has(> .bubble-wrap > .sender) { padding-top: 0; }
-  [data-layout="ios"][data-stamp-pos="side"] .messages .msg { max-width: 78%; }
+  [data-layout="ios"][data-stamp-pos="side"] .messages .msg { max-width: min(calc(var(--msg-max-width) - 4%), calc(100% - 44px)); }
   .messages.ios { --bubble-r: 18px; }
   .messages.ios .bubble { --py: 9px; border-radius: var(--bubble-r); padding: var(--py) 13px; }
   .messages.ios .msg.ai .bubble { padding-left: calc(13px + var(--tail-strip)); }
@@ -1376,7 +1386,7 @@
      A letterspaced serif label over the reply (EN SILENCE · 3.8S)
      opens the bottom sheet, where the thought itself sits beside
      one hairline rule, like a note in a book's margin. ===== */
-  .thinking-block { align-self: flex-start; max-width: 84%; margin: 10px 0 1px 47px; }
+  .thinking-block { align-self: flex-start; max-width: 84%; margin: 10px 0 1px calc(var(--chat-avatar-size) + 7px); }
   .app.hide-thinking .thinking-block { display: none; }
   .think-head {
     display: flex; align-items: center; gap: 5px; padding: 6px 4px 5px; min-height: 30px;
@@ -1579,8 +1589,8 @@
   [data-layout="meyou"] .chat-peer::before { display: none; }
   .status-ring { transition: border-radius .45s var(--spring); }
   [data-avatar-shape="square"] .status-ring { border-radius: 30%; }
-  [data-stamp-pos="side"] .preview .msg { max-width: 66%; }
-  [data-stamp-pos="side"] .messages .msg { max-width: 72%; }
+  [data-stamp-pos="side"] .preview .msg { max-width: min(calc(var(--msg-max-width) - 2%), calc(100% - 44px)); }
+  [data-stamp-pos="side"] .messages .msg { max-width: min(calc(var(--msg-max-width) - 2%), calc(100% - 44px)); }
   /* three dots wear the same round material disc as the back
      button (round fifty-five); model + status live in the menu */
   .menu-btn { width: 38px; height: 38px; border-radius: 50%; flex: none; display: grid; place-items: center; color: var(--ink); }
@@ -1722,11 +1732,11 @@
   [data-bg-fit="contain"] .preview .pv-bg { inset: 0; background-size: contain; background-position: center; background-repeat: no-repeat; }
   .preview .pv-veil { position: absolute; inset: 0; background: var(--veil); opacity: var(--bg-veil-scale); transition: opacity .18s ease; }
   .preview > *:not(.pv-bg):not(.pv-veil) { position: relative; z-index: 1; }
-  .preview .msg { max-width: 72%; animation: none; }
+  .preview .msg { max-width: var(--msg-max-width); animation: none; }
   .preview .msg.group-start { margin-top: 11px; }
   .preview .msg.ai .bubble { padding-left: calc(13px + var(--tail-strip)); }
   .preview .msg.me .bubble { padding-right: calc(13px + var(--tail-strip)); }
-  .preview .thinking-block { margin: 8px 0 1px 47px; }
+  .preview .thinking-block { margin: 8px 0 1px calc(var(--chat-avatar-size) + 7px); }
   .preview .pv-peer {
     align-self: center; display: none; align-items: center; gap: 8px;
     border-radius: 999px; padding: 5px 14px 5px 6px; margin-bottom: 12px;
@@ -1739,10 +1749,10 @@
   }
   .preview.ios .pv-peer::before { display: none; }
   .preview.ios .pv-peer .avatar { width: 34px; height: 34px; font-size: 15px; }
-  .preview.ios .msg { max-width: 72%; }
+  .preview.ios .msg { max-width: var(--msg-max-width); }
   .preview.ios .msg .avatar, .preview.ios .msg .sender { display: none; }
   [data-layout="ios"] .preview .msg:has(> .bubble-wrap > .sender) { padding-top: 0; }
-  [data-layout="ios"][data-stamp-pos="side"] .preview .msg { max-width: 68%; }
+  [data-layout="ios"][data-stamp-pos="side"] .preview .msg { max-width: min(calc(var(--msg-max-width) - 4%), calc(100% - 44px)); }
   .preview { --bubble-r: 19px; }
   .preview.ios { --bubble-r: 18px; }
   .preview.ios .bubble { border-radius: var(--bubble-r); }
@@ -2193,7 +2203,7 @@
       inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low);
   }
   .swipe-reply {
-    position: absolute; left: 49px; top: 50%; z-index: 5;
+    position: absolute; left: calc(var(--chat-avatar-size) + 9px); top: 50%; z-index: 5;
     width: 34px; height: 34px; border-radius: 50%;
     display: grid; place-items: center; pointer-events: none;
     background: var(--solid); color: var(--solid-ink);
@@ -2208,9 +2218,9 @@
      springs in under the tapped message group. Icons only. */
   .msg-actions {
     align-self: flex-start; display: flex; gap: 8px;
-    margin: 3px 0 4px calc(47px + var(--tail-strip)); position: relative; z-index: 2;
+    margin: 3px 0 4px calc(var(--chat-avatar-size) + 7px + var(--tail-strip)); position: relative; z-index: 2;
   }
-  .msg-actions.me { align-self: flex-end; margin-left: 0; margin-right: calc(47px + var(--tail-strip)); flex-direction: row-reverse; }
+  .msg-actions.me { align-self: flex-end; margin-left: 0; margin-right: calc(var(--chat-avatar-size) + 7px + var(--tail-strip)); flex-direction: row-reverse; }
   .messages.ios .msg-actions { margin-left: var(--tail-strip); }
   .messages.ios .msg-actions.me { margin-left: 0; margin-right: var(--tail-strip); }
   .msg-actions button {
@@ -2387,7 +2397,7 @@
     box-shadow: inset 0 1px 0 var(--edge);
   }
   .memory-chip {
-    align-self: flex-start; margin: 6px 0 2px 52px;
+    align-self: flex-start; margin: 6px 0 2px calc(var(--chat-avatar-size) + 12px);
     display: inline-flex; align-items: center; gap: 6px;
     font-size: 11px; letter-spacing: .05em; color: var(--ink-soft);
     border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 4px;
@@ -2395,7 +2405,7 @@
     box-shadow: inset 0 1px 0 var(--edge);
     animation: droplet .5s var(--spring);
   }
-  .memory-chip.me { align-self: flex-end; margin-left: 0; margin-right: 52px; }
+  .memory-chip.me { align-self: flex-end; margin-left: 0; margin-right: calc(var(--chat-avatar-size) + 12px); }
   .memory-chip svg { width: 12px; height: 12px; }
   html[data-layout="meyou"]:is([data-avatar-ai-show="off"], [data-avatar-ai-show="on"][data-avatar-pos="top"]) .memory-chip:not(.me) { margin-left: 4px; }
   html[data-layout="meyou"]:is([data-avatar-me-show="off"], [data-avatar-me-show="on"][data-avatar-pos="top"]) .memory-chip.me { margin-left: 0; margin-right: 4px; }
@@ -3489,12 +3499,15 @@
 
   /* bubbles end well short of the opposite edge; the empty background
      beside and between them is the spaciousness */
-  .msg { max-width: 72%; }
-  .messages.ios .msg { max-width: 72%; }
-  [data-stamp-pos="side"] .messages .msg { max-width: 66%; }
-  [data-layout="ios"][data-stamp-pos="side"] .messages .msg { max-width: 68%; }
-  .preview .msg { max-width: 72%; }
-  .preview.ios .msg { max-width: 72%; }
+  /* round 89: widths ride --msg-max-width (72% default); side
+     stamps keep their 2%/4% narrower measure plus a 44px cap so
+     the time beside the bubble never clips at 88% */
+  .msg { max-width: var(--msg-max-width); }
+  .messages.ios .msg { max-width: var(--msg-max-width); }
+  [data-stamp-pos="side"] .messages .msg { max-width: min(calc(var(--msg-max-width) - 2%), calc(100% - 44px)); }
+  [data-layout="ios"][data-stamp-pos="side"] .messages .msg { max-width: min(calc(var(--msg-max-width) - 4%), calc(100% - 44px)); }
+  .preview .msg { max-width: var(--msg-max-width); }
+  .preview.ios .msg { max-width: var(--msg-max-width); }
   /* group gap = 28 margin + 6 flex gap = 34 of background between
      groups, her Aru measure; same-group bubbles sit 6 apart */
   .msg.group-start, .messages.ios .msg.group-start { margin-top: 28px; }
@@ -4432,9 +4445,9 @@
      stamp, token line and the Thinking title all start on the
      same x (53px; 6px with no avatar column, 4px in iOS layout
      where the stamp sits at 4). ===== */
-  .thinking-block { margin-left: 49px; }
-  .preview .thinking-block { margin-left: 49px; }
-  .token-line, .preview .token-line { margin-left: 53px; }
+  .thinking-block { margin-left: calc(var(--chat-avatar-size) + 9px); }
+  .preview .thinking-block { margin-left: calc(var(--chat-avatar-size) + 9px); }
+  .token-line, .preview .token-line { margin-left: calc(var(--chat-avatar-size) + 13px); }
   html[data-layout="meyou"]:is([data-avatar-ai-show="off"], [data-avatar-ai-show="on"][data-avatar-pos="top"]) :is(.messages, .preview) .token-line { margin-left: 6px; }
   .messages.ios .thinking-block, .preview.ios .thinking-block { margin-left: 0; }
 
@@ -4466,7 +4479,7 @@
     grid-column: 1 / -1; grid-row: 2; width: 100%; max-width: 100%;
   }
   html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai:not(.cont) .sender {
-    display: block; position: absolute; top: -37px; left: 49px; right: auto;
+    display: block; position: absolute; top: -37px; left: calc(var(--chat-avatar-size) + 9px); right: auto;
     transform: none; margin: 0; z-index: 2;
     font-size: 13px; line-height: 1.35; font-weight: 600;
     letter-spacing: .02em; color: var(--ink);
@@ -4569,8 +4582,8 @@
     font-size: 12.5px; line-height: 1.35; font-weight: 600;
     letter-spacing: .02em; color: var(--ink-soft);
   }
-  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-ai-show="on"] :is(.messages, .preview) .msg.ai:not(.cont) .sender { left: 49px; right: auto; }
-  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-me-show="on"] :is(.messages, .preview) .msg.me:not(.cont) .sender { right: 49px; left: auto; }
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-ai-show="on"] :is(.messages, .preview) .msg.ai:not(.cont) .sender { left: calc(var(--chat-avatar-size) + 9px); right: auto; }
+  html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-me-show="on"] :is(.messages, .preview) .msg.me:not(.cont) .sender { right: calc(var(--chat-avatar-size) + 9px); left: auto; }
   /* side stamp: shrink the wrap back to the bubble, as 头像在上 does */
   html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-stamp-pos="side"] :is(.messages, .preview) .msg.ai:not(.cont) > .bubble-wrap { width: fit-content; max-width: 100%; justify-self: start; }
   html[data-layout="meyou"][data-name-pos="beside"]:not([data-name-show="off"])[data-avatar-me-show="on"][data-stamp-pos="side"] :is(.messages, .preview) .msg.me:not(.cont) > .bubble-wrap { width: fit-content; max-width: 100%; justify-self: end; }
@@ -4616,8 +4629,8 @@
     font-size: 12.5px; line-height: 1.35; font-weight: 600;
     letter-spacing: .02em; color: var(--ink-soft);
   }
-  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="last"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"] :is(.messages, .preview) .msg.ai:not(:has(+ .msg.cont)) .sender { left: 49px; right: auto; }
-  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="last"]:not([data-name-show="off"])[data-avatar-me-show="on"] :is(.messages, .preview) .msg.me:not(:has(+ .msg.cont)) .sender { right: 49px; left: auto; }
+  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="last"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"] :is(.messages, .preview) .msg.ai:not(:has(+ .msg.cont)) .sender { left: calc(var(--chat-avatar-size) + 9px); right: auto; }
+  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="last"]:not([data-name-show="off"])[data-avatar-me-show="on"] :is(.messages, .preview) .msg.me:not(:has(+ .msg.cont)) .sender { right: calc(var(--chat-avatar-size) + 9px); left: auto; }
   html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="last"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"][data-stamp-pos="side"] :is(.messages, .preview) .msg.ai:not(:has(+ .msg.cont)) > .bubble-wrap { width: fit-content; max-width: 100%; justify-self: start; }
   html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="last"]:not([data-name-show="off"])[data-avatar-me-show="on"][data-stamp-pos="side"] :is(.messages, .preview) .msg.me:not(:has(+ .msg.cont)) > .bubble-wrap { width: fit-content; max-width: 100%; justify-self: end; }
   /* 每句旁: the header stays at the head (name beside the first
@@ -4628,16 +4641,16 @@
      the same 47px to stay 9px clear of the avatar. */
   html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"] :is(.messages, .preview) .msg.ai.cont > .avatar,
   html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-me-show="on"] :is(.messages, .preview) .msg.me.cont > .avatar { display: grid; visibility: visible; }
-  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"] :is(.messages, .preview) .msg.ai:not(.cont) > .bubble-wrap { margin-left: 47px; }
-  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-me-show="on"] :is(.messages, .preview) .msg.me:not(.cont) > .bubble-wrap { margin-right: 47px; }
+  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"] :is(.messages, .preview) .msg.ai:not(.cont) > .bubble-wrap { margin-left: calc(var(--chat-avatar-size) + 7px); }
+  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-me-show="on"] :is(.messages, .preview) .msg.me:not(.cont) > .bubble-wrap { margin-right: calc(var(--chat-avatar-size) + 7px); }
   html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"] :is(.messages, .preview) .msg.ai:not(.cont) .sender { left: 2px; }
   html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-me-show="on"] :is(.messages, .preview) .msg.me:not(.cont) .sender { right: 2px; }
-  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"] :is(.messages, .preview) .thinking-block { margin-left: 49px; }
+  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"] :is(.messages, .preview) .thinking-block { margin-left: calc(var(--chat-avatar-size) + 9px); }
   html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"] :is(.messages, .preview) .token-line { margin-left: 53px; }
-  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"] .msg-actions:not(.me) { margin-left: calc(47px + var(--tail-strip)); }
-  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-me-show="on"] .msg-actions.me { margin-left: 0; margin-right: calc(47px + var(--tail-strip)); }
-  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"] .memory-chip:not(.me) { margin-left: 52px; }
-  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-me-show="on"] .memory-chip.me { margin-left: 0; margin-right: 52px; }
+  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"] .msg-actions:not(.me) { margin-left: calc(var(--chat-avatar-size) + 7px + var(--tail-strip)); }
+  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-me-show="on"] .msg-actions.me { margin-left: 0; margin-right: calc(var(--chat-avatar-size) + 7px + var(--tail-strip)); }
+  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-ai-show="on"][data-ai-bubble-show="on"] .memory-chip:not(.me) { margin-left: calc(var(--chat-avatar-size) + 12px); }
+  html[data-layout="meyou"][data-name-pos="beside"][data-avatar-pos="every"]:not([data-name-show="off"])[data-avatar-me-show="on"] .memory-chip.me { margin-left: 0; margin-right: calc(var(--chat-avatar-size) + 12px); }
 
   /* Bare body (his bubble off): the three name picks must still read
      differently — they used to collapse into the header row for all
@@ -4821,10 +4834,10 @@
     overflow: visible; text-overflow: clip;
   }
   :is(.messages, .preview) .thinking-block {
-    max-width: min(84%, calc(100% - 51px));
+    max-width: min(84%, calc(100% - var(--chat-avatar-size) - 11px));
   }
   :is(.messages, .preview) .token-line {
-    max-width: calc(100% - 57px);
+    max-width: calc(100% - var(--chat-avatar-size) - 17px);
     overflow: hidden; text-overflow: ellipsis;
   }
   .bubble :is(img, video), .bubble .attach-img { max-width: 100%; }
@@ -5489,7 +5502,7 @@ html[data-layout="wx"] .chat-peer .who .name { display: block; font-size: 13px; 
 html[data-layout="wx"] .couple-name { display: none !important; }
 html[data-layout="wx"] .chat-peer .sub, html[data-layout="wx"] .chat-peer .chev { display: none; }
 :is(.messages.wx, .preview.wx) { gap: 3px; }
-:is(.messages.wx, .preview.wx) .msg { max-width: 72%; }
+:is(.messages.wx, .preview.wx) .msg { max-width: min(var(--msg-max-width), calc(100% - 44px)); }
 :is(.messages.wx, .preview.wx) .msg.group-start { margin-top: 16px; }
 :is(.messages.wx, .preview.wx) .msg > .avatar,
 :is(.messages.wx, .preview.wx) .msg .sender { display: none; }
@@ -6246,6 +6259,9 @@ html[data-layout="discord"] :is(.messages.discord, .preview.discord) .msg.cont >
 }
 html[data-layout="discord"] :is(.messages.discord, .preview.discord) .bubble-wrap {
   flex: 1 1 auto; min-width: 0; width: auto;
+  /* round 89: no bubble here, so the text column itself follows
+     气泡宽度 — scaled so the 72% default stays full-width */
+  max-width: min(100%, calc(var(--msg-max-width) * 1.39));
   flex-direction: row; flex-wrap: wrap;
   align-items: baseline; column-gap: 8px; row-gap: 1px;
 }
@@ -6326,24 +6342,24 @@ html[data-layout="discord"] :is(.messages.discord, .preview.discord) .day-divide
 }
 /* companions on the text column, both sides */
 html[data-layout="discord"] :is(.messages.discord, .preview.discord) .thinking-block {
-  margin-left: 51px; max-width: calc(100% - 51px);
+  margin-left: calc(var(--chat-avatar-size) + 11px); max-width: calc(100% - var(--chat-avatar-size) - 11px);
 }
 html[data-layout="discord"] :is(.messages.discord, .preview.discord) .token-line {
-  margin-left: 51px; max-width: calc(100% - 51px);
+  margin-left: calc(var(--chat-avatar-size) + 11px); max-width: calc(100% - var(--chat-avatar-size) - 11px);
 }
 html[data-layout="discord"] .messages.discord .msg-actions,
 html[data-layout="discord"] .messages.discord .msg-actions.me {
   align-self: flex-start; flex-direction: row;
-  margin-left: 51px; margin-right: 0;
+  margin-left: calc(var(--chat-avatar-size) + 11px); margin-right: 0;
 }
 html[data-layout="discord"] .messages.discord .memory-chip,
 html[data-layout="discord"] .messages.discord .memory-chip.me {
-  align-self: flex-start; margin-left: 51px; margin-right: 0;
+  align-self: flex-start; margin-left: calc(var(--chat-avatar-size) + 11px); margin-right: 0;
 }
-html[data-layout="discord"] .messages.discord .msg-status { margin-left: 51px; }
+html[data-layout="discord"] .messages.discord .msg-status { margin-left: calc(var(--chat-avatar-size) + 11px); }
 html[data-layout="discord"] :is(.messages.discord, .preview.discord) .swipe-reply { left: 2px; }
 html[data-layout="discord"] :is(.messages.discord, .preview.discord) .like-badge {
-  left: 43px; right: auto; bottom: 1px;
+  left: calc(var(--chat-avatar-size) + 3px); right: auto; bottom: 1px;
 }
 html[data-layout="discord"] .composer { border-radius: 22px; }
 
@@ -7888,6 +7904,18 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
             <div class="s-main"><div class="s-name"><span data-id-name="ai">爸爸</span>的正文气泡</div><div class="s-desc">关闭后，<span data-id-name="ai">爸爸</span>的正文直接显示在背景上：头像和名字在上，正文左对齐铺开；你的气泡不变。</div></div>
             <button class="switch" data-show-toggle="ai-bubble" role="switch" aria-checked="true" aria-label="爸爸的正文气泡"><i></i></button>
           </div>
+          <div class="slider-block">
+            <div class="slider-head">
+              <span class="seg-label" style="margin:0">气泡宽度</span>
+              <span class="slider-val" id="bubbleWidthVal">72%</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-end">窄</span>
+              <input type="range" class="tail-range" id="bubbleWidthRange" min="62" max="88" step="1" value="72" style="--fill:38%" aria-label="气泡宽度" />
+              <span class="slider-end">宽</span>
+            </div>
+            <p class="hint">气泡最宽能占屏幕多少，拉宽了长句折行晚。四种布局都跟着变，Discord 没气泡，正文宽度同理；时间在气泡旁时会自动留出时间的位子。</p>
+          </div>
         </div>
 
         <div class="studio glass">
@@ -8044,6 +8072,18 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
               <span class="choice-name">头像在上</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
+          </div>
+          <div class="slider-block">
+            <div class="slider-head">
+              <span class="seg-label" style="margin:0">头像大小</span>
+              <span class="slider-val" id="avatarSizeVal">40px</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-end">小</span>
+              <input type="range" class="tail-range" id="avatarSizeRange" min="28" max="52" step="1" value="40" style="--fill:50%" aria-label="头像大小" />
+              <span class="slider-end">大</span>
+            </div>
+            <p class="hint">只管消息旁的头像，两个人的都一起变；顶栏和 Home 的头像不变。仿 iOS 短信和仿微信本来就没有消息头像，不受影响。</p>
           </div>
         </div>
 
@@ -11712,6 +11752,41 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   new MutationObserver(applyBgTone)
     .observe(root, { attributes: true, attributeFilter: ['data-mode', 'data-material'] });
   applyBgTone();
+
+  /* Round 89: 头像大小 (美化 > 头像) + 气泡宽度 (美化 > 气泡).
+     Two CSS vars on root drive chat + preview in all four
+     layouts; defaults 40px / 72% are the pre-slider geometry.
+     Rides in the theme (captureTheme / applyTheme), so it
+     persists, exports with 美化方案 and backups, and old data
+     without the fields lands on the defaults. Dragging saves
+     right away (saveStateSoon), not just on unload. */
+  var chatAvatarSize = 40;
+  var msgMaxWidth = 72;
+  var avatarSizeRange = document.getElementById('avatarSizeRange');
+  var avatarSizeVal = document.getElementById('avatarSizeVal');
+  var bubbleWidthRange = document.getElementById('bubbleWidthRange');
+  var bubbleWidthVal = document.getElementById('bubbleWidthVal');
+  function applyChatSize() {
+    root.style.setProperty('--chat-avatar-size', chatAvatarSize + 'px');
+    root.style.setProperty('--msg-max-width', msgMaxWidth + '%');
+    avatarSizeRange.value = chatAvatarSize;
+    avatarSizeRange.style.setProperty('--fill', ((chatAvatarSize - 28) / 24 * 100) + '%');
+    avatarSizeVal.textContent = chatAvatarSize + 'px';
+    bubbleWidthRange.value = msgMaxWidth;
+    bubbleWidthRange.style.setProperty('--fill', ((msgMaxWidth - 62) / 26 * 100) + '%');
+    bubbleWidthVal.textContent = msgMaxWidth + '%';
+  }
+  avatarSizeRange.addEventListener('input', function () {
+    chatAvatarSize = Number(avatarSizeRange.value);
+    applyChatSize();
+    if (typeof saveStateSoon === 'function') saveStateSoon();
+  });
+  bubbleWidthRange.addEventListener('input', function () {
+    msgMaxWidth = Number(bubbleWidthRange.value);
+    applyChatSize();
+    if (typeof saveStateSoon === 'function') saveStateSoon();
+  });
+  applyChatSize();
 
   /* Chat sheet */
   var sheet = document.getElementById('chatSheet');
@@ -18438,6 +18513,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       tailPos: tailPos,
       tailFreq: tailFreq,
       tailRoundness: tailRoundness,
+      chatAvatarSize: chatAvatarSize,
+      msgMaxWidth: msgMaxWidth,
       bgOpacity: bgOpacity,
       /* null = blur still follows each mode/material default */
       bgBlur: bgBlur,
@@ -18564,6 +18641,12 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     if (t.tailFreq === 'every' || t.tailFreq === 'last') tailFreq = t.tailFreq;
     if (typeof t.tailRoundness === 'number') tailRoundness = Math.max(0, Math.min(100, t.tailRoundness));
     if (t.tail || t.tailFreq || typeof t.tailRoundness === 'number') applyTail();
+    /* round 89 sliders: only present fields touch them, so old
+       schemes/backups and preset schemes keep her current sizes;
+       a fresh install's defaults are 40px / 72% */
+    if (typeof t.chatAvatarSize === 'number') chatAvatarSize = Math.max(28, Math.min(52, Math.round(t.chatAvatarSize)));
+    if (typeof t.msgMaxWidth === 'number') msgMaxWidth = Math.max(62, Math.min(88, Math.round(t.msgMaxWidth)));
+    if (typeof t.chatAvatarSize === 'number' || typeof t.msgMaxWidth === 'number') applyChatSize();
     if (t.tailPos) { tailPosTouched = true; setTailPos(t.tailPos); }
     if (typeof t.bgOpacity === 'number') bgOpacity = Math.max(0, Math.min(100, Math.round(t.bgOpacity)));
     if (t.bgBlur === null) bgBlur = null;
