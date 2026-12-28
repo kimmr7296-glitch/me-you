@@ -1,5 +1,5 @@
 <!doctype html>
-<html class="no-clip" lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-header-capsule="on" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-home-bg="follow" data-chat-bg="follow" data-text-color-ai="auto" data-text-color-me="auto" data-name-font="system" data-system-text="auto" data-nav-autohide="on" data-thinking-style="simple">
+<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-header-capsule="on" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-home-bg="follow" data-chat-bg="follow" data-text-color-ai="auto" data-text-color-me="auto" data-name-font="system" data-system-text="auto" data-nav-autohide="on" data-thinking-style="simple">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -7669,6 +7669,50 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   html[data-tail="down"][data-receipt="icon"][data-stamp-pos="side"][data-tail-freq="every"] :is(.messages, .preview) .msg.me .stamp {
     bottom: calc(23px + var(--tail-drop));
   }
+  /* Round 118 (Claude plan, down tail only): body is plain CSS,
+     fixed 16px radius on every corner; bubbleOutline/clip-path
+     no longer draws this body (paintBubbleClips clears it).
+     The old 8px tail strip / 5px drop reserve become margins so
+     body position, text width and group footprint stay put.
+     Tail is an independent fixed-size ::after on the carrier
+     only, traced from rounds 102/103/105: underside leaves the
+     bottom edge 14px inboard, tip 3px inboard and 3.6px below
+     the body bottom hooking out-and-up, slim waist back to the
+     corner arc. Other tails keep the pre-experiment clip path. */
+  html[data-tail="down"] :is(.messages, .preview):not(.discord) .msg .bubble {
+    border-radius: 16px !important;
+    clip-path: none !important;
+    max-width: calc(100% - var(--tail-strip));
+  }
+  html[data-tail="down"]:not([data-ai-bubble-show="off"]) :is(.messages, .preview):not(.discord) .msg.ai .bubble {
+    margin-left: var(--tail-strip); padding-left: 13px;
+  }
+  html[data-tail="down"] :is(.messages, .preview):not(.discord) .msg.me .bubble {
+    margin-right: var(--tail-strip); padding-right: 13px;
+  }
+  html[data-tail="down"] :is(.messages, .preview):not(.discord) .bubble:not(.waiting) {
+    min-width: calc(1.5 * (var(--chat-font-size) * 1.48 + 2 * var(--py)));
+  }
+  html[data-tail="down"]:not([data-tail-freq="every"]) :is(.messages, .preview):not(.discord) .msg:not(:has(+ .msg.cont)) .bubble:not(.waiting),
+  html[data-tail="down"][data-tail-freq="every"] :is(.messages, .preview):not(.discord) .msg .bubble:not(.waiting) {
+    padding-bottom: var(--py);
+    margin-bottom: var(--tail-drop);
+  }
+  html[data-tail="down"]:not([data-tail-freq="every"]) :is(.messages, .preview):not(.discord) .msg:not(:has(+ .msg.cont)) .bubble:not(.waiting)::after,
+  html[data-tail="down"][data-tail-freq="every"] :is(.messages, .preview):not(.discord) .msg .bubble:not(.waiting)::after {
+    content: ""; position: absolute; z-index: 0;
+    width: 15px; height: 10px; bottom: -4.7px;
+    pointer-events: none; opacity: 1; animation: none;
+    clip-path: path("M14 5.3 C10.5 5.3 6.8 9.8 3 8.9 C5.2 6.7 6.9 2.8 4.7 0.6 C7.2 2.6 11 4.4 14 5.2 Z");
+  }
+  html[data-tail="down"]:not([data-ai-bubble-show="off"]):not([data-tail-freq="every"]) :is(.messages, .preview):not(.discord) .msg.ai:not(:has(+ .msg.cont)) .bubble:not(.waiting)::after,
+  html[data-tail="down"]:not([data-ai-bubble-show="off"])[data-tail-freq="every"] :is(.messages, .preview):not(.discord) .msg.ai .bubble:not(.waiting)::after {
+    left: 0; right: auto; transform: none; background: var(--bubble-ai);
+  }
+  html[data-tail="down"]:not([data-tail-freq="every"]) :is(.messages, .preview):not(.discord) .msg.me:not(:has(+ .msg.cont)) .bubble:not(.waiting)::after,
+  html[data-tail="down"][data-tail-freq="every"] :is(.messages, .preview):not(.discord) .msg.me .bubble:not(.waiting)::after {
+    right: 0; left: auto; transform: scaleX(-1); background: var(--bubble-me);
+  }
   /* Round ninety-seven, her follow-up ("加载更早消息和昨天这个
      系统时间标识是不是也阴影重"): the system pills — load-earlier,
      date divider, sys-pill — wore a full 1px border over the
@@ -11238,12 +11282,11 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      就鼓、不带尾巴就不鼓，clip-path 剪裁在键盘动画期间过期
      确认是鼓包真凶。修法在 refreshBubbleClips / kb 轮询：
      动画期间逐帧重算可见气泡的剪裁，不再 defer。 */
-  /* Round 117 no-clip experiment (Claude diagnosis): default ON.
-     Plain CSS border-radius only, tails temporarily gone, to test
-     whether bubbleOutline's hand-written clip-path is what pinches
-     both heads pointy. Flip to false to restore clip + tails. */
-  var NO_CLIP_EXPERIMENT = true;
-  var clipOK = !NO_CLIP_EXPERIMENT && !!(window.CSS && CSS.supports && CSS.supports('clip-path', 'path("M0 0H1V1Z")'));
+  /* Round 118: round-117 no-clip experiment ended ("又变形又方了"
+     — the CSS radius overrides were also at fault). Clip path is
+     back for the other tails; down alone is CSS body + ::after
+     tail and never reaches bubbleOutline (see paintBubbleClips). */
+  var clipOK = !!(window.CSS && CSS.supports && CSS.supports('clip-path', 'path("M0 0H1V1Z")'));
   if (!clipOK) root.classList.add('no-clip');
   function applyTail() {
     root.setAttribute('data-tail', tailMode);
@@ -11806,6 +11849,14 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       if (root.getAttribute('data-layout') === 'discord') {
         if (b.style.clipPath) b.style.clipPath = '';
         b.__clipKey = '';
+        return;
+      }
+      /* Round 118 down tail: CSS body + ::after tail, no clip */
+      if (tailMode === 'down') {
+        if (b.style.clipPath) b.style.clipPath = '';
+        b.__clipKey = '';
+        b.classList.toggle('short-bubble',
+          b.offsetHeight <= 56 && b.offsetWidth < b.offsetHeight * 1.9);
         return;
       }
       var o = bubbleOutline(b);
