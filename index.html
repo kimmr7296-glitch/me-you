@@ -283,12 +283,14 @@
        is calc() off this token with its old delta preserved, and
        Discord keeps its +4px offset off it (11px untouched). */
     --avatar-gap: 7px;
-    /* Round 97 下弯尾: the tip hangs this far below the bubble body.
-       The tail-carrying bubble reserves it as extra bottom padding
-       (see the round-ninety-seven block) and bubbleOutline draws
-       the body bottom exactly this far above the box foot, tip at
-       the foot — the two must stay welded. */
-    --tail-drop: 3.4px;
+    /* Round 97 下弯尾, reshaped round 100: the tip hangs this far
+       below the bubble body (7px of visible droop past the body
+       bottom, tip a hair above the box foot). The tail-carrying
+       bubble reserves it as extra bottom padding (see the
+       round-ninety-seven block) and bubbleOutline draws the body
+       bottom exactly this far above the box foot — the two must
+       stay welded. */
+    --tail-drop: 7.4px;
     --msg-max-width: 72%;
     /* Round 90 (her ask: 气泡圆润度 / 字号也能调节): chat body
        font size + bubble corner radius, driven by the 美化 > 气泡
@@ -7601,9 +7603,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      Discord bare body and his-bubble-off keep their !important
      no-tail / no-padding rules over everything here; the
      waiting bubble never carries it. The speaker-wall rim
-     stops 12px short of the box foot (drop 3.4 + wall run ~8,
-     round ninety-nine's short nub) so no hairline runs into
-     the bend. Side/wx stamps lift by
+     stops 20px short of the box foot (drop 7.4 + wall run ~12,
+     round one-hundred's reshaped tail) so no hairline runs
+     into the bend. Side/wx stamps lift by
      the drop so the time stays level with the body bottom,
      not the tip. Avatar gap itself is the --avatar-gap token
      (7px untouched; companions calc off it above). */
@@ -7612,7 +7614,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   html[data-tail="down"][data-tail-freq="every"] :is(.messages, .preview) .msg .bubble:not(.waiting) {
     --has-tail: 1;
     padding-bottom: calc(var(--py) + var(--tail-drop));
-    --wall-y: 0px; --wall-h: calc(100% - 12px);
+    --wall-y: 0px; --wall-h: calc(100% - 20px);
   }
   html[data-tail="down"] :is(.messages, .preview) .msg.ai .bubble,
   html[data-tail="down"] :is(.messages, .preview) .msg.me .bubble { border-radius: var(--bubble-r); }
@@ -11311,49 +11313,50 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       return { clip: wd + 'Z', tailY: wty };
     }
 
-    /* Down tail (round ninety-seven, reshaped round ninety-nine
-       at her word — "咱们的下弯钩和她的完全两模两样，尾巴的
-       角度长度完全不一样"): a SHORT nub tucked into the lower
-       speaker corner, not a fang. Round 97's version reached
-       ~6px past the wall and hung ~4.6px below the body bottom
-       off a root peak 5px inboard — a long diagonal hook
-       stabbing out toward the avatar. Hers (fig.2) tucks
-       under the corner instead: the root gathers along the
-       bottom edge ~3px inboard and ~2px up, the tip barely
-       clears the wall (~1px) and droops ~3px below the body
-       bottom, and the outer arc leaves the wall ~8px above
-       the bottom so the corner itself sweeps down into the
-       nub. The tip closes round (bluntness roughly doubled
-       against the shorter reach), never a needle. The body
-       bottom sits --tail-drop (3.4px, reserved as extra bottom
-       padding by the round-97 CSS) above the box foot, the
-       fang underside leaves the low root peak on its shared
-       horizontal tangent and dips just past the bottom line —
-       solid to the tip, no grey point, no seam, one clip
-       outline in the body's own fill, every material/mode.
-       Canonical ai/bottom space, mirrored for me; 尾巴位置
-       never applies (bottom by definition), the slider morphs
-       reach / root / bluntness in a narrow band around the
-       nub, and the radius floor follows 圆润度 exactly like
-       the hook, so 6px and 28px bodies, tight/loose padding
-       and font extremes keep the tail welded. */
+    /* Down tail (round ninety-seven, reshaped round one-hundred
+       at her word — "图一尾巴怎么了！" over round ninety-nine's
+       nub, then her red mark on the lower speaker corner of
+       fig.1 against fig.2's tail): the root sits IN the lower
+       speaker corner, hugging the bottom edge's left end, and
+       the tip probes diagonally down-and-out toward the
+       avatar — ~6px past the wall, ~7px below the body
+       bottom, about one character tall. Not round 97's long
+       stabbing hook (thin fang off a high root peak), not
+       round 99's nub (~1px out, ~3px down, invisible): the
+       root peak stays low and far inboard (~8.5px in, ~1.3px
+       up) so the underside is one long shallow diagonal and
+       the tail stays thick to a round-closed tip, and the
+       outer arc leaves the wall ~12px above the bottom and
+       bows a step outboard of it, so the corner arc itself
+       sweeps down into the tail. The body bottom sits
+       --tail-drop (7.4px, reserved as extra bottom padding
+       by the round-97 CSS) above the box foot, tip a hair
+       above the foot — solid to the tip, no grey point, no
+       seam, one clip outline in the body's own fill, every
+       material/mode. Canonical ai/bottom space, mirrored for
+       me; 尾巴位置 never applies (bottom by definition), the
+       slider morphs reach / root / bluntness in a narrow band
+       (reach 6.6→5.4, blunter as it rises), and the radius
+       floor follows 圆润度 exactly like the hook, so 6px and
+       28px bodies, tight/loose padding and font extremes
+       keep the tail welded. */
     if (tailMode === 'down' && hasTail) {
       var du = Math.max(0, Math.min(1, tailRoundness / 100));
       var drFloor = root.getAttribute('data-bubble-radius') === 'on'
         ? (parseFloat(cs.getPropertyValue('--bubble-r')) || 19) : 19;
-      var dDrop = 3.4; /* --tail-drop; CSS reserves the same 3.4px */
+      var dDrop = 7.4; /* --tail-drop; CSS reserves the same 7.4px */
       var dBB = H - dDrop;
       var dMaxR = Math.min((W - strip) / 2, dBB / 2);
       var dr = Math.min(Math.max(rTL, rTR, rBR, rBL, drFloor), dMaxR);
       var dx0 = strip, dx1 = W;
-      var dReach = Math.min(lerp(1.2, 0.9, du) * scale, strip - 0.8);
-      var dNotchIn = lerp(3.2, 2.8, du) * scale;
-      var dNotchUp = lerp(1.8, 2.2, du) * scale;
-      var dWallRun = Math.min(lerp(8.5, 7.5, du) * scale,
+      var dReach = Math.min(lerp(6.6, 5.4, du) * scale, strip - 0.8);
+      var dNotchIn = lerp(9.0, 8.0, du) * scale;
+      var dNotchUp = lerp(1.0, 1.6, du) * scale;
+      var dWallRun = Math.min(lerp(12.5, 11.0, du) * scale,
         Math.max(4.5 * scale, dBB - dr - 2 * scale));
-      var dBlunt = lerp(0.8, 1.3, du) * scale;
-      var dScoopRun = Math.min(dNotchIn + 6.5 * scale,
-        Math.max(dNotchIn + 3 * scale, (dx1 - dx0) - dr - 4 * scale));
+      var dBlunt = lerp(1.2, 1.9, du) * scale;
+      var dScoopRun = Math.min(dNotchIn + 7 * scale,
+        Math.max(dNotchIn + 5 * scale, (dx1 - dx0) - dr - 4 * scale));
       var dA = [dx0 + dScoopRun, dBB];
       var dN = [dx0 + dNotchIn, dBB - dNotchUp];
       var dT = [dx0 - dReach, H - 0.4 * scale];
@@ -11372,17 +11375,22 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       var dRunL = dA[0] - dN[0];
       var dRunR = dN[0] - dT1[0];
       dd += 'C' + dpt([dA[0] - dRunL * 0.45, dBB]) + dpt([dN[0] + dRunL * 0.25, dN[1]]) + dpt(dN);
-      /* fang underside: shared horizontal tangent at the low
-         root peak, then a shallow dip along the bottom edge
-         to the tip — the second control sits just above the
-         tip so the landing bends down a little instead of
-         plunging diagonally like round 97's hook */
-      dd += 'C' + dpt([dN[0] - dRunR * 0.25, dN[1]]) + dpt([dT1[0] + dRunR * 0.42, dT1[1] - 0.7 * scale]) + dpt(dT1);
+      /* underside: leaves the low root peak already descending
+         (first control a step below it, no horizontal-tangent
+         crest to fold over) and falls in one long shallow
+         diagonal to the tip — the white bite under the bottom
+         edge stays shallow, so the tail reads thick-rooted
+         like fig.2, never a thin fang */
+      dd += 'C' + dpt([dN[0] - dRunR * 0.25, dN[1] + 0.4 * scale]) + dpt([dT1[0] + dRunR * 0.45, dT1[1] - 1.2 * scale]) + dpt(dT1);
       /* round tip: the quadratic control sits outboard of the
          tip point so the close is a soft round cap, and the
-         blunt span keeps the nub solid-coloured to its end */
-      dd += 'Q' + dpt([dT[0] - 0.35 * scale, dT[1] - dBlunt * 0.55]) + dpt(dT2);
-      dd += 'C' + dpt([dT2[0] + 1.6 * scale, dT2[1] - 1.2 * scale]) + dpt([dx0 - 0.05 * scale, dB[1] + 2.6 * scale]) + dpt(dB);
+         blunt span keeps the tail solid-coloured to its end */
+      dd += 'Q' + dpt([dT[0] - 0.3 * scale, dT[1] - dBlunt * 0.55]) + dpt(dT2);
+      /* outer arc: climbs steeply off the tip, then bows a
+         step outboard of the wall before merging into it at
+         dB — the corner arc sweeping down into the tail,
+         not a scoop hugging the wall */
+      dd += 'C' + dpt([dT2[0] + 2.2 * scale, dT2[1] - 4.6 * scale]) + dpt([dx0 - 1.6 * scale, dB[1] + 5.6 * scale]) + dpt(dB);
       dd += 'L' + dpt([dx0, dr]) + 'C' + dpt([dx0, dr - dK * dr]) + dpt([dx0 + dr - dK * dr, 0]) + dpt([dx0 + dr, 0]);
       return { clip: dd + 'Z' };
     }
@@ -11889,7 +11897,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       applyTail();
       toast(tailMode === 'none' ? '无尾巴 · 四角大圆角，短气泡像胶囊。'
         : tailMode === 'hook' ? '弯钩 · iMessage 那种内凹小弯钩，底边上扬收进尾巴根部，钩尖细细地与底边齐平，尾巴和气泡同色。'
-        : tailMode === 'down' ? '下弯 · 短短一截收在气泡下角，根贴着底边，尖圆圆地只探出一小截；位置固定在下边，频率还能调。'
+        : tailMode === 'down' ? '下弯 · 根收在气泡下角贴着底边，尖斜向下探向头像，圆圆的不扎；位置固定在下边，频率还能调。'
         : tailMode === 'wechat' ? '仿微信 · 只借小圆角和侧边小三角，颜色还是你自己的。'
         : '圆润尾 · 同一条尾巴，尾尖钝圆、探出略短。拉圆润度能让它更尖或更圆。');
     });
