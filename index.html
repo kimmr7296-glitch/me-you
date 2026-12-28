@@ -1148,6 +1148,21 @@
   .msg.ai .bubble { padding-left: calc(13px + var(--tail-strip)); }
   .msg.me .bubble { padding-right: calc(13px + var(--tail-strip)); }
   [data-tail="none"] { --tail-strip: 0px; }
+  /* Round 110: a one-character bubble was barely wider than tall
+     and read as a ball even after round 109's radius cap
+     ("还是有点吧...奶奶的"). Floor the body at ~1.6x the
+     one-line height (font x line-height + 2x --py, so her
+     字号/松紧 sliders scale it), tail strip on top. Long and
+     multi-line bubbles are already wider and untouched;
+     Discord's own min-width: 0 outranks this. The extra width
+     would pile up on the far side, so bubbleOutline marks
+     short one-liners .short-bubble and their text centres —
+     the asymmetric strip padding makes the content-box centre
+     exactly the body centre on both sides. */
+  :is(.messages, .preview) .bubble:not(.waiting) {
+    min-width: calc(var(--tail-strip) + 1.6 * (var(--chat-font-size) * 1.48 + 2 * var(--py)));
+  }
+  :is(.messages, .preview) .bubble.short-bubble { text-align: center; }
   /* if clip-path: path() is unavailable, drop the strip and show a plain
      rounded bubble rather than a broken shape */
   .no-clip { --tail-strip: 0px; }
@@ -11280,12 +11295,16 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     /* Round 109: her 圆润度 sits near half the one-line bubble
        height, so short bubbles close as a ball / lemon point
        ("还是有点啊 这真的不是我的错觉吧"). Cap the corner
-       radius at ~0.37 of the bubble height for short one-liners,
-       easing back to her full radius as the bubble widens, so
-       long bubbles keep their look. Both heads share the cap. */
+       radius for short one-liners, easing back to her full
+       radius as the bubble widens, so long bubbles keep their
+       look. Both heads share the cap. Round 110: 0.37 still
+       read round/pointed on her phone ("还是有点吧...奶奶的"),
+       so the cap drops to ~0.30 of the bubble height and the
+       CSS min-width floors the body at ~1.6x that height. */
     var bodyW = x1 - x0, bodyH = y1 - y0;
+    bubble.classList.toggle('short-bubble', bodyH <= 56 && bodyW < bodyH * 1.9);
     var capR = bodyH <= 56
-      ? Math.min(bodyH / 2, bodyH * 0.37 + Math.max(0, bodyW - bodyH * 2.2) * 0.08)
+      ? Math.min(bodyH / 2, bodyH * 0.30 + Math.max(0, bodyW - bodyH * 2.2) * 0.08)
       : bodyH / 2;
     var maxR = Math.min(bodyW / 2, capR);
     rTL = Math.min(rTL, maxR); rTR = Math.min(rTR, maxR);
@@ -11384,7 +11403,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
          overrode her 圆润度 pick and deformed short bubbles. Only
          the tail segment below keeps rounds 102/103/105 geometry. */
       var R = Math.min(Math.max(rTL, rTR, rBR, rBL), (W - strip) / 2,
-        B <= 51 ? Math.min(B / 2, B * 0.37 + Math.max(0, (W - strip) - B * 2.2) * 0.08) : B / 2);
+        B <= 51 ? Math.min(B / 2, B * 0.30 + Math.max(0, (W - strip) - B * 2.2) * 0.08) : B / 2);
       var x0 = strip, x1 = W, K = 0.5523, s = scale;
       /* round 106 远端头部与说话侧同半径 rF=R:两头对称、上下镜像,短泡胶囊收圆,不再压成蛋形 */
       var rF = R;
