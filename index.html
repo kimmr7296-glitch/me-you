@@ -1153,10 +1153,10 @@
      are already wider; Discord keeps its own min-width: 0. */
   /* Round 113: min-width/centering only for tailed modes (hook/down);
      none/round/wechat keep original sizing and avatar spacing. */
-  html:is([data-tail="hook"], [data-tail="down"]) :is(.messages, .preview) .bubble:not(.waiting) {
+  html:is([data-tail="hook"], [data-tail="down"], [data-tail="round"]) :is(.messages, .preview) .bubble:not(.waiting) {
     min-width: calc(var(--tail-strip) + 1.5 * (var(--chat-font-size) * 1.48 + 2 * var(--py)));
   }
-  html:is([data-tail="hook"], [data-tail="down"]) .bubble.short-bubble { text-align: center; }
+  html:is([data-tail="hook"], [data-tail="down"], [data-tail="round"]) .bubble.short-bubble { text-align: center; }
   [data-tail="none"] { --tail-strip: 0px; }
   /* if clip-path: path() is unavailable, drop the strip and show a plain
      rounded bubble rather than a broken shape */
@@ -11296,11 +11296,15 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
        min-width read too square — "我打死你！你改成啥了！" —
        reverted in round 111.) */
     var bodyW = x1 - x0, bodyH = y1 - y0;
-    /* Round 112: she keeps 圆润度 at max on purpose — capsule
-       ("我那个气泡圆润度是手动拉到最圆 胶囊式的"). No radius
-       cap; short bubbles are widened by min-width instead. */
+    /* Round 114: against her reference fig.1 ("对比图一！"),
+       down/round/hook share one radius cap of ~0.42x bubble
+       height — fig.1's proportion — so the far head stops
+       closing as a ball/point and the near top corner stops
+       deforming, while short bubbles keep the min-width
+       widening. none/wechat untouched (full capsule / 6px). */
     bubble.classList.toggle('short-bubble', bodyH <= 56 && bodyW < bodyH * 1.9);
-    var capR = bodyH / 2;
+    var capR = (tailMode === 'down' || tailMode === 'round' || tailMode === 'hook')
+      ? bodyH * 0.42 : bodyH / 2;
     var maxR = Math.min(bodyW / 2, capR);
     rTL = Math.min(rTL, maxR); rTR = Math.min(rTR, maxR);
     rBR = Math.min(rBR, maxR); rBL = Math.min(rBL, maxR);
@@ -11397,7 +11401,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
          CSS radii. No 19px floor and no far-head clamp — that floor
          overrode her 圆润度 pick and deformed short bubbles. Only
          the tail segment below keeps rounds 102/103/105 geometry. */
-      var R = Math.min(Math.max(rTL, rTR, rBR, rBL), (W - strip) / 2, B / 2);
+      var R = Math.min(Math.max(rTL, rTR, rBR, rBL), (W - strip) / 2, B * 0.42); // round 114 fig.1 cap
       var x0 = strip, x1 = W, K = 0.5523, s = scale;
       /* round 106 远端头部与说话侧同半径 rF=R:两头对称、上下镜像,短泡胶囊收圆,不再压成蛋形 */
       var rF = R;
