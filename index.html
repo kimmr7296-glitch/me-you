@@ -11336,16 +11336,36 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
        leaves the tip steeply
        (5*scale inboard, B + 0.6*scale) and climbs back to
        the corner arc's 45-degree point. The far head (ai right
-       end, me left, mirrored via p()) gets its own radius rF
-       clamped to 21% of the body width (floor 9px, never above
-       R): on a short bubble R alone reaches B/2 and the far end
-       closes as a full semicircle that reads as a pointed,
-       deformed head; rF leaves a short straight on the far
-       wall so the head stays a rounded corner. A long bubble
-       (body >= ~134px) caps at >= 28px, above the 圆润度
-       slider's max, so it is untouched. Radius floor follows
-       圆润度 like the hook. Canonical ai space, mirrored for
-       me via p(); 尾巴位置 never applies (bottom by
+       end, me left, mirrored via p()) gets its own radius rF.
+       Round 103 clamped it to 21% of the body width (floor
+       9px); her round-105 verdict on the real phone — her
+       one-char bubble and his three-char one both still
+       deformed at the far head — is that 21% was not enough:
+       a one-line body is only ~32px tall, so 21% of a 70px
+       body is a 14.6px radius leaving a 2.5px straight, and
+       the head closes as a pointed oval. Round 105 caps rF
+       three ways, all scaled by s so the 气泡-tab preview
+       keeps the same proportions: 17% of the body width
+       (floor 7px, rounded, never square), and 27% of the
+       body height B plus 0.22px per px of body width past
+       90px — the height cap is what guarantees a clear
+       straight on the far wall (~46% of B on a one-liner:
+       rF ~7px on her one-char bubble, ~8.6px on his
+       three-char one, straights ~18px and ~15px), and the
+       width term relaxes it as the bubble grows so a long
+       bubble (body >= ~180px) caps above 28px, the 圆润度
+       slider's max, and is untouched. rF never exceeds R,
+       so a low 圆润度 still rules both heads. Round 105's
+       second micro-adjust, her fig.1 vs fig.2 — "尾巴尖尖
+       再稍微瘦窄一点点 就一点点": only the waist's first
+       control moves, from 5*scale inboard / B + 0.6*scale
+       to 5.2*scale / B + 1.4*scale, so the waist leaves
+       the tip shallower and hugs the underside a hair
+       longer — tip interior angle ~70° to ~58°, tail
+       thickness ~0.2-0.5px slimmer near the point. Tip
+       position, underside, length and the outward-up hook
+       are exactly round 103's. Canonical ai
+       space, mirrored for me via p(); 尾巴位置 never applies (bottom by
        definition). Note: this branch does not read
        tailRoundness, so the 尾巴圆润度 slider no longer morphs
        the down tail — expected, per the pasted code. One clip
@@ -11356,7 +11376,11 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       var B = H - 5; // --tail-drop
       var R = Math.min(Math.max(rTL, rTR, rBR, rBL, drFloor), (W - strip) / 2, B / 2);
       var x0 = strip, x1 = W, K = 0.5523, s = scale;
-      var rF = Math.min(R, Math.max(9, (x1 - x0) * 0.21)); // 远端头部半径:短泡钳住不尖头,长泡不触顶
+      /* round 105 远端头部半径:宽17%(下限7)与高27%双钳,宽过90后高钳渐放宽,长泡(≥180)不触顶 */
+      var bodyW = x1 - x0;
+      var rF = Math.min(R,
+        Math.max(7 * s, bodyW * 0.17),
+        B * 0.27 + Math.max(0, bodyW - 90 * s) * 0.22);
       function p(x, y) {
         return f(side === 'ai' ? x : W - x) + ' ' + f(y) + ' ';
       }
@@ -11367,8 +11391,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       d += 'L' + p(x0 + 14*s, B);
       // 尾巴下沿 → 尖端:尖略向外(左)略上收并微微加长,下沿控制点压到尖下,尖呈向外上弯的小钩
       d += 'C' + p(x0 + 10.5*s, B) + p(x0 + 6.8*s, B + 4.5*s) + p(x0 + 3*s, B + 3.6*s);
-      // 尖端 → 内凹收腰 → 接回圆角
-      d += 'C' + p(x0 + 5*s, B + 0.6*s) + p(jx + 2.2*s, jy + 2.2*s) + p(jx, jy);
+      // 尖端 → 内凹收腰 → 接回圆角(round 105 尖瘦窄一点点:收腰首控 5/0.6→5.2/1.4,尖位/下沿/长度/弯向不动)
+      d += 'C' + p(x0 + 5.2*s, B + 1.4*s) + p(jx + 2.2*s, jy + 2.2*s) + p(jx, jy);
       d += 'C' + p(x0 + 0.1054*R, B - 0.4804*R) + p(x0, B - 0.7348*R) + p(x0, B - R);
       d += 'L' + p(x0, R) + 'C' + p(x0, R - K*R) + p(x0 + R - K*R, 0) + p(x0 + R, 0);
       return { clip: d + 'Z' };
