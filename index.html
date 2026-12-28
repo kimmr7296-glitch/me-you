@@ -11733,8 +11733,28 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      (the kb-slide visible chunk, RO-changed bubbles, goto).
      Voice-attach sync follows the same scope so the per-frame
      path never scans the whole history. */
+  /* 下弯尾:带尾巴那条旁边的头像下坠,头像中心对齐气泡底边(样板的位置)。
+     只在 ME&YOU 布局生效,其他尾巴和布局会清掉偏移。 */
+  function dropTailAvatar(b) {
+    var row = b.closest('.msg');
+    var av = row && row.querySelector('.avatar');
+    if (!av) return;
+    var on = tailMode === 'down' && root.getAttribute('data-layout') === 'meyou' &&
+      getComputedStyle(b).getPropertyValue('--has-tail').trim() === '1' &&
+      getComputedStyle(av).visibility === 'visible';
+    var old = av.__drop || 0, next = 0;
+    if (on) {
+      var a = av.getBoundingClientRect(), r = b.getBoundingClientRect();
+      if (!a.height || !r.height) return;
+      next = Math.round((r.bottom - 5) - (a.top - old + a.height / 2));
+    }
+    if (next === old) return;
+    av.__drop = next;
+    av.style.translate = next ? '0 ' + next + 'px' : '';
+  }
   function paintBubbleClips(list) {
     (list || document.querySelectorAll('.view.active .bubble')).forEach(function (b) {
+      dropTailAvatar(b);
       /* 正文气泡 off: his body is bare text — no clip outline at
          all, or the tail strip would slice its first pixels */
       if (root.getAttribute('data-ai-bubble-show') === 'off' &&
