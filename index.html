@@ -11316,42 +11316,59 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       return { clip: wd + 'Z', tailY: wty };
     }
 
-    /* Down tail (round one-hundred-two): the branch below is
-       Claude's replacement, pasted in verbatim at her word
-       ("你看能用么") after round 101's small triangular hook
-       still read wrong against her fig.2. Geometry: the body
-       bottom sits --tail-drop (5px) above the box foot, the
-       underside leaves the bottom edge 14*scale inboard of the
-       wall and curves down to a tip 6*scale inboard of the
-       wall and 4.2*scale below the body bottom — the tip stays
-       INSIDE the speaker wall, hooking down under the corner
-       rather than probing past it — then a concave waist
-       climbs back to the corner arc's 45-degree point and the
-       arc resumes. Radius floor follows 圆润度 like the hook.
-       Canonical ai space, mirrored for me via p(); 尾巴位置
-       never applies (bottom by definition). Note: this branch
-       does not read tailRoundness, so the 尾巴圆润度 slider no
-       longer morphs the down tail — expected, per the pasted
-       code. One clip outline in the body's own fill, no grey
-       point, no seam. */
+    /* Down tail (round one-hundred-two: Claude's replacement,
+       pasted in at her word "你看能用么"; round one-hundred-
+       three micro-adjusts only its bend direction and the far
+       head, at her fig.3 arrow: "尾巴需要再往左上弯一点点
+       我的气泡就向右上" + "最后一个气泡 右边头部有点变形").
+       Geometry: the body bottom sits --tail-drop (5px) above
+       the box foot, the underside leaves the bottom edge
+       14*scale inboard of the wall and curves down to the tip.
+       Round 103 moves the tip a little OUTWARD and UP — from
+       6*scale inboard / 4.2*scale below the body bottom to
+       3*scale inboard / 3.6*scale below (her follow-up:
+       "尾巴稍微长一点…就微微的长一点点", so the reach grows
+       by ~1px of that outward move, no more) — and drops the
+       underside's second control below the tip (B + 4.5*scale)
+       so the curve arrives heading out-and-up: the point
+       hooks toward the avatar (ai left-up, me mirrored
+       right-up) instead of sagging inboard. The waist then
+       leaves the tip steeply
+       (5*scale inboard, B + 0.6*scale) and climbs back to
+       the corner arc's 45-degree point. The far head (ai right
+       end, me left, mirrored via p()) gets its own radius rF
+       clamped to 21% of the body width (floor 9px, never above
+       R): on a short bubble R alone reaches B/2 and the far end
+       closes as a full semicircle that reads as a pointed,
+       deformed head; rF leaves a short straight on the far
+       wall so the head stays a rounded corner. A long bubble
+       (body >= ~134px) caps at >= 28px, above the 圆润度
+       slider's max, so it is untouched. Radius floor follows
+       圆润度 like the hook. Canonical ai space, mirrored for
+       me via p(); 尾巴位置 never applies (bottom by
+       definition). Note: this branch does not read
+       tailRoundness, so the 尾巴圆润度 slider no longer morphs
+       the down tail — expected, per the pasted code. One clip
+       outline in the body's own fill, no grey point, no seam. */
     if (tailMode === 'down' && hasTail) {
       var drFloor = root.getAttribute('data-bubble-radius') === 'on'
         ? (parseFloat(cs.getPropertyValue('--bubble-r')) || 19) : 19;
       var B = H - 5; // --tail-drop
       var R = Math.min(Math.max(rTL, rTR, rBR, rBL, drFloor), (W - strip) / 2, B / 2);
       var x0 = strip, x1 = W, K = 0.5523, s = scale;
+      var rF = Math.min(R, Math.max(9, (x1 - x0) * 0.21)); // 远端头部半径:短泡钳住不尖头,长泡不触顶
       function p(x, y) {
         return f(side === 'ai' ? x : W - x) + ' ' + f(y) + ' ';
       }
       var jx = x0 + 0.2929 * R, jy = B - 0.2929 * R; // 圆角45度处
       var d = 'M' + p(x0 + R, 0);
-      d += 'L' + p(x1 - R, 0) + 'C' + p(x1 - R + K*R, 0) + p(x1, R - K*R) + p(x1, R);
-      d += 'L' + p(x1, B - R) + 'C' + p(x1, B - R + K*R) + p(x1 - R + K*R, B) + p(x1 - R, B);
+      d += 'L' + p(x1 - rF, 0) + 'C' + p(x1 - rF + K*rF, 0) + p(x1, rF - K*rF) + p(x1, rF);
+      d += 'L' + p(x1, B - rF) + 'C' + p(x1, B - rF + K*rF) + p(x1 - rF + K*rF, B) + p(x1 - rF, B);
       d += 'L' + p(x0 + 14*s, B);
-      // 尾巴下沿 → 尖端（在侧边内侧）
-      d += 'C' + p(x0 + 11*s, B) + p(x0 + 9*s, B + 3.8*s) + p(x0 + 6*s, B + 4.2*s);
+      // 尾巴下沿 → 尖端:尖略向外(左)略上收并微微加长,下沿控制点压到尖下,尖呈向外上弯的小钩
+      d += 'C' + p(x0 + 10.5*s, B) + p(x0 + 6.8*s, B + 4.5*s) + p(x0 + 3*s, B + 3.6*s);
       // 尖端 → 内凹收腰 → 接回圆角
-      d += 'C' + p(x0 + 8*s, B + 1*s) + p(jx + 2.2*s, jy + 2.2*s) + p(jx, jy);
+      d += 'C' + p(x0 + 5*s, B + 0.6*s) + p(jx + 2.2*s, jy + 2.2*s) + p(jx, jy);
       d += 'C' + p(x0 + 0.1054*R, B - 0.4804*R) + p(x0, B - 0.7348*R) + p(x0, B - R);
       d += 'L' + p(x0, R) + 'C' + p(x0, R - K*R) + p(x0 + R - K*R, 0) + p(x0 + R, 0);
       return { clip: d + 'Z' };
