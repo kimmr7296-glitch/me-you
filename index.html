@@ -277,6 +277,18 @@
        size so name/stamp/token/Thinking stay on the column. */
     --chat-avatar-size: 40px;
     --msg-max-width: 72%;
+    /* Round 90 (her ask: 气泡圆润度 / 字号也能调节): chat body
+       font size + bubble corner radius, driven by the 美化 > 气泡
+       sliders. Font defaults to the long-standing 14px (Discord
+       bare body and the ai-bubble-off bare body keep their +1 /
+       +.5 offsets off it, so untouched installs read exactly as
+       before). Radius is different: untouched (no
+       data-bubble-radius on <html>) each layout/tail keeps its
+       own --bubble-r (19 / ios 18 / wx 18 / hook 21 / wechat 6);
+       once she drags, --bubble-radius-user takes over everywhere
+       (see the round-ninety block at the end of this sheet). */
+    --chat-font-size: 14px;
+    --bubble-radius-user: 19px;
     /* pearl sheen gradients live in the pearl material blocks
        (mode-specific); nothing here — round thirty-one retired
        the refract ripple texture wholesale. */
@@ -1041,7 +1053,7 @@
     --has-tail: 1;
     position: relative;
     width: fit-content; max-width: 100%;
-    padding: var(--py) 13px; font-size: 14px; font-weight: 400; line-height: 1.48; letter-spacing: 0;
+    padding: var(--py) 13px; font-size: var(--chat-font-size); font-weight: 400; line-height: 1.48; letter-spacing: 0;
     /* One silhouette: JS clips the bubble itself to a rounded rect whose
        outer corner sweeps out into a curved swoosh tail (iMessage-style).
        No pseudo-element wedge, nothing detached, no seam. No outer
@@ -1295,10 +1307,13 @@
   .messages.ios .msg.me .bubble { padding-right: calc(13px + var(--tail-strip)); }
   /* grouped speaker corners stay a step tighter than the free corners
      (iMessage identity) but round — 5px read as a square butt */
-  .messages.ios .msg.ai:has(+ .msg.cont) .bubble { border-bottom-left-radius: 18px; }
-  .messages.ios .msg.me:has(+ .msg.cont) .bubble { border-bottom-right-radius: 18px; }
-  .messages.ios .msg.ai.cont .bubble { border-top-left-radius: 18px; }
-  .messages.ios .msg.me.cont .bubble { border-top-right-radius: 18px; }
+  /* var(--bubble-r), not a hard 18px: same 18 untouched (the ios
+     container token), and the round-90 radius slider moves the
+     grouped corners with the free ones instead of stranding them */
+  .messages.ios .msg.ai:has(+ .msg.cont) .bubble { border-bottom-left-radius: var(--bubble-r); }
+  .messages.ios .msg.me:has(+ .msg.cont) .bubble { border-bottom-right-radius: var(--bubble-r); }
+  .messages.ios .msg.ai.cont .bubble { border-top-left-radius: var(--bubble-r); }
+  .messages.ios .msg.me.cont .bubble { border-top-right-radius: var(--bubble-r); }
   .messages.ios .msg.ai:not(:has(+ .msg.cont)) .bubble { border-bottom-left-radius: var(--tail-corner); }
   .messages.ios .msg.me:not(:has(+ .msg.cont)) .bubble { border-bottom-right-radius: var(--tail-corner); }
   /* tail only on the group's last bubble, anchored at its foot like iMessage */
@@ -2347,7 +2362,7 @@
   .voice-transcript {
     margin-top: 6px; width: fit-content; max-width: 100%;
     padding: 9px 13px; border-radius: var(--bubble-r);
-    font-size: 14px; line-height: 1.48; word-break: break-word;
+    font-size: var(--chat-font-size); line-height: 1.48; word-break: break-word;
     box-shadow:
       inset 0 0 0 1px var(--rim-line),
       inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
@@ -4502,7 +4517,9 @@
     border-radius: 0 !important;
     box-shadow: none !important;
     clip-path: none !important;
-    font-size: 14.5px; line-height: 1.62;
+    /* bare body reads half a step up from the bubble size (round 90:
+       the 字号 slider moves it too, offset preserved) */
+    font-size: calc(var(--chat-font-size) + .5px); line-height: 1.62;
     text-shadow: none;
   }
   html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble::before,
@@ -4534,7 +4551,7 @@
   html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .voice-transcript {
     width: 100%; padding: 0; background: none; color: var(--ink);
     border-radius: 0; box-shadow: none;
-    font-size: 14.5px; line-height: 1.62;
+    font-size: calc(var(--chat-font-size) + .5px); line-height: 1.62;
   }
   /* quote + image keep their own shape inside the bare body */
   html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .quote-block {
@@ -5564,7 +5581,10 @@ html[data-tail="hook"][data-tail-pos="top"][data-tail-freq="every"]
    exactly as in ME&YOU — no green, no dark-grey peer, and
    文字颜色 black/white applies here like everywhere else. --- */
 html[data-tail="wechat"] :is(.messages, .preview) .msg .bubble {
-  --has-tail: 1; --bubble-r: 6px; border-radius: 6px;
+  /* border-radius rides the token (6px here untouched) so the
+     round-90 radius slider, which re-points --bubble-r on the
+     bubble, reshapes this tail's body too instead of fighting it */
+  --has-tail: 1; --bubble-r: 6px; border-radius: var(--bubble-r);
 }
 html[data-tail="wechat"] :is(.messages, .preview) .voice-transcript { border-radius: 6px; }
 .tail-seg button { flex: 1 1 0; font-size: 12.5px; padding: 0 2px; letter-spacing: .01em; }
@@ -6291,7 +6311,9 @@ html[data-layout="discord"] :is(.messages.discord, .preview.discord) .bubble {
   background: none !important; box-shadow: none !important;
   clip-path: none !important; border-radius: 0;
   -webkit-backdrop-filter: none; backdrop-filter: none;
-  font-size: 15px; line-height: 1.62; letter-spacing: 0;
+  /* bare body a full step up from the bubble size (round 90 字号
+     slider moves it too, offset preserved: 14 -> 15 untouched) */
+  font-size: calc(var(--chat-font-size) + 1px); line-height: 1.62; letter-spacing: 0;
   color: var(--ink) !important; text-align: left; text-shadow: none;
 }
 html[data-layout="discord"] :is(.messages.discord, .preview.discord) .bubble::before,
@@ -6324,7 +6346,7 @@ html[data-layout="discord"] :is(.messages.discord, .preview.discord) .voice-tran
   order: 4; flex: 0 0 100%; width: auto; max-width: 100%;
   margin: 5px 0 0; padding: 0;
   background: none !important; box-shadow: none !important;
-  border-radius: 0; font-size: 14.5px; line-height: 1.62;
+  border-radius: 0; font-size: calc(var(--chat-font-size) + .5px); line-height: 1.62;
   color: var(--ink) !important;
 }
 html[data-layout="discord"] :is(.messages.discord, .preview.discord) .voice-attach {
@@ -7109,6 +7131,49 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     html[data-thinking-style] .thinking-block.is-thinking .think-head {
       animation: none;
     }
+  }
+
+  /* ===== Round ninety: 气泡圆润度 slider (美化 > 气泡) =====
+     Untouched, nothing here applies: ME&YOU 19 / ios 18 / wx 18 /
+     hook 21 / wechat 6 / no-tail 24 keep their own radius, exactly the
+     pre-slider geometry. The moment she drags, JS stamps
+     data-bubble-radius="on" and her value re-points --bubble-r
+     on the containers AND on the bubbles themselves (wx and the
+     wechat tail set the token on the bubble, so a container-only
+     override would strand them at 18/6 while the clip outline —
+     which reads the computed radii — followed her: fill and
+     silhouette fighting at every corner). Every border-radius
+     in the sheet already reads var(--bubble-r) or
+     var(--tail-corner), the ios grouped corners included (round
+     ninety), so this one token swap reshapes all four layouts,
+     the preview, and all four tails together; bubbleOutline
+     reads the same computed radii, so the clip tail, hook fang
+     and wechat point stay welded to the body at 6px and 28px
+     alike (its hook/wechat floors follow her value only while
+     this attribute is on). Discord has no bubble to round; its
+     bare body ignores the token. */
+  html[data-bubble-radius="on"] :is(.messages, .preview),
+  html[data-bubble-radius="on"] :is(.messages, .preview) .msg .bubble {
+    --bubble-r: var(--bubble-radius-user);
+  }
+  /* the no-tail style carries its own 24px capsule radius
+     (--no-tail-r, !important on the bubble); her pick replaces
+     it too, or 无尾巴 would ignore the slider entirely */
+  html[data-bubble-radius="on"][data-tail="none"] {
+    --no-tail-r: var(--bubble-radius-user);
+  }
+  /* the wechat-tail transcript card hard-codes 6px (it is not a
+     .bubble, so it never got the token); follow her radius too */
+  html[data-bubble-radius="on"][data-tail="wechat"] :is(.messages, .preview) .voice-transcript {
+    border-radius: var(--bubble-radius-user);
+  }
+  /* no-clip fallback only: the tail corner's 12px (at the 19px
+     default) scales with her radius, so a squared-off 6px bubble
+     never grows a rounder butt than its free corners, and a 28px
+     capsule never pinches. With clip support --tail-corner must
+     stay 0 (see its token comment), hence the .no-clip gate. */
+  html.no-clip[data-bubble-radius="on"] {
+    --tail-corner: calc(var(--bubble-radius-user) * 12 / 19);
   }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
@@ -7915,6 +7980,30 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
               <span class="slider-end">宽</span>
             </div>
             <p class="hint">气泡最宽能占屏幕多少，拉宽了长句折行晚。四种布局都跟着变，Discord 没气泡，正文宽度同理；时间在气泡旁时会自动留出时间的位子。</p>
+          </div>
+          <div class="slider-block">
+            <div class="slider-head">
+              <span class="seg-label" style="margin:0">圆润度</span>
+              <span class="slider-val" id="bubbleRadiusVal">19px</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-end">方</span>
+              <input type="range" class="tail-range" id="bubbleRadiusRange" min="6" max="28" step="1" value="19" style="--fill:59%" aria-label="气泡圆润度" />
+              <span class="slider-end">胶囊</span>
+            </div>
+            <p class="hint">气泡四个角有多圆。往左放一点、方一点，往右圆一点、胶囊一点。四种布局和四种尾巴都跟着变，尾巴和气泡还是一整块。</p>
+          </div>
+          <div class="slider-block">
+            <div class="slider-head">
+              <span class="seg-label" style="margin:0">字号</span>
+              <span class="slider-val" id="chatFontVal">14px</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-end">小</span>
+              <input type="range" class="tail-range" id="chatFontRange" min="12" max="17" step="0.5" value="14" style="--fill:40%" aria-label="聊天字号" />
+              <span class="slider-end">大</span>
+            </div>
+            <p class="hint">只管聊天正文的字，气泡里、Discord 裸正文都算；名字、时间和设置页的字不动。字小一点，一行能装下的话就多一点。</p>
           </div>
         </div>
 
@@ -10475,7 +10564,11 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
        middle of a one-line bubble). One clip outline again, so
        the point is the bubble's own fill, never a grey wedge. */
     if (tailMode === 'wechat' && hasTail) {
-      var wr = Math.min(6, maxR);
+      /* round 90: untouched this tail's body is 6px; once she
+         drags 圆润度, the clip corner follows her --bubble-r so
+         silhouette and border-radius never fight at the corners */
+      var wr = Math.min(root.getAttribute('data-bubble-radius') === 'on'
+        ? (parseFloat(cs.getPropertyValue('--bubble-r')) || 6) : 6, maxR);
       var wsx = side === 'ai' ? -1 : 1;
       var wcx = side === 'ai' ? x0 : x1;
       var wty = Math.max(15, Math.min(H / 2, 24, H - 15));
@@ -10624,7 +10717,13 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
        exactly as she approved them. */
     if (tailMode === 'hook' && hasTail) {
       var hu = Math.max(0, Math.min(1, tailRoundness / 100));
-      var hr = Math.min(Math.max(rTL, rTR, rBR, rBL, 19), maxR);
+      /* round 90: the 19 floor is the untouched hook body; once
+         she drags 圆润度 below it, her --bubble-r is the floor —
+         a 19px clip corner over a 6px border-radius would leave
+         the corner fill unpainted inside the silhouette */
+      var hrFloor = root.getAttribute('data-bubble-radius') === 'on'
+        ? (parseFloat(cs.getPropertyValue('--bubble-r')) || 19) : 19;
+      var hr = Math.min(Math.max(rTL, rTR, rBR, rBL, hrFloor), maxR);
       var hx0 = strip, hx1 = W;
       var hReach = Math.min(lerp(6.8, 6.0, hu) * scale, strip - 0.8);
       var hNotchIn = lerp(5.5, 4.8, hu) * scale;
@@ -11762,19 +11861,53 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      right away (saveStateSoon), not just on unload. */
   var chatAvatarSize = 40;
   var msgMaxWidth = 72;
+  /* Round 90: 气泡圆润度 + 字号 (美化 > 气泡, same card as 气泡宽度).
+     bubbleRadius null = she has never dragged it: no
+     data-bubble-radius stamp, each layout/tail keeps its own
+     --bubble-r (19/18/18/21/6) and the page is pixel-identical
+     to before; the slider still parks at 19, the ME&YOU default.
+     Once dragged, her number drives --bubble-radius-user and the
+     round-ninety CSS block re-points --bubble-r everywhere.
+     chatFontSize always has a value; 14 is the pre-slider size.
+     Both ride in the theme like the round-89 pair. A radius or
+     font change can reshape a bubble without resizing it, so
+     the ResizeObserver alone would leave stale clip outlines —
+     applyChatSize refreshes them explicitly (preview now, chat
+     on switch-in via goto, same as every other shape change). */
+  var bubbleRadius = null;
+  var chatFontSize = 14;
   var avatarSizeRange = document.getElementById('avatarSizeRange');
   var avatarSizeVal = document.getElementById('avatarSizeVal');
   var bubbleWidthRange = document.getElementById('bubbleWidthRange');
   var bubbleWidthVal = document.getElementById('bubbleWidthVal');
+  var bubbleRadiusRange = document.getElementById('bubbleRadiusRange');
+  var bubbleRadiusVal = document.getElementById('bubbleRadiusVal');
+  var chatFontRange = document.getElementById('chatFontRange');
+  var chatFontVal = document.getElementById('chatFontVal');
   function applyChatSize() {
     root.style.setProperty('--chat-avatar-size', chatAvatarSize + 'px');
     root.style.setProperty('--msg-max-width', msgMaxWidth + '%');
+    root.style.setProperty('--chat-font-size', chatFontSize + 'px');
+    if (bubbleRadius === null) {
+      root.removeAttribute('data-bubble-radius');
+    } else {
+      root.style.setProperty('--bubble-radius-user', bubbleRadius + 'px');
+      root.setAttribute('data-bubble-radius', 'on');
+    }
     avatarSizeRange.value = chatAvatarSize;
     avatarSizeRange.style.setProperty('--fill', ((chatAvatarSize - 28) / 24 * 100) + '%');
     avatarSizeVal.textContent = chatAvatarSize + 'px';
     bubbleWidthRange.value = msgMaxWidth;
     bubbleWidthRange.style.setProperty('--fill', ((msgMaxWidth - 62) / 26 * 100) + '%');
     bubbleWidthVal.textContent = msgMaxWidth + '%';
+    var radiusShown = bubbleRadius === null ? 19 : bubbleRadius;
+    bubbleRadiusRange.value = radiusShown;
+    bubbleRadiusRange.style.setProperty('--fill', ((radiusShown - 6) / 22 * 100) + '%');
+    bubbleRadiusVal.textContent = radiusShown + 'px';
+    chatFontRange.value = chatFontSize;
+    chatFontRange.style.setProperty('--fill', ((chatFontSize - 12) / 5 * 100) + '%');
+    chatFontVal.textContent = chatFontSize + 'px';
+    refreshBubbleClips();
   }
   avatarSizeRange.addEventListener('input', function () {
     chatAvatarSize = Number(avatarSizeRange.value);
@@ -11783,6 +11916,16 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   });
   bubbleWidthRange.addEventListener('input', function () {
     msgMaxWidth = Number(bubbleWidthRange.value);
+    applyChatSize();
+    if (typeof saveStateSoon === 'function') saveStateSoon();
+  });
+  bubbleRadiusRange.addEventListener('input', function () {
+    bubbleRadius = Number(bubbleRadiusRange.value);
+    applyChatSize();
+    if (typeof saveStateSoon === 'function') saveStateSoon();
+  });
+  chatFontRange.addEventListener('input', function () {
+    chatFontSize = Number(chatFontRange.value);
     applyChatSize();
     if (typeof saveStateSoon === 'function') saveStateSoon();
   });
@@ -18515,6 +18658,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       tailRoundness: tailRoundness,
       chatAvatarSize: chatAvatarSize,
       msgMaxWidth: msgMaxWidth,
+      /* null = 圆润度 never dragged; each layout keeps its own
+         radius. A number is her pick and wins everywhere. */
+      bubbleRadius: bubbleRadius,
+      chatFontSize: chatFontSize,
       bgOpacity: bgOpacity,
       /* null = blur still follows each mode/material default */
       bgBlur: bgBlur,
@@ -18646,7 +18793,17 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
        a fresh install's defaults are 40px / 72% */
     if (typeof t.chatAvatarSize === 'number') chatAvatarSize = Math.max(28, Math.min(52, Math.round(t.chatAvatarSize)));
     if (typeof t.msgMaxWidth === 'number') msgMaxWidth = Math.max(62, Math.min(88, Math.round(t.msgMaxWidth)));
-    if (typeof t.chatAvatarSize === 'number' || typeof t.msgMaxWidth === 'number') applyChatSize();
+    /* round 90 sliders, same contract: a present number is
+       clamped into range; bubbleRadius null restores the
+       untouched per-layout radii (her own backup/scheme), while
+       a missing field (old data, preset schemes) leaves both
+       exactly as they are — 19 parked / 14 on a fresh install */
+    if (typeof t.bubbleRadius === 'number') bubbleRadius = Math.max(6, Math.min(28, Math.round(t.bubbleRadius)));
+    else if (t.bubbleRadius === null) bubbleRadius = null;
+    if (typeof t.chatFontSize === 'number') chatFontSize = Math.max(12, Math.min(17, Math.round(t.chatFontSize * 2) / 2));
+    if (typeof t.chatAvatarSize === 'number' || typeof t.msgMaxWidth === 'number' ||
+        typeof t.bubbleRadius === 'number' || t.bubbleRadius === null ||
+        typeof t.chatFontSize === 'number') applyChatSize();
     if (t.tailPos) { tailPosTouched = true; setTailPos(t.tailPos); }
     if (typeof t.bgOpacity === 'number') bgOpacity = Math.max(0, Math.min(100, Math.round(t.bgOpacity)));
     if (t.bgBlur === null) bgBlur = null;
