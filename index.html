@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-header-capsule="on" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-text-color-ai="auto" data-text-color-me="auto" data-nav-autohide="on" data-thinking-style="margin">
+<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-header-capsule="on" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-text-color-ai="auto" data-text-color-me="auto" data-name-font="system" data-system-text="auto" data-nav-autohide="on" data-thinking-style="margin">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -288,6 +288,10 @@
        once she drags, --bubble-radius-user takes over everywhere
        (see the round-ninety block at the end of this sheet). */
     --chat-font-size: 14px;
+    /* Round 93: 字重 slider (美化 > 气泡, beside 字号). 400 is the
+       long-standing body weight, so untouched installs read exactly
+       as before; 300-600 step 50 drives bubble + bare-body text. */
+    --chat-font-weight: 400;
     --bubble-radius-user: 19px;
     /* Round 91 (her ask: 气泡细长窄,上下窄不是左右窄): 气泡松紧
        slider (美化 > 气泡). Untouched (no data-bubble-tightness
@@ -1068,7 +1072,7 @@
     --has-tail: 1;
     position: relative;
     width: fit-content; max-width: 100%;
-    padding: var(--py) 13px; font-size: var(--chat-font-size); font-weight: 400; line-height: 1.48; letter-spacing: 0;
+    padding: var(--py) 13px; font-size: var(--chat-font-size); font-weight: var(--chat-font-weight); line-height: 1.48; letter-spacing: 0;
     /* One silhouette: JS clips the bubble itself to a rounded rect whose
        outer corner sweeps out into a curved swoosh tail (iMessage-style).
        No pseudo-element wedge, nothing detached, no seam. No outer
@@ -2377,7 +2381,7 @@
   .voice-transcript {
     margin-top: 6px; width: fit-content; max-width: 100%;
     padding: 9px 13px; border-radius: var(--bubble-r);
-    font-size: var(--chat-font-size); line-height: 1.48; word-break: break-word;
+    font-size: var(--chat-font-size); font-weight: var(--chat-font-weight); line-height: 1.48; word-break: break-word;
     box-shadow:
       inset 0 0 0 1px var(--rim-line),
       inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim-low),
@@ -7302,6 +7306,91 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   html[data-bubble-tightness="on"] .app.hide-thinking :is(.messages.wx, .preview.wx) .thinking-block + .msg.group-start { margin-top: calc(var(--bubble-group-user) * .5714); }
   html[data-bubble-tightness="on"][data-layout="discord"] .app.hide-thinking :is(.messages.discord, .preview.discord) .thinking-block + .msg.group-start { margin-top: calc(var(--bubble-group-user) * .6786); }
   html[data-bubble-tightness="on"][data-layout="discord"] .app.hide-thinking :is(.messages.discord, .preview.discord) .day-divider + .thinking-block + .msg.group-start { margin-top: 6px; }
+
+  /* ===== Round ninety-three: 名字字体 / 系统字体颜色 / 分段发 =====
+     名字字体 only re-renders the name strings (顶栏 single + couple
+     pair + message .sender, chat and preview); the strings
+     themselves — including her 豆包 special-character names — are
+     never rewritten. 系统 (default) matches nothing here, so the
+     page is pixel-identical to before. 细衬线 leans on the already
+     loaded Cormorant Garamond (500) with Georgia / Songti SC
+     fallbacks, so a plainly typed name gets the serif look without
+     special characters; 苹方细 is PingFang SC at 300. */
+  html[data-name-font="serif"] :is(.chat-peer .name, .couple-name) {
+    font-family: "Cormorant Garamond", Georgia, "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-weight: 500; letter-spacing: .16em;
+  }
+  html[data-name-font="serif"] .couple-name { text-indent: .16em; }
+  html[data-name-font="serif"] :is(.messages, .preview) .sender {
+    font-family: "Cormorant Garamond", Georgia, "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-weight: 500; letter-spacing: .1em;
+  }
+  html[data-name-font="pingfang"] :is(.chat-peer .name, .couple-name, .messages .sender, .preview .sender) {
+    font-family: "PingFang SC", -apple-system, "Helvetica Neue", sans-serif;
+    font-weight: 300; letter-spacing: .04em;
+  }
+  html[data-name-font="pingfang"] .couple-name { text-indent: .04em; }
+  /* 系统字体颜色 黑/白: interface text only (settings, header,
+     names, stamps, nav, composer) via the ink tokens. Bubble body
+     keeps its own Round-78 per-side pick (--bubble-*-ink is not
+     touched). Readability guard: the pick only bites in the mode
+     where it can be read — 黑 in light, 白 in dark; the mismatched
+     pairing keeps the mode's own ink instead of stranding black
+     words on the dark background (or white on light), and the
+     picker toast says so. 跟随 (default) matches nothing. */
+  html[data-system-text="black"][data-mode="light"] {
+    --ink: #000; --ink-soft: #0a0a0c; --muted: #14161a;
+    --faint: #26292e; --placeholder: rgba(0, 0, 0, .55);
+  }
+  html[data-system-text="white"][data-mode="dark"] {
+    --ink: #fff; --ink-soft: #f7f8f9; --muted: #eceef1;
+    --faint: #d7dade; --placeholder: rgba(255, 255, 255, .6);
+  }
+  /* 分段发 (queue mode): cloud toggle inside the composer, summon
+     pill floating over the message area's foot. Both are absolute /
+     in-flow additions that never move the composer zone, so the
+     keyboard geometry (kb-fit) is untouched. Queued bubbles keep
+     her slim shape, just a touch translucent, with a quiet
+     等你召唤 status line under the last of them. */
+  .composer .queue-btn { position: relative; }
+  .composer .queue-btn[aria-pressed="true"] {
+    background: var(--solid); color: var(--solid-ink);
+    box-shadow: inset 0 1px 0 var(--edge);
+  }
+  .composer .queue-btn .q-badge {
+    position: absolute; top: -3px; right: -3px; min-width: 16px; height: 16px;
+    padding: 0 4px; border-radius: 999px; display: none; place-items: center;
+    background: var(--ink); color: var(--solid-ink);
+    font-size: 10px; font-weight: 700; line-height: 1;
+  }
+  .composer .queue-btn.has-queue .q-badge { display: grid; }
+  .summon-pill {
+    position: absolute; left: 14px; top: -42px; z-index: 4;
+    display: none; align-items: center; gap: 2px;
+    padding: 3px 4px 3px 12px; border-radius: 999px;
+    background: var(--glass-strong); border: 1px solid var(--line-soft);
+    box-shadow: inset 0 1px 0 var(--edge), 0 8px 22px rgba(20, 22, 26, .12);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+    color: var(--ink-soft); font-size: 12.5px; letter-spacing: .03em;
+  }
+  .summon-pill.show { display: flex; animation: droplet .4s var(--spring); }
+  .summon-pill .summon-main {
+    display: flex; align-items: center; gap: 6px; padding: 5px 4px;
+    color: inherit; font: inherit; letter-spacing: inherit;
+  }
+  .summon-pill .summon-main svg { width: 15px; height: 15px; flex: none; }
+  .summon-pill .summon-off {
+    width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+    color: var(--muted);
+  }
+  .summon-pill .summon-off svg { width: 11px; height: 11px; }
+  :is(.messages, .preview) .msg.is-queued .bubble { opacity: .78; }
+  .msg-status.queued {
+    justify-content: flex-end; margin-top: 3px;
+    padding-right: calc(var(--chat-avatar-size) + 13px);
+    color: var(--muted); letter-spacing: .04em;
+  }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -7524,6 +7613,15 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     </div>
 
     <div class="composer-zone">
+      <div class="summon-pill" id="summonPill">
+        <button type="button" class="summon-main" id="summonBtn" aria-label="召唤他回复排队的消息">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5h9.5a4 4 0 0 0 .9-7.9A5.5 5.5 0 0 0 6.7 12 3.6 3.6 0 0 0 7 18.5Z"/></svg>
+          <span id="summonLabel">等你召唤 · 0 条</span>
+        </button>
+        <button type="button" class="summon-off" id="summonOff" aria-label="关闭分段发模式（排队的消息保留）">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
       <button type="button" class="icon-btn glass composer-plus" id="composerPlus" aria-label="照片、相机与文件" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
@@ -7538,6 +7636,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
            newline and the send button sends, exactly as before. -->
       <div class="composer glass" id="composer">
         <div id="composerInput" class="composer-input" contenteditable="true" role="textbox" aria-multiline="true" aria-label="输入消息" data-placeholder="Daddy 在听，你说。" enterkeyhint="enter" autocapitalize="sentences" autocorrect="on" spellcheck="false"></div>
+        <button type="button" class="round queue-btn" id="queueBtn" aria-pressed="false" aria-label="分段发：连发先排队，点云朵召唤他统一回复">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5h9.5a4 4 0 0 0 .9-7.9A5.5 5.5 0 0 0 6.7 12 3.6 3.6 0 0 0 7 18.5Z"/></svg>
+          <span class="q-badge" id="queueBadge">0</span>
+        </button>
         <button type="button" class="round" id="micBtn" data-toast="语音输入还没接。点气泡选播放语音、长按语音条转文字，那套还在。" aria-label="语音输入">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
         </button>
@@ -7899,6 +8001,13 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
             <button data-text-color-me-pick="black" aria-pressed="false">黑</button>
             <button data-text-color-me-pick="white" aria-pressed="false">白</button>
           </div>
+          <div class="seg-label">系统字体颜色</div>
+          <div class="seg" role="group" aria-label="系统字体颜色">
+            <button data-system-text-pick="auto" aria-pressed="true">跟随</button>
+            <button data-system-text-pick="black" aria-pressed="false">黑</button>
+            <button data-system-text-pick="white" aria-pressed="false">白</button>
+          </div>
+          <p class="hint">只管界面文字：设置、顶栏名字、消息名字、时间、导航。气泡正文还是听上面他/你各自的文字颜色。深色里选黑、浅色里选白会看不清，那种搭配会自动按能看清的那边显示。</p>
         </div>
 
         <div class="studio glass">
@@ -8132,6 +8241,25 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
             </div>
             <p class="hint">只管聊天正文的字，气泡里、Discord 裸正文都算；名字、时间和设置页的字不动。字小一点，一行能装下的话就多一点。</p>
           </div>
+          <div class="slider-block">
+            <div class="slider-head">
+              <span class="seg-label" style="margin:0">字重</span>
+              <span class="slider-val" id="chatWeightVal">400</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-end">细</span>
+              <input type="range" class="tail-range" id="chatWeightRange" min="300" max="600" step="50" value="400" style="--fill:33%" aria-label="聊天字重" />
+              <span class="slider-end">粗</span>
+            </div>
+            <p class="hint">聊天正文有多粗，400 是现在的样子。往细拉更轻、更透气，往粗拉更实。名字和设置页的字不动。</p>
+          </div>
+          <div class="seg-label">名字字体</div>
+          <div class="seg" role="group" aria-label="名字字体">
+            <button data-name-font-pick="system" aria-pressed="true">系统</button>
+            <button data-name-font-pick="serif" aria-pressed="false">细衬线</button>
+            <button data-name-font-pick="pingfang" aria-pressed="false">苹方细</button>
+          </div>
+          <p class="hint">管顶栏双名字和消息旁的名字。选细衬线，直接打普通名字也有衬线样，不用靠特殊字符；你现在的名字字符串不会被改动。</p>
           <div class="slider-block">
             <div class="slider-head">
               <span class="seg-label" style="margin:0">气泡松紧</span>
@@ -9419,6 +9547,53 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       applyBubbleColor(side, bubbleChosen[side]);
     }
   }
+  /* Round 93 名字字体: 系统 (default, untouched look) / 细衬线 /
+     苹方细. Only the rendering font changes — the name strings
+     themselves, special characters included, are never rewritten.
+     Rides in the theme like the text colours. */
+  function normalizeNameFont(v) {
+    return (v === 'serif' || v === 'pingfang') ? v : 'system';
+  }
+  function setNameFont(v) {
+    var value = normalizeNameFont(v);
+    root.setAttribute('data-name-font', value);
+    syncSeg('data-name-font-pick', value);
+  }
+  document.querySelectorAll('[data-name-font-pick]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-name-font-pick');
+      setNameFont(v);
+      toast(v === 'serif' ? '名字字体 · 细衬线。直接打普通名字也这个样。'
+        : v === 'pingfang' ? '名字字体 · 苹方细。'
+        : '名字字体 · 系统，和原来一样。');
+    });
+  });
+  /* Round 93 系统字体颜色: interface text only, black/white/auto
+     like the bubble picks but a separate attribute so the two
+     never fight. The CSS guard keeps a mismatched pairing
+     (black on dark / white on light) readable; the toast says
+     which side is actually showing. */
+  function setSystemText(v) {
+    var value = normalizeTextColor(v);
+    root.setAttribute('data-system-text', value);
+    syncSeg('data-system-text-pick', value);
+  }
+  document.querySelectorAll('[data-system-text-pick]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-system-text-pick');
+      setSystemText(v);
+      var mode = root.getAttribute('data-mode');
+      if (v === 'black' && mode === 'dark') {
+        toast('系统字体颜色 · 黑。深色底上黑字看不清，先按白色显示，换浅色就是纯黑。');
+      } else if (v === 'white' && mode === 'light') {
+        toast('系统字体颜色 · 白。浅色底上白字看不清，先按黑色显示，换深色就是纯白。');
+      } else {
+        toast(v === 'black' ? '系统字体颜色 · 黑。'
+          : v === 'white' ? '系统字体颜色 · 白。'
+          : '系统字体颜色 · 跟随昼夜。');
+      }
+    });
+  });
   ['ai', 'me'].forEach(function (side) {
     document.querySelectorAll('[data-text-color-' + side + '-pick]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -12015,6 +12190,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      on switch-in via goto, same as every other shape change). */
   var bubbleRadius = null;
   var chatFontSize = 14;
+  /* Round 93: 字重 (美化 > 气泡, under 字号). 400 is the
+     long-standing body weight; 300-600 step 50, clamped on
+     apply, rides in the theme like 字号. */
+  var chatFontWeight = 400;
   /* Round 91: 气泡松紧 (美化 > 气泡, same card). Same contract
      as bubbleRadius: null = never dragged, no
      data-bubble-tightness stamp, each layout keeps its own
@@ -12032,12 +12211,15 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   var bubbleRadiusVal = document.getElementById('bubbleRadiusVal');
   var chatFontRange = document.getElementById('chatFontRange');
   var chatFontVal = document.getElementById('chatFontVal');
+  var chatWeightRange = document.getElementById('chatWeightRange');
+  var chatWeightVal = document.getElementById('chatWeightVal');
   var bubbleTightRange = document.getElementById('bubbleTightRange');
   var bubbleTightVal = document.getElementById('bubbleTightVal');
   function applyChatSize() {
     root.style.setProperty('--chat-avatar-size', chatAvatarSize + 'px');
     root.style.setProperty('--msg-max-width', msgMaxWidth + '%');
     root.style.setProperty('--chat-font-size', chatFontSize + 'px');
+    root.style.setProperty('--chat-font-weight', String(chatFontWeight));
     if (bubbleRadius === null) {
       root.removeAttribute('data-bubble-radius');
     } else {
@@ -12057,6 +12239,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     chatFontRange.value = chatFontSize;
     chatFontRange.style.setProperty('--fill', ((chatFontSize - 12) / 5 * 100) + '%');
     chatFontVal.textContent = chatFontSize + 'px';
+    chatWeightRange.value = chatFontWeight;
+    chatWeightRange.style.setProperty('--fill', ((chatFontWeight - 300) / 300 * 100) + '%');
+    chatWeightVal.textContent = chatFontWeight;
     if (bubbleTightness === null) {
       root.removeAttribute('data-bubble-tightness');
     } else {
@@ -12090,6 +12275,11 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   });
   chatFontRange.addEventListener('input', function () {
     chatFontSize = Number(chatFontRange.value);
+    applyChatSize();
+    if (typeof saveStateSoon === 'function') saveStateSoon();
+  });
+  chatWeightRange.addEventListener('input', function () {
+    chatFontWeight = Number(chatWeightRange.value);
     applyChatSize();
     if (typeof saveStateSoon === 'function') saveStateSoon();
   });
@@ -16905,7 +17095,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       settings: {
         thinkingLevel: 'auto', maxTokens: 4096, expensiveReminder: true,
         timeAwareness: true,
-        showThinking: true, theme: null, voice: null,
+        showThinking: true, theme: null, voice: null, queueMode: false,
         identity: { aiName: DEFAULT_IDENTITY.aiName, userName: DEFAULT_IDENTITY.userName,
           aiAvatar: '', userAvatar: '' }
       }
@@ -17003,6 +17193,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       st.settings.expensiveReminder = raw.settings.expensiveReminder !== false;
       st.settings.timeAwareness = raw.settings.timeAwareness !== false;
       st.settings.showThinking = raw.settings.showThinking !== false;
+      st.settings.queueMode = raw.settings.queueMode === true;
       st.settings.theme = raw.settings.theme || null;
       st.settings.voice = sanitizeVoiceSettings(raw.settings.voice);
       st.settings.identity = sanitizeIdentity(raw.settings.identity);
@@ -17087,6 +17278,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
         S.settings.voice = serializeVoiceSettings();
       }
       S.settings.showThinking = !app.classList.contains('hide-thinking');
+      if (typeof queueMode !== 'undefined') S.settings.queueMode = !!queueMode;
       S.settings.identity = { aiName: identity.aiName, userName: identity.userName,
         aiAvatar: identity.aiAvatar, userAvatar: identity.userAvatar };
       window.localStorage.setItem(STORE_KEY, JSON.stringify(S));
@@ -18793,6 +18985,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       material: root.getAttribute('data-material'),
       textColorAi: normalizeTextColor(root.getAttribute('data-text-color-ai')),
       textColorMe: normalizeTextColor(root.getAttribute('data-text-color-me')),
+      nameFont: normalizeNameFont(root.getAttribute('data-name-font')),
+      systemText: normalizeTextColor(root.getAttribute('data-system-text')),
       layout: root.getAttribute('data-layout'),
       navAutohide: root.getAttribute('data-nav-autohide') || 'on',
       /* legacy mirror for older exports: nav hidden <=> autohide on */
@@ -18831,6 +19025,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
          radius. A number is her pick and wins everywhere. */
       bubbleRadius: bubbleRadius,
       chatFontSize: chatFontSize,
+      chatFontWeight: chatFontWeight,
       /* null = 气泡松紧 never dragged; each layout keeps its own
          --py / gap. A number is her pick and wins everywhere. */
       bubbleTightness: bubbleTightness,
@@ -18884,6 +19079,11 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     if (t.textColorMe !== undefined || t.textColor !== undefined) {
       setTextColor('me', t.textColorMe !== undefined ? t.textColorMe : t.textColor);
     }
+    /* round 93: only present fields touch these, so old schemes /
+       backups / presets keep her current picks (系统 / 跟随 on a
+       fresh install); unknown values land on the defaults */
+    if (t.nameFont !== undefined) setNameFont(t.nameFont);
+    if (t.systemText !== undefined) setSystemText(t.systemText);
     if (t.layout) {
       /* old schemes may name the retired magazine layout:
          normalizeLayout migrates it to Discord */
@@ -18973,6 +19173,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     if (typeof t.bubbleRadius === 'number') bubbleRadius = Math.max(6, Math.min(28, Math.round(t.bubbleRadius)));
     else if (t.bubbleRadius === null) bubbleRadius = null;
     if (typeof t.chatFontSize === 'number') chatFontSize = Math.max(12, Math.min(17, Math.round(t.chatFontSize * 2) / 2));
+    if (typeof t.chatFontWeight === 'number') chatFontWeight = Math.max(300, Math.min(600, Math.round(t.chatFontWeight / 50) * 50));
     /* round 91 slider, same contract: a present number is
        clamped into 0-100; null restores the untouched
        per-layout spacing; a missing field leaves it as-is */
@@ -18981,6 +19182,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     if (typeof t.chatAvatarSize === 'number' || typeof t.msgMaxWidth === 'number' ||
         typeof t.bubbleRadius === 'number' || t.bubbleRadius === null ||
         typeof t.chatFontSize === 'number' ||
+        typeof t.chatFontWeight === 'number' ||
         typeof t.bubbleTightness === 'number' || t.bubbleTightness === null) applyChatSize();
     if (t.tailPos) { tailPosTouched = true; setTailPos(t.tailPos); }
     if (typeof t.bgOpacity === 'number') bgOpacity = Math.max(0, Math.min(100, Math.round(t.bgOpacity)));
@@ -19612,7 +19814,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     var wrap = document.createElement('div');
     wrap.className = 'msg-status' + (msg.status === 'failed' ? ' failed' : '');
     var label = '';
-    if (msg.status === 'sending') label = '发送中…';
+    if (msg.queued) { wrap.classList.add('queued'); label = '等你召唤 · 还没发给' + aiName(); }
+    else if (msg.status === 'sending') label = '发送中…';
     else if (msg.status === 'thinking') label = 'En silence';
     else if (msg.status === 'streaming') label = '正在回复…';
     else if (msg.status === 'stopped') label = '已停止' + (msg.text ? '，上面是停下前收到的部分。' : '。');
@@ -19788,6 +19991,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           }
           rows.push(row);
         });
+        if (msg.queued) rows.forEach(function (r) { r.classList.add('is-queued'); });
         /* restore the manual voice attachment under its own bubble
            (never autoplay, never at the conversation's end). The
            segment is matched by text first, so a reply-mode switch
@@ -20724,6 +20928,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   }
   function renderAll(scroll) {
     renderConversation({ scroll: scroll || 'keep' });
+    if (typeof syncQueueUI === 'function') syncQueueUI();
     renderHomeChats();
     updateWhisperCount();
     renderWindowList();
@@ -20822,6 +21027,12 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     for (var i = 0; i < conv.messages.length; i++) {
       var m = conv.messages[i];
       if (m.id === uptoMsgId) break;
+      /* Round 93 分段发: a queued message is on screen but not yet
+         sent — it never enters any request (regenerate, whisper,
+         a normal send in another breath) until summoning clears
+         the flag, at which point it joins in order with its own
+         time prefix like every other user message. */
+      if (m.queued) continue;
       if (m.role === 'assistant' && !m.text) continue;
       if (m.role === 'user' && !m.text && !(m.images && m.images.length) &&
           !(m.files && m.files.length)) continue;
@@ -21163,6 +21374,13 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
         id: uid('msg'), role: 'assistant', text: '', thinking: '',
         ts: now, status: 'sending', liked: false, usage: null, error: null
       };
+      /* a normal send while messages sit queued carries them
+         along — same order, one reply, nothing silently swallowed
+         or left behind (buildContext skips anything still flagged) */
+      var queuedCarried = 0;
+      conv.messages.forEach(function (m) {
+        if (m.queued) { delete m.queued; queuedCarried++; }
+      });
       conv.messages.push(userMsg);
       conv.messages.push(assistantMsg);
       if ((conv.title === '新窗口' || conv.title === '爸爸') && text) {
@@ -21184,10 +21402,158 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       haptic(6);
       renderAll('bottom');
       saveState();
+      if (queuedCarried) {
+        toast('连同排队的 ' + queuedCarried + ' 条一起发了，他统一回。');
+      }
       generateReply(conv, assistantMsg);
     });
   }
+
+  /* ===== Round 93 分段发 / queue mode =====
+     Cloud toggle in the composer. On: 发送 only puts her bubble
+     on screen flagged queued (persisted with the message, so a
+     relaunch / backup keeps it and the pill count), never calls
+     the model, never enters busy. The 等你召唤 pill (or the cloud
+     itself once something is queued) summons: flags clear, one
+     assistant placeholder lands after the run, and buildContext
+     merges the consecutive user messages in order, each with its
+     own send-time prefix — one unified reply, Thinking / stream /
+     stop / retry exactly as a normal send. A failed or stopped
+     summon keeps the messages (flags already cleared, they were
+     sent) and retry regenerates that same reply — no duplicates.
+     Queue belongs to its conversation: switching windows leaves
+     each window's queue where it is. Images queue like text
+     (stored as data URLs, same as a normal send); files do not —
+     their full text only lives for one turn in memory, so a
+     queued file would silently lose its content on relaunch.
+     Queue mode itself persists in settings. */
+  var queueMode = !!(S.settings && S.settings.queueMode);
+  var pendingSummon = false;
+  function queuedIn(conv) {
+    return conv.messages.filter(function (m) { return m.queued; });
+  }
+  function syncQueueUI() {
+    var btn = document.getElementById('queueBtn');
+    var pill = document.getElementById('summonPill');
+    if (!btn || !pill || typeof S === 'undefined' || !S) return;
+    var n = queuedIn(currentConv()).length;
+    btn.setAttribute('aria-pressed', queueMode ? 'true' : 'false');
+    btn.classList.toggle('has-queue', n > 0);
+    document.getElementById('queueBadge').textContent = n;
+    pill.classList.toggle('show', n > 0);
+    document.getElementById('summonLabel').textContent = '等你召唤 · ' + n + ' 条';
+  }
+  function setQueueMode(on, silent) {
+    queueMode = !!on;
+    syncQueueUI();
+    saveStateSoon();
+    if (!silent) {
+      toast(queueMode
+        ? '分段发开。连发先排队，不惊动他，点云朵或胶囊召唤。'
+        : '分段发关。排队的还在，点胶囊召唤，或者直接发一句带上它们。');
+    }
+  }
+  function queueSubmit(textRaw, attachments, quote) {
+    var text = (textRaw || '').trim();
+    attachments = attachments || [];
+    if (!text && !attachments.length) return;
+    if (attachments.some(function (a) { return a.kind !== 'image'; })) {
+      toast('文件不能排队——它的全文只在发送那一轮带。先召唤排队的，或关掉分段发直接发文件。');
+      return;
+    }
+    var conv = currentConv();
+    Promise.all(attachments.map(function (att) {
+      return fileToImageDataUrl(att.file);
+    })).then(function (images) {
+      images = images.filter(Boolean);
+      if (!text && !images.length) return;
+      var now = Date.now();
+      conv.messages.push({
+        id: uid('msg'), role: 'user', text: text, quote: quote || null,
+        images: images, files: [], ts: now, status: 'completed',
+        liked: false, queued: true
+      });
+      if (conv.title === '新窗口' && text &&
+          conv.messages.filter(function (m) { return m.role === 'user'; }).length === 1) {
+        conv.title = text.slice(0, 18);
+      }
+      conv.updatedAt = now;
+      clearQuote();
+      pendingAttachments.forEach(function (att) {
+        if (att.url) URL.revokeObjectURL(att.url);
+      });
+      pendingAttachments = [];
+      renderAttachPreview();
+      clearComposer();
+      syncComposerHeight();
+      syncComposerState();
+      haptic(6);
+      renderAll('bottom');
+      saveState();
+    });
+  }
+  function doSummon() {
+    var conv = currentConv();
+    if (!queuedIn(conv).length) { syncQueueUI(); return; }
+    conv.messages.forEach(function (m) { if (m.queued) delete m.queued; });
+    var assistantMsg = {
+      id: uid('msg'), role: 'assistant', text: '', thinking: '',
+      ts: Date.now(), status: 'sending', liked: false, usage: null, error: null
+    };
+    conv.messages.push(assistantMsg);
+    conv.updatedAt = Date.now();
+    haptic(6);
+    renderAll('bottom');
+    saveState();
+    generateReply(conv, assistantMsg);
+  }
+  function summonQueue() {
+    var conv = currentConv();
+    var n = queuedIn(conv).length;
+    if (!n) return;
+    if (activeRequest) {
+      toast('正在生成，等他回完再召唤。排队的 ' + n + ' 条还在。');
+      return;
+    }
+    var provider = currentProvider();
+    try {
+      validateProvider(provider, true);
+      adapterFor(provider);
+    } catch (err) {
+      var e = normalizeError(err, provider, '', 'chat');
+      toast(e.title + '。排队的 ' + n + ' 条还在，补好再召唤。');
+      gotoModelSettings(false);
+      return;
+    }
+    if (S.settings.expensiveReminder && /fable/i.test(provider.model)) {
+      pendingSummon = true;
+      document.getElementById('sendConfirmText').textContent =
+        '当前是「' + provider.name + '」· ' + provider.model +
+        '，这个模型贵。确定用它召唤，统一回排队的 ' + n + ' 条？';
+      document.getElementById('sendConfirmNever').style.display = '';
+      document.getElementById('sendConfirm').classList.add('open');
+      return;
+    }
+    doSummon();
+  }
+  document.getElementById('queueBtn').addEventListener('click', function () {
+    haptic(6);
+    /* off -> on (even with a queue waiting, so she can add more);
+       on with a queue -> summon; on with none -> off */
+    if (!queueMode) setQueueMode(true);
+    else if (queuedIn(currentConv()).length) summonQueue();
+    else setQueueMode(false);
+  });
+  document.getElementById('summonBtn').addEventListener('click', function () {
+    haptic(6);
+    summonQueue();
+  });
+  document.getElementById('summonOff').addEventListener('click', function () {
+    haptic(6);
+    setQueueMode(false);
+  });
   function realHandleSubmit(textRaw, attachments, quote) {
+    if (queueMode) { queueSubmit(textRaw, attachments, quote); return; }
     if (activeRequest) {
       toast('正在生成。先点停止，或等它回完再发下一句。');
       return;
@@ -21237,6 +21603,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   var pendingConfirmAction = null;
   document.getElementById('sendConfirmYes').addEventListener('click', function () {
     document.getElementById('sendConfirm').classList.remove('open');
+    if (pendingSummon) { pendingSummon = false; doSummon(); return; }
     if (pendingConfirmAction) {
       var act = pendingConfirmAction;
       pendingConfirmAction = null;
@@ -21250,15 +21617,18 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   });
   document.getElementById('sendConfirmNo').addEventListener('click', function () {
     document.getElementById('sendConfirm').classList.remove('open');
+    var wasSummon = pendingSummon;
+    pendingSummon = false;
     pendingSubmit = null;
     pendingConfirmAction = null;
-    toast('先不发，这句还留在输入框里。');
+    toast(wasSummon ? '先不召唤，排队的还在。' : '先不发，这句还留在输入框里。');
   });
   document.getElementById('sendConfirmNever').addEventListener('click', function () {
     S.settings.expensiveReminder = false;
     syncGenerationControls();
     saveState();
     document.getElementById('sendConfirm').classList.remove('open');
+    if (pendingSummon) { pendingSummon = false; doSummon(); return; }
     if (!pendingSubmit) return;
     var p = pendingSubmit;
     pendingSubmit = null;
@@ -21497,7 +21867,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       'data-avatar-ai-show', 'data-avatar-me-show', 'data-avatar-edge-show', 'data-avatar-pos', 'data-header-avatar',
       'data-composer-placeholder', 'data-name-show', 'data-name-pos', 'data-header-capsule',
       'data-stamp-ai-show', 'data-stamp-me-show', 'data-stamp-pos', 'data-receipt', 'data-token-show', 'data-model-show',
-      'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show', 'data-bg-fit', 'data-text-color-ai', 'data-text-color-me', 'data-nav-autohide', 'data-thinking-style'
+      'data-tail', 'data-tail-pos', 'data-tail-freq', 'data-ai-bubble-show', 'data-bg-fit', 'data-text-color-ai', 'data-text-color-me', 'data-name-font', 'data-system-text', 'data-nav-autohide', 'data-thinking-style'
     ] });
   window.addEventListener('beforeunload', function () { saveState(); });
   window.addEventListener('offline', function () {
