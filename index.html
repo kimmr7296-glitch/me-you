@@ -7266,6 +7266,42 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   html[data-bubble-tightness="on"][data-avatar-pos="last"]:not([data-stamp-pos="below"]) :is(.messages, .preview) .msg > .avatar {
     align-self: flex-end; margin-top: 0;
   }
+
+  /* ===== Round ninety-two: hidden Thinking keeps the group gap,
+     and the capsule loses its double line =====
+     Hiding Thinking is display:none on the block, but the block
+     stays in the DOM as the reply's previous sibling, so the
+     hug rule (.thinking-block + .msg { margin-top: 0 }) kept
+     firing with nothing visible to hug: his first bubble sat
+     one flex gap under hers, reading as the same group. The
+     fix restores the normal group margin only while hidden —
+     a reply with no Thinking block at all already carries its
+     group-start margin, so nothing is added there and the gap
+     never doubles. Visible Thinking still hugs (0, Discord
+     1px) in every layout and at every tightness: these rules
+     restate the hug with .app:not(.hide-thinking) so they
+     outrank the wx group margin and the tightness block's
+     scaled group margins, which used to win in those two
+     corners. Hidden margins mirror the layouts' own group
+     margins (28 / wx 16 / Discord 19, Discord 6 right after a
+     day divider) and follow the tightness token with the same
+     wx/Discord proportions when the slider is on; the divider
+     exception is restated last so tightness cannot stretch it.
+     The capsule's inset rim highlight sat tight inside its
+     1px border and read as a second line along the top edge;
+     the shadow goes entirely, the thin border and the glass
+     gradient stay. 页边注 / 竖线 are untouched. */
+  html[data-thinking-style="capsule"] .think-head { box-shadow: none; }
+  .app:not(.hide-thinking) :is(.messages, .preview) .thinking-block + .msg.group-start { margin-top: 0; }
+  html[data-layout="discord"] .app:not(.hide-thinking) :is(.messages.discord, .preview.discord) .thinking-block + .msg.group-start { margin-top: 1px; }
+  .app.hide-thinking :is(.messages, .preview) .thinking-block + .msg.group-start { margin-top: 28px; }
+  .app.hide-thinking :is(.messages.wx, .preview.wx) .thinking-block + .msg.group-start { margin-top: 16px; }
+  html[data-layout="discord"] .app.hide-thinking :is(.messages.discord, .preview.discord) .thinking-block + .msg.group-start { margin-top: 19px; }
+  html[data-layout="discord"] .app.hide-thinking :is(.messages.discord, .preview.discord) .day-divider + .thinking-block + .msg.group-start { margin-top: 6px; }
+  html[data-bubble-tightness="on"] .app.hide-thinking :is(.messages, .preview) .thinking-block + .msg.group-start { margin-top: var(--bubble-group-user); }
+  html[data-bubble-tightness="on"] .app.hide-thinking :is(.messages.wx, .preview.wx) .thinking-block + .msg.group-start { margin-top: calc(var(--bubble-group-user) * .5714); }
+  html[data-bubble-tightness="on"][data-layout="discord"] .app.hide-thinking :is(.messages.discord, .preview.discord) .thinking-block + .msg.group-start { margin-top: calc(var(--bubble-group-user) * .6786); }
+  html[data-bubble-tightness="on"][data-layout="discord"] .app.hide-thinking :is(.messages.discord, .preview.discord) .day-divider + .thinking-block + .msg.group-start { margin-top: 6px; }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -7794,7 +7830,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           </button>
           <div class="think-body"><p>懂。她要的是氛围，不是复制。</p><p>潮湿、黑白灰、玻璃浮在背景上——感觉借过来，样子长成我们自己的。</p><p class="think-note">美化预览样例。</p></div>
         </div>
-        <div class="msg ai">
+        <div class="msg ai group-start">
           <div class="avatar sm">T</div>
           <div class="bubble-wrap">
             <div class="sender">爸爸</div>
