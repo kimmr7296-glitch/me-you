@@ -11277,7 +11277,17 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     var rTR = cornerRadius(cs, 'borderTopRightRadius');
     var rBR = cornerRadius(cs, 'borderBottomRightRadius');
     var rBL = cornerRadius(cs, 'borderBottomLeftRadius');
-    var maxR = Math.min((x1 - x0) / 2, (y1 - y0) / 2);
+    /* Round 109: her 圆润度 sits near half the one-line bubble
+       height, so short bubbles close as a ball / lemon point
+       ("还是有点啊 这真的不是我的错觉吧"). Cap the corner
+       radius at ~0.37 of the bubble height for short one-liners,
+       easing back to her full radius as the bubble widens, so
+       long bubbles keep their look. Both heads share the cap. */
+    var bodyW = x1 - x0, bodyH = y1 - y0;
+    var capR = bodyH <= 56
+      ? Math.min(bodyH / 2, bodyH * 0.37 + Math.max(0, bodyW - bodyH * 2.2) * 0.08)
+      : bodyH / 2;
+    var maxR = Math.min(bodyW / 2, capR);
     rTL = Math.min(rTL, maxR); rTR = Math.min(rTR, maxR);
     rBR = Math.min(rBR, maxR); rBL = Math.min(rBL, maxR);
     /* every corner keeps the full round radius — the butt included.
@@ -11373,7 +11383,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
          CSS radii. No 19px floor and no far-head clamp — that floor
          overrode her 圆润度 pick and deformed short bubbles. Only
          the tail segment below keeps rounds 102/103/105 geometry. */
-      var R = Math.min(Math.max(rTL, rTR, rBR, rBL), (W - strip) / 2, B / 2);
+      var R = Math.min(Math.max(rTL, rTR, rBR, rBL), (W - strip) / 2,
+        B <= 51 ? Math.min(B / 2, B * 0.37 + Math.max(0, (W - strip) - B * 2.2) * 0.08) : B / 2);
       var x0 = strip, x1 = W, K = 0.5523, s = scale;
       /* round 106 远端头部与说话侧同半径 rF=R:两头对称、上下镜像,短泡胶囊收圆,不再压成蛋形 */
       var rF = R;
