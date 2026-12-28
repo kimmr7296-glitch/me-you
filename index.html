@@ -7731,6 +7731,52 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       color-mix(in srgb, var(--page) calc(42% + var(--bg-reveal, 0) * 26%), transparent) 30%,
       color-mix(in srgb, var(--page) calc(46% + var(--bg-reveal, 0) * 26%), transparent));
   }
+  /* ===== Round 107: 短气泡变形 (her: "看吧 依旧变形 比上一版好多了
+     但是还是变形" / "我的第一句话变形 第二次逐条发送 就是稍微有点尖头"
+     / "他的也是有点尖") =====
+     Root cause, measured: a one-char bubble's body was ~40px wide x
+     ~38.7px tall with R=19px (the untouched --bubble-r), i.e. the
+     corner radius was ~half the body height and the top/bottom
+     straight run was ~2px — a ball, not a capsule. A three-char
+     bubble ("睡不着", both sides) kept the same R ~= B/2, so its
+     heads closed as near-semicircles on a short straight run and
+     read as pointed/lemon heads, mirrored ai/me alike. Round 106
+     equalised the two heads (rF=R); the remaining fault is the
+     radius-to-height ratio plus a body barely wider than tall.
+     Fix, short bubbles only:
+     1. Every bubble gets a min-width of tail-strip + 1.5x the
+        one-line body height (font x 1.48 + 2x --py, so her 字号 /
+        松紧 sliders scale it; 圆润度 / 气泡宽度 / 头像 / 字重 are
+        untouched). Default: box 66px, body 58 x 38.7 — clearly
+        wider than tall. Long bubbles never feel it (fit-content
+        already wider); Discord's min-width:0 outranks this, the
+        waiting bubble is excluded.
+     2. bubbleOutline stamps .short-bubble on one-line bubbles
+        whose body is < 2.6x as wide as tall (both sides, same
+        standard). Only those cap the corner radius at 0.42x the
+        one-line body height (default ~16.3px vs 19), so a short
+        head keeps a real side-wall straight (~6px) and a long
+        top straight — symmetric capsule heads, neither ball nor
+        pointed. min() with --bubble-radius-user keeps a smaller
+        圆润度 pick hers; a larger pick is capped only on short
+        bubbles, long bubbles keep it in full. WeChat tail (6px
+        body) is excluded from the cap. The down/hook floors in
+        bubbleOutline follow the same cap, tail bend / length /
+        tip thinness are byte-identical to round 106.
+     3. .short-bubble centres its text: with min-width the extra
+        room would otherwise pile up on the far side; the content
+        box centre is the body centre (the strip-side padding
+        asymmetry cancels), so one char sits mid-body ai and me. */
+  :is(.messages, .preview) .msg .bubble:not(.waiting) {
+    min-width: calc(var(--tail-strip) + (var(--chat-font-size) * 1.48 + var(--py) * 2) * 1.5);
+  }
+  :is(.messages, .preview) .msg .bubble.short-bubble { text-align: center; }
+  html:not([data-tail="wechat"]) :is(.messages, .preview) .msg .bubble.short-bubble {
+    --bubble-r: min(var(--bubble-radius-user), calc((var(--chat-font-size) * 1.48 + var(--py) * 2) * 0.42));
+  }
+  html[data-tail="none"] :is(.messages, .preview) .msg .bubble.short-bubble {
+    --no-tail-r: min(var(--bubble-radius-user), calc((var(--chat-font-size) * 1.48 + var(--py) * 2) * 0.42));
+  }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -11270,6 +11316,25 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     var strip = tailMode === 'none' ? 0
       : (parseFloat(cs.getPropertyValue('--tail-strip')) || TAIL_STRIP);
     var scale = strip / TAIL_STRIP;
+    /* Round 107 短气泡: one-line bubbles whose body is < 2.6x as
+       wide as tall get .short-bubble (CSS caps their corner
+       radius at 0.42x the one-line body height and centres the
+       text; min-width there keeps the body >= 1.5x as wide as
+       tall). Both sides, same geometry — his short heads were
+       pointed too. Long / multi-line bubbles never carry the
+       class, so her sliders act on them exactly as before. The
+       class changes radius only, never box size, so toggling it
+       here cannot oscillate; re-read cs so the radii below are
+       the capped ones in the same pass. */
+    var bodyH = H - ((tailMode === 'down' && hasTail) ? 5 : 0);
+    var oneLineH = (parseFloat(cs.fontSize) || 14) * 1.48 +
+      (parseFloat(cs.paddingTop) || 9) * 2;
+    var isShort = !bubble.classList.contains('waiting') &&
+      bodyH <= oneLineH + 6 && (W - strip) < bodyH * 2.6;
+    if (bubble.classList.contains('short-bubble') !== isShort) {
+      bubble.classList.toggle('short-bubble', isShort);
+      cs = getComputedStyle(bubble);
+    }
     var x0 = side === 'ai' ? strip : 0;
     var x1 = side === 'ai' ? W : W - strip;
     var y0 = 0, y1 = H;
@@ -11370,6 +11435,11 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     if (tailMode === 'down' && hasTail) {
       var drFloor = root.getAttribute('data-bubble-radius') === 'on'
         ? (parseFloat(cs.getPropertyValue('--bubble-r')) || 19) : 19;
+      /* round 107: a short bubble's capped --bubble-r is the floor,
+         or the 19px untouched floor would re-inflate its heads */
+      if (bubble.classList.contains('short-bubble')) {
+        drFloor = Math.min(drFloor, parseFloat(cs.getPropertyValue('--bubble-r')) || drFloor);
+      }
       var B = H - 5; // --tail-drop
       var R = Math.min(Math.max(rTL, rTR, rBR, rBL, drFloor), (W - strip) / 2, B / 2);
       var x0 = strip, x1 = W, K = 0.5523, s = scale;
@@ -11526,6 +11596,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
          the corner fill unpainted inside the silhouette */
       var hrFloor = root.getAttribute('data-bubble-radius') === 'on'
         ? (parseFloat(cs.getPropertyValue('--bubble-r')) || 19) : 19;
+      /* round 107: short-bubble radius cap wins over the floor */
+      if (bubble.classList.contains('short-bubble')) {
+        hrFloor = Math.min(hrFloor, parseFloat(cs.getPropertyValue('--bubble-r')) || hrFloor);
+      }
       var hr = Math.min(Math.max(rTL, rTR, rBR, rBL, hrFloor), maxR);
       var hx0 = strip, hx1 = W;
       var hReach = Math.min(lerp(6.8, 6.0, hu) * scale, strip - 0.8);
@@ -11737,6 +11811,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
          all, or the tail strip would slice its first pixels */
       if (root.getAttribute('data-ai-bubble-show') === 'off' &&
           b.closest('.msg.ai')) {
+        b.classList.remove('short-bubble');
         if (b.style.clipPath) b.style.clipPath = '';
         b.__clipKey = '';
         return;
@@ -11744,6 +11819,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       /* Discord: bare body on both sides — no clip outline, or
          the tail strip would slice the first pixels of text */
       if (root.getAttribute('data-layout') === 'discord') {
+        b.classList.remove('short-bubble');
         if (b.style.clipPath) b.style.clipPath = '';
         b.__clipKey = '';
         return;
