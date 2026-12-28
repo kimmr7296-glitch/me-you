@@ -1151,10 +1151,12 @@
      get a min body width of ~1.5x their height so a single
      character closes as a capsule, not a ball. Long bubbles
      are already wider; Discord keeps its own min-width: 0. */
-  :is(.messages, .preview) .bubble:not(.waiting) {
+  /* Round 113: min-width/centering only for tailed modes (hook/down);
+     none/round/wechat keep original sizing and avatar spacing. */
+  html:is([data-tail="hook"], [data-tail="down"]) :is(.messages, .preview) .bubble:not(.waiting) {
     min-width: calc(var(--tail-strip) + 1.5 * (var(--chat-font-size) * 1.48 + 2 * var(--py)));
   }
-  .bubble.short-bubble { text-align: center; }
+  html:is([data-tail="hook"], [data-tail="down"]) .bubble.short-bubble { text-align: center; }
   [data-tail="none"] { --tail-strip: 0px; }
   /* if clip-path: path() is unavailable, drop the strip and show a plain
      rounded bubble rather than a broken shape */
