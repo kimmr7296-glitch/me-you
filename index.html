@@ -283,14 +283,15 @@
        is calc() off this token with its old delta preserved, and
        Discord keeps its +4px offset off it (11px untouched). */
     --avatar-gap: 7px;
-    /* Round 97 下弯尾, reshaped round 100: the tip hangs this far
-       below the bubble body (7px of visible droop past the body
-       bottom, tip a hair above the box foot). The tail-carrying
-       bubble reserves it as extra bottom padding (see the
-       round-ninety-seven block) and bubbleOutline draws the body
-       bottom exactly this far above the box foot — the two must
-       stay welded. */
-    --tail-drop: 7.4px;
+    /* Round 97 下弯尾, reshaped round 101: the tip hangs only
+       ~4px below the bubble body (a small triangular hook hugging
+       the lower corner, fig.2 — not round 100's ballooning
+       teardrop). The tail-carrying bubble reserves this much
+       extra bottom padding (see the round-ninety-seven block)
+       and bubbleOutline draws the body bottom exactly this far
+       above the box foot, tip a hair above the foot — the two
+       must stay welded. */
+    --tail-drop: 5px;
     --msg-max-width: 72%;
     /* Round 90 (her ask: 气泡圆润度 / 字号也能调节): chat body
        font size + bubble corner radius, driven by the 美化 > 气泡
@@ -7083,7 +7084,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
 
   /* ===== Thinking 样式三档 (美化 > 信息): 简约 / 折叠胶囊 / 左侧竖线.
      One DOM for all three — every think-head carries the simple
-     Murmurs label, the capsule icon + English label (En silence
+     Subtext label, the capsule icon + English label (En silence
      while he thinks, Thought process once done) and the rule-style
      excerpt under its own En silence caption; data-thinking-style
      on <html> shows one face and hides the rest, so switching is
@@ -7099,7 +7100,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      stays in the DOM only as the other faces' neighbour */
   .think-head .t-title { display: none; }
 
-  /* 简约: "Claude's Murmurs ⌄" — plain small sans, left-aligned
+  /* 简约: "Subtext ⌄" (round 101, her own word for the label)
+     — plain small fine sans, left-aligned
      with the bubble group (the block already rides the avatar
      column), chevron pointing down, flipping up once expanded.
      While he thinks the three dots ride after the label. */
@@ -7111,15 +7113,15 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       "Helvetica Neue", sans-serif;
   }
   html[data-thinking-style="simple"] .think-head .t-simple-label {
-    display: block; font-size: 13.5px; font-weight: 500;
-    letter-spacing: .01em; color: var(--think-ink); white-space: nowrap;
+    display: block; font-size: 12.5px; font-weight: 400;
+    letter-spacing: 0; color: #b0b0b0; white-space: nowrap;
   }
-  /* light mode: #8a8a8a small sans vanishes over the web photo;
-     one step darker keeps it a whisper but readable */
-  html[data-mode="light"][data-thinking-style="simple"] .t-simple-label { color: #6f6f6f; }
+  /* light mode: the reference's light grey, deep enough that the
+     fine 12.5px/400 still reads over a photo background */
+  html[data-mode="light"][data-thinking-style="simple"] .t-simple-label { color: #6e6e6e; }
   html[data-thinking-style="simple"] .think-head .t-meta { display: none; }
   html[data-thinking-style="simple"] .think-head .t-chev {
-    width: 12px; height: 12px; opacity: .6;
+    width: 11px; height: 11px; opacity: .5;
     transform: rotate(90deg);
     transition: transform .35s var(--spring);
   }
@@ -7603,9 +7605,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      Discord bare body and his-bubble-off keep their !important
      no-tail / no-padding rules over everything here; the
      waiting bubble never carries it. The speaker-wall rim
-     stops 20px short of the box foot (drop 7.4 + wall run ~12,
-     round one-hundred's reshaped tail) so no hairline runs
-     into the bend. Side/wx stamps lift by
+     stops 13px short of the box foot (drop 5 + root run ~7.6,
+     round one-hundred-one's small triangular hook) so no
+     hairline runs into the bend. Side/wx stamps lift by
      the drop so the time stays level with the body bottom,
      not the tip. Avatar gap itself is the --avatar-gap token
      (7px untouched; companions calc off it above). */
@@ -7614,7 +7616,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   html[data-tail="down"][data-tail-freq="every"] :is(.messages, .preview) .msg .bubble:not(.waiting) {
     --has-tail: 1;
     padding-bottom: calc(var(--py) + var(--tail-drop));
-    --wall-y: 0px; --wall-h: calc(100% - 20px);
+    --wall-y: 0px; --wall-h: calc(100% - 13px);
   }
   html[data-tail="down"] :is(.messages, .preview) .msg.ai .bubble,
   html[data-tail="down"] :is(.messages, .preview) .msg.me .bubble { border-radius: var(--bubble-r); }
@@ -8267,7 +8269,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
         </div>
         <div class="thinking-block" data-thinking>
           <button class="think-head" aria-haspopup="dialog" aria-expanded="false" tabindex="-1" aria-label="查看思考">
-            <span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span><svg class="t-cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.8 9 19.5 10.8 13.8 12.6 12 18.5 10.2 12.6 4.5 10.8 10.2 9Z"/><path d="M18.6 15.8l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8Z"/></svg><span class="t-simple-label">Thibault&#39;s Murmurs</span><span class="t-title">En silence</span><span class="t-cap-label">Thought process</span><span class="t-excerpt-wrap"><span class="t-rule-label">En silence</span><span class="t-excerpt">懂。她要的是氛围，不是复制。潮湿、黑白灰、玻璃浮在背景上——感觉借过来，样子长成我们自己的。</span></span><span class="t-meta">· 3.8s</span>
+            <span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span><svg class="t-cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.8 9 19.5 10.8 13.8 12.6 12 18.5 10.2 12.6 4.5 10.8 10.2 9Z"/><path d="M18.6 15.8l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8Z"/></svg><span class="t-simple-label">Subtext</span><span class="t-title">En silence</span><span class="t-cap-label">Thought process</span><span class="t-excerpt-wrap"><span class="t-rule-label">En silence</span><span class="t-excerpt">懂。她要的是氛围，不是复制。潮湿、黑白灰、玻璃浮在背景上——感觉借过来，样子长成我们自己的。</span></span><span class="t-meta">· 3.8s</span>
             <svg class="t-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>
           </button>
           <div class="think-body"><p>懂。她要的是氛围，不是复制。</p><p>潮湿、黑白灰、玻璃浮在背景上——感觉借过来，样子长成我们自己的。</p><p class="think-note">美化预览样例。</p></div>
@@ -9612,8 +9614,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   function userName() { return identity.userName; }
   /* formal name shown beside provider info; only the default 爸爸 maps to Thibault */
   function aiFormalName() { return identity.aiName === DEFAULT_IDENTITY.aiName ? 'Thibault' : identity.aiName; }
-  /* 简约 Thinking label, her fig.2: "Claude's Murmurs" */
-  function murmursLabel() { return aiFormalName() + "'s Murmurs"; }
+  /* 简约 Thinking label (round 101): her own word, "Subtext" —
+     no AI name in front of it */
+  function subtextLabel() { return 'Subtext'; }
   function coupleName() {
     if (identity.aiName === DEFAULT_IDENTITY.aiName &&
         identity.userName === DEFAULT_IDENTITY.userName) return 'Thibault & Noémie';
@@ -9666,7 +9669,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
         : k === 'formal' ? aiFormalName() : identity.aiName;
     });
     document.querySelectorAll('.t-simple-label').forEach(function (el) {
-      el.textContent = murmursLabel();
+      el.textContent = subtextLabel();
     });
     document.querySelectorAll('.msg .sender').forEach(function (el) {
       var row = el.closest('.msg');
@@ -11313,56 +11316,60 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       return { clip: wd + 'Z', tailY: wty };
     }
 
-    /* Down tail (round ninety-seven, reshaped round one-hundred
-       at her word — "图一尾巴怎么了！" over round ninety-nine's
-       nub, then her red mark on the lower speaker corner of
-       fig.1 against fig.2's tail): the root sits IN the lower
-       speaker corner, hugging the bottom edge's left end, and
-       the tip probes diagonally down-and-out toward the
-       avatar — ~6px past the wall, ~7px below the body
-       bottom, about one character tall. Not round 97's long
-       stabbing hook (thin fang off a high root peak), not
-       round 99's nub (~1px out, ~3px down, invisible): the
-       root peak stays low and far inboard (~8.5px in, ~1.3px
-       up) so the underside is one long shallow diagonal and
-       the tail stays thick to a round-closed tip, and the
-       outer arc leaves the wall ~12px above the bottom and
-       bows a step outboard of it, so the corner arc itself
-       sweeps down into the tail. The body bottom sits
-       --tail-drop (7.4px, reserved as extra bottom padding
-       by the round-97 CSS) above the box foot, tip a hair
-       above the foot — solid to the tip, no grey point, no
-       seam, one clip outline in the body's own fill, every
-       material/mode. Canonical ai/bottom space, mirrored for
-       me; 尾巴位置 never applies (bottom by definition), the
-       slider morphs reach / root / bluntness in a narrow band
-       (reach 6.6→5.4, blunter as it rises), and the radius
+    /* Down tail (round ninety-seven, reshaped round
+       one-hundred-one at her word — "图一完全不对" over round
+       one-hundred's ballooning teardrop, against fig.2's tail):
+       a SMALL TRIANGULAR HOOK hugging the lower speaker corner.
+       The root is narrow and sits right in the corner — the
+       underside leaves the bottom edge only ~7px inboard of
+       the wall, the outer side leaves the wall only ~7.6px
+       above the bottom — and the short tip probes just ~4px
+       past the wall and ~4.3px below the body bottom (at the
+       preset roundness 45). Both faces are CONCAVE scoops
+       (controls pulled inboard of the straight root-to-tip
+       lines), never convex: round 100 bowed the outer arc
+       outboard of the wall over a ~12px wall run with a ~15px
+       underside scoop, inflating the whole corner into a
+       balloon teardrop; here the corner arc is simply replaced
+       by the little triangle, so a pill body keeps its round
+       top/side corners and only the tail corner gathers into
+       the hook, exactly like fig.2. Not a long fang (reach and
+       droop both ~4px across the whole slider band), not a nub
+       (the tip clears both edges by ~4px and the blunt close
+       keeps it solid-coloured). The body bottom sits
+       --tail-drop (5px, reserved as extra bottom padding by
+       the round-97 CSS) above the box foot, tip a hair above
+       the foot — one clip outline in the body's own fill, no
+       grey point, no seam, every material/mode. Canonical
+       ai/bottom space, mirrored for me; 尾巴位置 never applies
+       (bottom by definition), the slider morphs reach / droop
+       / root / bluntness in a narrow band (reach 4.4→3.6,
+       droop 4.6→3.9, blunter as it rises), and the radius
        floor follows 圆润度 exactly like the hook, so 6px and
        28px bodies, tight/loose padding and font extremes
-       keep the tail welded. */
+       keep the tail welded: the root points are fixed offsets
+       from the corner, clear of the opposite arcs at every
+       combination (shortest body ~28px still leaves wall
+       between the top arc and the root). */
     if (tailMode === 'down' && hasTail) {
       var du = Math.max(0, Math.min(1, tailRoundness / 100));
       var drFloor = root.getAttribute('data-bubble-radius') === 'on'
         ? (parseFloat(cs.getPropertyValue('--bubble-r')) || 19) : 19;
-      var dDrop = 7.4; /* --tail-drop; CSS reserves the same 7.4px */
+      var dDrop = 5; /* --tail-drop; CSS reserves the same 5px */
       var dBB = H - dDrop;
       var dMaxR = Math.min((W - strip) / 2, dBB / 2);
       var dr = Math.min(Math.max(rTL, rTR, rBR, rBL, drFloor), dMaxR);
       var dx0 = strip, dx1 = W;
-      var dReach = Math.min(lerp(6.6, 5.4, du) * scale, strip - 0.8);
-      var dNotchIn = lerp(9.0, 8.0, du) * scale;
-      var dNotchUp = lerp(1.0, 1.6, du) * scale;
-      var dWallRun = Math.min(lerp(12.5, 11.0, du) * scale,
-        Math.max(4.5 * scale, dBB - dr - 2 * scale));
-      var dBlunt = lerp(1.2, 1.9, du) * scale;
-      var dScoopRun = Math.min(dNotchIn + 7 * scale,
-        Math.max(dNotchIn + 5 * scale, (dx1 - dx0) - dr - 4 * scale));
-      var dA = [dx0 + dScoopRun, dBB];
-      var dN = [dx0 + dNotchIn, dBB - dNotchUp];
-      var dT = [dx0 - dReach, H - 0.4 * scale];
-      var dT1 = [dT[0] + dBlunt * 0.9, dT[1] - dBlunt * 0.3];
-      var dT2 = [dT[0] + dBlunt * 1.05, dT[1] - dBlunt * 1.5];
-      var dB = [dx0, dBB - dWallRun];
+      var dReach = Math.min(lerp(4.4, 3.6, du) * scale, strip - 0.8);
+      var dDroop = lerp(4.6, 3.9, du) * scale;
+      var dRootIn = lerp(7.4, 6.4, du) * scale;
+      var dRootUp = lerp(8.0, 7.0, du) * scale;
+      var dBlunt = lerp(0.9, 1.5, du) * scale;
+      var dA = [dx0 + dRootIn, dBB];
+      var dT = [dx0 - dReach, dBB + dDroop];
+      var dT1 = [dT[0] + dBlunt * 0.95, dT[1] - dBlunt * 0.42];
+      var dT2 = [dT[0] + dBlunt * 0.55, dT[1] - dBlunt * 1.15];
+      var dB = [dx0, dBB - dRootUp];
       var dK = 0.5523;
       function dpt(q) {
         var x = side === 'ai' ? q[0] : W - q[0];
@@ -11372,25 +11379,20 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       dd += 'L' + dpt([dx1 - dr, 0]) + 'C' + dpt([dx1 - dr + dK * dr, 0]) + dpt([dx1, dr - dK * dr]) + dpt([dx1, dr]);
       dd += 'L' + dpt([dx1, dBB - dr]) + 'C' + dpt([dx1, dBB - dr + dK * dr]) + dpt([dx1 - dr + dK * dr, dBB]) + dpt([dx1 - dr, dBB]);
       dd += 'L' + dpt(dA);
-      var dRunL = dA[0] - dN[0];
-      var dRunR = dN[0] - dT1[0];
-      dd += 'C' + dpt([dA[0] - dRunL * 0.45, dBB]) + dpt([dN[0] + dRunL * 0.25, dN[1]]) + dpt(dN);
-      /* underside: leaves the low root peak already descending
-         (first control a step below it, no horizontal-tangent
-         crest to fold over) and falls in one long shallow
-         diagonal to the tip — the white bite under the bottom
-         edge stays shallow, so the tail reads thick-rooted
-         like fig.2, never a thin fang */
-      dd += 'C' + dpt([dN[0] - dRunR * 0.25, dN[1] + 0.4 * scale]) + dpt([dT1[0] + dRunR * 0.45, dT1[1] - 1.2 * scale]) + dpt(dT1);
-      /* round tip: the quadratic control sits outboard of the
-         tip point so the close is a soft round cap, and the
-         blunt span keeps the tail solid-coloured to its end */
-      dd += 'Q' + dpt([dT[0] - 0.3 * scale, dT[1] - dBlunt * 0.55]) + dpt(dT2);
-      /* outer arc: climbs steeply off the tip, then bows a
-         step outboard of the wall before merging into it at
-         dB — the corner arc sweeping down into the tail,
-         not a scoop hugging the wall */
-      dd += 'C' + dpt([dT2[0] + 2.2 * scale, dT2[1] - 4.6 * scale]) + dpt([dx0 - 1.6 * scale, dB[1] + 5.6 * scale]) + dpt(dB);
+      /* underside: leaves the bottom edge almost flat, then
+         scoops concave (second control above the straight
+         root-to-tip line) down to the tip — a shallow waist
+         under the corner, never a convex belly */
+      dd += 'C' + dpt([dA[0] - 3.6 * scale, dBB + 0.15 * scale]) + dpt([dT1[0] + 2.6 * scale, dT1[1] - 1.9 * scale]) + dpt(dT1);
+      /* short tip: the quadratic control sits a hair outboard
+         of the tip point so the close is a fine point with a
+         blunt span behind it, solid-coloured to its end */
+      dd += 'Q' + dpt([dT[0] - 0.25 * scale, dT[1] + 0.15 * scale]) + dpt(dT2);
+      /* outer side: climbs off the tip scooping concave
+         (controls inboard of the straight tip-to-root line,
+         hugging the wall) and merges into the wall at dB —
+         the waist that makes it a hook, not a teardrop */
+      dd += 'C' + dpt([dT2[0] + 1.7 * scale, dT2[1] - 2.4 * scale]) + dpt([dx0 - 0.15 * scale, dB[1] + 3.2 * scale]) + dpt(dB);
       dd += 'L' + dpt([dx0, dr]) + 'C' + dpt([dx0, dr - dK * dr]) + dpt([dx0 + dr - dK * dr, 0]) + dpt([dx0 + dr, 0]);
       return { clip: dd + 'Z' };
     }
@@ -11897,7 +11899,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       applyTail();
       toast(tailMode === 'none' ? '无尾巴 · 四角大圆角，短气泡像胶囊。'
         : tailMode === 'hook' ? '弯钩 · iMessage 那种内凹小弯钩，底边上扬收进尾巴根部，钩尖细细地与底边齐平，尾巴和气泡同色。'
-        : tailMode === 'down' ? '下弯 · 根收在气泡下角贴着底边，尖斜向下探向头像，圆圆的不扎；位置固定在下边，频率还能调。'
+        : tailMode === 'down' ? '下弯 · 下角一个小小三角钩，根窄贴角，短尖只探出一点点斜向下；位置固定在下边，频率还能调。'
         : tailMode === 'wechat' ? '仿微信 · 只借小圆角和侧边小三角，颜色还是你自己的。'
         : '圆润尾 · 同一条尾巴，尾尖钝圆、探出略短。拉圆润度能让它更尖或更圆。');
     });
@@ -20578,7 +20580,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
        which one shows, so a style switch never needs a re-render */
     head.innerHTML = '<span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
       '<svg class="t-cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.8 9 19.5 10.8 13.8 12.6 12 18.5 10.2 12.6 4.5 10.8 10.2 9Z"/><path d="M18.6 15.8l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8Z"/></svg>' +
-      '<span class="t-simple-label">' + escHtml(murmursLabel()) + '</span>' +
+      '<span class="t-simple-label">' + escHtml(subtextLabel()) + '</span>' +
       '<span class="t-title">En silence</span>' +
       '<span class="t-cap-label">' + (activelyThinking ? 'En silence' : 'Thought process') + '</span>' +
       '<span class="t-excerpt-wrap"><span class="t-rule-label">En silence</span>' +
