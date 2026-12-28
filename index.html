@@ -11316,85 +11316,45 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       return { clip: wd + 'Z', tailY: wty };
     }
 
-    /* Down tail (round ninety-seven, reshaped round
-       one-hundred-one at her word — "图一完全不对" over round
-       one-hundred's ballooning teardrop, against fig.2's tail):
-       a SMALL TRIANGULAR HOOK hugging the lower speaker corner.
-       The root is narrow and sits right in the corner — the
-       underside leaves the bottom edge only ~7px inboard of
-       the wall, the outer side leaves the wall only ~7.6px
-       above the bottom — and the short tip probes just ~4px
-       past the wall and ~4.3px below the body bottom (at the
-       preset roundness 45). Both faces are CONCAVE scoops
-       (controls pulled inboard of the straight root-to-tip
-       lines), never convex: round 100 bowed the outer arc
-       outboard of the wall over a ~12px wall run with a ~15px
-       underside scoop, inflating the whole corner into a
-       balloon teardrop; here the corner arc is simply replaced
-       by the little triangle, so a pill body keeps its round
-       top/side corners and only the tail corner gathers into
-       the hook, exactly like fig.2. Not a long fang (reach and
-       droop both ~4px across the whole slider band), not a nub
-       (the tip clears both edges by ~4px and the blunt close
-       keeps it solid-coloured). The body bottom sits
-       --tail-drop (5px, reserved as extra bottom padding by
-       the round-97 CSS) above the box foot, tip a hair above
-       the foot — one clip outline in the body's own fill, no
-       grey point, no seam, every material/mode. Canonical
-       ai/bottom space, mirrored for me; 尾巴位置 never applies
-       (bottom by definition), the slider morphs reach / droop
-       / root / bluntness in a narrow band (reach 4.4→3.6,
-       droop 4.6→3.9, blunter as it rises), and the radius
-       floor follows 圆润度 exactly like the hook, so 6px and
-       28px bodies, tight/loose padding and font extremes
-       keep the tail welded: the root points are fixed offsets
-       from the corner, clear of the opposite arcs at every
-       combination (shortest body ~28px still leaves wall
-       between the top arc and the root). */
+    /* Down tail (round one-hundred-two): the branch below is
+       Claude's replacement, pasted in verbatim at her word
+       ("你看能用么") after round 101's small triangular hook
+       still read wrong against her fig.2. Geometry: the body
+       bottom sits --tail-drop (5px) above the box foot, the
+       underside leaves the bottom edge 14*scale inboard of the
+       wall and curves down to a tip 6*scale inboard of the
+       wall and 4.2*scale below the body bottom — the tip stays
+       INSIDE the speaker wall, hooking down under the corner
+       rather than probing past it — then a concave waist
+       climbs back to the corner arc's 45-degree point and the
+       arc resumes. Radius floor follows 圆润度 like the hook.
+       Canonical ai space, mirrored for me via p(); 尾巴位置
+       never applies (bottom by definition). Note: this branch
+       does not read tailRoundness, so the 尾巴圆润度 slider no
+       longer morphs the down tail — expected, per the pasted
+       code. One clip outline in the body's own fill, no grey
+       point, no seam. */
     if (tailMode === 'down' && hasTail) {
-      var du = Math.max(0, Math.min(1, tailRoundness / 100));
       var drFloor = root.getAttribute('data-bubble-radius') === 'on'
         ? (parseFloat(cs.getPropertyValue('--bubble-r')) || 19) : 19;
-      var dDrop = 5; /* --tail-drop; CSS reserves the same 5px */
-      var dBB = H - dDrop;
-      var dMaxR = Math.min((W - strip) / 2, dBB / 2);
-      var dr = Math.min(Math.max(rTL, rTR, rBR, rBL, drFloor), dMaxR);
-      var dx0 = strip, dx1 = W;
-      var dReach = Math.min(lerp(4.4, 3.6, du) * scale, strip - 0.8);
-      var dDroop = lerp(4.6, 3.9, du) * scale;
-      var dRootIn = lerp(7.4, 6.4, du) * scale;
-      var dRootUp = lerp(8.0, 7.0, du) * scale;
-      var dBlunt = lerp(0.9, 1.5, du) * scale;
-      var dA = [dx0 + dRootIn, dBB];
-      var dT = [dx0 - dReach, dBB + dDroop];
-      var dT1 = [dT[0] + dBlunt * 0.95, dT[1] - dBlunt * 0.42];
-      var dT2 = [dT[0] + dBlunt * 0.55, dT[1] - dBlunt * 1.15];
-      var dB = [dx0, dBB - dRootUp];
-      var dK = 0.5523;
-      function dpt(q) {
-        var x = side === 'ai' ? q[0] : W - q[0];
-        return f(x) + ' ' + f(q[1]) + ' ';
+      var B = H - 5; // --tail-drop
+      var R = Math.min(Math.max(rTL, rTR, rBR, rBL, drFloor), (W - strip) / 2, B / 2);
+      var x0 = strip, x1 = W, K = 0.5523, s = scale;
+      function p(x, y) {
+        return f(side === 'ai' ? x : W - x) + ' ' + f(y) + ' ';
       }
-      var dd = 'M' + dpt([dx0 + dr, 0]);
-      dd += 'L' + dpt([dx1 - dr, 0]) + 'C' + dpt([dx1 - dr + dK * dr, 0]) + dpt([dx1, dr - dK * dr]) + dpt([dx1, dr]);
-      dd += 'L' + dpt([dx1, dBB - dr]) + 'C' + dpt([dx1, dBB - dr + dK * dr]) + dpt([dx1 - dr + dK * dr, dBB]) + dpt([dx1 - dr, dBB]);
-      dd += 'L' + dpt(dA);
-      /* underside: leaves the bottom edge almost flat, then
-         scoops concave (second control above the straight
-         root-to-tip line) down to the tip — a shallow waist
-         under the corner, never a convex belly */
-      dd += 'C' + dpt([dA[0] - 3.6 * scale, dBB + 0.15 * scale]) + dpt([dT1[0] + 2.6 * scale, dT1[1] - 1.9 * scale]) + dpt(dT1);
-      /* short tip: the quadratic control sits a hair outboard
-         of the tip point so the close is a fine point with a
-         blunt span behind it, solid-coloured to its end */
-      dd += 'Q' + dpt([dT[0] - 0.25 * scale, dT[1] + 0.15 * scale]) + dpt(dT2);
-      /* outer side: climbs off the tip scooping concave
-         (controls inboard of the straight tip-to-root line,
-         hugging the wall) and merges into the wall at dB —
-         the waist that makes it a hook, not a teardrop */
-      dd += 'C' + dpt([dT2[0] + 1.7 * scale, dT2[1] - 2.4 * scale]) + dpt([dx0 - 0.15 * scale, dB[1] + 3.2 * scale]) + dpt(dB);
-      dd += 'L' + dpt([dx0, dr]) + 'C' + dpt([dx0, dr - dK * dr]) + dpt([dx0 + dr - dK * dr, 0]) + dpt([dx0 + dr, 0]);
-      return { clip: dd + 'Z' };
+      var jx = x0 + 0.2929 * R, jy = B - 0.2929 * R; // 圆角45度处
+      var d = 'M' + p(x0 + R, 0);
+      d += 'L' + p(x1 - R, 0) + 'C' + p(x1 - R + K*R, 0) + p(x1, R - K*R) + p(x1, R);
+      d += 'L' + p(x1, B - R) + 'C' + p(x1, B - R + K*R) + p(x1 - R + K*R, B) + p(x1 - R, B);
+      d += 'L' + p(x0 + 14*s, B);
+      // 尾巴下沿 → 尖端（在侧边内侧）
+      d += 'C' + p(x0 + 11*s, B) + p(x0 + 9*s, B + 3.8*s) + p(x0 + 6*s, B + 4.2*s);
+      // 尖端 → 内凹收腰 → 接回圆角
+      d += 'C' + p(x0 + 8*s, B + 1*s) + p(jx + 2.2*s, jy + 2.2*s) + p(jx, jy);
+      d += 'C' + p(x0 + 0.1054*R, B - 0.4804*R) + p(x0, B - 0.7348*R) + p(x0, B - R);
+      d += 'L' + p(x0, R) + 'C' + p(x0, R - K*R) + p(x0 + R - K*R, 0) + p(x0 + R, 0);
+      return { clip: d + 'Z' };
     }
 
     /* Hook tail (round forty-one, her fig.1 vs fig.2 a third
