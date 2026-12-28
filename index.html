@@ -289,6 +289,21 @@
        (see the round-ninety block at the end of this sheet). */
     --chat-font-size: 14px;
     --bubble-radius-user: 19px;
+    /* Round 91 (her ask: 气泡细长窄,上下窄不是左右窄): 气泡松紧
+       slider (美化 > 气泡). Untouched (no data-bubble-tightness
+       on <html>) nothing reads these and every layout keeps its
+       own --py / gap / group margin, pixel-identical to before.
+       The slider parks at 50, which maps to exactly the current
+       geometry (--py 9px, same-group gap 6px, group margin 28px,
+       bare-body line-height 1.62); once she drags, JS stamps the
+       attribute and her value drives all four layouts + preview:
+       tight end --py 5px / gap 2px, loose end 13px / 10px, group
+       margin only lightly scaled (20-36px) so groups never
+       collapse. Left/right bubble padding never moves. */
+    --bubble-py-user: 9px;
+    --bubble-gap-user: 6px;
+    --bubble-group-user: 28px;
+    --bubble-lh-user: 1.62;
     /* pearl sheen gradients live in the pearl material blocks
        (mode-specific); nothing here — round thirty-one retired
        the refract ripple texture wholesale. */
@@ -7175,6 +7190,82 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   html.no-clip[data-bubble-radius="on"] {
     --tail-corner: calc(var(--bubble-radius-user) * 12 / 19);
   }
+
+  /* ===== Round ninety-one: 气泡松紧 slider (美化 > 气泡) =====
+     Untouched, nothing here applies: --py 9px everywhere, gap
+     6px (ME&YOU / ios / preview), 3px (wx), Discord gap 3px +
+     cont margin 2px, group margins 28 / wx 16 / Discord 19 —
+     exactly the pre-slider geometry. The moment she drags, JS
+     stamps data-bubble-tightness="on" and her value (50 = the
+     geometry above, 0 tight, 100 loose) re-points --py and the
+     same-group gap in all four layouts and the preview at
+     once, the same takeover contract as the round-ninety
+     radius. Group margins scale lightly off the same token,
+     wx/Discord keeping their 16/28 and 19/28 proportions so
+     50 lands on their current values too. Discord has no
+     bubble to flatten, so its bare body takes the line-height
+     token and its cont margin a third of the gap (2px at 50);
+     his-bubble-off bare body follows the same two. Side padding
+     is never touched, so width / radius / font / avatar
+     sliders stack with this one without fighting, and the
+     clip outline re-reads the new bubble height via
+     applyChatSize's refreshBubbleClips. */
+  html[data-bubble-tightness="on"] :is(.messages, .preview) {
+    gap: var(--bubble-gap-user);
+  }
+  html[data-bubble-tightness="on"] :is(.messages, .preview) .msg .bubble {
+    --py: var(--bubble-py-user);
+  }
+  /* the waiting bubble sits 2px prouder than a text bubble
+     (11 vs 9); keep that offset at every tightness */
+  html[data-bubble-tightness="on"] :is(.messages, .preview) .msg .bubble.waiting {
+    --py: calc(var(--bubble-py-user) + 2px);
+  }
+  html[data-bubble-tightness="on"] :is(.messages, .preview) .msg.group-start {
+    margin-top: var(--bubble-group-user);
+  }
+  /* wx keeps its tighter rhythm proportionally (gap 3px at the
+     parked 50, like Discord below) so the first drag never
+     jumps it from 3px to the shared 6px */
+  html[data-bubble-tightness="on"] :is(.messages.wx, .preview.wx) {
+    gap: calc(var(--bubble-gap-user) / 2);
+  }
+  html[data-bubble-tightness="on"] :is(.messages.wx, .preview.wx) .msg.group-start {
+    margin-top: calc(var(--bubble-group-user) * .5714);
+  }
+  html[data-bubble-tightness="on"][data-layout="discord"] :is(.messages.discord, .preview.discord) {
+    gap: calc(var(--bubble-gap-user) / 2);
+  }
+  html[data-bubble-tightness="on"][data-layout="discord"] :is(.messages.discord, .preview.discord) .msg.group-start {
+    margin-top: calc(var(--bubble-group-user) * .6786);
+  }
+  html[data-bubble-tightness="on"][data-layout="discord"] :is(.messages.discord, .preview.discord) .msg.cont {
+    margin-top: calc(var(--bubble-gap-user) / 3);
+  }
+  html[data-bubble-tightness="on"][data-layout="discord"] :is(.messages.discord, .preview.discord) .bubble {
+    line-height: var(--bubble-lh-user);
+  }
+  /* his 正文气泡 off: bare segments breathe with the same tokens
+     (cont margin 9px and line-height 1.62 at the parked 50) */
+  html[data-bubble-tightness="on"][data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai.cont {
+    margin-top: calc(var(--bubble-gap-user) * 1.5);
+  }
+  html[data-bubble-tightness="on"][data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble {
+    line-height: var(--bubble-lh-user);
+  }
+  /* Thinking still hugs the reply under it — this block's
+     group-start rule outranks the sheet's earlier stand-down,
+     so restate it here */
+  html[data-bubble-tightness="on"] :is(.messages, .preview) .thinking-block + .msg {
+    margin-top: 0;
+  }
+  /* avatar on the group's last row stays glued to the bubble's
+     foot as the bubble flattens (side/inside stamp only: with
+     the stamp below, the wrap is taller than the bubble and
+     bottom-aligning would park the avatar beside the time) */
+  html[data-bubble-tightness="on"][data-avatar-pos="last"]:not([data-stamp-pos="below"]) :is(.messages, .preview) .msg > .avatar {
+    align-self: flex-end; margin-top: 0;
+  }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -8004,6 +8095,18 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
               <span class="slider-end">大</span>
             </div>
             <p class="hint">只管聊天正文的字，气泡里、Discord 裸正文都算；名字、时间和设置页的字不动。字小一点，一行能装下的话就多一点。</p>
+          </div>
+          <div class="slider-block">
+            <div class="slider-head">
+              <span class="seg-label" style="margin:0">气泡松紧</span>
+              <span class="slider-val" id="bubbleTightVal">50</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-end">紧</span>
+              <input type="range" class="tail-range" id="bubbleTightRange" min="0" max="100" step="1" value="50" style="--fill:50%" aria-label="气泡松紧" />
+              <span class="slider-end">松</span>
+            </div>
+            <p class="hint">管气泡上下留白和同组气泡的间距，左右不动。往左拖泡变扁、挨得紧，就是细长窄那个味；往右松一点。50 是现在的样子。四种布局都跟着变，Discord 没气泡，行距和段距同理。</p>
           </div>
         </div>
 
@@ -11876,6 +11979,15 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      on switch-in via goto, same as every other shape change). */
   var bubbleRadius = null;
   var chatFontSize = 14;
+  /* Round 91: 气泡松紧 (美化 > 气泡, same card). Same contract
+     as bubbleRadius: null = never dragged, no
+     data-bubble-tightness stamp, each layout keeps its own
+     --py / gap / group margin and the page is pixel-identical
+     to before; the slider parks at 50, which maps to exactly
+     that geometry (--py 9px, gap 6px, group 28px). Once
+     dragged, 0-100 drives --bubble-*-user (tight --py 5px /
+     gap 2px, loose 13px / 10px) everywhere at once. */
+  var bubbleTightness = null;
   var avatarSizeRange = document.getElementById('avatarSizeRange');
   var avatarSizeVal = document.getElementById('avatarSizeVal');
   var bubbleWidthRange = document.getElementById('bubbleWidthRange');
@@ -11884,6 +11996,8 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   var bubbleRadiusVal = document.getElementById('bubbleRadiusVal');
   var chatFontRange = document.getElementById('chatFontRange');
   var chatFontVal = document.getElementById('chatFontVal');
+  var bubbleTightRange = document.getElementById('bubbleTightRange');
+  var bubbleTightVal = document.getElementById('bubbleTightVal');
   function applyChatSize() {
     root.style.setProperty('--chat-avatar-size', chatAvatarSize + 'px');
     root.style.setProperty('--msg-max-width', msgMaxWidth + '%');
@@ -11907,6 +12021,20 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     chatFontRange.value = chatFontSize;
     chatFontRange.style.setProperty('--fill', ((chatFontSize - 12) / 5 * 100) + '%');
     chatFontVal.textContent = chatFontSize + 'px';
+    if (bubbleTightness === null) {
+      root.removeAttribute('data-bubble-tightness');
+    } else {
+      var t = bubbleTightness;
+      root.style.setProperty('--bubble-py-user', (Math.round((5 + t * .08) * 100) / 100) + 'px');
+      root.style.setProperty('--bubble-gap-user', (Math.round((2 + t * .08) * 100) / 100) + 'px');
+      root.style.setProperty('--bubble-group-user', (Math.round((20 + t * .16) * 100) / 100) + 'px');
+      root.style.setProperty('--bubble-lh-user', String(Math.round((1.62 + (t - 50) * .0032) * 1000) / 1000));
+      root.setAttribute('data-bubble-tightness', 'on');
+    }
+    var tightShown = bubbleTightness === null ? 50 : bubbleTightness;
+    bubbleTightRange.value = tightShown;
+    bubbleTightRange.style.setProperty('--fill', tightShown + '%');
+    bubbleTightVal.textContent = tightShown;
     refreshBubbleClips();
   }
   avatarSizeRange.addEventListener('input', function () {
@@ -11926,6 +12054,11 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   });
   chatFontRange.addEventListener('input', function () {
     chatFontSize = Number(chatFontRange.value);
+    applyChatSize();
+    if (typeof saveStateSoon === 'function') saveStateSoon();
+  });
+  bubbleTightRange.addEventListener('input', function () {
+    bubbleTightness = Number(bubbleTightRange.value);
     applyChatSize();
     if (typeof saveStateSoon === 'function') saveStateSoon();
   });
@@ -18662,6 +18795,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
          radius. A number is her pick and wins everywhere. */
       bubbleRadius: bubbleRadius,
       chatFontSize: chatFontSize,
+      /* null = 气泡松紧 never dragged; each layout keeps its own
+         --py / gap. A number is her pick and wins everywhere. */
+      bubbleTightness: bubbleTightness,
       bgOpacity: bgOpacity,
       /* null = blur still follows each mode/material default */
       bgBlur: bgBlur,
@@ -18801,9 +18937,15 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     if (typeof t.bubbleRadius === 'number') bubbleRadius = Math.max(6, Math.min(28, Math.round(t.bubbleRadius)));
     else if (t.bubbleRadius === null) bubbleRadius = null;
     if (typeof t.chatFontSize === 'number') chatFontSize = Math.max(12, Math.min(17, Math.round(t.chatFontSize * 2) / 2));
+    /* round 91 slider, same contract: a present number is
+       clamped into 0-100; null restores the untouched
+       per-layout spacing; a missing field leaves it as-is */
+    if (typeof t.bubbleTightness === 'number') bubbleTightness = Math.max(0, Math.min(100, Math.round(t.bubbleTightness)));
+    else if (t.bubbleTightness === null) bubbleTightness = null;
     if (typeof t.chatAvatarSize === 'number' || typeof t.msgMaxWidth === 'number' ||
         typeof t.bubbleRadius === 'number' || t.bubbleRadius === null ||
-        typeof t.chatFontSize === 'number') applyChatSize();
+        typeof t.chatFontSize === 'number' ||
+        typeof t.bubbleTightness === 'number' || t.bubbleTightness === null) applyChatSize();
     if (t.tailPos) { tailPosTouched = true; setTailPos(t.tailPos); }
     if (typeof t.bgOpacity === 'number') bgOpacity = Math.max(0, Math.min(100, Math.round(t.bgOpacity)));
     if (t.bgBlur === null) bgBlur = null;
