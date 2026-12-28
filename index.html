@@ -11378,16 +11378,17 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       function p(x, y) {
         return f(side === 'ai' ? x : W - x) + ' ' + f(y) + ' ';
       }
-      var jx = x0 + 0.2929 * R, jy = B - 0.2929 * R; // 圆角45度处
+      /* 按样板图逐点量的:尖在侧边内侧 5.6px、底边下 4.9px,腰微收后接回圆角 */
+      var th = Math.asin(Math.max(0, 1 - Math.min(5.3*s, R) / R)); // 接回圆角的角度
+      var jx = x0 + R - R*Math.sin(th), jy = B - R + R*Math.cos(th);
+      var k = 4/3 * Math.tan((Math.PI/2 - th) / 4) * R;
       var d = 'M' + p(x0 + R, 0);
       d += 'L' + p(x1 - rF, 0) + 'C' + p(x1 - rF + K*rF, 0) + p(x1, rF - K*rF) + p(x1, rF);
       d += 'L' + p(x1, B - rF) + 'C' + p(x1, B - rF + K*rF) + p(x1 - rF + K*rF, B) + p(x1 - rF, B);
-      d += 'L' + p(x0 + 14*s, B);
-      // 尾巴下沿 → 尖端:尖略向外(左)略上收并微微加长,下沿控制点压到尖下,尖呈向外上弯的小钩
-      d += 'C' + p(x0 + 10.5*s, B) + p(x0 + 6.8*s, B + 4.5*s) + p(x0 + 3*s, B + 3.6*s);
-      // 尖端 → 内凹收腰 → 接回圆角(round 105 尖瘦窄一点点:收腰首控 5/0.6→5.2/1.4,尖位/下沿/长度/弯向不动)
-      d += 'C' + p(x0 + 5.2*s, B + 1.4*s) + p(jx + 2.2*s, jy + 2.2*s) + p(jx, jy);
-      d += 'C' + p(x0 + 0.1054*R, B - 0.4804*R) + p(x0, B - 0.7348*R) + p(x0, B - R);
+      d += 'L' + p(x0 + 15.4*s, B);
+      d += 'C' + p(x0 + 13*s, B) + p(x0 + 10*s, B + 4.3*s) + p(x0 + 5.6*s, B + 4.9*s);
+      d += 'C' + p(x0 + 9.4*s, B + 2.9*s) + p(jx + 3*s*Math.cos(th), jy + 3*s*Math.sin(th)) + p(jx, jy);
+      d += 'C' + p(jx - k*Math.cos(th), jy - k*Math.sin(th)) + p(x0, B - R + k) + p(x0, B - R);
       d += 'L' + p(x0, R) + 'C' + p(x0, R - K*R) + p(x0 + R - K*R, 0) + p(x0 + R, 0);
       return { clip: d + 'Z' };
     }
