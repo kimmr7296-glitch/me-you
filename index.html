@@ -288,7 +288,7 @@
        (see the round-ninety-seven block) and bubbleOutline draws
        the body bottom exactly this far above the box foot, tip at
        the foot — the two must stay welded. */
-    --tail-drop: 5px;
+    --tail-drop: 3.4px;
     --msg-max-width: 72%;
     /* Round 90 (her ask: 气泡圆润度 / 字号也能调节): chat body
        font size + bubble corner radius, driven by the 美化 > 气泡
@@ -5181,7 +5181,7 @@ html[data-text-color-ai="white"][data-ai-bubble-show="off"] :is(.messages, .prev
        fades the strip toward page colour with the rest (the
        blur slider cannot reach a canvas background; at heavy
        blur the strip stays a step sharper, under the nav) */
-    background-image: linear-gradient(color-mix(in srgb, var(--canvas-c, transparent) calc((1 - var(--bg-opacity, 1) * (1 - var(--canvas-v, 0) * var(--bg-veil-scale, 1))) * 100%), transparent), color-mix(in srgb, var(--canvas-c, transparent) calc((1 - var(--bg-opacity, 1) * (1 - var(--canvas-v, 0) * var(--bg-veil-scale, 1))) * 100%), transparent)), var(--canvas-bg, none);
+    background-image: linear-gradient(color-mix(in srgb, var(--canvas-c, transparent) calc((1 - var(--bg-opacity, 1) * (1 - var(--canvas-v, 0) * var(--canvas-veil-scale, var(--bg-veil-scale, 1)))) * 100%), transparent), color-mix(in srgb, var(--canvas-c, transparent) calc((1 - var(--bg-opacity, 1) * (1 - var(--canvas-v, 0) * var(--canvas-veil-scale, var(--bg-veil-scale, 1)))) * 100%), transparent)), var(--canvas-bg, none);
     background-size: cover;
     background-position: center 38%;
     background-repeat: no-repeat;
@@ -7601,8 +7601,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      Discord bare body and his-bubble-off keep their !important
      no-tail / no-padding rules over everything here; the
      waiting bubble never carries it. The speaker-wall rim
-     stops 17px short of the box foot (drop 5 + wall run ~11)
-     so no hairline runs into the bend. Side/wx stamps lift by
+     stops 12px short of the box foot (drop 3.4 + wall run ~8,
+     round ninety-nine's short nub) so no hairline runs into
+     the bend. Side/wx stamps lift by
      the drop so the time stays level with the body bottom,
      not the tip. Avatar gap itself is the --avatar-gap token
      (7px untouched; companions calc off it above). */
@@ -7611,7 +7612,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   html[data-tail="down"][data-tail-freq="every"] :is(.messages, .preview) .msg .bubble:not(.waiting) {
     --has-tail: 1;
     padding-bottom: calc(var(--py) + var(--tail-drop));
-    --wall-y: 0px; --wall-h: calc(100% - 17px);
+    --wall-y: 0px; --wall-h: calc(100% - 12px);
   }
   html[data-tail="down"] :is(.messages, .preview) .msg.ai .bubble,
   html[data-tail="down"] :is(.messages, .preview) .msg.me .bubble { border-radius: var(--bubble-r); }
@@ -7671,6 +7672,60 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     background: rgba(16, 18, 22, .34);
     border-color: rgba(255, 255, 255, .2);
     box-shadow: 0 1px 4px rgba(0, 0, 0, .16);
+  }
+
+  /* ===== Round ninety-nine: 设置纯黑修复 — reveal 的作用域 =====
+     Her fig.1-3: Home stars, chat pure white, Settings pure
+     black with an invisible black 设置 title. Cause: the
+     reveal (不透明度 100% + 模糊 0 pulls the veil to 0 and
+     eases the photo filter raw, so her page wallpapers show
+     crisp) was global — it also stripped the pearl treatment
+     off the default spiderweb on the pages that follow the
+     global photo, and the raw web is near-black under light
+     mode's black words. The reveal is a Home/Chat wallpaper
+     wish, not a Settings one. So while Journal / Whisper /
+     Settings is active, the global photo keeps the full
+     mode treatment (un-revealed filter row from applyBgTone,
+     veil at 1, grain at its default .3, root-canvas strip
+     veiled to match) and the view itself carries a mode-toned
+     backing — pearl in light, obsidian in dark, never a
+     hard-coded colour — whose strength grows with the reveal
+     she dialled in. Her 不透明度 / 模糊 / 填充方式 still drive
+     the global photo on these pages, a light global photo
+     still reads light and a dark one dark, and the Home/Chat
+     page wallpapers never reach here. No transition on the
+     pin: entering Settings must not flash the raw black
+     ground for a frame. 系统字体颜色 stays literal (round
+     ninety-four): the backing follows the mode, her pick is
+     never flipped. */
+  html:has(#view-journal.active) #bgPhoto,
+  html:has(#view-whisper.active) #bgPhoto,
+  html:has(#view-settings.active) #bgPhoto {
+    filter: grayscale(var(--bg-gray-full, var(--bg-gray)))
+      brightness(var(--bg-bright-full, var(--bg-bright)))
+      contrast(var(--bg-contrast-full, var(--bg-contrast)))
+      blur(var(--bg-blur));
+    transition: none;
+  }
+  html:has(#view-journal.active) .bg-veil,
+  html:has(#view-whisper.active) .bg-veil,
+  html:has(#view-settings.active) .bg-veil {
+    opacity: 1; transition: none;
+  }
+  html:has(#view-journal.active) .bg-grain,
+  html:has(#view-whisper.active) .bg-grain,
+  html:has(#view-settings.active) .bg-grain {
+    opacity: .3; transition: none;
+  }
+  html:has(#view-journal.active),
+  html:has(#view-whisper.active),
+  html:has(#view-settings.active) { --canvas-veil-scale: 1; }
+  #view-journal, #view-whisper, #view-settings {
+    background: color-mix(in srgb, var(--page) 55%, transparent);
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--page) calc(50% + var(--bg-reveal, 0) * 24%), transparent),
+      color-mix(in srgb, var(--page) calc(42% + var(--bg-reveal, 0) * 26%), transparent) 30%,
+      color-mix(in srgb, var(--page) calc(46% + var(--bg-reveal, 0) * 26%), transparent));
   }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
@@ -11256,42 +11311,49 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       return { clip: wd + 'Z', tailY: wty };
     }
 
-    /* Down tail (round ninety-seven, her fig.2/4 vs her own
-       fig.1/3: "她的气泡尾巴是下弯的"): the hook's junction
-       redrawn one drop lower. The body bottom sits --tail-drop
-       (5px, reserved as extra bottom padding by the round-97
-       CSS) above the box foot; the fang underside leaves the
-       same shallow root peak on its shared horizontal tangent,
-       then falls diagonally past the body bottom to a short
-       fine tip at the box foot, pointing down-and-out toward
-       the avatar's lower edge — never level with the bottom
-       line like the hook's flat swoosh. The outer concave arc
-       leaves the wall ~11px above the body bottom and bends
-       out to the tip, so the fang is thick at the wall and
-       solid to the point: no grey tip, no seam, one clip
+    /* Down tail (round ninety-seven, reshaped round ninety-nine
+       at her word — "咱们的下弯钩和她的完全两模两样，尾巴的
+       角度长度完全不一样"): a SHORT nub tucked into the lower
+       speaker corner, not a fang. Round 97's version reached
+       ~6px past the wall and hung ~4.6px below the body bottom
+       off a root peak 5px inboard — a long diagonal hook
+       stabbing out toward the avatar. Hers (fig.2) tucks
+       under the corner instead: the root gathers along the
+       bottom edge ~3px inboard and ~2px up, the tip barely
+       clears the wall (~1px) and droops ~3px below the body
+       bottom, and the outer arc leaves the wall ~8px above
+       the bottom so the corner itself sweeps down into the
+       nub. The tip closes round (bluntness roughly doubled
+       against the shorter reach), never a needle. The body
+       bottom sits --tail-drop (3.4px, reserved as extra bottom
+       padding by the round-97 CSS) above the box foot, the
+       fang underside leaves the low root peak on its shared
+       horizontal tangent and dips just past the bottom line —
+       solid to the tip, no grey point, no seam, one clip
        outline in the body's own fill, every material/mode.
        Canonical ai/bottom space, mirrored for me; 尾巴位置
        never applies (bottom by definition), the slider morphs
-       reach / root / bluntness in the hook's narrow band, and
-       the radius floor follows 圆润度 exactly like the hook,
-       so 6px and 28px bodies keep the tail welded. */
+       reach / root / bluntness in a narrow band around the
+       nub, and the radius floor follows 圆润度 exactly like
+       the hook, so 6px and 28px bodies, tight/loose padding
+       and font extremes keep the tail welded. */
     if (tailMode === 'down' && hasTail) {
       var du = Math.max(0, Math.min(1, tailRoundness / 100));
       var drFloor = root.getAttribute('data-bubble-radius') === 'on'
         ? (parseFloat(cs.getPropertyValue('--bubble-r')) || 19) : 19;
-      var dDrop = 5; /* --tail-drop; CSS reserves the same 5px */
+      var dDrop = 3.4; /* --tail-drop; CSS reserves the same 3.4px */
       var dBB = H - dDrop;
       var dMaxR = Math.min((W - strip) / 2, dBB / 2);
       var dr = Math.min(Math.max(rTL, rTR, rBR, rBL, drFloor), dMaxR);
       var dx0 = strip, dx1 = W;
-      var dReach = Math.min(lerp(6.4, 5.2, du) * scale, strip - 0.8);
-      var dNotchIn = lerp(5.0, 4.4, du) * scale;
-      var dNotchUp = lerp(3.2, 3.9, du) * scale;
-      var dWallRun = Math.min(lerp(12.0, 10.5, du) * scale,
-        Math.max(7 * scale, dBB - dr - 2 * scale));
-      var dBlunt = lerp(0.45, 1.1, du) * scale;
-      var dScoopRun = Math.min(dNotchIn + 9.5 * scale,
-        Math.max(dNotchIn + 5 * scale, (dx1 - dx0) - dr - 4 * scale));
+      var dReach = Math.min(lerp(1.2, 0.9, du) * scale, strip - 0.8);
+      var dNotchIn = lerp(3.2, 2.8, du) * scale;
+      var dNotchUp = lerp(1.8, 2.2, du) * scale;
+      var dWallRun = Math.min(lerp(8.5, 7.5, du) * scale,
+        Math.max(4.5 * scale, dBB - dr - 2 * scale));
+      var dBlunt = lerp(0.8, 1.3, du) * scale;
+      var dScoopRun = Math.min(dNotchIn + 6.5 * scale,
+        Math.max(dNotchIn + 3 * scale, (dx1 - dx0) - dr - 4 * scale));
       var dA = [dx0 + dScoopRun, dBB];
       var dN = [dx0 + dNotchIn, dBB - dNotchUp];
       var dT = [dx0 - dReach, H - 0.4 * scale];
@@ -11310,13 +11372,17 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       var dRunL = dA[0] - dN[0];
       var dRunR = dN[0] - dT1[0];
       dd += 'C' + dpt([dA[0] - dRunL * 0.45, dBB]) + dpt([dN[0] + dRunL * 0.25, dN[1]]) + dpt(dN);
-      /* fang underside: shared horizontal tangent at the root
-         peak, then a diagonal fall to the tip — the second
-         control sits above the tip so the landing keeps its
-         downward slope instead of flattening level */
-      dd += 'C' + dpt([dN[0] - dRunR * 0.25, dN[1]]) + dpt([dT1[0] + dRunR * 0.42, dT1[1] - 1.6 * scale]) + dpt(dT1);
-      dd += 'Q' + dpt([dT[0] - 0.12 * scale, dT[1] - dBlunt * 0.7]) + dpt(dT2);
-      dd += 'C' + dpt([dT2[0] + 3.2 * scale, dT2[1] - 2.4 * scale]) + dpt([dx0 - 0.05 * scale, dB[1] + 4.4 * scale]) + dpt(dB);
+      /* fang underside: shared horizontal tangent at the low
+         root peak, then a shallow dip along the bottom edge
+         to the tip — the second control sits just above the
+         tip so the landing bends down a little instead of
+         plunging diagonally like round 97's hook */
+      dd += 'C' + dpt([dN[0] - dRunR * 0.25, dN[1]]) + dpt([dT1[0] + dRunR * 0.42, dT1[1] - 0.7 * scale]) + dpt(dT1);
+      /* round tip: the quadratic control sits outboard of the
+         tip point so the close is a soft round cap, and the
+         blunt span keeps the nub solid-coloured to its end */
+      dd += 'Q' + dpt([dT[0] - 0.35 * scale, dT[1] - dBlunt * 0.55]) + dpt(dT2);
+      dd += 'C' + dpt([dT2[0] + 1.6 * scale, dT2[1] - 1.2 * scale]) + dpt([dx0 - 0.05 * scale, dB[1] + 2.6 * scale]) + dpt(dB);
       dd += 'L' + dpt([dx0, dr]) + 'C' + dpt([dx0, dr - dK * dr]) + dpt([dx0 + dr - dK * dr, 0]) + dpt([dx0 + dr, 0]);
       return { clip: dd + 'Z' };
     }
@@ -11823,7 +11889,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       applyTail();
       toast(tailMode === 'none' ? '无尾巴 · 四角大圆角，短气泡像胶囊。'
         : tailMode === 'hook' ? '弯钩 · iMessage 那种内凹小弯钩，底边上扬收进尾巴根部，钩尖细细地与底边齐平，尾巴和气泡同色。'
-        : tailMode === 'down' ? '下弯 · 尾巴从下角弯下来，尖指向头像下沿，短而尖；位置固定在下边，频率还能调。'
+        : tailMode === 'down' ? '下弯 · 短短一截收在气泡下角，根贴着底边，尖圆圆地只探出一小截；位置固定在下边，频率还能调。'
         : tailMode === 'wechat' ? '仿微信 · 只借小圆角和侧边小三角，颜色还是你自己的。'
         : '圆润尾 · 同一条尾巴，尾尖钝圆、探出略短。拉圆润度能让它更尖或更圆。');
     });
@@ -12708,6 +12774,18 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     root.style.setProperty('--bg-gray', mixTone(tone.gray, tone.rawGray, reveal));
     root.style.setProperty('--bg-bright', mixTone(tone.bright, tone.rawBright, reveal));
     root.style.setProperty('--bg-contrast', mixTone(tone.contrast, tone.rawContrast, reveal));
+    /* Round ninety-nine: the un-revealed tone row + reveal amount,
+       for the pages that follow the global photo (Settings /
+       Journal / Whisper). Their CSS pins the global photo and
+       veil to this full treatment and scales a mode-toned
+       backing with --bg-reveal, so pushing 模糊 to 0 to see her
+       Home stars / chat wallpaper raw no longer strips the
+       pearl/obsidian treatment off the global photo on those
+       pages and leaves a pure-black ground under black words. */
+    root.style.setProperty('--bg-gray-full', String(tone.gray));
+    root.style.setProperty('--bg-bright-full', String(tone.bright));
+    root.style.setProperty('--bg-contrast-full', String(tone.contrast));
+    root.style.setProperty('--bg-reveal', String(Math.round(reveal * 1000) / 1000));
     root.style.setProperty('--pv-gray', mixTone(pvTone.gray, pvTone.rawGray, reveal));
     root.style.setProperty('--pv-bright', mixTone(pvTone.bright, pvTone.rawBright, reveal));
     root.style.setProperty('--pv-contrast', mixTone(pvTone.contrast, pvTone.rawContrast, reveal));
