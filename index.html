@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-header-capsule="on" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-home-bg="follow" data-chat-bg="follow" data-text-color-ai="auto" data-text-color-me="auto" data-name-font="system" data-system-text="auto" data-nav-autohide="on" data-thinking-style="simple">
+<html class="no-clip" lang="zh-CN" data-appearance="system" data-mode="dark" data-material="liquid" data-layout="meyou" data-avatar-shape="round" data-avatar-ai-show="on" data-avatar-me-show="on" data-avatar-edge-show="off" data-avatar-pos="first" data-header-avatar="single" data-header-capsule="on" data-composer-placeholder="listening" data-name-show="on" data-name-pos="bubble" data-stamp-ai-show="on" data-stamp-me-show="on" data-stamp-pos="below" data-receipt="text" data-token-show="on" data-model-show="on" data-ai-bubble-show="on" data-tail="round" data-tail-pos="top" data-tail-freq="last" data-bg-fit="cover" data-home-bg="follow" data-chat-bg="follow" data-text-color-ai="auto" data-text-color-me="auto" data-name-font="system" data-system-text="auto" data-nav-autohide="on" data-thinking-style="simple">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -11238,7 +11238,12 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      就鼓、不带尾巴就不鼓，clip-path 剪裁在键盘动画期间过期
      确认是鼓包真凶。修法在 refreshBubbleClips / kb 轮询：
      动画期间逐帧重算可见气泡的剪裁，不再 defer。 */
-  var clipOK = !!(window.CSS && CSS.supports && CSS.supports('clip-path', 'path("M0 0H1V1Z")'));
+  /* Round 117 no-clip experiment (Claude diagnosis): default ON.
+     Plain CSS border-radius only, tails temporarily gone, to test
+     whether bubbleOutline's hand-written clip-path is what pinches
+     both heads pointy. Flip to false to restore clip + tails. */
+  var NO_CLIP_EXPERIMENT = true;
+  var clipOK = !NO_CLIP_EXPERIMENT && !!(window.CSS && CSS.supports && CSS.supports('clip-path', 'path("M0 0H1V1Z")'));
   if (!clipOK) root.classList.add('no-clip');
   function applyTail() {
     root.setAttribute('data-tail', tailMode);
