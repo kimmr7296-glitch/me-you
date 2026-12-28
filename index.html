@@ -7769,6 +7769,140 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       color-mix(in srgb, var(--page) calc(42% + var(--bg-reveal, 0) * 26%), transparent) 30%,
       color-mix(in srgb, var(--page) calc(46% + var(--bg-reveal, 0) * 26%), transparent));
   }
+
+  /* ===== Round 121: fig.3 capsule proportions (her verdict:
+     "我圆润度是拉到顶的 是胶囊式的 应该是图三这种").
+     The body is plain CSS now — no clip-path outline draws it.
+     Fixed 20px radius (multi-line corners stay 20, never swell
+     with height) and --py 11px, so a one-liner stands ~42px
+     tall (14*1.48 + 22) and its 20px ends close as true
+     capsule semicircles instead of the lemon point the old
+     ~36px box forced. The 圆润度 slider still rules: below
+     20 it squares every bubble, above 20 only short bubbles
+     (JS .short-bubble) keep growing to her pulled-to-the-top
+     capsule while multi-line stays capped at 20. 松紧 keeps
+     its relative offset off the new 11px base. The old 8px
+     tail strip leaves the padding and becomes margin, so the
+     body, text column, stamps and actions sit exactly where
+     they sat; the tail is an independent fixed-size ::before
+     (round swoosh / hook fang / down hook keep their shapes,
+     carrier picked by JS .has-tail-el off the same --has-tail
+     the clip engine read). WeChat tail is untouched: clip
+     outline, 6px, strip padding, --py 9. Discord bare body
+     and his-bubble-off are re-asserted below. ===== */
+  html:not([data-tail="wechat"]) :is(.messages, .preview) .msg .bubble {
+    --py: 11px;
+    clip-path: none !important;
+    border-radius: 20px !important;
+    padding-top: var(--py); padding-bottom: var(--py);
+  }
+  html[data-bubble-tightness="on"]:not([data-tail="wechat"]) :is(.messages, .preview) .msg .bubble {
+    --py: calc(var(--bubble-py-user) + 2px);
+  }
+  html[data-bubble-tightness="on"]:not([data-tail="wechat"]) :is(.messages, .preview) .msg .bubble.waiting {
+    --py: calc(var(--bubble-py-user) + 4px);
+  }
+  html[data-bubble-radius="on"]:not([data-tail="wechat"]) :is(.messages, .preview) .msg .bubble {
+    border-radius: min(var(--bubble-radius-user), 20px) !important;
+  }
+  html[data-bubble-radius="on"]:not([data-tail="wechat"]) :is(.messages, .preview) .msg .bubble.short-bubble {
+    border-radius: var(--bubble-radius-user) !important;
+  }
+  /* strip padding -> margin + wider side padding (fig.3 air) */
+  html:not([data-tail="wechat"]) :is(.messages, .preview) .msg.ai .bubble {
+    padding-left: 15px; padding-right: 15px; margin-left: var(--tail-strip);
+  }
+  html:not([data-tail="wechat"]) :is(.messages, .preview) .msg.me .bubble {
+    padding-left: 15px; padding-right: 15px; margin-right: var(--tail-strip);
+  }
+  /* short one-liners: capsule width + centred text, every
+     non-wechat tail (none included now) */
+  html:not([data-tail="wechat"]) :is(.messages, .preview) .bubble:not(.waiting) {
+    min-width: calc(1.5 * (var(--chat-font-size) * 1.48 + 2 * var(--py)));
+  }
+  html:not([data-tail="wechat"]) :is(.messages, .preview) .bubble.short-bubble { text-align: center; }
+  /* down carrier: the --tail-drop reserve becomes margin, so
+     the body bottom is the box bottom and the tip hangs into
+     the margin exactly where the clip tip hung */
+  html[data-tail="down"]:not([data-tail-freq="every"]) :is(.messages, .preview) .msg:not(:has(+ .msg.cont)) .bubble:not(.waiting),
+  html[data-tail="down"][data-tail-freq="every"] :is(.messages, .preview) .msg .bubble:not(.waiting) {
+    padding-bottom: var(--py); margin-bottom: var(--tail-drop);
+  }
+  /* independent fixed-size tail. Canonical ai/bottom space;
+     me mirrors X, top position mirrors Y. Fill is the side's
+     own bubble token with the same backdrop blur, so colour
+     picks and materials carry into the tail. The path's last
+     segment retraces the body's 20px corner arc, so tail and
+     body meet with no overlap wedge and no gap. */
+  html:not([data-tail="wechat"]):not([data-tail="none"]) :is(.messages, .preview) .msg .bubble.has-tail-el:not(.waiting)::before {
+    content: ""; position: absolute; left: -8px; bottom: 0;
+    width: 28px; height: 18px; pointer-events: none;
+    background: var(--bubble-ai);
+    -webkit-backdrop-filter: blur(var(--blur-ai)) saturate(var(--sat)) brightness(var(--glass-bright));
+    backdrop-filter: blur(var(--blur-ai)) saturate(var(--sat)) brightness(var(--glass-bright));
+    /* 圆润尾: blunt swoosh, tip level with the bottom edge */
+    clip-path: path("M28 18 L2 18 C6 17.7 10 15.4 13.9 12.1 C17.6 15.9 22.7 18 28 18 Z");
+  }
+  html[data-tail="hook"] :is(.messages, .preview) .msg .bubble.has-tail-el:not(.waiting)::before {
+    /* 弯钩: finer fang, underside rises to a notch peak and
+       falls back to the bottom edge; the crescent under the
+       corner arc stays open as the iMessage notch */
+    clip-path: path("M28 18 L1.5 18 C4.5 17.9 8.5 15.1 12 15 C15 15 16.8 16.8 18.5 18 Z");
+  }
+  html[data-tail="down"] :is(.messages, .preview) .msg .bubble.has-tail-el:not(.waiting)::before {
+    /* 下弯: tip below the bottom edge, inboard of the wall,
+       waist concave back to the corner arc (rounds 102/103/105
+       geometry, fixed size) */
+    left: 0; bottom: -5px; width: 24px; height: 20px;
+    clip-path: path("M24 15 L14 15 C10.5 15 6.8 19.5 3 18.6 C5.2 16.4 8.1 11.4 5.9 9.1 C9.6 12.9 14.7 15 20 15 L24 15 Z");
+  }
+  html:not([data-tail="wechat"]):not([data-tail="none"]) :is(.messages, .preview) .msg.me .bubble.has-tail-el:not(.waiting)::before {
+    left: auto; right: -8px; background: var(--bubble-me);
+    -webkit-backdrop-filter: blur(var(--blur-me)) saturate(var(--sat)) brightness(var(--glass-bright));
+    backdrop-filter: blur(var(--blur-me)) saturate(var(--sat)) brightness(var(--glass-bright));
+    transform: scaleX(-1);
+  }
+  html[data-tail="down"] :is(.messages, .preview) .msg.me .bubble.has-tail-el:not(.waiting)::before {
+    right: 0;
+  }
+  /* top tail position mirrors round/hook vertically; down is
+     bottom-anchored by definition and stands down */
+  html[data-tail-pos="top"]:not([data-tail="down"]):not([data-tail="wechat"]):not([data-tail="none"]) :is(.messages, .preview) .msg .bubble.has-tail-el:not(.waiting)::before {
+    bottom: auto; top: 0; transform: scaleY(-1);
+  }
+  html[data-tail-pos="top"]:not([data-tail="down"]):not([data-tail="wechat"]):not([data-tail="none"]) :is(.messages, .preview) .msg.me .bubble.has-tail-el:not(.waiting)::before {
+    transform: scale(-1, -1);
+  }
+  /* shine sweep: the clip outline used to contain it; with a
+     plain CSS body it must live inside the radius instead of
+     sweeping across the page */
+  html:not([data-tail="wechat"]) :is(.messages, .preview) .msg:not(:has(+ .msg.cont)) .bubble::after {
+    inset: 0; width: auto; transform: none; border-radius: inherit;
+    background: linear-gradient(100deg, transparent 35%, var(--spec-soft) 47%, var(--spec) 50%, var(--spec-soft) 53%, transparent 65%);
+    background-size: 250% 100%; background-repeat: no-repeat;
+    animation: r121Shine 16s ease-in-out infinite;
+  }
+  @keyframes r121Shine {
+    0%, 72% { background-position: 120% 0; }
+    88%, 100% { background-position: -20% 0; }
+  }
+  /* Discord bare body + his-bubble-off keep their no-bubble
+     geometry over everything above */
+  html[data-layout="discord"] :is(.messages.discord, .preview.discord) .bubble,
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble {
+    border-radius: 0 !important; clip-path: none !important;
+    padding: 0 !important; margin-left: 0; margin-right: 0; min-width: 0;
+  }
+  html[data-layout="discord"] :is(.messages.discord, .preview.discord) .bubble.waiting {
+    padding: 5px 0 !important;
+  }
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble.waiting {
+    padding: 3px 0 !important;
+  }
+  html[data-layout="discord"] :is(.messages.discord, .preview.discord) .bubble::before,
+  html[data-ai-bubble-show="off"] :is(.messages, .preview) .msg.ai .bubble::before {
+    display: none !important;
+  }
 </style>
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688-light.png" />
@@ -11801,6 +11935,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
           b.closest('.msg.ai')) {
         if (b.style.clipPath) b.style.clipPath = '';
         b.__clipKey = '';
+        b.classList.remove('has-tail-el');
         return;
       }
       /* Discord: bare body on both sides — no clip outline, or
@@ -11808,8 +11943,27 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       if (root.getAttribute('data-layout') === 'discord') {
         if (b.style.clipPath) b.style.clipPath = '';
         b.__clipKey = '';
+        b.classList.remove('has-tail-el');
         return;
       }
+      /* Round 121: every tail except wechat is a plain CSS
+         capsule body with an independent ::before tail — no
+         clip outline at all. This pass only stamps the tail
+         carrier (.has-tail-el, off the same --has-tail the
+         outline engine read, so group/freq/pos rules are
+         unchanged) and the short-bubble mark the radius
+         slider's capsule end reads. Wechat keeps its clip. */
+      if (tailMode !== 'wechat') {
+        if (b.style.clipPath) b.style.clipPath = '';
+        b.__clipKey = '';
+        var bw = b.offsetWidth, bh = b.offsetHeight;
+        b.classList.toggle('short-bubble', !!bh && bh <= 56 && bw < bh * 1.9);
+        b.classList.toggle('has-tail-el', tailMode !== 'none' &&
+          !b.classList.contains('waiting') &&
+          getComputedStyle(b).getPropertyValue('--has-tail').trim() === '1');
+        return;
+      }
+      b.classList.remove('has-tail-el');
       var o = bubbleOutline(b);
       if (!o) return;
       /* wechat point centre for the rim-segment gap (round
