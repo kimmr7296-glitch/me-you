@@ -11386,8 +11386,9 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       d += 'L' + p(x1 - rF, 0) + 'C' + p(x1 - rF + K*rF, 0) + p(x1, rF - K*rF) + p(x1, rF);
       d += 'L' + p(x1, B - rF) + 'C' + p(x1, B - rF + K*rF) + p(x1 - rF + K*rF, B) + p(x1 - rF, B);
       d += 'L' + p(x0 + 15.4*s, B);
-      d += 'C' + p(x0 + 13*s, B) + p(x0 + 10*s, B + 4.3*s) + p(x0 + 5.6*s, B + 4.9*s);
-      d += 'C' + p(x0 + 9.4*s, B + 2.9*s) + p(jx + 3*s*Math.cos(th), jy + 3*s*Math.sin(th)) + p(jx, jy);
+      d += 'C' + p(x0 + 13*s, B) + p(x0 + 10*s, B + 3.6*s) + p(x0 + 7.4*s, B + 4.6*s);
+      d += 'Q' + p(x0 + 5.3*s, B + 5.4*s) + p(x0 + 6.2*s, B + 3.6*s); // 尖端磨成小圆头
+      d += 'C' + p(x0 + 8.9*s, B + 2.3*s) + p(jx + 3*s*Math.cos(th), jy + 3*s*Math.sin(th)) + p(jx, jy);
       d += 'C' + p(jx - k*Math.cos(th), jy - k*Math.sin(th)) + p(x0, B - R + k) + p(x0, B - R);
       d += 'L' + p(x0, R) + 'C' + p(x0, R - K*R) + p(x0 + R - K*R, 0) + p(x0 + R, 0);
       return { clip: d + 'Z' };
