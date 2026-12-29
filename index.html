@@ -7875,6 +7875,11 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     box-shadow: 0 0 0 .5px rgba(255,255,255,.12), 0 3px 12px rgba(0,0,0,.28);
   }
 </style>
+<style>
+  /* Round 137: uniform tight bubble gap like reference */
+  html:not([data-layout="discord"]) :is(.messages, .preview) { gap: 3px !important; }
+  html:not([data-layout="discord"]) :is(.messages, .preview) .msg.cont { margin-top: 0 !important; }
+</style>
 </head>
 <body>
 <!-- Launch splash: first thing in body so it paints while the rest of
