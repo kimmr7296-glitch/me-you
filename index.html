@@ -7884,6 +7884,11 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   /* Round 138: ghost avatar must not stretch the row */
   html[data-avatar-pos="last"]:not([data-layout="discord"]) :is(.messages, .preview) .msg:has(+ .msg.cont) > .avatar { height: 0 !important; min-height: 0 !important; margin-top: 0 !important; }
 </style>
+<style>
+  /* Round 140: retire every-bubble avatar, fix first-mode ghost height */
+  .choice-card[data-avatar-pos-pick="every"] { display: none !important; }
+  html[data-avatar-pos="first"]:not([data-layout="discord"]) :is(.messages, .preview) .msg.cont > .avatar { height: 0 !important; min-height: 0 !important; margin-top: 0 !important; }
+</style>
 </head>
 <body>
 <!-- Launch splash: first thing in body so it paints while the rest of
@@ -19961,7 +19966,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       syncLayoutClasses(layout);
     }
     if (t.avatarShape) { root.setAttribute('data-avatar-shape', t.avatarShape); syncSeg('data-avatar-pick', t.avatarShape); }
-    if (t.avatarPos) { root.setAttribute('data-avatar-pos', t.avatarPos); syncSeg('data-avatar-pos-pick', t.avatarPos); }
+    if (t.avatarPos) { var ap = t.avatarPos === 'every' ? 'last' : t.avatarPos; root.setAttribute('data-avatar-pos', ap); syncSeg('data-avatar-pos-pick', ap); }
     if (t.headerAvatar) { root.setAttribute('data-header-avatar', t.headerAvatar); syncSeg('data-header-avatar-pick', t.headerAvatar); }
     /* old schemes/backups have no headerCapsule: default on */
     setHeaderCapsule(t.headerCapsule !== 'off', true);
