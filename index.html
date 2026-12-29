@@ -18038,14 +18038,22 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     st.whispers.sort(function (a, b) { return b.ts - a.ts; });
     return st;
   }
+  var stateLoadFailed = false;
   function loadState() {
-    try {
-      var raw = window.localStorage.getItem(STORE_KEY);
-      if (raw) {
+    var raw = null;
+    try { raw = window.localStorage.getItem(STORE_KEY); } catch (e) {}
+    if (raw) {
+      try {
         var parsed = sanitizeState(JSON.parse(raw));
         if (parsed) return parsed;
+        throw new Error('unreadable');
+      } catch (e) {
+        /* Round 133: never silently overwrite an unreadable state.
+           Keep the original bytes under a rescue key first. */
+        stateLoadFailed = true;
+        try { window.localStorage.setItem(STORE_KEY + '.rescue', raw); } catch (e2) {}
       }
-    } catch (e) { /* private mode / quota: run in-memory this session */ }
+    }
     return seedState();
   }
   var S = loadState();
@@ -18061,7 +18069,14 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
       if (typeof queueMode !== 'undefined') S.settings.queueMode = !!queueMode;
       S.settings.identity = { aiName: identity.aiName, userName: identity.userName,
         aiAvatar: identity.aiAvatar, userAvatar: identity.userAvatar };
-      window.localStorage.setItem(STORE_KEY, JSON.stringify(S));
+      var serialized = JSON.stringify(S);
+      try {
+        var prev = window.localStorage.getItem(STORE_KEY);
+        if (prev && prev !== serialized && prev.length < 2500000) {
+          window.localStorage.setItem(STORE_KEY + '.bak', prev);
+        }
+      } catch (e2) { /* backup copy is best-effort under quota */ }
+      window.localStorage.setItem(STORE_KEY, serialized);
       return true;
     } catch (e) {
       if (!saveWarned) {
