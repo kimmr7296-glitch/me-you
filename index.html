@@ -7815,6 +7815,13 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   }
   html[data-header-avatar="name"] .chat-peer :is(.name, .sub) { text-shadow: none; }
 </style>
+<style>
+  /* 气泡身子统一:除仿微信外,所有尾巴同一个圆角(单行自然成胶囊,多行固定 20px);圆润度滑杆下线。 */
+  html:not([data-tail="wechat"]),
+  html:not([data-tail="wechat"]) :is(.messages, .preview),
+  html:not([data-tail="wechat"]) :is(.messages, .preview) .msg .bubble { --bubble-r: 20px !important; --no-tail-r: 20px !important; }
+  #bubbleRadiusHidden { display: none !important; }
+</style>
 </head>
 <body>
 <!-- Launch splash: first thing in body so it paints while the rest of
@@ -8664,7 +8671,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
             </div>
             <p class="hint">气泡最宽能占屏幕多少，拉宽了长句折行晚。四种布局都跟着变，Discord 没气泡，正文宽度同理；时间在气泡旁时会自动留出时间的位子。</p>
           </div>
-          <div class="slider-block">
+          <div class="slider-block" id="bubbleRadiusHidden">
             <div class="slider-head">
               <span class="seg-label" style="margin:0">圆润度</span>
               <span class="slider-val" id="bubbleRadiusVal">19px</span>
@@ -12980,12 +12987,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     root.style.setProperty('--msg-max-width', msgMaxWidth + '%');
     root.style.setProperty('--chat-font-size', chatFontSize + 'px');
     root.style.setProperty('--chat-font-weight', String(chatFontWeight));
-    if (bubbleRadius === null) {
-      root.removeAttribute('data-bubble-radius');
-    } else {
-      root.style.setProperty('--bubble-radius-user', bubbleRadius + 'px');
-      root.setAttribute('data-bubble-radius', 'on');
-    }
+    root.removeAttribute('data-bubble-radius'); // 圆润度固定,旧的滑杆值不再生效
     avatarSizeRange.value = chatAvatarSize;
     avatarSizeRange.style.setProperty('--fill', ((chatAvatarSize - 28) / 24 * 100) + '%');
     avatarSizeVal.textContent = chatAvatarSize + 'px';
