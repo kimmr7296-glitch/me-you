@@ -7864,6 +7864,17 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   html:not([data-header-capsule="on"]):not([data-layout="ios"]):not([data-header-avatar="name"]) .chat-peer.glass :is(.name, .couple-name, .sub) { text-shadow: none; }
   html:not([data-header-capsule="on"]):not([data-layout="ios"]):not([data-header-avatar="name"]) .chat-peer.glass :is(.name, .couple-name) { font-weight: 600; font-size: 14px; letter-spacing: .03em; }
 </style>
+<style>
+  /* Round 136: name pill matches side discs, light/dark */
+  html[data-mode="light"]:not([data-header-capsule="on"]):not([data-layout="ios"]):not([data-header-avatar="name"]) .chat-peer .who {
+    padding: 3px 12px 4px; background: rgba(242,242,243,.72);
+    box-shadow: 0 0 0 .5px rgba(0,0,0,.07), 0 3px 12px rgba(0,0,0,.05);
+  }
+  html[data-mode="dark"]:not([data-header-capsule="on"]):not([data-layout="ios"]):not([data-header-avatar="name"]) .chat-peer .who {
+    padding: 3px 12px 4px; background: rgba(44,44,47,.68);
+    box-shadow: 0 0 0 .5px rgba(255,255,255,.12), 0 3px 12px rgba(0,0,0,.28);
+  }
+</style>
 </head>
 <body>
 <!-- Launch splash: first thing in body so it paints while the rest of
