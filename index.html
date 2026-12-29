@@ -7889,6 +7889,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   .choice-card[data-avatar-pos-pick="every"] { display: none !important; }
   html[data-avatar-pos="first"]:not([data-layout="discord"]) :is(.messages, .preview) .msg.cont > .avatar { height: 0 !important; min-height: 0 !important; margin-top: 0 !important; }
 </style>
+<style>
+  /* Round 141: hidden stamp must not stretch grouped rows */
+  html:not([data-layout="discord"]) :is(.messages, .preview) .msg:has(+ .msg.cont) .stamp { display: none !important; }
+</style>
 </head>
 <body>
 <!-- Launch splash: first thing in body so it paints while the rest of
