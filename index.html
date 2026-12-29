@@ -7880,6 +7880,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   html:not([data-layout="discord"]) :is(.messages, .preview) { gap: 3px !important; }
   html:not([data-layout="discord"]) :is(.messages, .preview) .msg.cont { margin-top: 0 !important; }
 </style>
+<style>
+  /* Round 138: ghost avatar must not stretch the row */
+  html:not([data-layout="discord"]) :is(.messages, .preview) .msg:has(+ .msg.cont) > .avatar { height: 0 !important; min-height: 0 !important; margin-top: 0 !important; }
+</style>
 </head>
 <body>
 <!-- Launch splash: first thing in body so it paints while the rest of
