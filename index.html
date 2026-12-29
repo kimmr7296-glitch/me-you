@@ -7750,6 +7750,13 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1320x2868-light.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: dark) and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1206x2622-dark.png" />
 <link rel="apple-touch-startup-image" media="(prefers-color-scheme: light) and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1206x2622-light.png" />
+<style>
+  /* 只在浅色模式:消息头像去投影;聊天页壁纸不加灰度/压暗/蒙版,纯白图就是纯白。深色模式不受影响。 */
+  html[data-mode="light"] .messages .msg > .avatar,
+  html[data-mode="light"] .preview .msg > .avatar { box-shadow: none; }
+  html[data-mode="light"]:has(#view-chat.active) .bg-photo { filter: none !important; }
+  html[data-mode="light"]:has(#view-chat.active) .bg-veil { opacity: 0 !important; }
+</style>
 </head>
 <body>
 <!-- Launch splash: first thing in body so it paints while the rest of
