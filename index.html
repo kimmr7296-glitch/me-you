@@ -7758,7 +7758,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   html[data-mode="light"]:has(#view-chat.active) .bg-veil { opacity: 0 !important; }
 </style>
 <style>
-  /* Round 130: 顶栏只有名字 — bold name centred, model small below.
+  /* Round 130/131: 顶栏只有名字 — bold name centred, model small below.
      Model line follows existing data-model-show switch. */
   .choice-grid.header-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .choice-card[data-header-avatar-pick="name"] .header-name-spec { flex-direction: column; gap: 2px; }
@@ -7779,18 +7779,15 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     width: 100%; max-width: 100%; padding: 7px 18px 8px;
   }
-  html[data-header-avatar="name"][data-header-capsule="on"] .peer-capsule {
+  html[data-header-avatar="name"] .peer-capsule {
     border-radius: 999px; border: 1px solid rgba(148,150,154,.15);
     background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.08) 62%, rgba(205,210,216,.20)), rgba(248,248,250,.96);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(110,116,124,.20), 0 14px 36px rgba(30,34,40,.14), 0 2px 10px rgba(30,34,40,.08);
   }
-  html[data-mode="dark"][data-header-avatar="name"][data-header-capsule="on"] .peer-capsule {
+  html[data-mode="dark"][data-header-avatar="name"] .peer-capsule {
     border-color: rgba(255,255,255,.10);
     background: linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,0) 86%), rgba(60,66,74,.96);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.45), 0 14px 34px rgba(0,0,0,.34);
-  }
-  html[data-header-avatar="name"][data-header-capsule="off"] .peer-capsule {
-    width: auto; padding: 4px 10px 2px; background: none; border-color: transparent; box-shadow: none;
   }
   html[data-header-avatar="name"] .chat-peer .who { text-align: center; line-height: 1.15; max-width: 100%; }
   html[data-header-avatar="name"] .chat-peer .who .name {
