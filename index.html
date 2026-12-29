@@ -7893,6 +7893,11 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   /* Round 141: hidden stamp must not stretch grouped rows */
   html:not([data-layout="discord"]) :is(.messages, .preview) .msg:has(+ .msg.cont) .stamp { display: none !important; }
 </style>
+<style>
+  /* Round 142: first-row avatar must not stretch grouped row */
+  html[data-avatar-pos="first"]:not([data-layout="discord"]) :is(.messages, .preview) .msg { align-items: flex-start !important; }
+  html[data-avatar-pos="first"]:not([data-layout="discord"]) :is(.messages, .preview) .msg > .avatar { align-self: flex-start !important; margin-bottom: 0 !important; }
+</style>
 </head>
 <body>
 <!-- Launch splash: first thing in body so it paints while the rest of
