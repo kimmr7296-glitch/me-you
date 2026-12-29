@@ -7405,7 +7405,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      loaded Cormorant Garamond (500) with Georgia / Songti SC
      fallbacks, so a plainly typed name gets the serif look without
      special characters; 苹方细 is PingFang SC at 300. */
-  html[data-name-font="serif"] :is(.chat-peer .name, .couple-name) {
+  html[data-name-font="serif"] :is(.chat-peer .name, .couple-name, .home-b-names .names) {
     font-family: "Cormorant Garamond", Georgia, "Songti SC", "STSong", "Noto Serif SC", serif;
     font-weight: 500; letter-spacing: .16em;
   }
@@ -7414,7 +7414,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     font-family: "Cormorant Garamond", Georgia, "Songti SC", "STSong", "Noto Serif SC", serif;
     font-weight: 500; letter-spacing: .1em;
   }
-  html[data-name-font="pingfang"] :is(.chat-peer .name, .couple-name, .messages .sender, .preview .sender) {
+  html[data-name-font="pingfang"] :is(.chat-peer .name, .couple-name, .home-b-names .names, .messages .sender, .preview .sender) {
     font-family: "PingFang SC", -apple-system, "Helvetica Neue", sans-serif;
     font-weight: 300; letter-spacing: .04em;
   }
@@ -11739,7 +11739,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     var row = b.closest('.msg');
     var av = row && row.querySelector('.avatar');
     if (!av) return;
-    var on = tailMode === 'down' && root.getAttribute('data-layout') === 'meyou' &&
+    var on = tailMode === 'down' && root.getAttribute('data-layout') === 'meyou' && root.getAttribute('data-avatar-pos') !== 'top' &&
       getComputedStyle(b).getPropertyValue('--has-tail').trim() === '1' &&
       getComputedStyle(av).visibility === 'visible';
     var old = av.__drop || 0, next = 0;
