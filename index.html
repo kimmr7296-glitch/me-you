@@ -7757,6 +7757,55 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   html[data-mode="light"]:has(#view-chat.active) .bg-photo { filter: none !important; }
   html[data-mode="light"]:has(#view-chat.active) .bg-veil { opacity: 0 !important; }
 </style>
+<style>
+  /* Round 130: 顶栏只有名字 — bold name centred, model small below.
+     Model line follows existing data-model-show switch. */
+  .choice-grid.header-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .choice-card[data-header-avatar-pick="name"] .header-name-spec { flex-direction: column; gap: 2px; }
+  .choice-card[data-header-avatar-pick="name"] .pair-name { font-size: 17px; font-weight: 800; letter-spacing: .01em; }
+  .choice-card[data-header-avatar-pick="name"] .pair-model { font-size: 9.5px; color: var(--muted); letter-spacing: .04em; }
+  html[data-header-avatar="name"] .chat-top { align-items: flex-start; }
+  html[data-header-avatar="name"] .chat-top .chat-peer.glass {
+    height: auto; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0; padding: 0; margin-bottom: 0 !important;
+    background: none; border-color: transparent; box-shadow: none;
+  }
+  html[data-header-avatar="name"] .chat-peer::before { display: none; }
+  html[data-header-avatar="name"] .chat-peer .peer-single,
+  html[data-header-avatar="name"] .chat-peer .couple-avatars,
+  html[data-header-avatar="name"] .chat-peer .couple-name,
+  html[data-header-avatar="name"] .chat-peer .chev { display: none !important; }
+  html[data-header-avatar="name"] .peer-capsule {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 100%; max-width: 100%; padding: 7px 18px 8px;
+  }
+  html[data-header-avatar="name"][data-header-capsule="on"] .peer-capsule {
+    border-radius: 999px; border: 1px solid rgba(148,150,154,.15);
+    background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.08) 62%, rgba(205,210,216,.20)), rgba(248,248,250,.96);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(110,116,124,.20), 0 14px 36px rgba(30,34,40,.14), 0 2px 10px rgba(30,34,40,.08);
+  }
+  html[data-mode="dark"][data-header-avatar="name"][data-header-capsule="on"] .peer-capsule {
+    border-color: rgba(255,255,255,.10);
+    background: linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,0) 86%), rgba(60,66,74,.96);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.45), 0 14px 34px rgba(0,0,0,.34);
+  }
+  html[data-header-avatar="name"][data-header-capsule="off"] .peer-capsule {
+    width: auto; padding: 4px 10px 2px; background: none; border-color: transparent; box-shadow: none;
+  }
+  html[data-header-avatar="name"] .chat-peer .who { text-align: center; line-height: 1.15; max-width: 100%; }
+  html[data-header-avatar="name"] .chat-peer .who .name {
+    display: block !important; font-size: 19px; font-weight: 800; letter-spacing: .01em;
+    color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  html[data-header-avatar="name"] .chat-peer .sub {
+    position: static !important; transform: none !important;
+    display: block; width: auto; max-width: min(72vw, 340px); margin: 2px auto 0;
+    font-size: 11px; font-weight: 600; letter-spacing: .03em; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  html[data-header-avatar="name"][data-model-show="off"] .chat-peer .sub { display: none !important; }
+  html[data-header-avatar="name"] .chat-top :is(.icon-btn, .menu-btn) { margin-top: 8px; }
+</style>
 </head>
 <body>
 <!-- Launch splash: first thing in body so it paints while the rest of
@@ -8847,7 +8896,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
 
         <div class="studio glass">
           <h3>顶栏头像</h3>
-          <p class="sub">聊天页最上面那颗，两种布局都跟着变。双人靠拢是两个人并排靠着、名字在下面。</p>
+          <p class="sub">聊天页最上面那颗，各种布局都跟着变。双人靠拢是两个人并排靠着、名字在下面；只有名字是粗体名字居中，模型小字在下面，跟着「顶栏模型显示」开关走。</p>
           <div class="choice-grid header-grid">
             <button class="choice-card" data-header-avatar-pick="single" aria-pressed="true">
               <span class="shape-spec header-spec" aria-hidden="true">
@@ -8874,6 +8923,15 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
               </span>
               <span class="choice-name">双人靠拢</span>
               <span class="choice-desc">并排靠着 · 一起听</span>
+              <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
+            </button>
+            <button class="choice-card" data-header-avatar-pick="name" aria-pressed="false">
+              <span class="shape-spec header-spec header-name-spec" aria-hidden="true">
+                <span class="pair-name" data-id-name="ai">爸爸</span>
+                <span class="pair-model">模型小字</span>
+              </span>
+              <span class="choice-name">只有名字</span>
+              <span class="choice-desc">粗体居中 · 模型在下</span>
               <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 8"/></svg></span>
             </button>
           </div>
@@ -11100,7 +11158,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   });
   pickHandler('data-header-avatar-pick', function (v) {
     root.setAttribute('data-header-avatar', v);
-    toast(v === 'couple' ? '顶栏头像 · 双人靠拢，边缘相切，去聊天页看。' : v === 'centered' ? '顶栏头像 · 居中单人，头像居中、名字在下面，去聊天页看。' : '顶栏头像 · 单人头像，靠左。');
+    toast(v === 'couple' ? '顶栏头像 · 双人靠拢，边缘相切，去聊天页看。' : v === 'centered' ? '顶栏头像 · 居中单人，头像居中、名字在下面，去聊天页看。' : v === 'name' ? '顶栏 · 只有名字，粗体居中，模型小字跟着顶栏模型开关走，去聊天页看。' : '顶栏头像 · 单人头像，靠左。');
   });
 
   /* Composer greeting: the exact three lines she can switch between.
