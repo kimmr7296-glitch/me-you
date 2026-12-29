@@ -7882,7 +7882,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
 </style>
 <style>
   /* Round 138: ghost avatar must not stretch the row */
-  html:not([data-layout="discord"]) :is(.messages, .preview) .msg:has(+ .msg.cont) > .avatar { height: 0 !important; min-height: 0 !important; margin-top: 0 !important; }
+  html[data-avatar-pos="last"]:not([data-layout="discord"]) :is(.messages, .preview) .msg:has(+ .msg.cont) > .avatar { height: 0 !important; min-height: 0 !important; margin-top: 0 !important; }
 </style>
 </head>
 <body>
