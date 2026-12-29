@@ -7898,6 +7898,10 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   html[data-avatar-pos="first"]:not([data-layout="discord"]) :is(.messages, .preview) .msg { align-items: flex-start !important; }
   html[data-avatar-pos="first"]:not([data-layout="discord"]) :is(.messages, .preview) .msg > .avatar { align-self: flex-start !important; margin-bottom: 0 !important; }
 </style>
+<style>
+  /* Round 143: pull second bubble up to match rest in first mode */
+  html[data-avatar-pos="first"]:not([data-layout="discord"]) :is(.messages, .preview) .msg.group-start + .msg.cont { margin-top: -3px !important; }
+</style>
 </head>
 <body>
 <!-- Launch splash: first thing in body so it paints while the rest of
