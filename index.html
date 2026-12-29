@@ -7802,6 +7802,18 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   }
   html[data-header-avatar="name"][data-model-show="off"] .chat-peer .sub { display: none !important; }
   html[data-header-avatar="name"] .chat-top :is(.icon-btn, .menu-btn) { margin-top: 8px; }
+  /* Round 132: header names readable over scroll blur — weight floor + halo, header only */
+  html .chat-peer .who .name { font-weight: 700; }
+  html .chat-peer .couple-name { font-weight: 700; font-size: 13.5px; }
+  html[data-name-font="serif"] .chat-peer :is(.name, .couple-name) { font-weight: 600; }
+  html[data-name-font="pingfang"] .chat-peer :is(.name, .couple-name) { font-weight: 500; }
+  html[data-mode="light"] .chat-peer :is(.name, .couple-name, .sub) {
+    text-shadow: 0 1px 2px rgba(255,255,255,.95), 0 0 10px rgba(255,255,255,.95), 0 0 18px rgba(255,255,255,.8);
+  }
+  html[data-mode="dark"] .chat-peer :is(.name, .couple-name, .sub) {
+    text-shadow: 0 1px 2px rgba(0,0,0,.8), 0 0 10px rgba(0,0,0,.75), 0 0 18px rgba(0,0,0,.6);
+  }
+  html[data-header-avatar="name"] .chat-peer :is(.name, .sub) { text-shadow: none; }
 </style>
 </head>
 <body>
