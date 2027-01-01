@@ -16237,19 +16237,25 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
      ("汐汐。) — merging it now and unmerging it then would shrink
      a bubble she already saw. Once real text follows it, or the
      reply ends, it merges for good.
-     One exception, her screenshot rule: an ellipsis standing on
-     its own (…… / … / ...... after a 。？！, at the very start, or
-     between sentences) IS its own bubble — the pause is the
-     message, never a tail glued to the sentence before it. It
-     shows the moment it lands while streaming and stays put when
-     text follows, so bubbles still only ever append. */
+     One exception, her screenshot rule: a pause standing on its
+     own — an ellipsis (…… / … / ...... after a 。？！, at the very
+     start, or between sentences) or a lone sentence ender
+     (。 / ！ / ？, repeats included, as its own segment) — IS its
+     own bubble: the pause is the message, never a tail glued to
+     the sentence before it and never a head glued to the sentence
+     after it (2027-01-01: Claude opened with a lone 。 and it
+     rode on the next bubble). It shows the moment it lands while
+     streaming and stays put when text follows, so bubbles still
+     only ever append. Closers alone (” 」 ）) are not a pause and
+     still fold back onto the bubble they close. */
   var PUNCT_ONLY_RE = /^[\s。！？…、；：·—–,.!?;:'"“”‘’「」『』（）()【】\[\]《》〈〉﹝﹞«»‹›%％*_`~#>|]+$/;
   var ELLIPSIS_ONLY_RE = /^\s*(?:…+\.*|\.{3,}…*)\s*[。！？]*\s*["'”’」』）】\])》〉﹞»›]*\s*$/;
+  var ENDER_ONLY_RE = /^\s*[。！？]+\s*["'”’」』）】\])》〉﹞»›]*\s*$/;
   function mergePunctOnlySegments(segments, streaming) {
     var out = [];
     var pending = '';
     segments.forEach(function (seg, idx) {
-      if (ELLIPSIS_ONLY_RE.test(seg)) {
+      if (ELLIPSIS_ONLY_RE.test(seg) || ENDER_ONLY_RE.test(seg)) {
         out.push(pending + seg.trim());
         pending = '';
         return;
