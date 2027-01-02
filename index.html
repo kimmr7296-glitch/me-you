@@ -8375,15 +8375,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
         </button>
       </div>
 
-      <div class="studio glass">
-        <div class="switch-row">
-          <div class="s-main">
-            <div class="s-name">键盘调试</div>
-            <div class="s-desc">临时诊断：打开后聊天页左上角显示键盘读数，收放键盘时截图发回来。默认关，查完就删。</div>
-          </div>
-          <button type="button" class="switch" id="kbDebugSwitch" role="switch" aria-checked="false" aria-label="键盘调试"><i></i></button>
-        </div>
-      </div>
+      
 
       <p class="proto-note serif">ME&amp;YOU<br/>本地优先 · 聊天和 Key 只存在这台设备的浏览器里。</p>
       </div>
@@ -11016,6 +11008,29 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
   });
   /* First keystroke arms the jitter guard. Input events never
      move the container themselves. */
+    /* 兜底归位:没有输入框在焦点上,页面却还悬着(iOS 收键盘漏报),就强制复位。 */
+    function kbSettle() {
+      if (isField(document.activeElement) || window.innerWidth > 639) return;
+      if (vv && vv.scale >= 1.05) return;
+      window.scrollTo(0, 0);
+      var full = Math.round(baseFullH || window.innerHeight);
+      var stuck = kbState !== 'closed' || (parseFloat(app.style.top) || 0) > 1 ||
+        (kbAppH !== null && Math.abs(full - kbAppH) > 1);
+      if (!stuck) return;
+      kbFocus = false; kbState = 'closed'; kbGlide = null; kbClosingHold = false; kbTransUntil = 0;
+      clearKbPad();
+      root.classList.remove('kb-open', 'kb-fit', 'kb-anim');
+      app.style.height = full + 'px';
+      app.style.top = '0px';
+      kbAppH = full; kbAppTop = 0;
+      if (kbPinnedEl) anchorNow(kbPinnedEl);
+      kbPinnedEl = null;
+    }
+    function kbSettleSoon() { [450, 900, 1600].forEach(function (ms) { setTimeout(kbSettle, ms); }); }
+    document.addEventListener('focusout', kbSettleSoon);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) kbSettleSoon(); });
+    window.addEventListener('pageshow', kbSettleSoon);
+    document.addEventListener('touchend', function () { setTimeout(kbSettle, 500); }, { passive: true });
   document.addEventListener('input', function (e) {
     if (isField(e.target)) {
       kbTyped = true;
@@ -11100,7 +11115,7 @@ html:is([data-material="frosted"], [data-material="matte"]) .scroll.is-scrolling
     }
     var stored = null;
     try { stored = window.localStorage.getItem('meyou.kb-debug.v1'); } catch (e) { /* ignore */ }
-    if (stored === '1') setKbDebug(true, true);
+    if (sw && stored === '1') setKbDebug(true, true);
   })();
   syncViewport();
 
